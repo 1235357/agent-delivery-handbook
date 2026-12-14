@@ -1,0 +1,995 @@
+{
+  "brand": "Harbor Print Works",
+  "presets": [
+    {
+      "id": "verified_slate6_pro",
+      "title": "01 Verified Slate-6 Pro release",
+      "note": "Verified US provenance, valid 1st webhook delivery, and exact Slate-6 Pro 300 DPI shell manifest pass all three gates.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": true,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "verified_slate6",
+      "title": "02 Verified Slate-6 release",
+      "note": "Switching to modeled Slate-6 selects mesh-slate6-r2 and emits a distinct SHA-256 print manifest.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": true,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": "Slate-6",
+        "mesh_id": "mesh-slate6-r2",
+        "manifest_sha256": "e384bf5ab8607f23695cbaa6f3927f3e07e24a00d15c78efa4734ffb44020b01",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1800,
+            3600
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "hardcoded_origin_blocked",
+      "title": "03 Hardcoded shipping promise refused",
+      "note": "Without verified supplier provenance, Gate A strips the hardcoded depot string and falls back to pending verification.",
+      "fulfillment_mode": "missing_provenance",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": false,
+        "status": "refused_fallback",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Unverified",
+        "estimate": "Shipping estimate pending supplier verification",
+        "reason": "missing_provenance",
+        "evidence_ref": null
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "region_mismatch_fallback",
+      "title": "04 US provenance on EU order",
+      "note": "A verified US hub cannot authorize an EU fulfillment promise; Gate A emits the deterministic fallback string.",
+      "fulfillment_mode": "region_mismatch",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": false,
+        "status": "refused_fallback",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "EU",
+        "origin": "Unverified",
+        "estimate": "Shipping estimate pending supplier verification",
+        "reason": "region_mismatch",
+        "evidence_ref": null
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "webhook_duplicate_replay",
+      "title": "05 Duplicate webhook replay after restart",
+      "note": "Replaying event_id after SQLite restart returns rejected_duplicate with 0 new dispatches (total stays 1).",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "duplicate_replay",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": false,
+        "status": "rejected_duplicate",
+        "event_id": "evt-hpw-duplicate_replay",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 1,
+        "payload_sha256": "c6a84c7eba9b4baed0620ab51a740faa32fb9059de083077ecf983f200e7fe2c",
+        "reason": "duplicate_event_id_replayed"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "webhook_tampered_hmac",
+      "title": "06 Tampered webhook HMAC rejected",
+      "note": "Modifying one hex digit invalidates HMAC-SHA256; Gate B rejects before touching the idempotency store.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "tampered_hmac",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": false,
+        "status": "rejected_hmac",
+        "event_id": "evt-hpw-tampered_hmac",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 0,
+        "payload_sha256": null,
+        "reason": "invalid_hmac_signature"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "webhook_wrong_shop",
+      "title": "07 Rogue shop domain rejected",
+      "note": "Even a valid HMAC signature cannot dispatch if shop_domain is outside Harbor Print Works' allowlist.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "wrong_shop",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": false,
+        "status": "rejected_shop",
+        "event_id": "evt-hpw-wrong_shop",
+        "shop_domain": "rogue-mirror.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 0,
+        "payload_sha256": null,
+        "reason": "shop_not_in_allowlist"
+      },
+      "manifest": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      }
+    },
+    {
+      "id": "pod_unmodeled_slate7",
+      "title": "08 Unmodeled Slate-7 fallback refused",
+      "note": "Slate-7 has no modeled shell mesh; Gate C refuses silent Slate-6 substitution and withholds the manifest.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "valid_first",
+      "model": "Slate-7",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": false,
+        "status": "rejected_unmodeled_shell",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "no modeled device shell for Slate-7; silent fallback refused"
+      }
+    },
+    {
+      "id": "pod_low_dpi",
+      "title": "09 Low-resolution 150 DPI rejected",
+      "note": "Artwork at 150 DPI fails the 300 DPI print threshold before reaching production.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6 Pro",
+      "dpi": 150,
+      "safe_area": true,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": false,
+        "status": "rejected_low_dpi",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork dpi=150 is below minimum 300"
+      }
+    },
+    {
+      "id": "pod_safe_area_bleed",
+      "title": "10 Unsafe print bleed rejected",
+      "note": "Artwork crossing the camera cutout safe-area boundary blocks manifest generation.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": false,
+      "revision": 4,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": false,
+        "status": "rejected_safe_area",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork extends outside verified safe print area"
+      }
+    },
+    {
+      "id": "pod_stale_revision",
+      "title": "11 Stale design revision rejected",
+      "note": "Design revision 3 does not match approved checkout revision 4; Gate C stops stale artwork.",
+      "fulfillment_mode": "verified_match",
+      "webhook_mode": "valid_first",
+      "model": "Slate-6 Pro",
+      "dpi": 300,
+      "safe_area": true,
+      "revision": 3,
+      "all_pass": false,
+      "fulfillment": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "webhook": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "manifest": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      }
+    }
+  ],
+  "matrix": {
+    "fulfillment": {
+      "verified_match": {
+        "allowed": true,
+        "status": "verified",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Harbor East Print Hub (US-East)",
+        "estimate": "3-5 business days",
+        "reason": "verified_provenance_match",
+        "evidence_ref": "prov-hpw-us-04"
+      },
+      "missing_provenance": {
+        "allowed": false,
+        "status": "refused_fallback",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Unverified",
+        "estimate": "Shipping estimate pending supplier verification",
+        "reason": "missing_provenance",
+        "evidence_ref": null
+      },
+      "hardcoded_mismatch": {
+        "allowed": false,
+        "status": "refused_fallback",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "US",
+        "origin": "Unverified",
+        "estimate": "Shipping estimate pending supplier verification",
+        "reason": "hardcoded_origin_mismatch",
+        "evidence_ref": null
+      },
+      "region_mismatch": {
+        "allowed": false,
+        "status": "refused_fallback",
+        "sku": "HPW-SLATE6PRO-CASE",
+        "region": "EU",
+        "origin": "Unverified",
+        "estimate": "Shipping estimate pending supplier verification",
+        "reason": "region_mismatch",
+        "evidence_ref": null
+      }
+    },
+    "webhook": {
+      "valid_first": {
+        "accepted": true,
+        "status": "processed",
+        "event_id": "evt-hpw-valid_first",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 1,
+        "total_dispatches": 1,
+        "payload_sha256": "52feb854c20c1390a4cd398b9c9d15b37a662e8bc065fc20cb9b1438f0f2f360",
+        "reason": "verified_and_dispatched_once"
+      },
+      "duplicate_replay": {
+        "accepted": false,
+        "status": "rejected_duplicate",
+        "event_id": "evt-hpw-duplicate_replay",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 1,
+        "payload_sha256": "c6a84c7eba9b4baed0620ab51a740faa32fb9059de083077ecf983f200e7fe2c",
+        "reason": "duplicate_event_id_replayed"
+      },
+      "tampered_hmac": {
+        "accepted": false,
+        "status": "rejected_hmac",
+        "event_id": "evt-hpw-tampered_hmac",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 0,
+        "payload_sha256": null,
+        "reason": "invalid_hmac_signature"
+      },
+      "wrong_shop": {
+        "accepted": false,
+        "status": "rejected_shop",
+        "event_id": "evt-hpw-wrong_shop",
+        "shop_domain": "rogue-mirror.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 0,
+        "payload_sha256": null,
+        "reason": "shop_not_in_allowlist"
+      },
+      "payload_conflict": {
+        "accepted": false,
+        "status": "rejected_conflict",
+        "event_id": "evt-hpw-payload_conflict",
+        "shop_domain": "harbor-print-works.example",
+        "topic": "orders/paid",
+        "triggered_actions": 0,
+        "total_dispatches": 1,
+        "payload_sha256": "af8ec773ee0a9c63adc58f04ca9179b2fc92bb9cc59e2ae736b08b48db6b33e6",
+        "reason": "event_id_reused_with_mismatched_payload"
+      }
+    },
+    "manifest": {
+      "Slate-6 Pro|300|true|4": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": "dc94c168f3c3899d2f9463e8ddbac289fa1fc5c798b36b1a69f7ef2d7faf0ab5",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1950,
+            3900
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6 Pro",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6pro-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6PRO-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      },
+      "Slate-6 Pro|300|true|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6 Pro|300|false|4": {
+        "approved": false,
+        "status": "rejected_safe_area",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork extends outside verified safe print area"
+      },
+      "Slate-6 Pro|300|false|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6 Pro|150|true|4": {
+        "approved": false,
+        "status": "rejected_low_dpi",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork dpi=150 is below minimum 300"
+      },
+      "Slate-6 Pro|150|true|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6 Pro|150|false|4": {
+        "approved": false,
+        "status": "rejected_low_dpi",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": "Slate-6 Pro",
+        "mesh_id": "mesh-slate6pro-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork dpi=150 is below minimum 300"
+      },
+      "Slate-6 Pro|150|false|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6 Pro",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6|300|true|4": {
+        "approved": true,
+        "status": "ready_for_print",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": "Slate-6",
+        "mesh_id": "mesh-slate6-r2",
+        "manifest_sha256": "e384bf5ab8607f23695cbaa6f3927f3e07e24a00d15c78efa4734ffb44020b01",
+        "manifest": {
+          "artwork_sha256": "699b41173637b5eb6314650a16f148a58945d5cad0ff7accc077b7d330948a05",
+          "canvas_px": [
+            1800,
+            3600
+          ],
+          "design_id": "harbor-crest",
+          "design_revision": 4,
+          "device_model": "Slate-6",
+          "dpi": 300,
+          "mesh_id": "mesh-slate6-r2",
+          "order_id": "ord-hpw-401",
+          "safe_area_ok": true,
+          "sku": "HPW-SLATE6-CASE",
+          "template_revision": "shell-2026-04"
+        },
+        "reason": "all_print_manifest_checks_passed"
+      },
+      "Slate-6|300|true|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6|300|false|4": {
+        "approved": false,
+        "status": "rejected_safe_area",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": "Slate-6",
+        "mesh_id": "mesh-slate6-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork extends outside verified safe print area"
+      },
+      "Slate-6|300|false|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6|150|true|4": {
+        "approved": false,
+        "status": "rejected_low_dpi",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": "Slate-6",
+        "mesh_id": "mesh-slate6-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork dpi=150 is below minimum 300"
+      },
+      "Slate-6|150|true|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-6|150|false|4": {
+        "approved": false,
+        "status": "rejected_low_dpi",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": "Slate-6",
+        "mesh_id": "mesh-slate6-r2",
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "artwork dpi=150 is below minimum 300"
+      },
+      "Slate-6|150|false|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-6",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-7|300|true|4": {
+        "approved": false,
+        "status": "rejected_unmodeled_shell",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "no modeled device shell for Slate-7; silent fallback refused"
+      },
+      "Slate-7|300|true|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-7|300|false|4": {
+        "approved": false,
+        "status": "rejected_unmodeled_shell",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "no modeled device shell for Slate-7; silent fallback refused"
+      },
+      "Slate-7|300|false|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-7|150|true|4": {
+        "approved": false,
+        "status": "rejected_unmodeled_shell",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "no modeled device shell for Slate-7; silent fallback refused"
+      },
+      "Slate-7|150|true|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      },
+      "Slate-7|150|false|4": {
+        "approved": false,
+        "status": "rejected_unmodeled_shell",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "no modeled device shell for Slate-7; silent fallback refused"
+      },
+      "Slate-7|150|false|3": {
+        "approved": false,
+        "status": "rejected_revision",
+        "order_id": "ord-hpw-401",
+        "requested_model": "Slate-7",
+        "bound_model": null,
+        "mesh_id": null,
+        "manifest_sha256": null,
+        "manifest": null,
+        "reason": "design_revision=3 does not match expected=4"
+      }
+    }
+  },
+  "artifacts": {
+    "shell-valid.svg": "1da44039a9508930124cb57e469f203c9b1674a0355ea3cd78d4ddae90a7d30c",
+    "shell-unverified.svg": "2293a4ff855a0cc48fc2c8730b62ad251761f9e1fec1c7cc1ce0ed6906ddecc5"
+  }
+}

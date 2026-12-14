@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Storefront &amp; POD Print Gate · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="../handbook.css">
+<link rel="stylesheet" href="storefront.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main" class="qmain">
+<section class="intro">
+<div class="eyebrow">04 / Storefront &amp; POD Gate · Offline replay</div>
+<h1>Can the storefront <em>print and ship?</em></h1>
+<p>Fictional merchant <strong>Harbor Print Works</strong> connects an online catalog, signed order webhooks, and a print-on-demand (POD) case press. Toggle supplier provenance, webhook replay/HMAC checks, and device shell constraints below to see which gates block an unsafe release.</p>
+<div class="summary-strip">
+<span class="pill" id="overall-pill" aria-live="polite">2/11 presets pass all gates</span>
+<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual walkthrough →</a>
+</div>
+</section>
+
+<section class="workbench" aria-label="Interactive Harbor Print Works storefront gates">
+<div class="controls">
+<label for="preset">Preset scenario</label>
+<select id="preset"></select>
+<button type="button" id="next-preset">Next scenario →</button>
+</div>
+
+<div class="gates">
+<article class="gate-card" aria-labelledby="gate-a-title">
+<div class="gate-head"><h2 id="gate-a-title">Gate A · Fulfillment</h2><span class="badge" id="badge-a">PASS</span></div>
+<div class="toggle-group" id="fulfillment-group" role="group" aria-label="Fulfillment provenance mode">
+<button type="button" data-f="verified_match">Verified US provenance match</button>
+<button type="button" data-f="missing_provenance">Hardcoded ETA, no provenance</button>
+<button type="button" data-f="hardcoded_mismatch">Hardcoded origin mismatch</button>
+<button type="button" data-f="region_mismatch">Region mismatch (EU vs US proof)</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="a-status"></dd></div>
+<div><dt>Origin</dt><dd id="a-origin"></dd></div>
+<div><dt>Customer ETA</dt><dd id="a-eta"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card" aria-labelledby="gate-b-title">
+<div class="gate-head"><h2 id="gate-b-title">Gate B · Webhook</h2><span class="badge" id="badge-b">PASS</span></div>
+<div class="toggle-group" id="webhook-group" role="group" aria-label="Webhook signature and replay mode">
+<button type="button" data-w="valid_first">Valid HMAC + Harbor shop (1st)</button>
+<button type="button" data-w="duplicate_replay">Duplicate replay (same event_id)</button>
+<button type="button" data-w="tampered_hmac">Tampered HMAC-SHA256</button>
+<button type="button" data-w="wrong_shop">Wrong shop domain</button>
+<button type="button" data-w="payload_conflict">Event ID payload conflict</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="b-status"></dd></div>
+<div><dt>Triggered now</dt><dd id="b-triggered"></dd></div>
+<div><dt>SQLite dispatches</dt><dd id="b-total"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card" aria-labelledby="gate-c-title">
+<div class="gate-head"><h2 id="gate-c-title">Gate C · POD Manifest</h2><span class="badge" id="badge-c">PASS</span></div>
+<div class="sub-controls">
+<div class="sub-row">
+<span class="sub-label">Device shell</span>
+<div class="chip-row" role="group" aria-label="Device model">
+<button type="button" data-model="Slate-6 Pro">Slate-6 Pro</button>
+<button type="button" data-model="Slate-6">Slate-6</button>
+<button type="button" data-model="Slate-7">Slate-7 (unmodeled)</button>
+</div>
+</div>
+<div class="sub-row">
+<span class="sub-label">Print density (DPI)</span>
+<div class="chip-row" role="group" aria-label="Print DPI">
+<button type="button" data-dpi="300">300 DPI</button>
+<button type="button" data-dpi="150">150 DPI</button>
+</div>
+</div>
+<div class="sub-row">
+<span class="sub-label">Safe area</span>
+<div class="chip-row" role="group" aria-label="Safe area check">
+<button type="button" data-safe="true">Safe area OK</button>
+<button type="button" data-safe="false">Bleed cut</button>
+</div>
+</div>
+<div class="sub-row">
+<span class="sub-label">Design revision</span>
+<div class="chip-row" role="group" aria-label="Design revision match">
+<button type="button" data-rev="4">Rev r4 == r4</button>
+<button type="button" data-rev="3">Stale r3</button>
+</div>
+</div>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="c-status"></dd></div>
+<div><dt>Bound mesh</dt><dd id="c-mesh"></dd></div>
+<div><dt>Manifest SHA-256</dt><dd id="c-digest"></dd></div>
+</dl>
+</article>
+</div>
+
+<div class="verdict" id="verdict-box" aria-live="polite" aria-atomic="true">
+<h2 id="verdict-title">READY FOR RELEASE</h2>
+<p id="verdict-note"></p>
+</div>
+
+<div class="inspect-row">
+<div class="preview-box">
+<figure>
+<figcaption><span id="svg-caption">POD shell schematic</span><code id="svg-file">shell-valid.svg</code></figcaption>
+<img id="shell-img" src="shell-valid.svg" alt="Verified Harbor Print Works Slate-6 Pro print shell schematic">
+</figure>
+</div>
+<div class="trace-box">
+<h3>Live gate decision snapshot</h3>
+<p class="fine">Every toggle combination maps directly to an offline output computed by <code>storefront_gate.py</code> and SQLite.</p>
+<details open>
+<summary>Inspect JSON gate payloads</summary>
+<pre id="raw-json"></pre>
+</details>
+</div>
+</div>
+<noscript><p>JavaScript is needed for live toggles. Inspect the verified fixture output in <a href="scenarios.json">scenarios.json</a> or run <code>python -B storefront/build_storefront.py</code>.</p></noscript>
+</section>
+
+<section class="explain">
+<h2>Three independent storefront release gates</h2>
+<p>Case 01 showed why order counts need payment reconciliation, Case 02 showed why outbound notifications use a transactional outbox, and Case 03 showed why a render approval binds exact output bytes. Case 04 joins those lessons at the merchant edge: <strong>fulfillment promises, inbound webhooks, and physical print specs must each fail closed</strong>.</p>
+<p><strong>Gate A</strong> strips hardcoded warehouse origins and delivery claims unless verified supplier provenance matches both SKU and region, returning <code>"Shipping estimate pending supplier verification"</code> otherwise. <strong>Gate B</strong> enforces shop domain allowlists and HMAC-SHA256 before checking a SQLite <code>event_id</code> uniqueness table so duplicate replays trigger zero re-dispatches. <strong>Gate C</strong> locks design revision, exact device shell modeling (refusing silent <code>Slate-7</code> → <code>Slate-6</code> substitution), <code>&gt;= 300 DPI</code>, and safe-area geometry into one SHA-256 print manifest.</p>
+<h2>Reproduce offline</h2>
+<pre>python -B storefront/build_storefront.py
+python -B -m unittest discover -v -s storefront</pre>
+<p><a href="storefront_gate.py">Gate implementation (Python)</a> · <a href="test_storefront_gate.py">Unit tests (23+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual walkthrough</a> · <a href="../index.html#chapters">All cases</a></p>
+<p class="fine">Harbor Print Works and device models Slate-6 / Slate-6 Pro / Slate-7 are synthetic teaching fixtures with no external shop or printer access.</p>
+</section>
+</main>
+<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual guide →</a></footer></div>
+
+<script type="application/json" id="scenarios">__FIXTURE__</script>
+<script>
+const fixture = JSON.parse(document.getElementById("scenarios").textContent);
+const $ = id => document.getElementById(id);
+const state = {
+  f: "verified_match",
+  w: "valid_first",
+  model: "Slate-6 Pro",
+  dpi: 300,
+  safe: true,
+  rev: 4,
+  note: ""
+};
+
+const selectEl = $("preset");
+const passCount = fixture.presets.filter(p => p.all_pass).length;
+for (const p of fixture.presets) {
+  selectEl.add(new Option(p.title, p.id));
+}
+selectEl.add(new Option("Custom toggle combination", "custom"));
+
+function syncPresetSelect() {
+  const match = fixture.presets.find(p =>
+    p.fulfillment_mode === state.f &&
+    p.webhook_mode === state.w &&
+    p.model === state.model &&
+    p.dpi === state.dpi &&
+    p.safe_area === state.safe &&
+    p.revision === state.rev
+  );
+  selectEl.value = match ? match.id : "custom";
+}
+
+function render() {
+  syncPresetSelect();
+  const f = fixture.matrix.fulfillment[state.f];
+  const w = fixture.matrix.webhook[state.w];
+  const mKey = `${state.model}|${state.dpi}|${state.safe}|${state.rev}`;
+  const m = fixture.matrix.manifest[mKey];
+  const allPass = Boolean(f.allowed && w.accepted && m.approved);
+
+  for (const b of document.querySelectorAll("[data-f]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.f === state.f));
+  }
+  for (const b of document.querySelectorAll("[data-w]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.w === state.w));
+  }
+  for (const b of document.querySelectorAll("[data-model]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.model === state.model));
+  }
+  for (const b of document.querySelectorAll("[data-dpi]")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.dpi) === state.dpi));
+  }
+  for (const b of document.querySelectorAll("[data-safe]")) {
+    b.setAttribute("aria-pressed", String((b.dataset.safe === "true") === state.safe));
+  }
+  for (const b of document.querySelectorAll("[data-rev]")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.rev) === state.rev));
+  }
+
+  $("badge-a").textContent = f.allowed ? "PASS" : "REFUSED";
+  $("badge-a").dataset.ok = String(f.allowed);
+  $("a-status").textContent = `${f.status} (${f.reason})`;
+  $("a-origin").textContent = f.origin;
+  $("a-eta").textContent = f.estimate;
+
+  $("badge-b").textContent = w.accepted ? "PASS" : "REJECTED";
+  $("badge-b").dataset.ok = String(w.accepted);
+  $("b-status").textContent = `${w.status} (${w.reason})`;
+  $("b-triggered").textContent = `${w.triggered_actions} action`;
+  $("b-total").textContent = `${w.total_dispatches} recorded`;
+
+  $("badge-c").textContent = m.approved ? "PASS" : "BLOCKED";
+  $("badge-c").dataset.ok = String(m.approved);
+  $("c-status").textContent = `${m.status}`;
+  $("c-mesh").textContent = m.mesh_id || "none (unmodeled / withheld)";
+  $("c-digest").textContent = m.manifest_sha256 ? m.manifest_sha256.slice(0, 16) + "…" : "null (blocked)";
+
+  const blockers = [];
+  if (!f.allowed) blockers.push(`Gate A (${f.reason})`);
+  if (!w.accepted) blockers.push(`Gate B (${w.reason})`);
+  if (!m.approved) blockers.push(`Gate C (${m.reason})`);
+
+  $("verdict-box").dataset.kind = allPass ? "ready" : "blocked";
+  $("verdict-title").textContent = allPass ? "READY FOR RELEASE" : "RELEASE BLOCKED";
+  $("verdict-note").textContent = allPass
+    ? (state.note || `Verified fulfillment (${f.origin}), single webhook dispatch, and bound ${m.bound_model} print manifest.`)
+    : `Blocked by ${blockers.join(" · ")}. ${state.note || ""}`.trim();
+
+  $("overall-pill").dataset.kind = allPass ? "ready" : "blocked";
+  $("overall-pill").textContent = `${passCount}/${fixture.presets.length} presets pass · Current: ${allPass ? "ALLOW" : "BLOCK"}`;
+
+  const svgFile = m.approved ? "shell-valid.svg" : "shell-unverified.svg";
+  $("shell-img").src = svgFile;
+  $("shell-img").alt = m.approved
+    ? `Verified Harbor Print Works ${m.bound_model} print shell schematic`
+    : `Blocked Harbor Print Works print shell schematic (${m.reason})`;
+  $("svg-file").textContent = svgFile;
+  $("svg-caption").textContent = m.approved
+    ? `Approved print shell (${m.bound_model} · ${m.manifest.dpi} DPI)`
+    : `Gate C blocked (${state.model} · ${state.dpi} DPI)`;
+
+  $("raw-json").textContent = JSON.stringify({ gate_a_fulfillment: f, gate_b_webhook: w, gate_c_manifest: m }, null, 2);
+}
+
+function applyPreset(id) {
+  const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
+  selectEl.value = p.id;
+  state.f = p.fulfillment_mode;
+  state.w = p.webhook_mode;
+  state.model = p.model;
+  state.dpi = p.dpi;
+  state.safe = p.safe_area;
+  state.rev = p.revision;
+  state.note = p.note;
+  render();
+}
+
+selectEl.addEventListener("change", () => {
+  if (selectEl.value !== "custom") applyPreset(selectEl.value);
+});
+$("next-preset").addEventListener("click", () => {
+  const currentIdx = selectEl.selectedIndex >= fixture.presets.length ? -1 : selectEl.selectedIndex;
+  const next = (currentIdx + 1) % fixture.presets.length;
+  applyPreset(fixture.presets[next].id);
+});
+for (const b of document.querySelectorAll("[data-f]")) {
+  b.addEventListener("click", () => { state.f = b.dataset.f; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-w]")) {
+  b.addEventListener("click", () => { state.w = b.dataset.w; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-model]")) {
+  b.addEventListener("click", () => { state.model = b.dataset.model; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-dpi]")) {
+  b.addEventListener("click", () => { state.dpi = Number(b.dataset.dpi); state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-safe]")) {
+  b.addEventListener("click", () => { state.safe = b.dataset.safe === "true"; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-rev]")) {
+  b.addEventListener("click", () => { state.rev = Number(b.dataset.rev); state.note = ""; render(); });
+}
+
+applyPreset("pod_unmodeled_slate7");
+</script>
+</body></html>

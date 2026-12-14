@@ -3,6 +3,8 @@ code,pre{font-family:var(--mono);font-size:.91em}
 .lab{border-top:2px solid}.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0;font-size:16px}
 label{font-weight:750}select,button{border-radius:0;padding:10px 14px;min-height:44px;font:650 16px/1.5 var(--ui)}
 select{background:#fff;border:1px solid var(--inkline);max-width:100%;min-width:0}button{background:var(--ikb);color:white;border:1px solid var(--ikb)}button:hover{background:var(--deep)}.controls a{margin-left:auto}
+.verdict-pill{display:inline-flex;align-items:center;padding:8px 12px;font:700 13px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;background:var(--tint);color:var(--ikb);border:1px solid var(--ikb)}
+.verdict-pill[data-kind=review],.verdict-pill[data-kind=stop],.verdict-pill[data-kind=investigate]{background:#fee8de;color:var(--burnt);border-color:var(--burnt)}
 .pair,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);gap:1px;background:var(--line)}
 figure{margin:0;background:#fff;text-align:center;display:flex;flex-direction:column;padding:0 20px}
 figcaption,figure footer{display:flex;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;padding:10px 0;text-align:left;font-size:15px;font-weight:750}

@@ -9,7 +9,8 @@
 <main id="main" class="read"><div class="kicker">02 / Notifications</div><h1>Delivery evidence for two independent channels</h1>
 <p>A media draft enters review. Both an internal group and an email recipient need one notice. The worker stops after reserving the group action. Should the next worker send it again?</p>
 <p>This small reference implementation shows two histories with the same local state. In one history the provider never received a call. In the other it processed one call and the response vanished. The two histories require different recovery actions.</p>
-<p><strong>Open <a href="index.html">index.html</a></strong> for a six-scenario Chinese walkthrough. All numbers come from the runnable SQLite example. The page embeds <a href="traces.json">the recorded traces</a> and works offline. <a href="engineering-note.html">Chinese engineering notes</a> connect the case to a production incident, event identity, the transactional outbox and provider readback.</p>
+<p><strong>Open <a href="index.html">[ZH] index.html</a></strong> for a six-scenario Chinese interactive stepper. All numbers come from the runnable SQLite example. The page embeds <a href="traces.json">the recorded traces (JSON)</a> and works offline. <a href="engineering-note.html">[ZH] Chinese engineering notes (HTML)</a> connect the case to a production incident, event identity, the transactional outbox and provider readback.</p>
+<p><strong>English quick key for the Chinese stepper</strong>: in <a href="index.html">index.html</a>, the six left-hand buttons follow the table order below (01 <code>登记后停机</code> → 06 <code>仅记录进展</code>), and the bottom stepper controls are <code>上一步</code> (Previous step) and <code>下一步</code> (Next step).</p>
 <h2>Reproduce</h2>
 <p>Use Python 3.10 or newer. No additional packages are needed. Run these commands from the <code>notices</code> directory.</p>
 <pre><code class="language-shell">python -B replay.py
@@ -75,9 +76,9 @@ python -B -m unittest discover -v
 </ul>
 <h2>Scope</h2>
 <p>A trusted producer supplies immutable synthetic facts and verified route versions. No system authenticates real senders or recipients here. An actual implementation must verify both, persist enough provider context for reconciliation and handle the gap between reservation and a remote call. A local database transaction cannot make the remote side effect atomic. The reference includes no integration code or data from any private service. A successful replay says nothing about a live deployment, customer delivery or sales.</p>
-<p>The companion <a href="engineering-note.html">Markdown note</a> contains the source links. Use this standalone example as a design and review artifact.</p>
+<p>The companion <a href="engineering-note.html">Chinese engineering notes (HTML)</a> mirror <a href="engineering-note.md">the source Markdown note</a>. Use this standalone example as a design and review artifact.</p>
 
-<div class="trail"><a class="press" href="index.html">Open the Chinese replay →</a>
+<div class="trail"><a class="press" href="index.html">[ZH] Open the Chinese replay →</a>
 <a href="../index.html#chapters">All cases</a></div></main>
 <footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
-<a href="../README.md">Project notes ↗</a></footer></div></body></html>
+<a href="../case-study.html">Case study overview ↗</a></footer></div></body></html>

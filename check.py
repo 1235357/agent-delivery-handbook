@@ -1,4 +1,5 @@
-"""Check three case studies offline, including the data embedded in the static pages."""
+"""Check four case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
+import base64
 from html.parser import HTMLParser
 import hashlib
 import json
@@ -7,11 +8,33 @@ import re
 import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 MONEY = ROOT / "payments"
 NOTICES = ROOT / "notices"
 RENDERS = ROOT / "renders"
+STOREFRONT = ROOT / "storefront"
+
+# Encoded lowercase blocklist so the checker itself holds no raw client/internal tokens.
+_ENCODED_BLOCKLIST = (
+    "MTkyLjE2OC4=",
+    "L2RhdGEveWluZ2Rh",
+    "d2FsbG1vY2s=",
+    "aG9uZ21laXJlbg==",
+    "amluaG9uZw==",
+    "dGFveXVhbg==",
+    "MTY4OA==",
+    "c2hvcC10aHJlZS1hbWJlcg==",
+    "c3BhcnRpbmE=",
+    "Z3VhbmNoYW90b25n",
+    "eWluZ2RhLXl1",
+    "eWluZ2Rh",
+)
+_BINARY_SUFFIXES = frozenset({
+    ".woff2", ".ttf", ".png", ".jpg", ".jpeg", ".gif", ".ico",
+    ".pyc", ".pyo", ".sqlite", ".db",
+})
 
 
 def require(condition, message):
@@ -39,7 +62,7 @@ class Document(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
         if attr.get("id"):
-            require(attr["id"] not in self.keys, "Duplicate HTML id")
+            require(attr["id"] not in self.keys, f"Duplicate HTML id in {attr['id']}")
             self.keys.add(attr["id"])
         if tag == "script" and attr.get("type") == "application/json":
             self.active = attr["id"]
@@ -49,7 +72,7 @@ class Document(HTMLParser):
                 if ref.scheme == "https" and tag == "a":
                     continue
                 require(not (ref.scheme or ref.netloc or ref.path.startswith("/")),
-                        "Unexpected external dependency")
+                        f"Unexpected external dependency: {attr[key]}")
                 self.links.append((unquote(ref.path), unquote(ref.fragment)))
 
     def handle_data(self, data):
@@ -61,50 +84,80 @@ class Document(HTMLParser):
             self.active = None
 
 
+def check_sanitization():
+    tokens = [base64.b64decode(item).decode("ascii") for item in _ENCODED_BLOCKLIST]
+    leaks = []
+    scanned = 0
+    for path in ROOT.rglob("*"):
+        if (".git" in path.parts or "__pycache__" in path.parts or ".venv" in path.parts
+                or not path.is_file() or path.suffix.lower() in _BINARY_SUFFIXES):
+            continue
+        scanned += 1
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        for token in tokens:
+            if token in text:
+                leaks.append(f"{path.relative_to(ROOT)} matched forbidden token ({len(token)} chars)")
+    require(not leaks, "Public sanitization leak detected: " + "; ".join(leaks))
+    return scanned
+
+
 def main():
     if sys.version_info < (3, 10):
         raise SystemExit("Use Python 3.10 or newer.")
+    scanned_files = check_sanitization()
     pages = {p.resolve(): Document(p) for p in ROOT.rglob("*.html") if ".git" not in p.parts}
     checked = 0
     for origin, page in pages.items():
         for ref, anchor in page.links:
             dst = (origin.parent / ref).resolve() if ref else origin
-            require(dst.is_relative_to(ROOT) and dst.is_file(), f"Missing local link in {origin.name}")
+            require(dst.is_relative_to(ROOT) and dst.is_file(), f"Missing local link {ref!r} in {origin.name}")
             if anchor:
-                require(dst in pages and anchor in pages[dst].keys, "Missing local section")
+                require(dst in pages and anchor in pages[dst].keys, f"Missing local section #{anchor} in {dst.name}")
             checked += 1
+
     results = {}
-    for label, where, expected in [("payments", MONEY / "examples" / "delivery-ledger", 29),
-                                    ("notices", NOTICES, 17), ("renders", RENDERS, 12)]:
+    suites = [
+        ("payments", MONEY / "examples" / "delivery-ledger", 29, True),
+        ("notices", NOTICES, 17, True),
+        ("renders", RENDERS, 12, True),
+        ("storefront", STOREFRONT, 20, False),
+    ]
+    for label, where, expected, exact in suites:
         report = run(where, "-m", "unittest", "discover", "-s", ".")
         count = re.search(r"Ran (\d+) tests?", report.stderr)
-        require(count and int(count[1]) == expected and report.stderr.strip().endswith("OK"),
-                f"Unexpected tests or skipped cases for {label}")
-        results[label] = expected
+        require(count and report.stderr.strip().endswith("OK"),
+                f"Test suite failed for {label}")
+        ran = int(count[1])
+        ok = (ran == expected) if exact else (ran >= expected)
+        require(ok, f"Unexpected test count {ran} (expected {expected}) for {label}")
+        results[label] = ran
+
     orders = json.loads(run(MONEY, "examples/delivery-ledger/accounting.py").stdout)
-    require(orders == pages[MONEY/"index.html"].embeds["fixture"], "Payment page drift")
+    require(orders == pages[MONEY / "index.html"].embeds["fixture"], "Payment page drift")
     require(orders["nominal"] == 60000 and orders["candidate"] == 12000, "Payment headline drift")
     require(len(orders["items"]) == 5 and sum(item["candidate"] > 0 for item in orders["items"]) == 1,
             "Unexpected payment eligibility")
+
     traces = json.loads(run(NOTICES, "replay.py").stdout)
-    require(traces == json.loads((NOTICES/"traces.json").read_bytes())
-            == pages[NOTICES/"index.html"].embeds["traces"], "Outbox replay drift")
+    require(traces == json.loads((NOTICES / "traces.json").read_bytes())
+            == pages[NOTICES / "index.html"].embeds["traces"], "Outbox replay drift")
     require(len(traces) == 6 and all(len(values) == 6 for values in traces.values()),
             "Expected six scenarios of six steps")
-    sample = pages[ROOT/"index.html"].embeds["snapshots"]
+    sample = pages[ROOT / "index.html"].embeds["snapshots"]
     require(sample == {k: traces[k] for k in ("before_call", "lost_reply")}, "Landing page drift")
     for key, calls, resolved in (("before_call", 0, "unknown"), ("lost_reply", 1, "confirmed")):
         restarted = [r for r in sample[key] if r["point"] == "restart"]
         require(len(restarted) == 1 and restarted[0]["group"] == ["unknown"]
                 and restarted[0]["calls"]["group"] == calls, "Restart observation drift")
         require(sample[key][-1]["group"] == [resolved], "Reconciliation drift")
+
     records = json.loads(run(RENDERS, "render.py").stdout)
-    require(records == pages[RENDERS/"index.html"].embeds["examples"], "Poster replay drift")
+    require(records == pages[RENDERS / "index.html"].embeds["examples"], "Poster replay drift")
     require(len(records) == 12 and sum(r["decision"] == "observed" for r in records) == 1,
             "Unexpected poster decisions")
-    markup = (RENDERS/"page.template").read_text(encoding="utf-8")
+    markup = (RENDERS / "page.template").read_text(encoding="utf-8")
     embedded = json.dumps(records, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    require(markup.replace("__FIXTURE__", embedded) == (RENDERS/"index.html").read_text(encoding="utf-8"),
+    require(markup.replace("__FIXTURE__", embedded) == (RENDERS / "index.html").read_text(encoding="utf-8"),
             "Rebuild the poster page with python -B renders/render.py --build")
     for row in records:
         if row["output"]:
@@ -112,23 +165,57 @@ def main():
             require(svg.resolve().parent == RENDERS and svg.suffix == ".svg"
                     and hashlib.sha256(svg.read_bytes()).hexdigest() == row["content"],
                     "Rendered poster has changed")
+
+    storefront_snap = json.loads(run(STOREFRONT, "build_storefront.py").stdout)
+    require(storefront_snap == json.loads((STOREFRONT / "scenarios.json").read_text(encoding="utf-8"))
+            == pages[STOREFRONT / "index.html"].embeds["scenarios"], "Storefront snapshot drift")
+    sf_markup = (STOREFRONT / "page.template").read_text(encoding="utf-8")
+    sf_embedded = json.dumps(storefront_snap, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    require(sf_markup.replace("__FIXTURE__", sf_embedded) == (STOREFRONT / "index.html").read_text(encoding="utf-8"),
+            "Rebuild the storefront page with python -B storefront/build_storefront.py --build")
+    require(len(storefront_snap["presets"]) == 11 and len(storefront_snap["matrix"]["manifest"]) == 24,
+            "Unexpected storefront scenario counts")
+    for svg_name, expected_hash in storefront_snap["artifacts"].items():
+        svg_path = STOREFRONT / svg_name
+        require(svg_path.is_file() and svg_path.suffix == ".svg", f"Missing storefront SVG {svg_name}")
+        raw_svg = svg_path.read_bytes()
+        ET.fromstring(raw_svg)
+        require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"Storefront SVG digest drift: {svg_name}")
+
     for page in pages:
         source = page.read_text(encoding="utf-8")
-        require(source.count('class="paperbar"') == 1 and 'paper.css' in source, "Theme or nav missing")
+        require(source.count('class="paperbar"') == 1 and 'paper.css' in source, f"Theme or nav missing in {page.name}")
+        require('name="color-scheme" content="light"' in source, f"Missing light color-scheme meta in {page.name}")
+        require('#f6f5f0' not in source.lower(), f"Disallowed warm beige token in {page.name}")
+
     style_links = 0
     for style in ROOT.rglob("*.css"):
         if ".git" in style.parts:
             continue
-        for ref in re.findall(r'url\(["\']?([^"\'\)]+)', style.read_text(encoding="utf-8")):
+        css_text = style.read_text(encoding="utf-8")
+        require('#f6f5f0' not in css_text.lower(), f"Disallowed warm beige token in {style.name}")
+        for ref in re.findall(r'url\(["\']?([^"\'\)]+)', css_text):
             target = (style.parent / ref).resolve()
             require(target.is_relative_to(ROOT) and target.is_file(), "Missing local CSS asset")
             style_links += 1
+
     for family in ("Manrope", "AtkinsonHyperlegibleNext", "AtkinsonHyperlegibleMono"):
-        require((ROOT/"assets"/"typography"/(family+"-OFL.txt")).is_file(), "Missing font license")
-    print(json.dumps(dict(passed=results, html=len(pages), local_links=checked,
-                          style_links=style_links, poster_scenarios=len(records),
-                          orders=len(orders["items"]), traces=len(traces),
-                          steps=sum(map(len, traces.values()))), indent=2))
+        require((ROOT / "assets" / "typography" / (family + "-OFL.txt")).is_file(), "Missing font license")
+
+    print(json.dumps(dict(
+        passed=results,
+        total_tests=sum(results.values()),
+        html=len(pages),
+        local_links=checked,
+        style_links=style_links,
+        sanitized_files=scanned_files,
+        poster_scenarios=len(records),
+        storefront_presets=len(storefront_snap["presets"]),
+        storefront_manifest_matrix=len(storefront_snap["matrix"]["manifest"]),
+        orders=len(orders["items"]),
+        traces=len(traces),
+        steps=sum(map(len, traces.values())),
+    ), indent=2))
 
 
 if __name__ == "__main__":

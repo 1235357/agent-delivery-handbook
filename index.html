@@ -11,12 +11,13 @@
 <div class="opening">
 <div class="kicker">Applied AI · Recovering from failure</div>
 <h1>Did the action<br><em>happen?</em></h1>
-<p class="lede">A team needs a payment total and a status update. An agent has five order records and a missing reply. What can it safely report?</p>
-<div class="actions"><a href="payments/index.html" class="press">Inspect five orders →</a><a href="#chapters" class="textlink">Browse cases ↓</a></div>
+<p class="lede">An agent finishes work across four delivery boundaries—a payment report, a group notice, a poster revision, and a print-on-demand storefront. Each case shows how idempotency keys, verified provenance, and release gates prevent unverified claims from reaching users.</p>
+<div class="actions"><a href="payments/index.html" class="press">Inspect five orders →</a><a href="#chapters" class="textlink">Browse 4 cases ↓</a></div>
 </div>
 <section class="receipt" aria-labelledby="slip-header">
-<div class="row"><span class="caption">Replay / Group notice</span><span class="tag">Synthetic</span></div>
+<div class="row"><span class="caption">Case 02 preview · Group notice</span><span class="tag">Synthetic</span></div>
 <h2 id="slip-header">Where did the worker stop?</h2>
+<p class="receipt-context">A media draft entered review, and a worker tried to notify the team group. Compare crashing before vs. after the remote call.</p>
 <div class="pick" role="group" aria-label="Failure point">
 <button type="button" data-view="before_call" aria-pressed="true">Before the call</button>
 <button type="button" data-view="lost_reply" aria-pressed="false">After the call</button>
@@ -32,29 +33,35 @@
 </section>
 </section>
 <section id="chapters" aria-labelledby="cases">
-<div class="cap"><h2 id="cases">Three cases to replay</h2><span class="caption">Python · SQLite · offline</span></div>
+<div class="cap"><h2 id="cases">Four cases to replay</h2><span class="caption">Python · SQLite · offline</span></div>
 <article class="index">
 <div class="number">01</div>
 <div><h3><a href="payments/index.html">Which payment belongs in the report?</a></h3><div class="caption">Data engineering &amp; evaluation</div></div>
 <p>Start with 600 in orders. Check for unpaid, cancelled, test and refunded purchases. Change a refund to see how much the partner is owed.</p>
-<div class="links"><a href="payments/index.html">Replay in English →</a><a href="payments/lesson.html" lang="zh-CN">中文工程讲义 →</a></div>
+<div class="links"><a href="payments/index.html">[EN] Replay in English →</a><a href="payments/guide.html">[EN] Implementation guide →</a><a href="payments/lesson.html" lang="zh-CN">[ZH] 中文工程讲义 →</a></div>
 </article>
 <article class="index">
 <div class="number">02</div>
 <div><h3><a href="notices/guide.html">Can a worker retry a notification?</a></h3><div class="caption">Backend systems &amp; recovery</div></div>
 <p>Follow one review request across two channels. Compare an interrupted call with a lost reply. See why one channel can continue while the other waits.</p>
-<div class="links"><a href="notices/guide.html">English walkthrough →</a><a href="notices/index.html" lang="zh-CN">中文交互回放 →</a><a href="notices/engineering-note.html" lang="zh-CN">中文精读批注 →</a></div>
+<div class="links"><a href="notices/guide.html">[EN] English walkthrough →</a><a href="notices/index.html" lang="zh-CN">[ZH] 中文交互回放 →</a><a href="notices/engineering-note.html" lang="zh-CN">[ZH] 中文精读批注 →</a></div>
 </article>
 <article class="index">
 <div class="number">03</div>
 <div><h3><a href="renders/index.html">Which poster passed review?</a></h3><div class="caption">Media workflows &amp; versioning</div></div>
 <p>A timetable changes from 12 to 18 minutes under the same filename. Compare the artwork, the approval and the version that appears in public.</p>
-<div class="links"><a href="renders/index.html">Compare posters →</a><a href="renders/index.html#cn" lang="zh-CN">中文精读与批注 →</a></div>
+<div class="links"><a href="renders/index.html">[EN] Compare posters →</a><a href="renders/index.html#cn" lang="zh-CN">[ZH] 中文精读与批注 →</a></div>
+</article>
+<article class="index">
+<div class="number">04</div>
+<div><h3><a href="storefront/index.html">Can the storefront print and ship?</a></h3><div class="caption">Commerce &amp; POD release gates</div></div>
+<p>Harbor Print Works receives an order webhook and prepares a phone case print job. Inspect supplier provenance, HMAC replay defense, and unmodeled Slate-7 shell rejection.</p>
+<div class="links"><a href="storefront/index.html">[EN] Replay 3 gates →</a><a href="storefront/guide.html">[EN / 中文] Bilingual walkthrough →</a></div>
 </article>
 </section>
 <section class="technical" id="run">
-<div><div class="kicker">Reproduction</div><h2>Run all three cases.</h2><p>Run the checks from the project root with Python 3.10+ and SQLite. All records are synthetic. The examples run offline.</p></div>
-<div><pre><code>python -B check.py</code></pre><p><a href="payments/guide.html">Payment implementation</a> &nbsp; · &nbsp; <a href="notices/traces.json">Notification traces</a> &nbsp; · &nbsp; <a href="renders/render.py">Poster checks</a> &nbsp; · &nbsp; <a href="README.md">Source guide</a></p></div>
+<div><div class="kicker">Reproduction</div><h2>Run all four cases.</h2><p>Run the checks from the project root with Python 3.10+ and SQLite. All records are synthetic. The examples run offline.</p></div>
+<div><pre><code>python -B check.py</code></pre><p><a href="payments/guide.html">Payment notes</a> &nbsp; · &nbsp; <a href="notices/traces.json">Notification traces</a> &nbsp; · &nbsp; <a href="renders/render.py">Poster checks</a> &nbsp; · &nbsp; <a href="storefront/build_storefront.py">Storefront checks</a> &nbsp; · &nbsp; <a href="README.md">README.md (Markdown source)</a></p></div>
 </section>
 </main>
 <script type="application/json" id="snapshots">{"before_call":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"restart","group":["unknown"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"reserve","group":["unknown"],"mail":["accepted"],"calls":{"group":0,"mail":1}},{"point":"confirm","group":["unknown"],"mail":["confirmed"],"calls":{"group":0,"mail":1}},{"point":"reconcile","group":["unknown"],"mail":["confirmed"],"calls":{"group":0,"mail":1}}],"lost_reply":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown"],"mail":["pending"],"calls":{"group":1,"mail":0}},{"point":"restart","group":["unknown"],"mail":["pending"],"calls":{"group":1,"mail":0}},{"point":"reserve","group":["unknown"],"mail":["accepted"],"calls":{"group":1,"mail":1}},{"point":"confirm","group":["unknown"],"mail":["confirmed"],"calls":{"group":1,"mail":1}},{"point":"reconcile","group":["confirmed"],"mail":["confirmed"],"calls":{"group":1,"mail":1}}]}</script>
@@ -76,4 +83,4 @@ draw("before_call")
 </script>
 
 <footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
-<a href="README.md">Project notes ↗</a></footer></div></body></html>
+<a href="case-study.html">Case study overview ↗</a></footer></div></body></html>

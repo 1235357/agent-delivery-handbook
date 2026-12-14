@@ -10,19 +10,20 @@
 <section class="caseintro">
 <div class="kicker">Engineering case study</div>
 <h1>When can an agent <em>claim success?</em></h1>
-<p>A sales summary includes a refunded purchase. A worker restarts after losing the reply to a notification. A designer changes a poster after review. Each workflow can finish without producing the result its users expect.</p>
+<p>A sales summary includes a refunded purchase. A worker restarts after losing the reply to a notification. A designer changes a poster after review. A storefront promises fast shipping and prints a case on an unmodeled phone shell. Across all four cases, idempotency, evidence provenance, and release gates keep unverified claims out of delivery.</p>
 </section>
 <div class="proof">
 <section><div class="caption">01 &nbsp; Order records</div><b>600 → 120</b><p>Five synthetic orders total 600. One payment worth 120 remains to reconcile with the provider. The actual payout is still unknown.</p><a href="payments/index.html">Inspect orders →</a></section>
 <section><div class="caption">02 &nbsp; A missing reply</div><b>0 or 1 call</b><p>Two crashes leave the same local record. In one replay, the provider never received a call. In the other, it processed the request.</p><a href="notices/guide.html">Compare histories →</a></section>
 <section><div class="caption">03 &nbsp; Version review</div><b>12 → 18 min</b><p>The filename stays the same when the timetable changes. A review covers a particular file, caption, workflow version and audience.</p><a href="renders/index.html">Compare posters →</a></section>
+<section><div class="caption">04 &nbsp; Storefront &amp; POD</div><b>3 gates</b><p>Harbor Print Works verifies supplier provenance, HMAC webhook replay in SQLite, and exact Slate-6 shell modeling (blocking Slate-7).</p><a href="storefront/index.html">Inspect storefront gates →</a></section>
 </div>
 <div class="casebody">
-<section><h2>How the system decides</h2><p>The payment report follows a purchase through refunds. The notification worker records an intent for each channel and checks for a matching receipt after a restart. The poster checker compares the version due to go out with the version the editor approved.</p></section>
-<section><h2>What the decision costs</h2><p>Leaving a request unresolved can delay a notice that never went out. The next step is a provider lookup or review by an operator. The replay counts provider calls. It cannot tell who read the message. A byte comparison also needs extra evidence if a platform re-encodes an upload.</p></section>
+<section><h2>How the system decides</h2><p>The payment report follows a purchase through refunds. The notification worker records an intent for each channel and checks for a matching receipt after a restart. The poster checker compares the version due to go out with the version the editor approved. The storefront gate refuses hardcoded shipping claims, deduplicates signed webhooks, and locks POD device geometry and 300 DPI into a SHA-256 print manifest.</p></section>
+<section><h2>What the decision costs</h2><p>Failing closed can pause an unverified shipment, hold a notice for reconciliation, or block a print run when a new phone shell is not modeled yet. The local checks verify state transitions, cryptographic signatures, and manifest integrity offline; live settlement, carrier transit, and platform transcoding still need external evidence.</p></section>
 </div>
-<div class="trail"><a class="press" href="index.html">Open the handbook →</a><div class="actions"><a href="payments/index.html">Check the payment</a><a href="notices/guide.html">Trace the restart</a></div></div>
+<div class="trail"><a class="press" href="index.html">Open the handbook →</a><div class="actions"><a href="payments/index.html">Check the payment</a><a href="notices/guide.html">Trace the restart</a><a href="renders/index.html">Compare posters</a><a href="storefront/index.html">Test storefront gates</a></div></div>
 </main>
 
 <footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
-<a href="README.md">Project notes ↗</a></footer></div></body></html>
+<span><a href="storefront/guide.html">Storefront guide (EN/中文)</a> · <a href="README.md">README.md (Markdown source) ↗</a></span></footer></div></body></html>

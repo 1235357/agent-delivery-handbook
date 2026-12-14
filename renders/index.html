@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Which poster passed review? · Agent Delivery Handbook</title>
 <link rel="stylesheet" href="../paper.css">
 <link rel="stylesheet" href="studio.css"></head><body>
@@ -11,7 +12,7 @@
 <p>An editor approved a 12-minute timetable. A worker then reused the name <code>poster.svg</code> for an 18-minute service. Compare what the editor saw with what the agent would send.</p></section>
 <section class="lab" aria-label="Inspect a synthetic poster handoff">
 <div class="controls"><label for="select">Change the handoff</label><select id="select"></select>
-<button id="next" type="button">Next case →</button><a href="#cn" lang="zh-CN">中文精读 ↓</a></div>
+<button id="next" type="button">Next case →</button><span class="verdict-pill" id="verdict-pill" aria-live="polite">1/12 · Verdict</span><a href="#cn" lang="zh-CN">中文精读 ↓</a></div>
 <div class="pair">
 <figure><figcaption>Approved <code>poster.svg</code></figcaption>
 <img src="line-12.svg" alt="Approved Blue Line poster with a 12-minute interval">
@@ -62,6 +63,9 @@ function draw(){
     decision:states[r.decision],why:r.explanation,render:r.completed?(r.output?(r.cached?"Cache hit":"Complete"):"Missing result"):"Preview only",
     original:r.active?r.reviewed.slice(0,12):"Withdrawn",current:r.current?r.current.slice(0,12):"Unavailable",
     remote:!d?"No handoff":!d.accepted_request?"Reply missing":!d.seen_post?"No readback":d.seen_key===r.current?"Matched":"Different version",trace:JSON.stringify(r,null,2)}))el(id).textContent=s;
+ const observedCount=data.filter(item=>item.decision==="observed").length;
+ el("verdict-pill").textContent=`Case ${String(el("select").selectedIndex+1).padStart(2,"0")}/${data.length} · ${observedCount}/${data.length} fully observed`;
+ el("verdict-pill").dataset.kind=r.decision;
  el("poster").hidden=!r.output;el("absent").hidden=!!r.output;
  if(r.output){el("poster").src=r.output;el("poster").alt="Candidate Blue Line poster with a "+(r.output==="line-12.svg"?12:18)+"-minute interval"}
  el("decision").parentElement.dataset.kind=r.decision;
