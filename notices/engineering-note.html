@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><link rel="stylesheet" href="../paper.css"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回执的证据边界 · 工程笔记</title><style>
+:root{--bg:#fafaf8;--ink:#0a0a0a;--muted:#525250;--line:#d4d4d0;--paper:#ffffff;--green:#002fa7;--orange:#c2410c;--mono:var(--font-code)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 var(--ui)}
+main,header,footer{width:min(1112px,92%);margin:auto}header,footer,.bar,.status,.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand,.tag,p{margin:0}.brand{font-weight:680;letter-spacing:.04em;display:flex;align-items:center;gap:10px}.brand svg{color:var(--green)}.tag,.caption,small{font-size:13px;color:var(--muted)}.tag{display:flex;gap:8px;align-items:center}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.hero{display:grid;grid-template-columns:1.13fr 1fr;gap:31px;align-items:end;margin:37px 0 29px}
+h1,h2,h3{line-height:1.36;margin:0}h1{font:700 clamp(26px,3.5vw,44px)/1.35 var(--display);letter-spacing:-.015em}h2{font-size:22px}h3{font-size:17px}
+.hero p{color:#0a0a0a;max-width:38em;font-size:15px}.kicker,code,.number,.code{font:12px/1.5 var(--mono);letter-spacing:.07em}.kicker,.number{font-weight:700;color:var(--green)}.kicker{margin-bottom:9px;letter-spacing:.14em}
+
+header,main,footer{width:min(786px,90%)}article{padding:36px 0 52px}
+article h1{margin:6px 0 24px}h2{font-size:24px;margin:39px 0 17px;border-top:1px solid var(--line);padding-top:25px}
+h3{margin:28px 0 14px}article p,li{margin:0 0 14px;line-height:1.93}
+article>p:first-of-type{font-size:19px;color:#002fa7}a{color:#002fa7;text-underline-offset:4px}
+article table{border-collapse:collapse;background:var(--paper);margin:19px 0;font-size:14px;width:100%}
+article th,td{border-bottom:1px solid #d4d4d0;padding:10px;text-align:left;vertical-align:top}
+article th{background:#e6edfa;color:#002fa7}code{font-size:.86em;letter-spacing:0;overflow-wrap:anywhere;background:#e6edfa;border-radius:0;padding:2px 4px}
+article p:last-child{border-top:1px solid var(--line);padding-top:18px;margin-top:28px;font-size:14px}
+header a{font-size:14px}article ul{padding-left:22px}a:focus-visible{outline:2px solid #c2410c}
+@media(max-width:600px){article{padding-top:23px}body{font-size:15px}article>p:first-of-type{font-size:17px}article h2{font-size:21px}article table{font-size:12px;table-layout:fixed}th,td,article th{padding:5px 4px;line-height:1.56}th:first-child,td:first-child{width:28%}.brand{font-size:14px}}
+
+body{font-family:var(--ui);background:var(--paper)}
+body main h1,body main h2,body main h3{font-family:var(--display);font-weight:800}
+body main h1 em{font-style:normal;color:var(--ikb)}
+body main code,body main pre,.mono{font-family:var(--font-code)}
+body main button{border-radius:0}body main button:focus-visible{outline-color:var(--ikb)}
+body main .hero{padding-top:28px}
+body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail)}
+@media(max-width:520px){body main h1{font-size:clamp(31px,8.2vw,43px)}}
+body{background:#fafaf8}main{padding-top:20px}main .hero{padding-top:0}body main h1{letter-spacing:0}</style></head>
+<body><a class="skip" href="#main">跳到正文</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="主导航"><a href="../case-study.html">英文简例</a><a href="../index.html#chapters">工程案例</a><a href="../index.html#run">本地复核</a><a href="https://1235357.github.io/">个人主页 ↗</a></nav></div></header><main id="main"><article><div class="kicker">FIELD NOTES &nbsp; / &nbsp; 02 &nbsp; &nbsp; 工程记录</div><h1>通知发出以后，回执丢了</h1>
+<p>一段短片进入复核。运营同事在工作群里等提醒，负责人希望在邮箱里留一份记录。两边本来各发一次。现在进程重启了，邮件有回执，群消息没有。值班的人面对两个风险。立即重发，可能把同一段内容发两遍。一直等，可能让一次复核无声地错过。</p>
+<p>这篇手记把这两个风险拆开。文中的数字来自随附程序在临时数据库中的运行。服务商、项目与收件渠道均为模拟。打开<a href="index.html">双渠道回放</a>，选择“回执丢失”，画面停在第 5 步。</p>
+<h2>一、第一眼看错了什么</h2>
+<p>表里的“服务商调用”只有运行演示的人能看见。设想把这两列遮住，留下工作进程重启后实际能查到的记录。</p>
+<table>
+<thead>
+<tr>
+<th>中断发生在哪一刻</th>
+<th>本地群通知</th>
+<th>本地邮件</th>
+<th>服务商群调用</th>
+<th>服务商邮件调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已领取，尚未调用服务商</td>
+<td>结果未知</td>
+<td>待处理</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>服务商收到请求，响应在途中丢失</td>
+<td>结果未知</td>
+<td>待处理</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>两次运行都只留下“结果未知”。若写一条规则，看到未知就重发，那么第二行会多调用一次。若把未知一律当成成功，第一行就会漏掉一次。<strong>决定下一步所需的信息，恰好丢在了进程与服务商之间。</strong></p>
+<p>最小修正是保留原请求号，向能回答“这次请求到底怎样了”的一方核对。如果服务商没有这样的接口，就把它列入人工核查，保留发生时间和责任人。这里的参考实现只处理提供给它的凭据，未实现线上回查或人工工单。</p>
+<h2>二、先看一家公司的真实故障</h2>
+<p>美团外卖订单团队在<a href="https://tech.meituan.com/2016/09/09/mt-waimai-order-evolution.html">订单中心演进</a>中描述过一种用户可见的矛盾。用户已经支付，订单仍显示未支付。阅读这段时可以在纸上画出支付方、订单方两个方框。前者知道钱的变化，后者需要另一条可靠的证据才能更新展示。文中随后还讨论了后台异步工作受到进程重启的影响。这篇文章记录的是当时的系统，不能据此推断该团队今天的实现。</p>
+<p>把两个方框换成短片系统和通知系统，“短片已入复核队列”“运营收到提醒”“运营批准发布”就变成三件事。短片系统有资格证明第一件。送达记录或用户回读可以提供第二件的相应证据。第三件仍要看负责人的审批记录。<strong>模型即使正确概括了短片，也不能替这三个系统签字。</strong></p>
+<p>同一个判断还适用于销售。邮件系统返回受理记录，可以说明发送请求进入了下一环节。需要收到匹配的客户回复并判断业务价值，才能让这次联系计入有效询盘。订单已登记、平台确认付款、完成结算，也应该保留各自的证据。</p>
+<h2>三、沿着三次写入走过一次重启</h2>
+<p>打开<a href="notice_outbox.py">实现文件</a>并搜索下面三个方法。关键在于三个写入时机。</p>
+<h3>写入一　保存业务事实与通知意图</h3>
+<p><code>commit</code> 给每次进展一个稳定身份，由来源、工作编号和版本组成。同一身份带着相同事实回来，只返回 <code>replay</code>。同一版本把“静默”改成“请通知”，会得到冲突。项目在版本之间也不能被偷偷替换。即使标题一模一样，两个独立任务仍然拥有各自的身份。</p>
+<p>业务事实和两个渠道的待办在同一次 SQLite 事务中落库。这就是<a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">事务发件箱</a>在这个小系统里的含义。测试故意让第二条通知的写入失败，重新打开数据库后，事实和第一条通知都不存在。撤掉模拟故障，再提交一次，两个待办都能看到。</p>
+<p>这个保证有明确的范围。三行记录共用一个事务。真实系统如果先在甲库更新业务状态，再往乙库写通知意图，中间依旧可能中断。解决办法包括让业务写入方在同一事务留存发件记录，或从已经持久化的变更日志读取。不能仅靠在乙库增加一张表来补齐甲库的缺口。</p>
+<h3>写入二　领取任务，保留未决记录</h3>
+<p><code>reserve</code> 在一个写事务里取得尚未处理的任务，核对渠道、绑定版本和时效，将状态改为 <code>unknown</code> 后再把请求交给调用方。三个工作线程同时领取同一条群通知，只有一个能拿到。邮件有另一条记录，仍可独立推进。</p>
+<p>代价正是第一张表的第一行。进程可能刚保存 <code>unknown</code> 就停止，实际服务商调用为零。这个设计优先避免未经核实的二次动作。生产方案还需要根据服务商提供的查询、一致性和幂等期限，设置核查时限。演示选择的十五分钟只用于淘汰尚未领取的过期提醒。</p>
+<h3>写入三　凭据只能更新它对应的请求</h3>
+<p><code>record_receipt</code> 同时核对请求号和内容摘要。本地模拟允许一次可信的最终回读直接确认原请求，也保留“通道已受理”这个中间状态。邮件的回执配上群消息的请求号，会触发冲突。迟来的受理记录不能把已确认的请求退回处理中。</p>
+<p>这里的摘要帮助发现内容错配，无法证明凭据由谁签发。真实接入需要独立验证来源、账户、接收对象和实际内容。外部接口允许按同一个幂等键重试时，还要核对有效期和参数约束。<a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Amazon 的工程说明</a>讨论了如何区分重复请求和两个看起来完全相同的独立意图。<a href="https://docs.stripe.com/webhooks">Stripe 的事件处理文档</a>列出了重复和乱序送达的情况。两份材料分别处理发起请求与接收回调，不能把一种保证直接套给另一方。</p>
+<h2>四、第一次看懂以后，换一个现场</h2>
+<p>选择“出现新版本”。第 1 版短片的群通知已被模拟服务商处理，回执迟到。这时第 2 版完成。旧邮件尚未被领取，可以安全地标为已被取代。旧群通知却必须保留，因为这件事可能已经发生。</p>
+<table>
+<thead>
+<tr>
+<th>复核时点</th>
+<th>群通知第 1 版</th>
+<th>群通知第 2 版</th>
+<th>邮件第 1 版</th>
+<th>邮件第 2 版</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新请求得到确认</td>
+<td>结果未知</td>
+<td>已核对</td>
+<td>已被取代</td>
+<td>已核对</td>
+</tr>
+<tr>
+<td>旧回执到达</td>
+<td>已核对</td>
+<td>已核对</td>
+<td>已被取代</td>
+<td>已核对</td>
+</tr>
+</tbody>
+</table>
+<p>最后群调用两次，邮件调用一次。两次群调用对应两个不同版本。假如只用“每个任务最多发一次”判断重复，恰好会丢掉最新进展。判断重复需要先选定正确的业务单位。</p>
+<p>再把例子换成群迁移。旧群的未领通知应当失效。已有调用的旧记录仍可继续核对。即使两个群显示的名称相同，新的收件对象也不应接收旧群的历史内容。这个例子只演示绑定版本。现实中必须从正式渠道取稳定的群身份，并在实际发送前再确认。</p>
+<h2>五、工程记录怎么写得经得起复查</h2>
+<p>下面三条是案例批注，供个人阅读时修改。它们不代表读者已经亲自完成实验。</p>
+<ul>
+<li><strong>起初的假设</strong>　数据库里没有成功的回执，说明那次发送失败了。</li>
+<li><strong>改变判断的证据</strong>　重启时第 2、3 种情形的本地字段相同，模拟服务商却分别记录 0 和 1 次群调用。补发策略无法只凭本地状态作出正确判断。</li>
+<li><strong>留在项目里的修改</strong>　按业务版本与渠道独立记录，保留未决身份，先核回执。若真的要接外部系统，先查清其正式契约，再用不对外发送的影子运行记录缺口。</li>
+</ul>
+<p>评估一轮迭代，至少同时报告该通知的事件数、每个渠道的可核对数、重复动作数、漏报数和最久未决时间。缺少服务商记录时，漏报数应写为未知。仅看重复数会奖励“从不发送”的系统。</p>
+<p><a href="index.html">回到交互回放</a> · <a href="replay.py">复现实验的代码</a> · <a href="traces.json">运行记录</a> · <a href="test_notice_outbox.py">回归测试</a></p>
+</article></main></body></html>

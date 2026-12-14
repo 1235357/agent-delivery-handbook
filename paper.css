@@ -1,0 +1,49 @@
+@import url("assets/typography/atkinson.css");
+@font-face{font-family:Manrope;src:url("assets/typography/Manrope-Variable.ttf") format("truetype");font-weight:200 800;font-display:swap}
+:root{
+ color-scheme:light;
+ --paper:#fafaf8;--canvas:#f2f2ef;--ink:#0a0a0a;--body:#252524;--muted:#525250;
+ --line:#d4d4d0;--hair:#e2e2de;--inkline:#a3a39f;--ikb:#002fa7;--deep:#001d6b;
+ --orange:#ff6b35;--lime:#c5e803;--lemon:#ffd500;--tint:#e6edfa;
+ --burnt:#aa380e;--olive:#526100;--ochre:#7a5f00;
+ --ui:var(--font-reading);--mono:var(--font-code);
+ --display:Manrope,var(--ui);--rail:clamp(18px,4vw,48px);--measure:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--paper);font:500 18px/1.7 var(--ui)}
+::selection{background:#d7e4ff;color:#0a0a0a}
+a{color:var(--ikb);text-decoration-thickness:1px;text-underline-offset:.21em;overflow-wrap:anywhere}
+a:hover{color:var(--deep);text-decoration-thickness:2px}
+button,input,select,textarea{color:inherit;font:inherit}
+:where(summary,button,select){cursor:pointer}
+:where(a,summary,button,input,textarea,select):focus-visible{outline:3px solid var(--ikb);outline-offset:4px}
+:where(h1,h2,h3){font-family:var(--display);font-weight:800;line-height:1.2;letter-spacing:-.028em;text-wrap:balance}
+:where(code,kbd,pre,time){font-family:var(--mono);font-variant-ligatures:none}
+.skip{position:absolute;transform:translateY(-200%);top:12px;left:14px;z-index:12;padding:10px 16px;background:var(--ink);color:white}
+.skip:focus{transform:none;color:white}
+header.paperbar{display:block;position:relative;margin:0 auto;padding:0;border:0;border-bottom:1px solid var(--line);font:650 15px/1.6 var(--ui);width:100%;max-width:none;background:var(--paper);color:var(--ink)}
+.paperbar .qrow{position:relative;max-width:calc(var(--measure) + 2 * var(--rail));padding:17px var(--rail);min-height:80px;margin:auto;display:flex;gap:8px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.paperbar .qrow:before{content:"";position:absolute;top:0;left:var(--rail);right:var(--rail);height:3px;background:linear-gradient(to right,var(--ikb) 0 25%,var(--orange) 25% 50%,var(--lime) 50% 75%,var(--lemon) 75%)}
+.paperbar a{color:var(--ink);text-decoration:none;font-family:var(--ui);font-size:15px;display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;letter-spacing:0}
+.paperbar a:hover,.paperbar a[aria-current=page]{color:var(--ikb);text-decoration:underline}
+.paperbar .identity{gap:10px;line-height:1.25;font-weight:800;text-transform:uppercase}
+.paperbar .identity small{font-size:1em;font-weight:500;color:var(--muted)}
+.paperbar .four{display:grid;grid-template-columns:1fr 1fr;width:20px;height:20px;gap:2px;flex:0 0 20px}
+.paperbar i{display:block;border-radius:1.5px;background:var(--ikb)}
+.paperbar i:nth-child(2){background:var(--orange)}
+.paperbar i:nth-child(3){background:var(--lime)}
+.paperbar i:nth-child(4){background:var(--lemon)}
+.paperbar nav{margin:0;padding:0;border:none;display:flex;align-items:center;gap:0 24px;flex-wrap:wrap;width:auto;max-width:100%;font-family:var(--ui)}
+.qmain{max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail);margin:0 auto;min-width:0}
+.eyebrow{color:var(--ikb);font:750 14px/1.5 var(--ui);letter-spacing:.035em}
+.qbtn{display:inline-flex;align-items:center;min-height:48px;background:var(--ikb);color:#fff;font:750 16px/1.45 var(--ui);padding:11px 20px;text-decoration:none;border:1px solid var(--ikb);border-radius:0}
+.qbtn:hover{background:var(--deep);color:white}
+@media(max-width:760px){
+ header.paperbar .qrow{min-height:0;padding-block:11px 5px;align-items:flex-start;flex-direction:column;gap:0}
+ .paperbar .identity{font-size:14px}.paperbar .identity small{font-size:12px}
+ .paperbar nav{gap:0 16px}.paperbar nav a{font-size:14px}
+}
+@media(max-width:400px){.paperbar .identity small{display:block}.paperbar nav{gap:0 12px}.paperbar nav a{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html,body{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+@media print{header.paperbar .qrow{min-height:0;padding:8px 0}header.paperbar nav,.skip{display:none}body{background:white}h1,h2,h3{break-after:avoid}figure,table{break-inside:avoid}}

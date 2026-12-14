@@ -1,0 +1,492 @@
+{
+  "before_claim": [
+    {
+      "point": "commit",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "interrupt",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "restart",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reserve",
+      "group": [
+        "accepted"
+      ],
+      "mail": [
+        "accepted"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 1
+      }
+    },
+    {
+      "point": "confirm",
+      "group": [
+        "confirmed"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 1
+      }
+    },
+    {
+      "point": "reconcile",
+      "group": [
+        "confirmed"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 1
+      }
+    }
+  ],
+  "before_call": [
+    {
+      "point": "commit",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "interrupt",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "restart",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reserve",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "accepted"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 1
+      }
+    },
+    {
+      "point": "confirm",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 1
+      }
+    },
+    {
+      "point": "reconcile",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 1
+      }
+    }
+  ],
+  "lost_reply": [
+    {
+      "point": "commit",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "interrupt",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 0
+      }
+    },
+    {
+      "point": "restart",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reserve",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "accepted"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 1
+      }
+    },
+    {
+      "point": "confirm",
+      "group": [
+        "unknown"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 1
+      }
+    },
+    {
+      "point": "reconcile",
+      "group": [
+        "confirmed"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 1
+      }
+    }
+  ],
+  "rotated": [
+    {
+      "point": "commit",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "interrupt",
+      "group": [
+        "retired"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "restart",
+      "group": [
+        "retired"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reserve",
+      "group": [
+        "retired"
+      ],
+      "mail": [
+        "accepted"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 1
+      }
+    },
+    {
+      "point": "confirm",
+      "group": [
+        "retired"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 1
+      }
+    },
+    {
+      "point": "reconcile",
+      "group": [
+        "retired"
+      ],
+      "mail": [
+        "confirmed"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 1
+      }
+    }
+  ],
+  "superseded": [
+    {
+      "point": "commit",
+      "group": [
+        "pending"
+      ],
+      "mail": [
+        "pending"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "interrupt",
+      "group": [
+        "unknown",
+        "pending"
+      ],
+      "mail": [
+        "superseded",
+        "pending"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 0
+      }
+    },
+    {
+      "point": "restart",
+      "group": [
+        "unknown",
+        "pending"
+      ],
+      "mail": [
+        "superseded",
+        "pending"
+      ],
+      "calls": {
+        "group": 1,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reserve",
+      "group": [
+        "unknown",
+        "accepted"
+      ],
+      "mail": [
+        "superseded",
+        "accepted"
+      ],
+      "calls": {
+        "group": 2,
+        "mail": 1
+      }
+    },
+    {
+      "point": "confirm",
+      "group": [
+        "unknown",
+        "confirmed"
+      ],
+      "mail": [
+        "superseded",
+        "confirmed"
+      ],
+      "calls": {
+        "group": 2,
+        "mail": 1
+      }
+    },
+    {
+      "point": "reconcile",
+      "group": [
+        "confirmed",
+        "confirmed"
+      ],
+      "mail": [
+        "superseded",
+        "confirmed"
+      ],
+      "calls": {
+        "group": 2,
+        "mail": 1
+      }
+    }
+  ],
+  "silent": [
+    {
+      "point": "commit",
+      "group": [
+        "silent"
+      ],
+      "mail": [
+        "silent"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "interrupt",
+      "group": [
+        "silent"
+      ],
+      "mail": [
+        "silent"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "restart",
+      "group": [
+        "silent"
+      ],
+      "mail": [
+        "silent"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reserve",
+      "group": [
+        "silent"
+      ],
+      "mail": [
+        "silent"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "confirm",
+      "group": [
+        "silent"
+      ],
+      "mail": [
+        "silent"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    },
+    {
+      "point": "reconcile",
+      "group": [
+        "silent"
+      ],
+      "mail": [
+        "silent"
+      ],
+      "calls": {
+        "group": 0,
+        "mail": 0
+      }
+    }
+  ]
+}

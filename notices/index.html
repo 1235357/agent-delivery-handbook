@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><link rel="stylesheet" href="../paper.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>通知发出以后，回执丢了 · 交付工程手记</title>
+<style>
+:root{--bg:#fafaf8;--ink:#0a0a0a;--muted:#525250;--line:#d4d4d0;--paper:#ffffff;--green:#002fa7;--orange:#c2410c;--mono:var(--font-code)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 var(--ui)}
+main,header,footer{width:min(1112px,92%);margin:auto}header,footer,.bar,.status,.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand,.tag,p{margin:0}.brand{font-weight:680;letter-spacing:.04em;display:flex;align-items:center;gap:10px}.brand svg{color:var(--green)}.tag,.caption,small{font-size:13px;color:var(--muted)}.tag{display:flex;gap:8px;align-items:center}.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.hero{display:grid;grid-template-columns:1.13fr 1fr;gap:31px;align-items:end;margin:37px 0 29px}
+h1,h2,h3{line-height:1.36;margin:0}h1{font:700 clamp(26px,3.5vw,44px)/1.35 var(--display);letter-spacing:-.015em}h2{font-size:22px}h3{font-size:17px}
+.hero p{color:#0a0a0a;max-width:38em;font-size:15px}.kicker,code,.number,.code{font:12px/1.5 var(--mono);letter-spacing:.07em}.kicker,.number{font-weight:700;color:var(--green)}.kicker{margin-bottom:9px;letter-spacing:.14em}
+.workspace{border:1px solid #d4d4d0;border-radius:0;overflow:hidden;background:var(--paper);box-shadow:none}
+.bar{border-bottom:1px solid var(--line);padding:15px 22px;flex-wrap:wrap}.bar b{font-size:15px}.bar .number{margin-right:8px}
+button{font:inherit;line-height:1.45;cursor:pointer;color:inherit;background:transparent;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid #c2410c;outline-offset:2px}button:disabled{opacity:.39;cursor:default}button:not(:disabled):hover{background:#f2f2ef}
+.grid{display:grid;grid-template-columns:223px minmax(0,1fr)}.choices{border-right:1px solid var(--line);padding:15px 11px;background:#ffffff;display:flex;flex-direction:column;gap:5px}
+.choices button{padding:12px;border-radius:0;display:flex;align-items:center;text-align:left;gap:11px;font-size:15px}.choices button span{font:12px var(--mono);opacity:.73}
+.choices button[aria-pressed=true],.primary{background:var(--ink);color:white}.choices button[aria-pressed=true]:hover,.primary:not(:disabled):hover{background:#0a0a0a}
+.lab{padding:21px 26px 17px;min-width:0}.lab>p{font-size:14px;color:#0a0a0a;margin:6px 0 17px;min-height:3.42em}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:15px}.lane{border:1px solid var(--line);padding:15px 16px 12px;border-radius:0;background:#fff}
+.status{margin-bottom:8px}.status strong{font-size:15px;display:flex;align-items:center;gap:7px}.status small{font-family:var(--mono);font-size:11px}
+.state{font-weight:700;font-size:21px;line-height:1.45;min-height:1.45em;color:#0a0a0a}.state.dual{font-size:15px;white-space:pre-line;line-height:1.72}.state.warn{color:var(--orange)}.state.ok{color:var(--green)}
+.counter{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:13px;color:var(--muted)}.counter b{color:var(--ink);font:600 14px var(--mono)}
+.stage{display:flex;gap:4px;margin:21px 0 12px}.stage button{width:100%;min-width:0;font-size:13px;text-align:center;color:var(--muted);padding:6px 1px;position:relative;border-top:3px solid var(--line)}
+.stage button[data-past]{border-color:#d4d4d0}
+.stage button[aria-pressed=true]{background:#e6edfa;border-color:var(--green);color:var(--green);font-weight:690}
+.stepper{justify-content:flex-end}.stepper small{margin-right:auto}.stepper button{font-size:14px;border:1px solid var(--line);border-radius:0;padding:7px 16px}.stepper .primary{border-color:var(--ink)}
+.readout{background:#e6edfa;border-top:1px solid var(--line);display:flex;padding:15px 22px;gap:18px;align-items:baseline;font-size:14px}.readout b{color:var(--green);white-space:nowrap}
+.ref{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:33px 0 0}
+.ref section{border-top:2px solid var(--ink);padding:19px 0 12px}.ref p{font-size:15px;margin-top:12px;color:#0a0a0a}a{color:var(--green);text-underline-offset:4px}code{background:#f2f2ef;padding:2px 5px;letter-spacing:0;font-size:13px;border-radius:0;overflow-wrap:anywhere}
+.compare{display:flex;align-items:center;margin:18px 0 6px;gap:8px;flex-wrap:wrap}.compare button{font-size:14px;border-radius:0;border:1px solid #d4d4d0;padding:8px 12px;text-align:left}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:18px 0 29px;margin-top:22px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:11px}summary{cursor:pointer;color:var(--green);font-size:14px}pre{white-space:pre-wrap;font:13px/1.55 var(--mono)}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:10px;margin:24px 0 19px}.grid{grid-template-columns:1fr}.choices{display:grid;grid-template-columns:repeat(3,1fr);border:0;border-bottom:1px solid var(--line);padding:10px}.choices button{font-size:14px;padding:9px;gap:7px}.lab{padding:18px}.bar{padding:13px 17px}.lab>p{min-height:0}.ref{display:block}.ref section+section{margin-top:20px}}
+@media(max-width:540px){main,header,footer{width:93%}body{font-size:15px}.brand{letter-spacing:0;font-size:14px}.tag{font-size:12px}.bar{gap:3px}.bar .caption{font-size:12px}.choices{grid-template-columns:1fr 1fr;padding:9px;gap:3px}.lab{padding:14px 12px}.stage{gap:2px}.stage button{font-size:12px}.state{font-size:17px}.state.dual{font-size:14px}.lanes{gap:7px}.lane{padding:12px 10px}.counter{font-size:12px}.status small{display:none}.stepper{gap:6px}.stepper button{padding:7px 10px;font-size:13px}.stepper small{font-size:12px}.readout,footer{display:block;padding:13px 15px}.readout b{display:block;margin-bottom:3px}h2{font-size:20px}.caption,.hero p{font-size:14px}.ref{padding-top:23px}}
+
+body{font-family:var(--ui);background:var(--paper)}
+body main h1,body main h2,body main h3{font-family:var(--display);font-weight:800}
+body main h1 em{font-style:normal;color:var(--ikb)}
+body main code,body main pre,.mono{font-family:var(--font-code)}
+body main button{border-radius:0}body main button:focus-visible{outline-color:var(--ikb)}
+body main .hero{padding-top:28px}
+body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail)}
+@media(max-width:520px){body main h1{font-size:clamp(31px,8.2vw,43px)}}
+body{background:#fafaf8}main{padding-top:20px}main .hero{padding-top:0}body main h1{letter-spacing:0}</style>
+</head>
+<body><a class="skip" href="#main">跳到正文</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="主导航"><a href="../case-study.html">英文简例</a><a href="../index.html#chapters">工程案例</a><a href="../index.html#run">本地复核</a><a href="https://1235357.github.io/">个人主页 ↗</a></nav></div></header>
+<main id="main">
+<section class="hero">
+<div><div class="kicker">FIELD NOTES &nbsp; / &nbsp; 02</div><h1>通知发出以后，回执丢了</h1></div>
+<p>一段短片进入复核。工作群和邮件各应收到一次提醒。服务在中途重启，系统凭什么决定哪一条还能继续处理？</p>
+</section>
+<section class="workspace" aria-label="两条通知的六种回放">
+<div class="bar"><b><span class="number">01—06</span> 选择现场情况</b><span class="caption">每一步来自 Python 与 SQLite 的实际运行记录</span></div>
+<div class="grid"><nav class="choices" id="choices" aria-label="选择现场变化"></nav>
+<section class="lab" aria-live="polite">
+<h2 id="headline"></h2><p id="story"></p>
+<div class="lanes">
+<div class="lane"><div class="status"><strong><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3H3V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>工作群</strong><small>GROUP</small></div>
+<div class="state" id="group"></div><div class="counter">模拟调用次数<b id="groupCount"></b></div></div>
+<div class="lane"><div class="status"><strong><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>邮件</strong><small>MAIL</small></div>
+<div class="state" id="mail"></div><div class="counter">模拟调用次数<b id="mailCount"></b></div></div>
+</div>
+<div class="stage" id="stage" aria-label="跳转到回放步骤"></div>
+<div class="stepper"><small id="step"></small><button id="prev" type="button">上一步</button><button class="primary" id="next" type="button">下一步 →</button></div>
+<details><summary>查看这一步的原始记录</summary><pre id="raw"></pre></details>
+</section></div>
+<div class="readout"><b>处理依据</b><span id="takeaway"></span></div>
+</section>
+<div class="ref">
+<section><h3>相同的本地记录，两种现场</h3>
+<p>下面两个入口都会回到重启后的同一刻。工作群都显示“结果未知”。模拟服务商记录的调用次数却相差一次。真实系统要向服务商核对原请求，不能靠猜测补发。</p>
+<div class="compare"><button type="button" id="compare0">调用之前停机 ↗</button><button type="button" id="compare1">回执丢失 ↗</button></div>
+<p>“模拟调用次数”来自演示的外部计数器。它让读者看见当时发生的事，业务程序本身看不到这个答案。</p>
+</section>
+<section><h3>怎样把这条经验带进项目</h3>
+<p>把业务事实和通知意图一起提交，给每个渠道独立的请求号。进入“结果未知”后保留原请求号。新版本有自己的身份，旧版本的迟到回执只能更新旧记录。</p>
+<p><a href="engineering-note.html">读批注与工程记录</a> · <a href="notice_outbox.py">看实现</a> · <a href="traces.json">查六条轨迹</a></p>
+<p>在目录中执行 <code>python replay.py</code> 可复现数据。网页本身仅回放结果，无法发邮件、发消息或访问业务系统。</p>
+</section>
+</div>
+</main>
+<footer><span>学习用参考实现 · Python 标准库</span><span>模拟确认只代表这个例子收到了匹配凭据。</span></footer>
+<script id="traces" type="application/json">{"before_claim":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"restart","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"reserve","group":["accepted"],"mail":["accepted"],"calls":{"group":1,"mail":1}},{"point":"confirm","group":["confirmed"],"mail":["confirmed"],"calls":{"group":1,"mail":1}},{"point":"reconcile","group":["confirmed"],"mail":["confirmed"],"calls":{"group":1,"mail":1}}],"before_call":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"restart","group":["unknown"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"reserve","group":["unknown"],"mail":["accepted"],"calls":{"group":0,"mail":1}},{"point":"confirm","group":["unknown"],"mail":["confirmed"],"calls":{"group":0,"mail":1}},{"point":"reconcile","group":["unknown"],"mail":["confirmed"],"calls":{"group":0,"mail":1}}],"lost_reply":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown"],"mail":["pending"],"calls":{"group":1,"mail":0}},{"point":"restart","group":["unknown"],"mail":["pending"],"calls":{"group":1,"mail":0}},{"point":"reserve","group":["unknown"],"mail":["accepted"],"calls":{"group":1,"mail":1}},{"point":"confirm","group":["unknown"],"mail":["confirmed"],"calls":{"group":1,"mail":1}},{"point":"reconcile","group":["confirmed"],"mail":["confirmed"],"calls":{"group":1,"mail":1}}],"rotated":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["retired"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"restart","group":["retired"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"reserve","group":["retired"],"mail":["accepted"],"calls":{"group":0,"mail":1}},{"point":"confirm","group":["retired"],"mail":["confirmed"],"calls":{"group":0,"mail":1}},{"point":"reconcile","group":["retired"],"mail":["confirmed"],"calls":{"group":0,"mail":1}}],"superseded":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown","pending"],"mail":["superseded","pending"],"calls":{"group":1,"mail":0}},{"point":"restart","group":["unknown","pending"],"mail":["superseded","pending"],"calls":{"group":1,"mail":0}},{"point":"reserve","group":["unknown","accepted"],"mail":["superseded","accepted"],"calls":{"group":2,"mail":1}},{"point":"confirm","group":["unknown","confirmed"],"mail":["superseded","confirmed"],"calls":{"group":2,"mail":1}},{"point":"reconcile","group":["confirmed","confirmed"],"mail":["superseded","confirmed"],"calls":{"group":2,"mail":1}}],"silent":[{"point":"commit","group":["silent"],"mail":["silent"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["silent"],"mail":["silent"],"calls":{"group":0,"mail":0}},{"point":"restart","group":["silent"],"mail":["silent"],"calls":{"group":0,"mail":0}},{"point":"reserve","group":["silent"],"mail":["silent"],"calls":{"group":0,"mail":0}},{"point":"confirm","group":["silent"],"mail":["silent"],"calls":{"group":0,"mail":0}},{"point":"reconcile","group":["silent"],"mail":["silent"],"calls":{"group":0,"mail":0}}]}</script>
+<script>
+"use strict";
+const traces = JSON.parse(document.getElementById("traces").textContent);
+const cases = [
+  ["before_claim","登记后停机","两条任务都还在队列里","进展与两条通知已经一起提交。还没有人领取通知，服务就停止了。重启后，两条都可以继续。","记录已提交，领取尚未发生。重启后从原队列继续，避免重新创建业务事件。"],
+  ["before_call","调用前停机","没有收到确认，也可能根本没发出","工作群的处理权已经被领取，服务商还没收到请求。重启后仅凭数据库，程序无法区分这个场景和回执丢失。","保留未知会推迟一条真正没发出的通知。没有权威回查或服务商幂等保证时，需要人工核实。"],
+  ["lost_reply","回执丢失","工作群的响应丢了，邮件仍可继续","模拟服务商已处理一次群通知，返回结果时连接中断。程序重启后只会继续尚未领取的邮件。最后一步用原始请求号核对群回执。","按渠道分别核对。群处于未知状态时，不要重发已经处理过的群通知，也不必延后尚未发送的邮件。"],
+  ["rotated","群绑定变更","新群不会继承旧群的待发记录","群的绑定版本从 1 变成 2。旧群的待发通知失效，邮件的绑定仍然有效。重放同一进展不会产生指向新群的历史消息。","投递前核对渠道与授权版本。禁止把上一群的消息顺手转入新群。"],
+  ["superseded","出现新版本","两次调用可能对应两件不同的事","第 1 版短片进入复核，群回执迟到。第 2 版已经完成。从中断那一步起，记录分成两版，旧邮件已被新版取代。","同一次进展重放不会触发新动作。确有新版本时应产生新的请求。迟到的凭据只能核对旧版，不能证明新版已收到。"],
+  ["silent","仅记录进展","本次只登记进展","任务方只登记进展，没有明确要求通报。即使接收渠道已经登记，重启与回放也不会新增任何消息。","在业务事实落库时保存当时的意图。事后打开通知开关不能追发原本静默的历史记录。"]
+];
+const steps=["登记","中断","重启","处理","确认","核对"];
+const hint=["业务事务提交","故障或变更发生","重新读取原事件","只处理待发项","核对新请求","回查原请求"];
+const states={pending:"待处理",unknown:"结果未知",accepted:"通道已受理",confirmed:"回执已核对",superseded:"已被取代",retired:"原绑定失效",silent:"仅记录",no_route:"没有接收端",expired:"已过期",rejected:"通道拒绝"};
+const $=id=>document.getElementById(id);
+let selected=2, current=4;
+function button(target,name,select,id) {
+ const b=document.createElement("button"); b.type="button";
+ if(id){const label=document.createElement("span");label.textContent=String(id).padStart(2,"0");b.appendChild(label)}
+ b.appendChild(document.createTextNode(name));b.addEventListener("click",select);$(target).appendChild(b);
+}
+function render() {
+ const [key,,title,story,takeaway]=cases[selected];
+ const row=traces[key][current];
+ $("headline").textContent=title;$("story").textContent=story;$("takeaway").textContent=takeaway;
+ for (const ch of ["group","mail"]) {
+   const codes=row[ch];
+   $(ch).textContent=codes.length===1?states[codes[0]]:codes.map((c,i)=>"第 "+(i+1)+" 版  "+states[c]).join("\n");
+   $(ch).className="state"+(codes.length>1?" dual":"")+(codes.includes("unknown")?" warn":codes.at(-1)==="confirmed"?" ok":"");
+   $(ch+"Count").textContent=row.calls[ch];
+ }
+ $("step").textContent=(current+1)+"/6 · "+hint[current];$("raw").textContent=JSON.stringify(row,null,2);
+ $("prev").disabled=current===0;$("next").textContent=current===5?"重新回放 ↺":"下一步 →";
+ for (const [n,el] of Array.from($("choices").children).entries())el.setAttribute("aria-pressed",n===selected);
+ for (const [n,el] of Array.from($("stage").children).entries()) {
+   el.setAttribute("aria-pressed",n===current);el.toggleAttribute("data-past",n<current);
+ }
+}
+cases.forEach((c,i)=>button("choices",c[1],()=>{selected=i;render()},i+1));
+steps.forEach((s,i)=>button("stage",s,()=>{current=i;render()}));
+$("prev").onclick=()=>{current=Math.max(0,current-1);render()};
+$("next").onclick=()=>{current=(current+1)%6;render()};
+for (const [id,n] of [["compare0",1],["compare1",2]]) {
+ $(id).onclick=()=>{selected=n;current=2;render();$("choices").children[n].focus();};
+}
+render();
+</script>
+</body>
+</html>

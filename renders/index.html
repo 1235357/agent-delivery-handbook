@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which poster passed review? · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="studio.css"></head><body>
+<a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main" class="qmain">
+<section class="intro"><div class="eyebrow">03 / Media workflows · Offline replay</div>
+<h1>Which poster <em>passed review?</em></h1>
+<p>An editor approved a 12-minute timetable. A worker then reused the name <code>poster.svg</code> for an 18-minute service. Compare what the editor saw with what the agent would send.</p></section>
+<section class="lab" aria-label="Inspect a synthetic poster handoff">
+<div class="controls"><label for="select">Change the handoff</label><select id="select"></select>
+<button id="next" type="button">Next case →</button><a href="#cn" lang="zh-CN">中文精读 ↓</a></div>
+<div class="pair">
+<figure><figcaption>Approved <code>poster.svg</code></figcaption>
+<img src="line-12.svg" alt="Approved Blue Line poster with a 12-minute interval">
+<footer>Blue Line timetable <span>exhibit</span></footer></figure>
+<figure><figcaption>Candidate <code id="name"></code></figcaption>
+<div class="sheet"><img id="poster" alt="Candidate"><p id="absent" hidden>No saved file found in the job history.</p></div>
+<footer><span id="caption"></span><span id="channel"></span></footer></figure>
+</div>
+<div class="verdict" aria-live="polite" aria-atomic="true"><h2 id="decision"></h2><p id="why"></p></div>
+<div class="grid">
+<div>Render record<strong id="render"></strong></div>
+<div>Reviewed key<strong id="original"></strong></div>
+<div>Candidate key<strong id="current"></strong></div>
+<div>Platform record<strong id="remote"></strong></div></div>
+<details><summary>Inspect the full simulated record</summary><pre id="trace"></pre></details>
+<noscript>JavaScript is needed to switch examples. You can read the analysis and run <code>python -B renders/render.py</code> offline.</noscript>
+</section>
+<section class="text">
+<h2>What the key means</h2>
+<p>The code hashes the file bytes, then includes that digest, the exact caption, the destination and the workflow version in a second digest. A filename is a label. A request ID follows one delivery attempt. Neither field identifies the complete material under review.</p>
+<p>Only the first twelve digits appear above for readability. The comparison uses the full SHA-256 digests. A match establishes byte and scope continuity within this example. An editor must still check the facts, the rights and the permitted audience. Review authority is an input to this simulation.</p>
+<h2>From a render to a post</h2>
+<p><a href="https://docs.comfy.org/development/comfyui-server/comms_messages">ComfyUI’s event reference</a> distinguishes an <code>executed</code> UI update from <code>execution_success</code> for the job. A cached node can also contribute output. The <a href="https://docs.comfy.org/development/comfyui-server/comms_routes">history route</a> lets a client look for the saved result of that job. This replay simplifies those events into a local record.</p>
+<p>Delivery is a separate step. The example requires the submitted version, request, accepted post ID and observed version to agree. If a platform transcodes the file, equality of the delivered bytes may fail. A real adapter needs a documented mapping between the reviewed source, the platform’s media ID and the published derivative. The lookup and approval checks in this demo use synthetic records.</p>
+<section id="cn" lang="zh-CN">
+<h2>读这一行代码时，先看它省掉了哪个字段</h2>
+<p>把选择框切到第一项。左边叫 <code>poster.svg</code>，右边叫 <code>exhibit.svg</code>，两个编号仍一致。打开 <a href="render.py">render.py</a> 的 <code>Render.key()</code>。比较的对象里有成品字节的摘要、配文、去向和工作流版本，文件名留给读者辨认。</p>
+<p>再换到第三项。两张海报都写着 12 分钟，右边的配文却说六分钟一班。如果系统只核图片，新文案就能带着旧审核出门。这里把读者将同时看到的图和文字放进同一份审核记录。换目的地时也要重审，因为权限可以随渠道变化。</p>
+<p>最后切到第九项。发出请求后没等到答复，马上重试可能重复发布。应先去原渠道核对这一次请求。第八项多出了一条与回执相符的可见记录。它只能证明某次观察时该版本可见。读者是否看过、是否采取了行动，还要找另一组证据。</p>
+<h3>工程笔记</h3>
+<p>把 <code>current</code> 和 <code>reviewed</code> 看成两张清单的指纹。工作流结束回答生成器做完没有，清单一致回答送审内容变过没有，现场读回答目的地有什么。任何一步得到肯定结果，都不能替另外两步签字。</p>
+</section>
+<h2>Reproduce this example</h2>
+<pre>python -B renders/render.py
+python -B -m unittest discover -s renders</pre>
+<p><a href="render.py">Implementation</a> · <a href="test_render.py">Checks</a> · <a href="../index.html#chapters">All cases</a></p>
+<p class="fine">Illustrative SVG artwork and simulated records. No account access, model execution, publishing or real transit data.</p>
+</section>
+</main>
+<script type="application/json" id="examples">[{"id":"renamed","title":"The approved file was renamed","decision":"ready","explanation":"Only the filename changed. The bytes, caption, audience and workflow still match the review.","output":"line-12.svg","label":"exhibit.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":null},{"id":"changed","title":"Same name, new artwork","decision":"review","explanation":"The schedule changed from 12 to 18 minutes. The old review refers to a different file.","output":"line-18.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"7e9ef0ef84e5fa961545af3b73e301a119db457682dd547a54652f8b3c130d39","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"fc415771b68764ce332c06ecb45cfd51cb37dada4d277a1b8fe6e9cee337e8bf","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":null},{"id":"caption","title":"Same artwork, new claim","decision":"review","explanation":"The attached text promises a shorter wait. Its wording was never reviewed.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"ab75420b2c8d20712d8d355dd285ee14109388e58a4432fc1bea2d884e6f34de","active":true,"caption":"A train every six minutes","destination":"exhibit","delivery":null},{"id":"channel","title":"Another audience","decision":"review","explanation":"A review for the exhibit does not authorize a different destination.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"ef3e48c2ad2e735c2388fd5daddc03d375fe050561b2acd3d98e050c6fb39e68","active":true,"caption":"Blue Line timetable","destination":"campus bulletin","delivery":null},{"id":"partial","title":"One node finished","decision":"wait","explanation":"One preview appeared. The full job has no completion event.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":false,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":null,"active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":null},{"id":"missing","title":"History has no output","decision":"wait","explanation":"The worker finished, but history cannot identify a saved artifact.","output":null,"label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":null,"reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":null,"active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":null},{"id":"receipt","title":"Delivery accepted","decision":"accepted","explanation":"The destination acknowledged the request. No public copy has been observed.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":{"request":"send-1","submitted_key":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","accepted_request":"send-1","post":"post-1","seen_post":null,"seen_key":null}},{"id":"visible","title":"Publication observed","decision":"observed","explanation":"The publication record matches this request and the readback confirms this version.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":{"request":"send-1","submitted_key":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","accepted_request":"send-1","post":"post-1","seen_post":"post-1","seen_key":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713"}},{"id":"unknown","title":"Reply missing","decision":"unknown","explanation":"The handoff may already have happened. Reconcile this request before trying again.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":{"request":"send-1","submitted_key":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","accepted_request":null,"post":null,"seen_post":null,"seen_key":null}},{"id":"stale","title":"Readback of another version","decision":"investigate","explanation":"A post exists, but the observed copy belongs to a different review.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":{"request":"send-1","submitted_key":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","accepted_request":"send-1","post":"post-1","seen_post":"post-1","seen_key":"fc415771b68764ce332c06ecb45cfd51cb37dada4d277a1b8fe6e9cee337e8bf"}},{"id":"revoked","title":"Permission withdrawn","decision":"stop","explanation":"The reviewer withdrew permission. The file still matches, but its approval is no longer active.","output":"line-12.svg","label":"poster.svg","job":"render-1","completed":true,"cached":false,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":false,"caption":"Blue Line timetable","destination":"exhibit","delivery":null},{"id":"cache","title":"Cached render, same output","decision":"ready","explanation":"The job finished and yielded identical bytes. A cache hit supplies no evidence of a fresh render.","output":"line-12.svg","label":"poster.svg","job":"render-2","completed":true,"cached":true,"content":"f31fdb2055755c64aabea6c5e1ad505412956fdbb5cc3865fd946b6e75dfe5b7","reviewed":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","current":"6ddecc5175063b29350cd11c998334b6ebcb38a72131e01fca742b055dc11713","active":true,"caption":"Blue Line timetable","destination":"exhibit","delivery":null}]</script>
+<script>
+const el=id=>document.getElementById(id), data=JSON.parse(el("examples").textContent);
+const states={ready:"Ready for handoff", review:"Review the change",wait:"Wait for output",accepted:"Request accepted",observed:"Post observed",unknown:"Check before retry",investigate:"Investigate",stop:"Stop"};
+for(const [i,r] of data.entries()) el("select").add(new Option(String(i+1).padStart(2,"0")+"  "+r.title,r.id));
+function draw(){
+ const r=data[el("select").selectedIndex], d=r.delivery;
+ for(const [id,s] of Object.entries({name:r.label,caption:r.caption,channel:r.destination,
+    decision:states[r.decision],why:r.explanation,render:r.completed?(r.output?(r.cached?"Cache hit":"Complete"):"Missing result"):"Preview only",
+    original:r.active?r.reviewed.slice(0,12):"Withdrawn",current:r.current?r.current.slice(0,12):"Unavailable",
+    remote:!d?"No handoff":!d.accepted_request?"Reply missing":!d.seen_post?"No readback":d.seen_key===r.current?"Matched":"Different version",trace:JSON.stringify(r,null,2)}))el(id).textContent=s;
+ el("poster").hidden=!r.output;el("absent").hidden=!!r.output;
+ if(r.output){el("poster").src=r.output;el("poster").alt="Candidate Blue Line poster with a "+(r.output==="line-12.svg"?12:18)+"-minute interval"}
+ el("decision").parentElement.dataset.kind=r.decision;
+}
+el("select").onchange=draw;el("next").onclick=()=>{el("select").selectedIndex=(el("select").selectedIndex+1)%data.length;draw()};
+el("select").value="changed";draw();
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="paper.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>When can an agent claim success? · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="handbook.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a href="index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="case-study.html">Case study</a><a href="index.html#chapters">Chapters</a><a href="index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
+<main id="main">
+<section class="caseintro">
+<div class="kicker">Engineering case study</div>
+<h1>When can an agent <em>claim success?</em></h1>
+<p>A sales summary includes a refunded purchase. A worker restarts after losing the reply to a notification. A designer changes a poster after review. Each workflow can finish without producing the result its users expect.</p>
+</section>
+<div class="proof">
+<section><div class="caption">01 &nbsp; Order records</div><b>600 → 120</b><p>Five synthetic orders total 600. One payment worth 120 remains to reconcile with the provider. The actual payout is still unknown.</p><a href="payments/index.html">Inspect orders →</a></section>
+<section><div class="caption">02 &nbsp; A missing reply</div><b>0 or 1 call</b><p>Two crashes leave the same local record. In one replay, the provider never received a call. In the other, it processed the request.</p><a href="notices/guide.html">Compare histories →</a></section>
+<section><div class="caption">03 &nbsp; Version review</div><b>12 → 18 min</b><p>The filename stays the same when the timetable changes. A review covers a particular file, caption, workflow version and audience.</p><a href="renders/index.html">Compare posters →</a></section>
+</div>
+<div class="casebody">
+<section><h2>How the system decides</h2><p>The payment report follows a purchase through refunds. The notification worker records an intent for each channel and checks for a matching receipt after a restart. The poster checker compares the version due to go out with the version the editor approved.</p></section>
+<section><h2>What the decision costs</h2><p>Leaving a request unresolved can delay a notice that never went out. The next step is a provider lookup or review by an operator. The replay counts provider calls. It cannot tell who read the message. A byte comparison also needs extra evidence if a platform re-encodes an upload.</p></section>
+</div>
+<div class="trail"><a class="press" href="index.html">Open the handbook →</a><div class="actions"><a href="payments/index.html">Check the payment</a><a href="notices/guide.html">Trace the restart</a></div></div>
+</main>
+
+<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
+<a href="README.md">Project notes ↗</a></footer></div></body></html>

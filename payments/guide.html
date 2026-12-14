@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="../paper.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Payment replay guide · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../handbook.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
+<main id="main" class="read"><div class="kicker">01 / Payments</div><h1>Delivery evidence · Engineering case notes</h1>
+<p>Open <a href="index.html">the interactive case</a> in a browser. It runs offline. For an annotated walkthrough in Chinese, see <a href="lesson.html">the chapter</a> and <a href="examples/delivery-ledger/README.md">implementation notes</a>.</p>
+<p>This standalone review edition uses synthetic events. The code has no message transport, remote account, production data, or model dependency. It requires Python 3.10 or newer and SQLite through the standard library. Run the commands below from the <code>payments</code> directory.</p>
+<pre><code class="language-sh">python -B examples/delivery-ledger/accounting.py
+python -B examples/delivery-ledger/demo.py
+python -B examples/delivery-ledger/compare.py examples/delivery-ledger/windows.json
+python -B -m unittest discover -v -s examples/delivery-ledger
+</code></pre>
+<h3>What the results mean</h3>
+<p>Five purchase records have a combined face value of 600. Only one record, worth 120, matches a single payment with no refund in the first fixture. A second fixture assigns a partner 10% of retained sales. It reverses a full refund and ignores a duplicate notification for the same partial refund. A third fixture shows why a constant aggregate throughput can mask a change in interactive latency or missing report evidence.</p>
+<h3>Scope</h3>
+<p>This is an AI-assisted educational prototype for review. It does not establish individual authorship, customer outcomes or any production claim. The fixtures deliberately omit user data, deployment configuration and private code. A provider statement, actual authorization and a trusted payment record would be required to verify a live transaction. Recording a local reservation cannot guarantee exactly-once delivery across a network.</p>
+<p>The examples are independently reproducible. External sources are linked for background and are not bundled. Publication, attribution and license review are pending.</p>
+
+<div class="trail"><a class="press" href="index.html">Open the payment replay →</a>
+<a href="../index.html#chapters">All cases</a></div></main>
+<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
+<a href="../README.md">Project notes ↗</a></footer></div></body></html>
