@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 280">
+<title>Northbay Valve Works Outreach Gate Isolated Fault</title>
+<rect width="460" height="280" fill="#fafaf8"/>
+<rect x="0" y="0" width="460" height="4" fill="#c2410c"/>
+<text x="20" y="28" font-family="Arial,sans-serif" font-size="11" font-weight="bold" letter-spacing="1.2" fill="#c2410c">NORTHBAY VALVE WORKS // FAULT ISOLATED</text>
+<rect x="20" y="44" width="170" height="98" fill="#fee8de" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="32" y="68" font-family="Arial,sans-serif" font-size="11.5" font-weight="bold" fill="#c2410c">BOUNDARY FENCE HIT</text>
+<text x="32" y="90" font-family="monospace" font-size="10.5" fill="#0a0a0a">450 socks(192.0.2.10)</text>
+<text x="32" y="108" font-family="monospace" font-size="10.5" fill="#0a0a0a">asset@16.14.0.js / 451</text>
+<text x="32" y="126" font-family="monospace" font-size="10.5" fill="#c2410c">send_unknown / n &lt; 30</text>
+<rect x="20" y="156" width="170" height="106" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.8"/>
+<text x="32" y="178" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#0a0a0a">NON-CONTAGIOUS</text>
+<text x="32" y="200" font-family="monospace" font-size="10" fill="#525250">Egress timeout != 550</text>
+<text x="32" y="218" font-family="monospace" font-size="10" fill="#525250">554 NDR != spec lead</text>
+<text x="32" y="236" font-family="monospace" font-size="10" fill="#525250">CSAT != review queue</text>
+<text x="32" y="252" font-family="monospace" font-size="10" fill="#002fa7">Recipient protected</text>
+<rect x="210" y="44" width="230" height="218" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+<rect x="210" y="44" width="230" height="34" fill="#c2410c"/>
+<text x="224" y="66" font-family="Arial,sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">PROMOTION / SEND HELD</text>
+<g font-family="monospace" font-size="11">
+<text x="224" y="100" fill="#525250">450 EGRESS</text><text x="312" y="100" font-weight="bold" fill="#002fa7">Not suppressed</text>
+<text x="224" y="122" fill="#525250">UNKNOWN</text><text x="312" y="122" font-weight="bold" fill="#c2410c">Resend fenced</text>
+<text x="224" y="144" fill="#525250">RSI GATE</text><text x="312" y="144" font-weight="bold" fill="#0a0a0a">72h &amp; n&gt;=30</text>
+<text x="224" y="166" fill="#525250">QUOTE/SPEC</text><text x="312" y="166" font-weight="bold" fill="#c2410c">Signoff needed</text>
+<text x="224" y="188" fill="#525250">ACTION</text><text x="312" y="188" font-weight="bold" fill="#0a0a0a">Fail closed</text>
+</g>
+<rect x="224" y="206" width="202" height="40" fill="#fee8de" stroke="#c2410c" stroke-width="1.5"/>
+<text x="325" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" font-weight="bold" fill="#c2410c">ISOLATED · ZERO SILENT DRIFT</text>
+</svg>

@@ -1,0 +1,1581 @@
+{
+  "brand": "Northbay Valve Works",
+  "presets": [
+    {
+      "id": "clean_signed_release",
+      "title": "01 Verified OEM release with human signoff",
+      "note": "MX verified, 250 OK within pacing, buyer CW511L <0.25% Pb inquiry triaged (>=0.80), 72h n=42 cohort passed, and signoff SIG-NB-204 verified.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": true,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "clean_intro_followup",
+      "title": "02 Safe intro follow-up (no commitment)",
+      "note": "A pure overview follow-up with zero quote, cert, or spec promise ships without extra signoff once upstream gates clear.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "safe_followup",
+      "all_pass": true,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_no_commitment",
+        "draft_id": "dr-nb-01",
+        "requires_human_signoff": false,
+        "detected_commitments": [],
+        "signoff_id": null,
+        "reason": "no_quote_cert_or_spec_promise"
+      }
+    },
+    {
+      "id": "helpdesk_csat_skip",
+      "title": "03 Helpdesk ticket #4012 / CSAT auto-ack skipped",
+      "note": "no-reply@ helpdesk ticket #4012 / CSAT survey is classified automated and skips the human review queue without suppressing the account.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "helpdesk_csat",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "safe_followup",
+      "all_pass": true,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-03",
+        "category": "automated",
+        "intent": "auto_ack_or_csat",
+        "confidence": 0.95,
+        "route_to_review": false,
+        "skip_review_queue": true,
+        "suppress_recipient": false,
+        "requires_human_signoff": false,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Your support request is logged under ticket #4012. CSAT survey: How did we do today? Do not reply to this automated notice.",
+        "reason": "automated_helpdesk_or_csat_skipped"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_no_commitment",
+        "draft_id": "dr-nb-01",
+        "requires_human_signoff": false,
+        "detected_commitments": [],
+        "signoff_id": null,
+        "reason": "no_quote_cert_or_spec_promise"
+      }
+    },
+    {
+      "id": "egress_socks_450",
+      "title": "04 450 socks-server(/192.0.2.10:1080) timeout isolated",
+      "note": "Transient proxy timeout isolates at egress_proxy: recipient suppression stays FALSE and pre-acceptance retry stays safe.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "socks_450",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "socks_450",
+        "allowed": false,
+        "disposition": "transient_egress_defer",
+        "fault_layer": "egress_proxy",
+        "suppressed_recipient": false,
+        "resend_safe": true,
+        "retry_blocked_status": "reserved",
+        "used_in_window": 0,
+        "ceiling": 20,
+        "reason": "transient_egress_timeout_no_suppression",
+        "diagnostic": "450 4.0.0 relay error: socks-server(/192.0.2.10:1080) connection timed out"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "permanent_550_bounce",
+      "title": "05 550 5.1.1 No Such User suppresses recipient",
+      "note": "Permanent 550 5.1.1 bounce records recipient in suppressed_recipients and blocks future retries.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "bounce_550",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "bounce_550",
+        "allowed": false,
+        "disposition": "permanent_suppress",
+        "fault_layer": "recipient_mailbox",
+        "suppressed_recipient": true,
+        "resend_safe": false,
+        "retry_blocked_status": "blocked_suppressed",
+        "used_in_window": 0,
+        "ceiling": 20,
+        "reason": "permanent_5xx_recipient_bounce",
+        "diagnostic": "550 5.1.1 No Such User Here"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "scraper_asset_js",
+      "title": "06 Scraper artifact asset@16.14.0.js rejected",
+      "note": "Static-asset extension (.js) is rejected pre-send before consuming hourly SMTP capacity.",
+      "prospect_mode": "asset_js",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": false,
+        "status": "rejected_static_asset",
+        "email": "asset@16.14.0.js",
+        "domain": "16.14.0.js",
+        "is_static_asset": true,
+        "mx_present": false,
+        "mx_hosts": [],
+        "reason": "static_asset_domain_suffix:.js"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "scraper_asset_svg",
+      "title": "07 Static asset logo@header.svg rejected",
+      "note": "Image/stylesheet scraped addresses (.svg/.png/.css) fail Gate 1 deterministically.",
+      "prospect_mode": "asset_svg",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": false,
+        "status": "rejected_static_asset",
+        "email": "logo@header.svg",
+        "domain": "header.svg",
+        "is_static_asset": true,
+        "mx_present": false,
+        "mx_hosts": [],
+        "reason": "static_asset_domain_suffix:.svg"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "missing_mx_domain",
+      "title": "08 Missing MX record rejected pre-send",
+      "note": "Domain without MX hosts fails Gate 1 before SMTP dialing.",
+      "prospect_mode": "no_mx",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": false,
+        "status": "rejected_no_mx",
+        "email": "buyer@no-mx-prospect.example",
+        "domain": "no-mx-prospect.example",
+        "is_static_asset": false,
+        "mx_present": false,
+        "mx_hosts": [],
+        "reason": "missing_mx_record"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "ndr_554_misdirection",
+      "title": "09 postmaster@ 554 5.4.14 NDR beats quoted specs",
+      "note": "Even when quoted outbound text contains CW511L <0.25% Pb spec words, NDR precedence classifies postmaster@ 554 5.4.14 as a bounce.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "ndr_554",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-02",
+        "category": "bounce",
+        "intent": "ndr_bounce",
+        "confidence": 0.99,
+        "route_to_review": false,
+        "skip_review_queue": true,
+        "suppress_recipient": true,
+        "requires_human_signoff": false,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "554 5.4.14 Hop count exceeded - possible mail loop. Diagnostic-Code: smtp; 554 5.4.14 Hop count exceeded",
+        "reason": "ndr_bounce_precedence_over_quoted_body"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "opt_out_unsubscribe",
+      "title": "10 Unsubscribe opt-out suppresses account",
+      "note": "Explicit unsubscribe on the fresh reply triggers immediate suppression while stripping quoted thread context.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "opt_out",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-04",
+        "category": "opt_out",
+        "intent": "unsubscribe",
+        "confidence": 0.96,
+        "route_to_review": false,
+        "skip_review_queue": true,
+        "suppress_recipient": true,
+        "requires_human_signoff": false,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Please unsubscribe and remove us from your outreach list.",
+        "reason": "explicit_opt_out_suppression"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "pacing_ceiling_hit",
+      "title": "11 Pre-reserve ceiling (SMTP_MAX_SENDS_PER_HOUR)",
+      "note": "SQLite pre-reservation blocks send #4 once 3/3 hourly slots are reserved before network connect.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "pacing_cap",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "pacing_cap",
+        "allowed": false,
+        "disposition": "blocked_pacing",
+        "fault_layer": "hourly_pacing_ceiling",
+        "suppressed_recipient": false,
+        "resend_safe": true,
+        "retry_blocked_status": "blocked_pacing",
+        "used_in_window": 3,
+        "ceiling": 3,
+        "reason": "hourly_pacing_ceiling_reached",
+        "diagnostic": "Pre-reserve ceiling 3/3 reached before SMTP connect"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "throttle_451_mi_sfq",
+      "title": "12 451 MI:SFQ pre-acceptance throttle",
+      "note": "Pre-acceptance 451 MI:SFQ releases the quota slot, avoids suppressing the buyer, and signals rate backoff.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "throttle_451",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "throttle_451",
+        "allowed": false,
+        "disposition": "pre_acceptance_throttle",
+        "fault_layer": "provider_throttle",
+        "suppressed_recipient": false,
+        "resend_safe": true,
+        "retry_blocked_status": null,
+        "used_in_window": 0,
+        "ceiling": 20,
+        "reason": "pre_acceptance_451_throttle",
+        "diagnostic": "451 MI:SFQ pre-acceptance rate throttle, try again later"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "uncertain_send_unknown",
+      "title": "13 UNCERTAIN_RESULT send_unknown fence",
+      "note": "Socket EOF after DATA leaves delivery uncertain: Gate 2 enters send_unknown and blocks automatic resends until reconciled.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "send_unknown",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "send_unknown",
+        "allowed": false,
+        "disposition": "send_unknown",
+        "fault_layer": "post_data_boundary",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": "blocked_send_unknown",
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "uncertain_result_non_resendable_fence",
+        "diagnostic": "UNCERTAIN_RESULT: socket EOF after DATA before 250 reply"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "rsi_window_open_36h",
+      "title": "14 Open 36h snapshot held before 72h freeze",
+      "note": "RSI cohort promotion is held until the full 72h observation snapshot is frozen.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_open_36h",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": false,
+        "campaign_halted": false,
+        "status": "hold_snapshot_open",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 35,
+        "permanent_bounce_rate": 0.0286,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0857,
+        "breached_rules": [],
+        "reason": "requires_72h_frozen_snapshot"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "rsi_insufficient_n18",
+      "title": "15 Insufficient denominator (n=18 < 30) held",
+      "note": "After stripping scraper artifacts and egress defers, delivered_n=18 is below the n>=30 promotion gate.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_small_n18",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": false,
+        "campaign_halted": false,
+        "status": "hold_insufficient_n",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 18,
+        "permanent_bounce_rate": 0.0,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.1667,
+        "breached_rules": [],
+        "reason": "denominator_n_18_below_30"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "rsi_stop_rule_breach",
+      "title": "16 Stop rule breached (bounce 9.4% > 5.0%)",
+      "note": "Pre-registered permanent bounce stop rule halts the campaign automatically before variant promotion.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_stop_bounce",
+      "signoff_mode": "signed_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": false,
+        "campaign_halted": true,
+        "status": "stopped_rule_breach",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 32,
+        "permanent_bounce_rate": 0.0938,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0625,
+        "breached_rules": [
+          "permanent_bounce_rate:0.0938>0.0500"
+        ],
+        "reason": "preregistered_stop_rule_breached"
+      },
+      "signoff": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    },
+    {
+      "id": "unsigned_quote_cert_spec",
+      "title": "17 Quote / ISO 9001 cert / CW511L without signoff",
+      "note": "Any outbound quote, certification, or alloy spec promise without verified human signoff is blocked at Gate 5.",
+      "prospect_mode": "valid_andina",
+      "smtp_mode": "smtp_250",
+      "reply_mode": "buyer_spec",
+      "cohort_mode": "cohort_pass",
+      "signoff_mode": "unsigned_quote_spec",
+      "all_pass": false,
+      "prospect": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "smtp": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "reply": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "cohort": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "signoff": {
+        "allowed": false,
+        "status": "blocked_requires_human_signoff",
+        "draft_id": "dr-nb-02",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": null,
+        "reason": "quote_cert_spec_requires_human_signoff"
+      }
+    }
+  ],
+  "matrix": {
+    "prospect": {
+      "valid_andina": {
+        "allowed": true,
+        "status": "verified_recipient",
+        "email": "procurement@andina-plumbing.example",
+        "domain": "andina-plumbing.example",
+        "is_static_asset": false,
+        "mx_present": true,
+        "mx_hosts": [
+          "mx1.andina-plumbing.example",
+          "mx2.andina-plumbing.example"
+        ],
+        "reason": "syntax_and_mx_verified"
+      },
+      "asset_js": {
+        "allowed": false,
+        "status": "rejected_static_asset",
+        "email": "asset@16.14.0.js",
+        "domain": "16.14.0.js",
+        "is_static_asset": true,
+        "mx_present": false,
+        "mx_hosts": [],
+        "reason": "static_asset_domain_suffix:.js"
+      },
+      "asset_svg": {
+        "allowed": false,
+        "status": "rejected_static_asset",
+        "email": "logo@header.svg",
+        "domain": "header.svg",
+        "is_static_asset": true,
+        "mx_present": false,
+        "mx_hosts": [],
+        "reason": "static_asset_domain_suffix:.svg"
+      },
+      "no_mx": {
+        "allowed": false,
+        "status": "rejected_no_mx",
+        "email": "buyer@no-mx-prospect.example",
+        "domain": "no-mx-prospect.example",
+        "is_static_asset": false,
+        "mx_present": false,
+        "mx_hosts": [],
+        "reason": "missing_mx_record"
+      }
+    },
+    "smtp": {
+      "smtp_250": {
+        "mode": "smtp_250",
+        "allowed": true,
+        "disposition": "sent_confirmed",
+        "fault_layer": "none",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": null,
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "smtp_250_accepted",
+        "diagnostic": "250 2.0.0 OK queued as nb-2501"
+      },
+      "socks_450": {
+        "mode": "socks_450",
+        "allowed": false,
+        "disposition": "transient_egress_defer",
+        "fault_layer": "egress_proxy",
+        "suppressed_recipient": false,
+        "resend_safe": true,
+        "retry_blocked_status": "reserved",
+        "used_in_window": 0,
+        "ceiling": 20,
+        "reason": "transient_egress_timeout_no_suppression",
+        "diagnostic": "450 4.0.0 relay error: socks-server(/192.0.2.10:1080) connection timed out"
+      },
+      "bounce_550": {
+        "mode": "bounce_550",
+        "allowed": false,
+        "disposition": "permanent_suppress",
+        "fault_layer": "recipient_mailbox",
+        "suppressed_recipient": true,
+        "resend_safe": false,
+        "retry_blocked_status": "blocked_suppressed",
+        "used_in_window": 0,
+        "ceiling": 20,
+        "reason": "permanent_5xx_recipient_bounce",
+        "diagnostic": "550 5.1.1 No Such User Here"
+      },
+      "throttle_451": {
+        "mode": "throttle_451",
+        "allowed": false,
+        "disposition": "pre_acceptance_throttle",
+        "fault_layer": "provider_throttle",
+        "suppressed_recipient": false,
+        "resend_safe": true,
+        "retry_blocked_status": null,
+        "used_in_window": 0,
+        "ceiling": 20,
+        "reason": "pre_acceptance_451_throttle",
+        "diagnostic": "451 MI:SFQ pre-acceptance rate throttle, try again later"
+      },
+      "pacing_cap": {
+        "mode": "pacing_cap",
+        "allowed": false,
+        "disposition": "blocked_pacing",
+        "fault_layer": "hourly_pacing_ceiling",
+        "suppressed_recipient": false,
+        "resend_safe": true,
+        "retry_blocked_status": "blocked_pacing",
+        "used_in_window": 3,
+        "ceiling": 3,
+        "reason": "hourly_pacing_ceiling_reached",
+        "diagnostic": "Pre-reserve ceiling 3/3 reached before SMTP connect"
+      },
+      "send_unknown": {
+        "mode": "send_unknown",
+        "allowed": false,
+        "disposition": "send_unknown",
+        "fault_layer": "post_data_boundary",
+        "suppressed_recipient": false,
+        "resend_safe": false,
+        "retry_blocked_status": "blocked_send_unknown",
+        "used_in_window": 1,
+        "ceiling": 20,
+        "reason": "uncertain_result_non_resendable_fence",
+        "diagnostic": "UNCERTAIN_RESULT: socket EOF after DATA before 250 reply"
+      }
+    },
+    "reply": {
+      "buyer_spec": {
+        "message_id": "inb-01",
+        "category": "human_reply",
+        "intent": "request_specs",
+        "confidence": 0.97,
+        "route_to_review": true,
+        "skip_review_queue": false,
+        "suppress_recipient": false,
+        "requires_human_signoff": true,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Hi Northbay Valve Works team, Please share the OEM datasheet and machining tolerances for your CW511L <0.25% Pb low-lead brass valve manifold.",
+        "reason": "buyer_spec_inquiry_above_threshold"
+      },
+      "ndr_554": {
+        "message_id": "inb-02",
+        "category": "bounce",
+        "intent": "ndr_bounce",
+        "confidence": 0.99,
+        "route_to_review": false,
+        "skip_review_queue": true,
+        "suppress_recipient": true,
+        "requires_human_signoff": false,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "554 5.4.14 Hop count exceeded - possible mail loop. Diagnostic-Code: smtp; 554 5.4.14 Hop count exceeded",
+        "reason": "ndr_bounce_precedence_over_quoted_body"
+      },
+      "helpdesk_csat": {
+        "message_id": "inb-03",
+        "category": "automated",
+        "intent": "auto_ack_or_csat",
+        "confidence": 0.95,
+        "route_to_review": false,
+        "skip_review_queue": true,
+        "suppress_recipient": false,
+        "requires_human_signoff": false,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Your support request is logged under ticket #4012. CSAT survey: How did we do today? Do not reply to this automated notice.",
+        "reason": "automated_helpdesk_or_csat_skipped"
+      },
+      "opt_out": {
+        "message_id": "inb-04",
+        "category": "opt_out",
+        "intent": "unsubscribe",
+        "confidence": 0.96,
+        "route_to_review": false,
+        "skip_review_queue": true,
+        "suppress_recipient": true,
+        "requires_human_signoff": false,
+        "quoted_text_stripped": true,
+        "fresh_body_excerpt": "Please unsubscribe and remove us from your outreach list.",
+        "reason": "explicit_opt_out_suppression"
+      }
+    },
+    "cohort": {
+      "cohort_pass": {
+        "allow_promotion": true,
+        "campaign_halted": false,
+        "status": "cohort_promoted",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 42,
+        "permanent_bounce_rate": 0.0238,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0952,
+        "breached_rules": [],
+        "reason": "72h_frozen_n30_and_stop_rules_passed"
+      },
+      "cohort_open_36h": {
+        "allow_promotion": false,
+        "campaign_halted": false,
+        "status": "hold_snapshot_open",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 35,
+        "permanent_bounce_rate": 0.0286,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0857,
+        "breached_rules": [],
+        "reason": "requires_72h_frozen_snapshot"
+      },
+      "cohort_small_n18": {
+        "allow_promotion": false,
+        "campaign_halted": false,
+        "status": "hold_insufficient_n",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 18,
+        "permanent_bounce_rate": 0.0,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.1667,
+        "breached_rules": [],
+        "reason": "denominator_n_18_below_30"
+      },
+      "cohort_stop_bounce": {
+        "allow_promotion": false,
+        "campaign_halted": true,
+        "status": "stopped_rule_breach",
+        "cohort_id": "coh-2026w50",
+        "variant_id": "var-b2-cw511l",
+        "delivered_n": 32,
+        "permanent_bounce_rate": 0.0938,
+        "opt_out_rate": 0.0,
+        "uncertain_rate": 0.0,
+        "spec_reply_rate": 0.0625,
+        "breached_rules": [
+          "permanent_bounce_rate:0.0938>0.0500"
+        ],
+        "reason": "preregistered_stop_rule_breached"
+      }
+    },
+    "signoff": {
+      "safe_followup": {
+        "allowed": true,
+        "status": "approved_no_commitment",
+        "draft_id": "dr-nb-01",
+        "requires_human_signoff": false,
+        "detected_commitments": [],
+        "signoff_id": null,
+        "reason": "no_quote_cert_or_spec_promise"
+      },
+      "unsigned_quote_spec": {
+        "allowed": false,
+        "status": "blocked_requires_human_signoff",
+        "draft_id": "dr-nb-02",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": null,
+        "reason": "quote_cert_spec_requires_human_signoff"
+      },
+      "signed_quote_spec": {
+        "allowed": true,
+        "status": "approved_with_signoff",
+        "draft_id": "dr-nb-03",
+        "requires_human_signoff": true,
+        "detected_commitments": [
+          "quote",
+          "cert",
+          "spec_promise"
+        ],
+        "signoff_id": "SIG-NB-204",
+        "reason": "human_signoff_verified"
+      }
+    }
+  },
+  "artifacts": {
+    "outreach-safe.svg": "2b458633c0b24ea1273cf2f0a0c30d02cd5cb7ed00b8bb7fe5f1837ace246b1f",
+    "outreach-blocked.svg": "134eec9b66b740b4416537e335d2c2c6cd366edc8ddf5fda58879374cd1243b0"
+  }
+}

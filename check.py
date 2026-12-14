@@ -1,4 +1,4 @@
-"""Check four case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
+"""Check five case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
 import base64
 from html.parser import HTMLParser
 import hashlib
@@ -15,6 +15,7 @@ MONEY = ROOT / "payments"
 NOTICES = ROOT / "notices"
 RENDERS = ROOT / "renders"
 STOREFRONT = ROOT / "storefront"
+OUTREACH = ROOT / "outreach"
 
 # Encoded lowercase blocklist so the checker itself holds no raw client/internal tokens.
 _ENCODED_BLOCKLIST = (
@@ -23,6 +24,9 @@ _ENCODED_BLOCKLIST = (
     "d2FsbG1vY2s=",
     "aG9uZ21laXJlbg==",
     "amluaG9uZw==",
+    "amluaG9tZQ==",
+    "bmItamh3eQ==",
+    "amh3eQ==",
     "dGFveXVhbg==",
     "MTY4OA==",
     "c2hvcC10aHJlZS1hbWJlcg==",
@@ -121,6 +125,7 @@ def main():
         ("notices", NOTICES, 17, True),
         ("renders", RENDERS, 12, True),
         ("storefront", STOREFRONT, 20, False),
+        ("outreach", OUTREACH, 25, False),
     ]
     for label, where, expected, exact in suites:
         report = run(where, "-m", "unittest", "discover", "-s", ".")
@@ -182,6 +187,27 @@ def main():
         ET.fromstring(raw_svg)
         require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"Storefront SVG digest drift: {svg_name}")
 
+    outreach_snap = json.loads(run(OUTREACH, "build_outreach.py").stdout)
+    require(outreach_snap == json.loads((OUTREACH / "scenarios.json").read_text(encoding="utf-8"))
+            == pages[OUTREACH / "index.html"].embeds["scenarios"], "Outreach snapshot drift")
+    or_markup = (OUTREACH / "page.template").read_text(encoding="utf-8")
+    or_embedded = json.dumps(outreach_snap, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    require(or_markup.replace("__FIXTURE__", or_embedded) == (OUTREACH / "index.html").read_text(encoding="utf-8"),
+            "Rebuild the outreach page with python -B outreach/build_outreach.py --build")
+    require(len(outreach_snap["presets"]) == 17
+            and not outreach_snap["matrix"]["smtp"]["socks_450"]["suppressed_recipient"]
+            and outreach_snap["matrix"]["prospect"]["asset_js"]["is_static_asset"]
+            and outreach_snap["matrix"]["reply"]["buyer_spec"]["confidence"] >= 0.80
+            and outreach_snap["matrix"]["cohort"]["cohort_small_n18"]["status"] == "hold_insufficient_n"
+            and outreach_snap["matrix"]["signoff"]["unsigned_quote_spec"]["status"] == "blocked_requires_human_signoff",
+            "Unexpected outreach gate snapshot")
+    for svg_name, expected_hash in outreach_snap["artifacts"].items():
+        svg_path = OUTREACH / svg_name
+        require(svg_path.is_file() and svg_path.suffix == ".svg", f"Missing outreach SVG {svg_name}")
+        raw_svg = svg_path.read_bytes()
+        ET.fromstring(raw_svg)
+        require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"Outreach SVG digest drift: {svg_name}")
+
     for page in pages:
         source = page.read_text(encoding="utf-8")
         require(source.count('class="paperbar"') == 1 and 'paper.css' in source, f"Theme or nav missing in {page.name}")
@@ -212,6 +238,7 @@ def main():
         poster_scenarios=len(records),
         storefront_presets=len(storefront_snap["presets"]),
         storefront_manifest_matrix=len(storefront_snap["matrix"]["manifest"]),
+        outreach_presets=len(outreach_snap["presets"]),
         orders=len(orders["items"]),
         traces=len(traces),
         steps=sum(map(len, traces.values())),

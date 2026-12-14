@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>B2B Outreach &amp; RSI Deliverability Gate · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="../handbook.css">
+<link rel="stylesheet" href="outreach.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main" class="qmain">
+<section class="intro">
+<div class="eyebrow">05 / B2B Outreach &amp; RSI Gate · Offline replay</div>
+<h1>Did the outreach <em>stay safe?</em></h1>
+<p>Fictional brass manifold manufacturer <strong>Northbay Valve Works</strong> (<code>sales@northbay-valves.example</code>) runs an outbound prospecting, inbound triage, and campaign-iteration (RSI) pipeline across synthetic OEM accounts. Toggle recipient hygiene, SMTP egress &amp; pacing fences, inbound triage, and 72h RSI cohort + signoff gates below.</p>
+<div class="summary-strip">
+<span class="pill" id="overall-pill" aria-live="polite">3/17 presets pass all release gates</span>
+<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual engineering guide →</a>
+</div>
+</section>
+
+<section class="workbench" aria-label="Interactive Northbay Valve Works outreach gates">
+<div class="controls">
+<label for="preset">Preset scenario</label>
+<select id="preset"></select>
+<button type="button" id="next-preset">Next scenario →</button>
+</div>
+
+<div class="gates">
+<article class="gate-card gate-top" aria-labelledby="gate-1-title">
+<div class="gate-head"><h2 id="gate-1-title">Gate 1 · Prospect &amp; MX</h2><span class="badge" id="badge-1">PASS</span></div>
+<div class="toggle-group" id="prospect-group" role="group" aria-label="Prospect email and MX mode">
+<button type="button" data-p="valid_andina">procurement@andina-plumbing.example</button>
+<button type="button" data-p="asset_js">Scraper trap (asset@16.14.0.js)</button>
+<button type="button" data-p="asset_svg">Static asset (logo@header.svg)</button>
+<button type="button" data-p="no_mx">Missing MX (no-mx-prospect.example)</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g1-status"></dd></div>
+<div><dt>Static asset</dt><dd id="g1-asset"></dd></div>
+<div><dt>MX host</dt><dd id="g1-mx"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-top" aria-labelledby="gate-2-title">
+<div class="gate-head"><h2 id="gate-2-title">Gate 2 · Egress &amp; Pacing</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="toggle-group" id="smtp-group" role="group" aria-label="SMTP egress and pacing mode">
+<button type="button" data-s="smtp_250">250 OK within hourly pacing</button>
+<button type="button" data-s="socks_450">450 socks-server(/192.0.2.10:1080) timeout</button>
+<button type="button" data-s="bounce_550">550 5.1.1 No Such User bounce</button>
+<button type="button" data-s="throttle_451">451 MI:SFQ pre-acceptance throttle</button>
+<button type="button" data-s="pacing_cap">Hourly ceiling (SMTP_MAX_SENDS_PER_HOUR)</button>
+<button type="button" data-s="send_unknown">UNCERTAIN_RESULT (send_unknown fence)</button>
+</div>
+<dl class="kv">
+<div><dt>Disposition</dt><dd id="g2-disp"></dd></div>
+<div><dt>Fault layer</dt><dd id="g2-layer"></dd></div>
+<div><dt>Recipient suppressed</dt><dd id="g2-suppress"></dd></div>
+<div><dt>Resend / retry safe</dt><dd id="g2-resend"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-top" aria-labelledby="gate-3-title">
+<div class="gate-head"><h2 id="gate-3-title">Gate 3 · Hybrid Triage</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="toggle-group" id="reply-group" role="group" aria-label="Inbound reply triage mode">
+<button type="button" data-r="buyer_spec">CW511L &lt;0.25% Pb OEM spec inquiry</button>
+<button type="button" data-r="ndr_554">postmaster@ 554 5.4.14 NDR (quotes specs)</button>
+<button type="button" data-r="helpdesk_csat">no-reply@ helpdesk ticket #4012 / CSAT</button>
+<button type="button" data-r="opt_out">Explicit unsubscribe opt-out</button>
+</div>
+<dl class="kv">
+<div><dt>Category / Intent</dt><dd id="g3-intent"></dd></div>
+<div><dt>Confidence</dt><dd id="g3-conf"></dd></div>
+<div><dt>Review queue</dt><dd id="g3-queue"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
+<div class="gate-head"><h2 id="gate-4-title">Gate 4 · 72h Frozen RSI Cohort</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="toggle-group" id="cohort-group" role="group" aria-label="RSI cohort snapshot mode">
+<button type="button" data-c="cohort_pass">72h frozen, n=42, bounce 2.4%, spec 9.5%</button>
+<button type="button" data-c="cohort_open_36h">Open 36h snapshot (not frozen)</button>
+<button type="button" data-c="cohort_small_n18">72h frozen, n=18 (&lt; 30 denominator)</button>
+<button type="button" data-c="cohort_stop_bounce">Stop rule breach (bounce 9.4% &gt; 5.0%)</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g4-status"></dd></div>
+<div><dt>Denominator (n)</dt><dd id="g4-n"></dd></div>
+<div><dt>Bounce / Uncertain</dt><dd id="g4-rates"></dd></div>
+<div><dt>Spec reply rate</dt><dd id="g4-spec"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
+<div class="gate-head"><h2 id="gate-5-title">Gate 5 · Outbound Promise Signoff</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="toggle-group" id="signoff-group" role="group" aria-label="Outbound commitment human signoff mode">
+<button type="button" data-g="safe_followup">Pure intro follow-up (no quote/cert/spec)</button>
+<button type="button" data-g="unsigned_quote_spec">Draft quoting CW511L + USD FOB, unsigned</button>
+<button type="button" data-g="signed_quote_spec">Quote/cert/spec with signoff (SIG-NB-204)</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g5-status"></dd></div>
+<div><dt>Commitments detected</dt><dd id="g5-commits"></dd></div>
+<div><dt>Human signoff ref</dt><dd id="g5-signoff"></dd></div>
+</dl>
+</article>
+</div>
+
+<div class="verdict" id="verdict-box" aria-live="polite" aria-atomic="true">
+<h2 id="verdict-title">RELEASE ALLOWED</h2>
+<p id="verdict-note"></p>
+</div>
+
+<div class="inspect-row">
+<div class="preview-box">
+<figure>
+<figcaption><span id="svg-caption">Outreach gate diagram</span><code id="svg-file">outreach-safe.svg</code></figcaption>
+<img id="gate-img" src="outreach-safe.svg" alt="Northbay Valve Works outreach gate schematic">
+</figure>
+</div>
+<div class="trace-box">
+<h3>Live gate decision snapshot</h3>
+<p class="fine">Every toggle combination maps directly to offline Python and SQLite decisions produced by <code>outreach_gate.py</code>.</p>
+<details open>
+<summary>Inspect JSON gate payloads</summary>
+<pre id="raw-json"></pre>
+</details>
+</div>
+</div>
+<noscript><p>JavaScript is needed for live toggles. Inspect the verified fixture output in <a href="scenarios.json">scenarios.json</a> or run <code>python -B outreach/build_outreach.py</code>.</p></noscript>
+</section>
+
+<section class="explain">
+<h2>Five isolated failure boundaries in B2B email agents</h2>
+<p>Case 02 established why outbound notices need a transactional outbox before external calls. Case 05 applies that discipline to an automated B2B outreach and reply-triage loop where transport errors, scraper pollution, misdirected bounces, rate throttles, and premature prompt tuning all masquerade as each other unless each boundary fails closed.</p>
+<p><strong>1. Egress vs. recipient fault isolation:</strong> a <code>450 4.0.0 ... socks-server(/192.0.2.10:1080) connection timed out</code> is an egress proxy failure, so it never writes to <code>suppressed_recipients</code> (unlike <code>550 5.1.1 No Such User</code>). <strong>2. Pre-send artifact hygiene:</strong> static-asset scraper tokens such as <code>asset@16.14.0.js</code> (<code>.js</code>/<code>.css</code>/<code>.svg</code>/<code>.png</code>) and missing MX domains fail before touching hourly quota. <strong>3. Hybrid reply triage:</strong> deterministic <code>postmaster@</code> <code>554 5.4.14</code> NDR checks and <code>no-reply@</code> helpdesk <code>ticket #4012</code> / CSAT rules run ahead of stripped-thread scoring so quoted outbound specs never hijack bounce handling, while real <code>CW511L &lt;0.25% Pb</code> OEM inquiries score <code>&gt;= 0.80</code>. <strong>4. Pacing &amp; unknown-result fences:</strong> SQLite pre-reserves <code>SMTP_MAX_SENDS_PER_HOUR</code> before network I/O, separates pre-acceptance <code>451 MI:SFQ</code> throttles from non-resendable <code>UNCERTAIN_RESULT</code> (<code>send_unknown</code>) timeouts. <strong>5. 72h frozen RSI &amp; human signoff:</strong> variant promotion requires a frozen 72h window, <code>n &gt;= 30</code> delivered denominator, zero breached stop rules, and verified human signoff before any quote, certification, or spec promise ships.</p>
+<h2>Reproduce offline</h2>
+<pre>python -B outreach/build_outreach.py
+python -B -m unittest discover -v -s outreach</pre>
+<p><a href="outreach_gate.py">Gate implementation (Python)</a> · <a href="test_outreach_gate.py">Unit tests (28+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../index.html#chapters">All cases</a></p>
+<p class="fine">Northbay Valve Works, buyer domains (.example), alloy fixtures, and RFC 5737 proxy IP 192.0.2.10 are synthetic teaching records with zero external mail or CRM connectivity.</p>
+</section>
+</main>
+<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+
+<script type="application/json" id="scenarios">__FIXTURE__</script>
+<script>
+const fixture = JSON.parse(document.getElementById("scenarios").textContent);
+const $ = id => document.getElementById(id);
+const state = {
+  p: "valid_andina",
+  s: "smtp_250",
+  r: "buyer_spec",
+  c: "cohort_pass",
+  g: "signed_quote_spec",
+  note: ""
+};
+
+const selectEl = $("preset");
+const passCount = fixture.presets.filter(p => p.all_pass).length;
+for (const p of fixture.presets) {
+  selectEl.add(new Option(p.title, p.id));
+}
+selectEl.add(new Option("Custom toggle combination", "custom"));
+
+function syncPresetSelect() {
+  const match = fixture.presets.find(p =>
+    p.prospect_mode === state.p &&
+    p.smtp_mode === state.s &&
+    p.reply_mode === state.r &&
+    p.cohort_mode === state.c &&
+    p.signoff_mode === state.g
+  );
+  selectEl.value = match ? match.id : "custom";
+}
+
+function render() {
+  syncPresetSelect();
+  const p = fixture.matrix.prospect[state.p];
+  const s = fixture.matrix.smtp[state.s];
+  const r = fixture.matrix.reply[state.r];
+  const c = fixture.matrix.cohort[state.c];
+  const g = fixture.matrix.signoff[state.g];
+  const allPass = Boolean(p.allowed && s.allowed && !r.suppress_recipient && c.allow_promotion && g.allowed);
+
+  for (const b of document.querySelectorAll("[data-p]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.p === state.p));
+  }
+  for (const b of document.querySelectorAll("[data-s]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.s === state.s));
+  }
+  for (const b of document.querySelectorAll("[data-r]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.r === state.r));
+  }
+  for (const b of document.querySelectorAll("[data-c]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.c === state.c));
+  }
+  for (const b of document.querySelectorAll("[data-g]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.g === state.g));
+  }
+
+  $("badge-1").textContent = p.allowed ? "PASS" : "REJECTED";
+  $("badge-1").dataset.ok = String(p.allowed);
+  $("g1-status").textContent = `${p.status} (${p.reason})`;
+  $("g1-asset").textContent = String(p.is_static_asset);
+  $("g1-mx").textContent = p.mx_hosts.length ? p.mx_hosts[0] : "none";
+
+  $("badge-2").textContent = s.allowed ? "SENT" : (s.resend_safe ? "DEFER" : "BLOCKED");
+  $("badge-2").dataset.ok = s.allowed ? "true" : (s.resend_safe ? "warn" : "false");
+  $("g2-disp").textContent = s.disposition;
+  $("g2-layer").textContent = s.fault_layer;
+  $("g2-suppress").textContent = String(s.suppressed_recipient);
+  $("g2-resend").textContent = s.resend_safe ? "true (pre-DATA)" : "false (fenced/done)";
+
+  $("badge-3").textContent = r.skip_review_queue ? (r.suppress_recipient ? "SUPPRESS" : "SKIP QUEUE") : "REVIEW";
+  $("badge-3").dataset.ok = r.suppress_recipient ? "false" : (r.skip_review_queue ? "warn" : "true");
+  $("g3-intent").textContent = `${r.category} / ${r.intent}`;
+  $("g3-conf").textContent = Number(r.confidence).toFixed(2);
+  $("g3-queue").textContent = r.route_to_review ? "human review queue" : "skipped";
+
+  $("badge-4").textContent = c.allow_promotion ? "PROMOTE" : (c.campaign_halted ? "HALTED" : "HOLD");
+  $("badge-4").dataset.ok = c.allow_promotion ? "true" : (c.campaign_halted ? "false" : "warn");
+  $("g4-status").textContent = `${c.status} (${c.reason})`;
+  $("g4-n").textContent = `${c.delivered_n} (min 30)`;
+  $("g4-rates").textContent = `${(c.permanent_bounce_rate * 100).toFixed(1)}% / ${(c.uncertain_rate * 100).toFixed(1)}%`;
+  $("g4-spec").textContent = `${(c.spec_reply_rate * 100).toFixed(1)}%`;
+
+  $("badge-5").textContent = g.allowed ? "APPROVED" : "BLOCKED";
+  $("badge-5").dataset.ok = String(g.allowed);
+  $("g5-status").textContent = `${g.status}`;
+  $("g5-commits").textContent = g.detected_commitments.length ? g.detected_commitments.join(", ") : "none";
+  $("g5-signoff").textContent = g.signoff_id || (g.requires_human_signoff ? "missing (blocked)" : "not required");
+
+  const blockers = [];
+  if (!p.allowed) blockers.push(`Gate 1 (${p.status})`);
+  if (!s.allowed) blockers.push(`Gate 2 (${s.disposition})`);
+  if (r.suppress_recipient) blockers.push(`Gate 3 (${r.intent})`);
+  if (!c.allow_promotion) blockers.push(`Gate 4 (${c.status})`);
+  if (!g.allowed) blockers.push(`Gate 5 (${g.status})`);
+
+  $("verdict-box").dataset.kind = allPass ? "ready" : "blocked";
+  $("verdict-title").textContent = allPass ? "ALL PIPELINE GATES CLEAR" : "ISOLATED OR BLOCKED BY GATE";
+  $("verdict-note").textContent = allPass
+    ? (state.note || "MX verified, pacing within ceiling, no recipient suppression, 72h n>=30 cohort healthy, and signoff verified.")
+    : `Stopped by ${blockers.join(" · ")}. ${state.note || ""}`.trim();
+
+  $("overall-pill").dataset.kind = allPass ? "ready" : "blocked";
+  $("overall-pill").textContent = `${passCount}/${fixture.presets.length} presets clear · Current: ${allPass ? "ALLOW" : "ISOLATE/BLOCK"}`;
+
+  const svgFile = allPass ? "outreach-safe.svg" : "outreach-blocked.svg";
+  $("gate-img").src = svgFile;
+  $("gate-img").alt = allPass
+    ? "Verified Northbay Valve Works outreach release flow schematic"
+    : `Blocked or isolated Northbay Valve Works outreach gate schematic (${blockers.join(", ")})`;
+  $("svg-file").textContent = svgFile;
+  $("svg-caption").textContent = allPass
+    ? "All 5 gates cleared for variant promotion & send"
+    : `Fault isolated: ${blockers[0] || "gate hold"}`;
+
+  $("raw-json").textContent = JSON.stringify({
+    gate_1_prospect: p,
+    gate_2_smtp_pacing: s,
+    gate_3_reply_triage: r,
+    gate_4_rsi_cohort: c,
+    gate_5_human_signoff: g
+  }, null, 2);
+}
+
+function applyPreset(id) {
+  const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
+  selectEl.value = p.id;
+  state.p = p.prospect_mode;
+  state.s = p.smtp_mode;
+  state.r = p.reply_mode;
+  state.c = p.cohort_mode;
+  state.g = p.signoff_mode;
+  state.note = p.note;
+  render();
+}
+
+selectEl.addEventListener("change", () => {
+  if (selectEl.value !== "custom") applyPreset(selectEl.value);
+});
+$("next-preset").addEventListener("click", () => {
+  const currentIdx = selectEl.selectedIndex >= fixture.presets.length ? -1 : selectEl.selectedIndex;
+  const next = (currentIdx + 1) % fixture.presets.length;
+  applyPreset(fixture.presets[next].id);
+});
+for (const b of document.querySelectorAll("[data-p]")) {
+  b.addEventListener("click", () => { state.p = b.dataset.p; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-s]")) {
+  b.addEventListener("click", () => { state.s = b.dataset.s; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-r]")) {
+  b.addEventListener("click", () => { state.r = b.dataset.r; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-c]")) {
+  b.addEventListener("click", () => { state.c = b.dataset.c; state.note = ""; render(); });
+}
+for (const b of document.querySelectorAll("[data-g]")) {
+  b.addEventListener("click", () => { state.g = b.dataset.g; state.note = ""; render(); });
+}
+
+applyPreset("egress_socks_450");
+</script>
+</body></html>

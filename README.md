@@ -1,8 +1,8 @@
 # Agent Delivery Handbook
 
-An agent can finish a job while the order is refunded, the reply is missing, the artwork has changed, or a storefront prints an unmodeled phone shell. These four small, executable case studies show what a person can verify at each step.
+An agent can finish a job while the order is refunded, the reply is missing, the artwork has changed, a storefront prints an unmodeled phone shell, or an outreach agent mistakes a proxy timeout for a permanent bounce. These five small, executable case studies show what a person can verify at each step.
 
-[English overview](case-study.html) · [Interactive handbook](index.html) · [中文对账讲义](payments/lesson.html) · [通知恢复](notices/index.html) · [素材审核](renders/index.html#cn) · [Storefront & POD gate](storefront/index.html)
+[English overview](case-study.html) · [Interactive handbook](index.html) · [中文对账讲义](payments/lesson.html) · [通知恢复](notices/index.html) · [素材审核](renders/index.html#cn) · [Storefront & POD gate](storefront/index.html) · [B2B outreach & RSI gate](outreach/index.html)
 
 | Case | What to change | Evidence to inspect |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ An agent can finish a job while the order is refunded, the reply is missing, the
 | [02 · Notifications](notices/guide.html) | Stop the worker immediately before or after the provider call. | [Outbox](notices/notice_outbox.py) · [Six histories](notices/traces.json) · [中文工程笔记](notices/engineering-note.html) |
 | [03 · Poster review](renders/index.html) | Rename the file, modify the timetable, change the caption or lose the reply. | [Decision code and synthetic SVGs](renders/render.py) · [Checks](renders/test_render.py) |
 | [04 · Storefront & POD gate](storefront/index.html) | Toggle supplier provenance, replay a signed webhook, or request an unmodeled `Slate-7` shell at 150 DPI. | [Gate code](storefront/storefront_gate.py) · [Tests](storefront/test_storefront_gate.py) · [Bilingual guide](storefront/guide.html) |
+| [05 · B2B outreach & RSI gate](outreach/index.html) | Isolate a `450` SOCKS timeout, reject `asset@16.14.0.js`, triage `554` NDR vs. `CW511L` specs, or test `send_unknown` and 72h `n<30` cohorts. | [Gate code](outreach/outreach_gate.py) · [Tests](outreach/test_outreach_gate.py) · [Bilingual guide](outreach/guide.html) |
 
 ## Run locally
 
@@ -19,12 +20,12 @@ Open `index.html` directly in a browser. Use Python 3.10 or later with SQLite fo
 python -B check.py
 ~~~
 
-The checker runs 29 payment and workflow tests, 17 notification tests, 12 media checks and 25 storefront/POD gate tests (83 checks total), plus public-sanitization scans. It compares the displayed fixtures with five orders, six notification histories of six steps each, twelve poster scenarios, and eleven Harbor Print Works storefront presets plus 24 print-manifest combinations. It also verifies local links, the generated SVG files, the page templates and local font dependencies. You can rebuild the poster view with `python -B renders/render.py --build` and the storefront view with `python -B storefront/build_storefront.py --build`.
+The checker runs 29 payment and workflow tests, 17 notification tests, 12 media checks, 25 storefront/POD gate tests, and 30 B2B outreach & RSI gate tests (113 checks total), plus public-sanitization scans. It compares the displayed fixtures with five orders, six notification histories of six steps each, twelve poster scenarios, eleven Harbor Print Works storefront presets plus 24 print-manifest combinations, and seventeen Northbay Valve Works outreach presets. It also verifies local links, the generated SVG files, the page templates and local font dependencies. You can rebuild the poster view with `python -B renders/render.py --build`, the storefront view with `python -B storefront/build_storefront.py --build`, and the outreach view with `python -B outreach/build_outreach.py --build`.
 
 The site uses relative links and can be previewed in a project subdirectory. The short English case study is the intended entry from a portfolio. This repository can be reviewed offline. It needs no platform account, model endpoint or build service.
 
 ## Boundaries and attribution
 
-The examples are AI-assisted, use fictional records (including the fictional merchant "Harbor Print Works" and fictional devices "Slate-6", "Slate-6 Pro", and "Slate-7") and make no claim about real deployments, revenue, customer impact or individual contributions. A payment still needs provider reconciliation. A simulated acknowledgment cannot establish that a person read a message. A matching file digest cannot establish accuracy, ownership or publication rights. A local storefront gate check cannot verify physical color calibration or live carrier transit times. The SVG schematics are fictional.
+The examples are AI-assisted, use fictional records (including the fictional merchants "Harbor Print Works" and "Northbay Valve Works", fictional domains `.example`, RFC 5737 documentation IP `192.0.2.10`, and fictional devices "Slate-6", "Slate-6 Pro", and "Slate-7") and make no claim about real deployments, revenue, customer impact or individual contributions. A payment still needs provider reconciliation. A simulated acknowledgment cannot establish that a person read a message. A matching file digest cannot establish accuracy, ownership or publication rights. A local storefront gate check cannot verify physical color calibration or live carrier transit times. Local MX tables and simulated SMTP outcomes cannot establish live DNS/DKIM/DMARC deliverability. The SVG schematics are fictional.
 
 The code carries its [MIT notice](LICENSE). The Qingzhi visual system follows [Zhentong Ye’s personal site](https://github.com/1235357/1235357.github.io/tree/a114cc9a86a340cbae92164f1776e46aab3e8c22). See the [design and font notices](assets/NOTICE.md). External articles are linked at the point of use. Their text, customer materials and third-party platform data are outside this repository.

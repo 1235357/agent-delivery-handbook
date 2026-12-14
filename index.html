@@ -11,8 +11,8 @@
 <div class="opening">
 <div class="kicker">Applied AI · Recovering from failure</div>
 <h1>Did the action<br><em>happen?</em></h1>
-<p class="lede">An agent finishes work across four delivery boundaries—a payment report, a group notice, a poster revision, and a print-on-demand storefront. Each case shows how idempotency keys, verified provenance, and release gates prevent unverified claims from reaching users.</p>
-<div class="actions"><a href="payments/index.html" class="press">Inspect five orders →</a><a href="#chapters" class="textlink">Browse 4 cases ↓</a></div>
+<p class="lede">An agent finishes work across five delivery boundaries—a payment report, a group notice, a poster revision, a print-on-demand storefront, and a B2B outreach loop. Each case shows how idempotency keys, verified provenance, and release gates prevent unverified claims from reaching users.</p>
+<div class="actions"><a href="payments/index.html" class="press">Inspect five orders →</a><a href="#chapters" class="textlink">Browse 5 cases ↓</a></div>
 </div>
 <section class="receipt" aria-labelledby="slip-header">
 <div class="row"><span class="caption">Case 02 preview · Group notice</span><span class="tag">Synthetic</span></div>
@@ -33,7 +33,7 @@
 </section>
 </section>
 <section id="chapters" aria-labelledby="cases">
-<div class="cap"><h2 id="cases">Four cases to replay</h2><span class="caption">Python · SQLite · offline</span></div>
+<div class="cap"><h2 id="cases">Five cases to replay</h2><span class="caption">Python · SQLite · offline</span></div>
 <article class="index">
 <div class="number">01</div>
 <div><h3><a href="payments/index.html">Which payment belongs in the report?</a></h3><div class="caption">Data engineering &amp; evaluation</div></div>
@@ -58,10 +58,16 @@
 <p>Harbor Print Works receives an order webhook and prepares a phone case print job. Inspect supplier provenance, HMAC replay defense, and unmodeled Slate-7 shell rejection.</p>
 <div class="links"><a href="storefront/index.html">[EN] Replay 3 gates →</a><a href="storefront/guide.html">[EN / 中文] Bilingual walkthrough →</a></div>
 </article>
+<article class="index">
+<div class="number">05</div>
+<div><h3><a href="outreach/index.html">Did the outreach stay safe?</a></h3><div class="caption">B2B outreach &amp; RSI gates</div></div>
+<p>Northbay Valve Works isolates 450 proxy timeouts from 550 bounces, strips scraper assets, triages 554 NDRs vs. CW511L OEM leads, enforces pacing &amp; send_unknown fences, and gates 72h cohorts with human signoff.</p>
+<div class="links"><a href="outreach/index.html">[EN] Replay 5 gates →</a><a href="outreach/guide.html">[EN / 中文] Bilingual walkthrough →</a></div>
+</article>
 </section>
 <section class="technical" id="run">
-<div><div class="kicker">Reproduction</div><h2>Run all four cases.</h2><p>Run the checks from the project root with Python 3.10+ and SQLite. All records are synthetic. The examples run offline.</p></div>
-<div><pre><code>python -B check.py</code></pre><p><a href="payments/guide.html">Payment notes</a> &nbsp; · &nbsp; <a href="notices/traces.json">Notification traces</a> &nbsp; · &nbsp; <a href="renders/render.py">Poster checks</a> &nbsp; · &nbsp; <a href="storefront/build_storefront.py">Storefront checks</a> &nbsp; · &nbsp; <a href="README.md">README.md (Markdown source)</a></p></div>
+<div><div class="kicker">Reproduction</div><h2>Run all five cases.</h2><p>Run the checks from the project root with Python 3.10+ and SQLite. All records are synthetic. The examples run offline.</p></div>
+<div><pre><code>python -B check.py</code></pre><p><a href="payments/guide.html">Payment notes</a> &nbsp; · &nbsp; <a href="notices/traces.json">Notification traces</a> &nbsp; · &nbsp; <a href="renders/render.py">Poster checks</a> &nbsp; · &nbsp; <a href="storefront/build_storefront.py">Storefront checks</a> &nbsp; · &nbsp; <a href="outreach/build_outreach.py">Outreach checks</a> &nbsp; · &nbsp; <a href="README.md">README.md (Markdown source)</a></p></div>
 </section>
 </main>
 <script type="application/json" id="snapshots">{"before_call":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"restart","group":["unknown"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"reserve","group":["unknown"],"mail":["accepted"],"calls":{"group":0,"mail":1}},{"point":"confirm","group":["unknown"],"mail":["confirmed"],"calls":{"group":0,"mail":1}},{"point":"reconcile","group":["unknown"],"mail":["confirmed"],"calls":{"group":0,"mail":1}}],"lost_reply":[{"point":"commit","group":["pending"],"mail":["pending"],"calls":{"group":0,"mail":0}},{"point":"interrupt","group":["unknown"],"mail":["pending"],"calls":{"group":1,"mail":0}},{"point":"restart","group":["unknown"],"mail":["pending"],"calls":{"group":1,"mail":0}},{"point":"reserve","group":["unknown"],"mail":["accepted"],"calls":{"group":1,"mail":1}},{"point":"confirm","group":["unknown"],"mail":["confirmed"],"calls":{"group":1,"mail":1}},{"point":"reconcile","group":["confirmed"],"mail":["confirmed"],"calls":{"group":1,"mail":1}}]}</script>
