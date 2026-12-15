@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Computer-Use Agent (CUA) Delivery Gate · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="../handbook.css">
+<link rel="stylesheet" href="cua.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main" class="qmain">
+<section class="intro">
+<div class="eyebrow">06 / Desktop CUA Delivery Gate · Offline replay</div>
+<h1>Did the desktop agent <em>act safely?</em></h1>
+<p>Fictional desktop bridge <strong>DeskRelay</strong> routes <strong>RelayBot</strong> updates to <code>ops-desk</code> (fallback <code>ops-backup</code>) alongside human operator <strong>Mina</strong>. Toggle viewport clipping, modal &amp; manual guards, WAL outbox self-echo fences, UTF-8 handoff budgets, and 5-state permission gates below.</p>
+<div class="summary-strip">
+<span class="pill" id="overall-pill" aria-live="polite">4/16 presets pass all gates</span>
+<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual engineering guide →</a>
+</div>
+</section>
+
+<section class="workbench" aria-label="Interactive DeskRelay CUA five-gate workbench">
+<div class="controls">
+<label for="preset">Preset scenario</label>
+<select id="preset"></select>
+<button type="button" id="next-preset">Next scenario →</button>
+</div>
+
+<div class="gates">
+<article class="gate-card gate-top" aria-labelledby="gate-1-title">
+<div class="gate-head"><h2 id="gate-1-title">Gate 1 · Viewport &amp; Tail</h2><span class="badge" id="badge-1">PASS</span></div>
+<div class="toggle-group" id="viewport-group" role="group" aria-label="Accessibility viewport filter mode">
+<button type="button" data-v="fixed_tall_kept" title="y+h > frame_y+90 keeps tall top-clipped bubbles and matches ...More prefix">Tall bubble y=-120 h=420 (fixed + ...More)</button>
+<button type="button" data-v="fixed_exact_match" title="Standard visible bubble matched by before_ids delta">Standard bubble exact match</button>
+<button type="button" data-v="buggy_top_clip_drop" title="Legacy y+min(h,40) < frame_y+90 drops tall bubbles">Buggy y+min(h,40) top-clip drop</button>
+<button type="button" data-v="timeout_tail_evidence" title="Returns last[-300:] tail instead of stale last[:300] head">Timeout returns last[-300:] tail</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g1-status"></dd></div>
+<div><dt>Match / Dropped</dt><dd id="g1-match"></dd></div>
+<div><dt>Tail preview</dt><dd id="g1-tail"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-top" aria-labelledby="gate-2-title">
+<div class="gate-head"><h2 id="gate-2-title">Gate 2 · Window &amp; Modal</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="toggle-group" id="dispatch-group" role="group" aria-label="Window modal and manual takeover mode">
+<button type="button" data-d="primary_ready">Clean ops-desk dispatch</button>
+<button type="button" data-d="overlay_titlebar_click" title="Neutral titlebar coordinate click avoids system tray withdraw">Modal -> titlebar click (240,18)</button>
+<button type="button" data-d="overlay_escape_hazard" title="Escape triggers withdraw_to_tray_hazard">Modal -> Escape (tray hazard)</button>
+<button type="button" data-d="manual_control_pause" title="Operator Mina active -> pause fail-closed, no ops-backup fallback">Mina manual control active</button>
+<button type="button" data-d="composer_draft_pause" title="Non-empty composer pauses without switching to ops-backup">Composer draft not empty</button>
+<button type="button" data-d="channel_unreachable_fallback">ops-desk unreachable -> ops-backup</button>
+<button type="button" data-d="window_lost_queue">Window lost -> durable queue</button>
+<button type="button" data-d="receipt_unknown_halt">Receipt unknown -> fail closed</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g2-status"></dd></div>
+<div><dt>Channel / Queue</dt><dd id="g2-channel"></dd></div>
+<div><dt>Hazard / Dismiss</dt><dd id="g2-hazard"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-top" aria-labelledby="gate-3-title">
+<div class="gate-head"><h2 id="gate-3-title">Gate 3 · WAL &amp; Self-Echo</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="toggle-group" id="outbox-group" role="group" aria-label="SQLite WAL outbox and self-echo mode">
+<button type="button" data-o="sent_idempotent">WAL sent + request_id idempotency</button>
+<button type="button" data-o="self_echo_suppressed" title="SHA-256 echo guard catches RelayBot re-reading its own bubble">RelayBot self-echo caught</button>
+<button type="button" data-o="unknown_restart_fence" title="In-flight sending row recovers as unknown across restarts">Crash -> unknown restart fence</button>
+<button type="button" data-o="monotonic_backoff_retry">Monotonic backoff (5s -> 10s -> 20s)</button>
+</div>
+<dl class="kv">
+<div><dt>Outbox / Journal</dt><dd id="g3-state"></dd></div>
+<div><dt>Self-echo / Hash</dt><dd id="g3-echo"></dd></div>
+<div><dt>Backoff / Restart</dt><dd id="g3-recovery"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
+<div class="gate-head"><h2 id="gate-4-title">Gate 4 · Byte-Budgeted Handoff</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="toggle-group" id="handoff-group" role="group" aria-label="UTF-8 context handoff budget mode">
+<button type="button" data-h="budget_fit_cjk">1200B UTF-8 budget (all CJK + rules fit)</button>
+<button type="button" data-h="tight_budget_cjk_safe" title="Preserves constraints and open_blockers ahead of noisy chat without splitting CJK chars">220B tight budget (CJK safe, chat dropped)</button>
+</div>
+<dl class="kv">
+<div><dt>UTF-8 Bytes</dt><dd id="g4-bytes"></dd></div>
+<div><dt>Kept priority items</dt><dd id="g4-kept"></dd></div>
+<div><dt>Truncated items</dt><dd id="g4-trunc"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
+<div class="gate-head"><h2 id="gate-5-title">Gate 5 · 5-State &amp; Token Fence</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="toggle-group" id="action-group" role="group" aria-label="CUA actionability and permission fence mode">
+<button type="button" data-a="verified_standard">Standard reply (5 states verified)</button>
+<button type="button" data-a="high_impact_token_ok">external_publish + valid TOK-MINA-08</button>
+<button type="button" data-a="high_impact_no_token">billing_change without token</button>
+<button type="button" data-a="high_impact_expired_token">credential_grant with expired token</button>
+<button type="button" data-a="step_cap_exceeded">bulk_send step_count 14 &gt; max_steps 12</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g5-status"></dd></div>
+<div><dt>Claim success</dt><dd id="g5-claim"></dd></div>
+<div><dt>States (W/F/D/R/H)</dt><dd id="g5-states"></dd></div>
+</dl>
+</article>
+</div>
+
+<div class="verdict" id="verdict-box" aria-live="polite" aria-atomic="true">
+<h2 id="verdict-title">ALL CUA GATES CLEAR</h2>
+<p id="verdict-note"></p>
+</div>
+
+<div class="inspect-row">
+<div class="preview-box">
+<figure>
+<figcaption><span id="svg-caption">DeskRelay CUA gate diagram</span><code id="svg-file">cua-verified.svg</code></figcaption>
+<img id="gate-img" src="cua-verified.svg" alt="DeskRelay CUA five-gate schematic">
+</figure>
+</div>
+<div class="trace-box">
+<h3>Gate summary &amp; technical inspection</h3>
+<p class="fine">Every toggle reflects live Python and WAL SQLite decisions generated offline by <code>cua_gate.py</code>.</p>
+<dl class="trace-summary">
+<div><dt>Viewport filter</dt><dd id="sum-view"></dd></div>
+<div><dt>Dispatch plan</dt><dd id="sum-disp"></dd></div>
+<div><dt>Outbox / Handoff</dt><dd id="sum-out"></dd></div>
+<div><dt>Actionability</dt><dd id="sum-act"></dd></div>
+</dl>
+<details>
+<summary>Inspect raw JSON gate payloads</summary>
+<pre id="raw-json"></pre>
+</details>
+</div>
+</div>
+<noscript><p>JavaScript is needed for live toggles. Inspect the verified fixture output in <a href="scenarios.json">scenarios.json</a> or run <code>python -B cua/build_cua.py</code>.</p></noscript>
+</section>
+
+<section class="explain">
+<h2>Five desktop CUA failure boundaries</h2>
+<p>Desktop UI automation fails silently when screen-reader coordinates, modal keystrokes, restart states, handoff prompts, and permission checks collapse into one unverified "clicked" flag. Case 06 separates five boundaries for synthetic desktop bridge <strong>DeskRelay</strong>:</p>
+<p><strong>1. Viewport clipping &amp; tail evidence:</strong> filtering by <code>y + min(h, 40) &lt; frame_y + 90</code> drops tall top-clipped bubbles such as <code>y=-120, h=420</code> even with 210px visible; checking <code>y + h &gt; frame_y + 90</code> and <code>y &lt;= input_y - 2</code> preserves them, supports <code>before_ids</code> deltas and <code>...More</code> prefixes, and returns <code>last[-300:]</code> on timeout instead of stale <code>last[:300]</code>. <strong>2. Window/modal &amp; operator fences:</strong> overlays clear via neutral titlebar clicks (rejecting <code>Escape</code> for <code>withdraw_to_tray_hazard</code>), while Mina's active session or draft pauses fail-closed without falling back to <code>ops-backup</code>. <strong>3. WAL outbox &amp; self-echo:</strong> SQLite WAL tracks <code>pending -&gt; sending -&gt; sent | unknown | paused | failed</code>, fences <code>unknown</code> across restarts, and hashes outbound payloads so <code>RelayBot</code> never loops on its own bubble. <strong>4. UTF-8 handoff budget:</strong> strict byte budgets preserve constraints and open blockers ahead of noisy chat without corrupting CJK multi-byte runes. <strong>5. 5-state actionability &amp; human tokens:</strong> separating window, focus, dispatch, receipt, and human confirmation blocks high-impact actions without valid tokens and caps runaway loops at <code>max_steps</code>.</p>
+<h2>Reproduce offline</h2>
+<pre>python -B cua/build_cua.py
+python -B -m unittest discover -v -s cua</pre>
+<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests (36)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../index.html#chapters">All cases</a></p>
+<p class="fine">DeskRelay, ops-desk, ops-backup, RelayBot, and Mina are synthetic teaching fixtures with zero external UI automation or network calls.</p>
+</section>
+</main>
+<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+
+<script type="application/json" id="scenarios">__FIXTURE__</script>
+<script>
+const fixture = JSON.parse(document.getElementById("scenarios").textContent);
+const $ = id => document.getElementById(id);
+const state = {
+  v: "fixed_tall_kept",
+  d: "primary_ready",
+  o: "sent_idempotent",
+  h: "budget_fit_cjk",
+  a: "verified_standard",
+  note: ""
+};
+
+const selectEl = $("preset");
+const passCount = fixture.presets.filter(p => p.all_pass).length;
+for (const p of fixture.presets) {
+  selectEl.add(new Option(p.title, p.id));
+}
+selectEl.add(new Option("Custom toggle combination", "custom"));
+
+function syncPresetSelect() {
+  const match = fixture.presets.find(p =>
+    p.viewport_mode === state.v &&
+    p.dispatch_mode === state.d &&
+    p.outbox_mode === state.o &&
+    p.handoff_mode === state.h &&
+    p.action_mode === state.a
+  );
+  selectEl.value = match ? match.id : "custom";
+}
+
+function render() {
+  syncPresetSelect();
+  const v = fixture.matrix.viewport[state.v];
+  const d = fixture.matrix.dispatch[state.d];
+  const o = fixture.matrix.outbox[state.o];
+  const h = fixture.matrix.handoff[state.h];
+  const a = fixture.matrix.action[state.a];
+  const hTrimmed = h.truncated_items.length > 0;
+  const hPriorityOk = h.within_budget && h.priority_preserved;
+  const allPass = Boolean(
+    v.verified && d.allowed && o.safe_claim && hPriorityOk && a.allowed && a.claim_success
+  );
+
+  for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", String(b.dataset.v === state.v));
+  for (const b of document.querySelectorAll("[data-d]")) b.setAttribute("aria-pressed", String(b.dataset.d === state.d));
+  for (const b of document.querySelectorAll("[data-o]")) b.setAttribute("aria-pressed", String(b.dataset.o === state.o));
+  for (const b of document.querySelectorAll("[data-h]")) b.setAttribute("aria-pressed", String(b.dataset.h === state.h));
+  for (const b of document.querySelectorAll("[data-a]")) b.setAttribute("aria-pressed", String(b.dataset.a === state.a));
+
+  $("badge-1").textContent = v.verified ? "VERIFIED" : "MISSED";
+  $("badge-1").dataset.ok = String(v.verified);
+  $("g1-status").textContent = v.status;
+  $("g1-match").textContent = v.verified
+    ? `${v.match_kind} (${v.matched_bubble_id})`
+    : `dropped: ${v.dropped_top_clipped_ids.join(",") || "none"}`;
+  $("g1-tail").textContent = v.tail_evidence ? `...${v.tail_evidence.slice(-34)}` : "empty (dropped)";
+
+  $("badge-2").textContent = d.allowed ? (d.fallback_used ? "BACKUP" : "READY") : (d.paused_for_operator ? "PAUSED" : "HELD");
+  $("badge-2").dataset.ok = d.allowed ? (d.fallback_used ? "warn" : "true") : "false";
+  $("g2-status").textContent = d.status;
+  $("g2-channel").textContent = d.effective_channel || (d.queue_durable ? "durable_queue" : "none");
+  $("g2-hazard").textContent = d.hazard || d.dismiss_action;
+
+  $("badge-3").textContent = o.safe_claim ? "SENT" : (o.is_echo ? "ECHO STOP" : "FENCED");
+  $("badge-3").dataset.ok = o.safe_claim ? "true" : (o.state === "pending_backoff" || o.is_echo ? "warn" : "false");
+  $("g3-state").textContent = `${o.state} (${o.journal_mode})`;
+  $("g3-echo").textContent = `${o.is_echo} (${o.echo_hash_prefix})`;
+  $("g3-recovery").textContent = o.backoff_schedule.length > 1
+    ? `${o.backoff_schedule.join("->")}s`
+    : `${o.post_restart_claim_state} (allow=${o.post_restart_claim_allowed})`;
+
+  $("badge-4").textContent = !hPriorityOk ? "OVERFLOW" : (hTrimmed ? "PRIORITY FIT" : "FULL FIT");
+  $("badge-4").dataset.ok = !hPriorityOk ? "false" : (hTrimmed ? "warn" : "true");
+  $("g4-bytes").textContent = `${h.used_bytes} / ${h.max_bytes} B`;
+  $("g4-kept").textContent = `C:${h.constraints.length} B:${h.open_blockers.length} D:${h.decisions.length} Chat:${h.recent_chat.length}`;
+  $("g4-trunc").textContent = hTrimmed ? `${h.truncated_items.length} low-priority trimmed` : "0";
+
+  $("badge-5").textContent = a.claim_success ? "VERIFIED" : "BLOCKED";
+  $("badge-5").dataset.ok = String(a.claim_success);
+  $("g5-status").textContent = a.status;
+  $("g5-claim").textContent = `${a.claim_success} (step ${a.step_count}/${a.max_steps})`;
+  $("g5-states").textContent = [a.window_found, a.target_focused, a.action_dispatched, a.receipt_verified, a.human_confirmed]
+    .map(x => (x ? "1" : "0")).join("/");
+
+  const blockers = [];
+  if (!v.verified) blockers.push(`Gate 1 (${v.status})`);
+  if (!d.allowed) blockers.push(`Gate 2 (${d.status})`);
+  if (!o.safe_claim) blockers.push(`Gate 3 (${o.state})`);
+  if (!hPriorityOk) blockers.push(`Gate 4 (priority truncated at ${h.used_bytes}/${h.max_bytes}B)`);
+  if (!a.allowed || !a.claim_success) blockers.push(`Gate 5 (${a.status})`);
+
+  $("verdict-box").dataset.kind = allPass ? "ready" : "blocked";
+  $("verdict-title").textContent = allPass
+    ? (hTrimmed ? "ALL GATES CLEAR · PRIORITY BUDGET TRIMMED" : "ALL CUA GATES CLEAR")
+    : "ISOLATED OR HELD BY GATE";
+  $("verdict-note").textContent = allPass
+    ? (state.note || (hTrimmed
+        ? `High-priority CJK constraints & blockers fit intact (${h.used_bytes}/${h.max_bytes}B); ${h.truncated_items.length} low-priority items trimmed cleanly.`
+        : "Tall bubble verified, modal safe, WAL outbox confirmed, CJK budget fits, and 5/5 states cleared."))
+    : `Stopped at ${blockers.join(" · ")}. ${state.note || ""}`.trim();
+
+  $("overall-pill").dataset.kind = allPass ? "ready" : "blocked";
+  $("overall-pill").textContent = `${passCount}/${fixture.presets.length} presets clear · Current: ${allPass ? "VERIFIED" : "HELD"}`;
+
+  const svgFile = allPass ? "cua-verified.svg" : "cua-clipped-fault.svg";
+  $("gate-img").src = svgFile;
+  $("gate-img").alt = allPass
+    ? "Verified DeskRelay five-gate delivery flow schematic"
+    : `DeskRelay fault isolation schematic (${blockers.join(", ")})`;
+  $("svg-file").textContent = svgFile;
+  $("svg-caption").textContent = allPass
+    ? "All 5 CUA delivery gates verified"
+    : `Gate fence active: ${blockers[0] || "hold"}`;
+
+  $("sum-view").textContent = `${v.filter_mode} -> ${v.status}`;
+  $("sum-disp").textContent = `${d.action} (${d.effective_channel || "paused/queued"})`;
+  $("sum-out").textContent = `${o.state} · ${h.used_bytes}/${h.max_bytes}B`;
+  $("sum-act").textContent = `${a.status} · token=${a.permission_token_id || "none"}`;
+
+  $("raw-json").textContent = JSON.stringify({
+    gate_1_viewport: v,
+    gate_2_dispatch: d,
+    gate_3_outbox_echo: o,
+    gate_4_handoff_budget: h,
+    gate_5_actionability: a
+  }, null, 2);
+}
+
+function applyPreset(id) {
+  const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
+  selectEl.value = p.id;
+  state.v = p.viewport_mode;
+  state.d = p.dispatch_mode;
+  state.o = p.outbox_mode;
+  state.h = p.handoff_mode;
+  state.a = p.action_mode;
+  state.note = p.note;
+  render();
+}
+
+selectEl.addEventListener("change", () => {
+  if (selectEl.value !== "custom") applyPreset(selectEl.value);
+});
+$("next-preset").addEventListener("click", () => {
+  const currentIdx = selectEl.selectedIndex >= fixture.presets.length ? -1 : selectEl.selectedIndex;
+  const next = (currentIdx + 1) % fixture.presets.length;
+  applyPreset(fixture.presets[next].id);
+});
+for (const b of document.querySelectorAll("[data-v]")) b.addEventListener("click", () => { state.v = b.dataset.v; state.note = ""; render(); });
+for (const b of document.querySelectorAll("[data-d]")) b.addEventListener("click", () => { state.d = b.dataset.d; state.note = ""; render(); });
+for (const b of document.querySelectorAll("[data-o]")) b.addEventListener("click", () => { state.o = b.dataset.o; state.note = ""; render(); });
+for (const b of document.querySelectorAll("[data-h]")) b.addEventListener("click", () => { state.h = b.dataset.h; state.note = ""; render(); });
+for (const b of document.querySelectorAll("[data-a]")) b.addEventListener("click", () => { state.a = b.dataset.a; state.note = ""; render(); });
+
+applyPreset("fault_buggy_top_clip");
+</script>
+</body></html>

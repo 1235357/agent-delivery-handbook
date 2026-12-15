@@ -1,4 +1,4 @@
-"""Check five case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
+"""Check six case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
 import base64
 from html.parser import HTMLParser
 import hashlib
@@ -16,6 +16,7 @@ NOTICES = ROOT / "notices"
 RENDERS = ROOT / "renders"
 STOREFRONT = ROOT / "storefront"
 OUTREACH = ROOT / "outreach"
+CUA = ROOT / "cua"
 
 # Encoded lowercase blocklist so the checker itself holds no raw client/internal tokens.
 _ENCODED_BLOCKLIST = (
@@ -126,6 +127,7 @@ def main():
         ("renders", RENDERS, 12, True),
         ("storefront", STOREFRONT, 20, False),
         ("outreach", OUTREACH, 25, False),
+        ("cua", CUA, 30, False),
     ]
     for label, where, expected, exact in suites:
         report = run(where, "-m", "unittest", "discover", "-s", ".")
@@ -208,6 +210,32 @@ def main():
         ET.fromstring(raw_svg)
         require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"Outreach SVG digest drift: {svg_name}")
 
+    cua_snap = json.loads(run(CUA, "build_cua.py").stdout)
+    require(cua_snap == json.loads((CUA / "scenarios.json").read_text(encoding="utf-8"))
+            == pages[CUA / "index.html"].embeds["scenarios"], "CUA snapshot drift")
+    cua_markup = (CUA / "page.template").read_text(encoding="utf-8")
+    cua_embedded = json.dumps(cua_snap, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    require(cua_markup.replace("__FIXTURE__", cua_embedded) == (CUA / "index.html").read_text(encoding="utf-8"),
+            "Rebuild the CUA page with python -B cua/build_cua.py --build")
+    require(len(cua_snap["presets"]) >= 14
+            and not cua_snap["matrix"]["viewport"]["buggy_top_clip_drop"]["verified"]
+            and cua_snap["matrix"]["viewport"]["fixed_tall_kept"]["verified"]
+            and cua_snap["matrix"]["viewport"]["timeout_tail_evidence"]["status"] == "timeout_receipt_unverified"
+            and cua_snap["matrix"]["dispatch"]["overlay_escape_hazard"]["hazard"] == "withdraw_to_tray_hazard"
+            and not cua_snap["matrix"]["dispatch"]["manual_control_pause"]["fallback_used"]
+            and cua_snap["matrix"]["outbox"]["self_echo_suppressed"]["is_echo"]
+            and cua_snap["matrix"]["outbox"]["unknown_restart_fence"]["post_restart_claim_state"] == "unknown"
+            and cua_snap["matrix"]["handoff"]["tight_budget_cjk_safe"]["within_budget"]
+            and cua_snap["matrix"]["action"]["high_impact_no_token"]["status"] == "blocked_requires_human_permission"
+            and cua_snap["matrix"]["action"]["step_cap_exceeded"]["status"] == "anti_entropy_step_cap_exceeded",
+            "Unexpected CUA gate snapshot")
+    for svg_name, expected_hash in cua_snap["artifacts"].items():
+        svg_path = CUA / svg_name
+        require(svg_path.is_file() and svg_path.suffix == ".svg", f"Missing CUA SVG {svg_name}")
+        raw_svg = svg_path.read_bytes()
+        ET.fromstring(raw_svg)
+        require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"CUA SVG digest drift: {svg_name}")
+
     for page in pages:
         source = page.read_text(encoding="utf-8")
         require(source.count('class="paperbar"') == 1 and 'paper.css' in source, f"Theme or nav missing in {page.name}")
@@ -239,6 +267,7 @@ def main():
         storefront_presets=len(storefront_snap["presets"]),
         storefront_manifest_matrix=len(storefront_snap["matrix"]["manifest"]),
         outreach_presets=len(outreach_snap["presets"]),
+        cua_presets=len(cua_snap["presets"]),
         orders=len(orders["items"]),
         traces=len(traces),
         steps=sum(map(len, traces.values())),

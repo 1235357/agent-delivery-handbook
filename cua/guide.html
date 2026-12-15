@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Computer-Use Agent (CUA) Delivery Gate Guide (EN / 中文) · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="../handbook.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<div class="wrap">
+<main id="main" class="read">
+<div class="kicker">06 / Desktop CUA Delivery Gate · Bilingual Walkthrough</div>
+<h1>Five ways a desktop agent misreads the screen and loops on itself</h1>
+<p>Consider a fictional desktop bridge, <strong>DeskRelay</strong>, where automated agent <strong>RelayBot</strong> posts operational summaries into <code>ops-desk</code> (with fallback channel <code>ops-backup</code>) while human operator <strong>Mina</strong> works in the same desktop window.</p>
+<p>Unlike HTTP APIs with structured status codes, GUI automation inspects accessibility trees, dispatches clicks/keystrokes, and polls rendered chat bubbles. Without five explicit gates, a tall top-clipped bubble disappears below the header bar, timeouts read stale head text, an <code>Escape</code> keystroke hides the window to tray, manual takeover gets overridden by fallback routing, and re-reading RelayBot's own bubble triggers an infinite reply loop. Open <a href="index.html">the interactive 5-gate replay</a> or review the bilingual notes below.</p>
+
+<section lang="zh-CN">
+<h2>中文精读 · 桌面 CUA 代理的五道交付隔离门禁</h2>
+<p>在桌面级 Computer-Use Agent（CUA）场景下，“点下发送”远不等于“对方已收到”。本文以虚构桌面桥接工具 <strong>DeskRelay</strong>（主频道 <code>ops-desk</code>、备用频道 <code>ops-backup</code>、发送者 <code>RelayBot</code>、操作员 <code>Mina</code>）为例，拆解 <a href="cua_gate.py">cua_gate.py</a> 中的五道确定性防线：</p>
+
+<h3>第一道防线：无障碍视口底部可见过滤与超时尾证据（<code>last[-300:]</code>）</h3>
+<ul>
+<li><strong>顶部裁切漏检 bug</strong>：旧逻辑按 <code>y + min(h, 40) &lt; frame_y + 90</code> 过滤气泡时，一条高 <code>h=420</code>、顶部卷出标题栏 <code>y=-120</code> 的长消息气泡虽然在视口内仍有 <code>210px</code> 可见（<code>y + h = 300 &gt; 90</code>），却会被误删；改用底部可见性规则（仅排除 <code>y + h &lt;= frame_y + 90</code> 与 <code>y &gt; input_y - 2</code>）才能稳定保留，而真正滑出视口的 <code>y=-400, h=420</code>（<code>y + h = 20 &lt;= 90</code>）则准确跳过。</li>
+<li><strong>增量 ID 与折叠前缀匹配</strong>：通过 <code>before_ids</code> 差集避免把历史旧气泡当成新回执，同时支持长消息折叠 <code>...More</code> 前缀匹配。</li>
+<li><strong>尾证据防陈旧</strong>：超时未命中时返回 <code>last[-300:]</code>（最新末尾 300 字符），杜绝 <code>last[:300]</code> 只看到陈旧开头的误判。</li>
+</ul>
+
+<h3>第二道防线：弹窗安全消隐与人工接管硬暂停</h3>
+<ul>
+<li><strong>拒绝 <code>Escape</code> 误隐藏窗口</strong>：部分桌面客户端按下 <code>Escape</code> 会触发 <code>withdraw_to_tray_hazard</code>（直接退回系统托盘）。门禁要求使用中性标题栏坐标点击（<code>neutral_titlebar_click(240, 18)</code>）消隐遮罩。</li>
+<li><strong>人工接管禁止切备频道</strong>：一旦检测到 <code>manual_control_active</code> 或 <code>composer_not_empty</code>（Mina 正在输入），必须原地 fail-closed 暂停，<strong>严禁</strong>自动降级切换到 <code>ops-backup</code> 抢占焦点；仅当窗口丢失或主频道不可达且无人工冲突时，才允许持久化入队或切换备频道；<code>receipt_unknown</code> 一律禁止盲目重试。</li>
+</ul>
+
+<h3>第三道防线：WAL SQLite 发件箱与 SHA-256 自回声防环</h3>
+<ul>
+<li><strong>幂等状态机</strong>：WAL 模式 SQLite 按 <code>request_id</code> 保证入队幂等，严格执行 <code>pending -&gt; sending -&gt; sent | unknown | paused | failed</code>，对可重试失败施加单调指数退避（<code>5s -&gt; 10s -&gt; 20s</code>）。</li>
+<li><strong>跨重启 <code>unknown</code> 围栏</strong>：Worker 在 <code>sending</code> 阶段崩溃重启后，自动恢复为 <code>unknown</code> 并保持 fail-closed 拦截，直到通过界面回读对账确认（<code>reconcile_unknown</code>）。</li>
+<li><strong>自回声防环（<code>is_self_echo</code>）</strong>：为每次发信记录规范化内容的 SHA-256 哈希，当轮询重新读到 <code>RelayBot</code> 自己刚渲染的气泡（含 <code>...More</code> 折叠前缀）时直接拦截，防止“自己回复自己”的死循环。</li>
+</ul>
+
+<h3>第四道防线：严格 UTF-8 字节预算的跨代理交接压缩</h3>
+<p>交接上下文包（<code>pack_handoff_context</code>）按严格 UTF-8 字节上限（如 <code>max_bytes=1200</code>）打包 <code>constraints</code>、<code>open_blockers</code>、<code>decisions</code> 与 <code>recent_chat</code>。系统优先保住高优先级约束与未解阻塞项，率先裁剪冗余聊天噪声；截断多字节中文或 Emoji 时逐字符边界回退（<code>truncate_utf8_safe</code>），确保绝不产生乱码半字符，并完整返回 <code>truncated_items</code> 与 <code>used_bytes / max_bytes</code>。</p>
+
+<h3>第五道防线：五态分离、高风险令牌门禁与反熵增步数上限</h3>
+<ul>
+<li><strong>五态分离</strong>：显式区分 <code>window_found</code>、<code>target_focused</code>、<code>action_dispatched</code>、<code>receipt_verified</code>、<code>human_confirmed</code>——找到窗口或发出点击绝不等于“回执已验证”。</li>
+<li><strong>高风险人工令牌（<code>blocked_requires_human_permission</code>）</strong>：<code>external_publish</code>、<code>billing_change</code>、<code>credential_grant</code>、<code>bulk_send</code> 必须持有未过期且动作类型匹配的签批令牌（<code>PermissionToken</code>），否则一律拦截。</li>
+<li><strong>反熵增步数熔断</strong>：一旦执行步数 <code>step_count &gt; max_steps</code>，立即返回 <code>anti_entropy_step_cap_exceeded</code> 终止无效循环。</li>
+</ul>
+</section>
+
+<h2>Summary table · Five CUA boundaries isolated</h2>
+<div class="wide">
+<table>
+<thead>
+<tr>
+<th>Boundary</th>
+<th>Naive failure mode</th>
+<th>Deterministic gate behavior</th>
+<th>Proof in code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Viewport &amp; Tail</strong></td>
+<td><code>y + min(h,40) &lt; frame_y + 90</code> drops tall bubbles; <code>last[:300]</code> reads stale head</td>
+<td>Keep <code>y + h &gt; frame_y + 90</code> &amp; <code>y &lt;= input_y - 2</code>; match <code>before_ids</code> + <code>...More</code>; return <code>last[-300:]</code></td>
+<td><code>parse_visible_bubbles</code> &amp; <code>verify_ui_receipt</code></td>
+</tr>
+<tr>
+<td><strong>2. Modal &amp; Manual</strong></td>
+<td><code>Escape</code> hides window to tray; fallback steals focus while Mina types</td>
+<td>Require neutral titlebar click; pause fail-closed on manual/draft with zero backup fallback</td>
+<td><code>plan_ui_dispatch</code></td>
+</tr>
+<tr>
+<td><strong>3. WAL &amp; Self-Echo</strong></td>
+<td>Restart resends <code>unknown</code>; agent replies to its own rendered bubble</td>
+<td>WAL state machine + monotonic backoff + cross-restart <code>unknown</code> fence + SHA-256 <code>is_self_echo</code></td>
+<td><code>CuaOutboxStore</code> &amp; <code>is_self_echo</code></td>
+</tr>
+<tr>
+<td><strong>4. Handoff Budget</strong></td>
+<td>Noisy chat evicts constraints or byte slicing corrupts multi-byte CJK</td>
+<td>Pack constraints &amp; blockers first under UTF-8 <code>max_bytes</code> with boundary-safe slicing</td>
+<td><code>pack_handoff_context</code></td>
+</tr>
+<tr>
+<td><strong>5. Action &amp; Token Fence</strong></td>
+<td>"Dispatched" claims success; billing/publish runs unapproved or loops forever</td>
+<td>Separate 5 states, require valid non-expired token for high-impact ops, enforce <code>max_steps</code></td>
+<td><code>evaluate_cua_action</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h2>Primary engineering references</h2>
+<p>These primary open-source repositories informed the viewport clipping, byte-budgeted context compaction, step-cap anti-entropy, and delivery harness patterns distilled into this standalone simulation:</p>
+<ul>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a> — computer-use execution harness, sandboxed desktop interaction, and verification boundaries.</li>
+<li><a href="https://github.com/oceanbase/powercontext">oceanbase/powercontext</a> — structured cross-agent context handoff and strict token/byte budget management.</li>
+<li><a href="https://github.com/Tencent/LoopForge">Tencent/LoopForge</a> — explicit <code>Agent</code> vs. deterministic <code>Script</code> ("No AI where AI is not needed") vs. <code>Human gate</code> nodes, artifact dependencies, and manual retry/rerun controls.</li>
+<li><a href="https://github.com/aliyun/ai-agent-handbook">aliyun/ai-agent-handbook</a> — production agent architecture, human-in-the-loop permission boundaries, and operational guardrails.</li>
+</ul>
+
+<h2>Scope &amp; limits</h2>
+<p>All code in <code>cua/</code> runs strictly offline on Python 3.10+ stdlib and <code>sqlite3</code> using synthetic <strong>DeskRelay</strong> fixtures (<code>ops-desk</code>, <code>ops-backup</code>, <code>RelayBot</code>, <code>Mina</code>). Simulated accessibility coordinates, modal states, and permission tokens verify state isolation offline; live desktop accessibility APIs (AT-SPI2 / UIA), OS window managers, and real cryptographic token issuers still require integration tests in the target environment.</p>
+
+<h2>Reproduce offline</h2>
+<pre><code>python -B cua/build_cua.py
+python -B -m unittest discover -v -s cua</code></pre>
+
+<div class="trail">
+<a class="press" href="index.html">Open the interactive 5-gate replay →</a>
+<div class="actions"><a href="cua_gate.py">Inspect cua_gate.py</a><a href="../index.html#chapters">All 6 cases</a></div>
+</div>
+</main>
+<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="../case-study.html">Case study overview →</a></footer>
+</div>
+</body></html>
