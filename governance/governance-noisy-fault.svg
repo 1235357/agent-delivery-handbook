@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 280">
+<title>SignalDesk Governance Fault Isolation &amp; Spend Fence</title>
+<rect width="460" height="280" fill="#fafaf8"/>
+<rect x="0" y="0" width="460" height="4" fill="#c2410c"/>
+<text x="20" y="28" font-family="Arial,sans-serif" font-size="11" font-weight="bold" letter-spacing="1.1" fill="#c2410c">SIGNALDESK // GOVERNANCE HELD</text>
+<rect x="20" y="44" width="196" height="218" fill="#ffffff" stroke="#c2410c" stroke-width="1.6"/>
+<rect x="28" y="52" width="180" height="26" fill="#fee8de" stroke="#c2410c" stroke-width="1.2"/>
+<text x="36" y="69" font-family="monospace" font-size="9.5" font-weight="bold" fill="#c2410c">EXEC-ROOM (MIXED)</text>
+<rect x="28" y="84" width="180" height="66" fill="#fee8de" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="36" y="102" font-family="Arial,sans-serif" font-size="10.5" font-weight="bold" fill="#c2410c">NOISE &amp; ROLE BLOCKED</text>
+<text x="36" y="119" font-family="monospace" font-size="9.5" fill="#0a0a0a">unmentioned aggressive</text>
+<text x="36" y="136" font-family="monospace" font-size="9.5" fill="#c2410c">[Heartbeat] / &gt;900 chars</text>
+<rect x="28" y="158" width="180" height="58" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.4"/>
+<text x="36" y="175" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#0a0a0a">WRITE RECEIPT FENCE</text>
+<text x="36" y="191" font-family="monospace" font-size="9.5" fill="#c2410c">read-only -&gt; no mutation</text>
+<text x="36" y="207" font-family="monospace" font-size="9.5" fill="#525250">no receipt -&gt; retry=False</text>
+<rect x="28" y="224" width="180" height="28" fill="#f2f2ef" stroke="#d4d4d0" stroke-width="1.2"/>
+<text x="36" y="242" font-family="monospace" font-size="9.5" fill="#525250">UNKNOWN ROLE -&gt; READ-ONLY</text>
+<rect x="228" y="44" width="212" height="218" fill="#ffffff" stroke="#c2410c" stroke-width="1.6"/>
+<rect x="228" y="44" width="212" height="34" fill="#c2410c"/>
+<text x="240" y="66" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#ffffff">CLOUDEDGE &amp; RSI FENCED</text>
+<g font-family="monospace" font-size="10.5">
+<text x="240" y="100" fill="#525250">CAP</text><text x="304" y="100" font-weight="bold" fill="#c2410c">soft &gt; 80% hard</text>
+<text x="240" y="122" fill="#525250">PAUSE</text><text x="304" y="122" font-weight="bold" fill="#c2410c">manual resume req</text>
+<text x="240" y="144" fill="#525250">SEAT</text><text x="304" y="144" font-weight="bold" fill="#0a0a0a">fixed != agent job</text>
+<text x="240" y="166" fill="#525250">REPLAY</text><text x="304" y="166" font-weight="bold" fill="#c2410c">n &lt; 20 or missed&gt;0</text>
+<text x="240" y="188" fill="#525250">SIGNOFF</text><text x="304" y="188" font-weight="bold" fill="#c2410c">Lin ref required</text>
+</g>
+<rect x="240" y="206" width="188" height="40" fill="#fee8de" stroke="#c2410c" stroke-width="1.5"/>
+<text x="334" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#c2410c">FAIL CLOSED · NO SILENT PROMOTE</text>
+</svg>

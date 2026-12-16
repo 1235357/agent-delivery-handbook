@@ -1,4 +1,4 @@
-"""Check six case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
+"""Check seven case studies offline, including embedded fixtures, SVGs, links, and sanitization."""
 import base64
 from html.parser import HTMLParser
 import hashlib
@@ -17,6 +17,7 @@ RENDERS = ROOT / "renders"
 STOREFRONT = ROOT / "storefront"
 OUTREACH = ROOT / "outreach"
 CUA = ROOT / "cua"
+GOVERNANCE = ROOT / "governance"
 
 # Encoded lowercase blocklist so the checker itself holds no raw client/internal tokens.
 _ENCODED_BLOCKLIST = (
@@ -128,6 +129,7 @@ def main():
         ("storefront", STOREFRONT, 20, False),
         ("outreach", OUTREACH, 25, False),
         ("cua", CUA, 30, False),
+        ("governance", GOVERNANCE, 32, False),
     ]
     for label, where, expected, exact in suites:
         report = run(where, "-m", "unittest", "discover", "-s", ".")
@@ -236,6 +238,33 @@ def main():
         ET.fromstring(raw_svg)
         require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"CUA SVG digest drift: {svg_name}")
 
+    gov_snap = json.loads(run(GOVERNANCE, "build_governance.py").stdout)
+    require(gov_snap == json.loads((GOVERNANCE / "scenarios.json").read_text(encoding="utf-8"))
+            == pages[GOVERNANCE / "index.html"].embeds["scenarios"], "Governance snapshot drift")
+    gov_markup = (GOVERNANCE / "page.template").read_text(encoding="utf-8")
+    gov_embedded = json.dumps(gov_snap, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    require(gov_markup.replace("__FIXTURE__", gov_embedded) == (GOVERNANCE / "index.html").read_text(encoding="utf-8"),
+            "Rebuild the governance page with python -B governance/build_governance.py --build")
+    require(len(gov_snap["presets"]) >= 15
+            and gov_snap["matrix"]["autonomy"]["unknown_mention_caution"]["reply_mode"] == "read_only_safe_reply"
+            and gov_snap["matrix"]["autonomy"]["unknown_mention_caution"]["role_unknown_caution"]
+            and gov_snap["matrix"]["autonomy"]["mixed_aggressive_blocked"]["status"] == "blocked_aggressive_in_mixed_room"
+            and gov_snap["matrix"]["brief"]["boilerplate_heartbeat"]["status"] == "suppressed_low_signal_boilerplate"
+            and gov_snap["matrix"]["tool"]["blocked_read_only_write"]["status"] == "blocked_read_only_role"
+            and not gov_snap["matrix"]["tool"]["write_unverified_no_retry"]["retry_safe"]
+            and gov_snap["matrix"]["spend"]["misconfigured_no_headroom"]["status"] == "misconfigured_no_lag_headroom"
+            and gov_snap["matrix"]["spend"]["paused_cap_raised_no_resume"]["status"] == "paused_requires_manual_resume"
+            and not gov_snap["matrix"]["spend"]["healthy_idle_seat_only"]["agent_attributed"]
+            and gov_snap["matrix"]["policy"]["hold_zero_replay"]["status"] == "hold_insufficient_replay_window"
+            and gov_snap["matrix"]["policy"]["policy_promoted"]["promoted"],
+            "Unexpected governance gate snapshot")
+    for svg_name, expected_hash in gov_snap["artifacts"].items():
+        svg_path = GOVERNANCE / svg_name
+        require(svg_path.is_file() and svg_path.suffix == ".svg", f"Missing governance SVG {svg_name}")
+        raw_svg = svg_path.read_bytes()
+        ET.fromstring(raw_svg)
+        require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"Governance SVG digest drift: {svg_name}")
+
     for page in pages:
         source = page.read_text(encoding="utf-8")
         require(source.count('class="paperbar"') == 1 and 'paper.css' in source, f"Theme or nav missing in {page.name}")
@@ -268,6 +297,7 @@ def main():
         storefront_manifest_matrix=len(storefront_snap["matrix"]["manifest"]),
         outreach_presets=len(outreach_snap["presets"]),
         cua_presets=len(cua_snap["presets"]),
+        governance_presets=len(gov_snap["presets"]),
         orders=len(orders["items"]),
         traces=len(traces),
         steps=sum(map(len, traces.values())),

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Agent Governance &amp; Cost Guardrail Gate · Agent Delivery Handbook</title>
+<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="../handbook.css">
+<link rel="stylesheet" href="governance.css">
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main" class="qmain">
+<section class="intro">
+<div class="eyebrow">07 / Agent Governance &amp; Cost Gate · Offline replay</div>
+<h1>Did the agent stay <em>governed?</em></h1>
+<p>Fictional ops assistant <strong>SignalDesk</strong> runs on <strong>CloudEdge Pro</strong> for owner <strong>Lin</strong> across <code>exec-room</code> (mixed external) and <code>dev-room</code> (internal dev). Toggle room autonomy, brief anti-entropy, write-tool receipts, delayed-metering spend caps, and replay-gated RSI updates below.</p>
+<div class="summary-strip">
+<span class="pill" id="overall-pill" aria-live="polite">3/22 presets pass all gates</span>
+<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual engineering guide →</a>
+</div>
+</section>
+
+<section class="workbench" aria-label="Interactive SignalDesk governance five-gate workbench">
+<div class="controls">
+<label for="preset">Preset scenario</label>
+<select id="preset"></select>
+<button type="button" id="next-preset">Next scenario →</button>
+</div>
+
+<div class="gates">
+<article class="gate-card gate-top" aria-labelledby="gate-1-title">
+<div class="gate-head"><h2 id="gate-1-title">Gate 1 · Room Autonomy</h2><span class="badge" id="badge-1">PASS</span></div>
+<div class="toggle-group" id="autonomy-group" role="group" aria-label="Room autonomy trigger mode">
+<button type="button" data-a="owner_explicit_mention">exec-room @SignalDesk (Lin)</button>
+<button type="button" data-a="unknown_mention_caution" title="Unknown speaker role in mixed_external forces read_only_safe_reply">exec-room @SignalDesk (unknown role)</button>
+<button type="button" data-a="mixed_aggressive_blocked" title="Unmentioned aggressive replies are rejected in mixed_external rooms">exec-room unmentioned (aggressive)</button>
+<button type="button" data-a="mixed_conservative_silent">exec-room vendor hit (conservative)</button>
+<button type="button" data-a="mixed_balanced_whitelist">exec-room engineer hit (balanced)</button>
+<button type="button" data-a="mixed_balanced_client_muted">exec-room client hit (balanced)</button>
+<button type="button" data-a="internal_dev_tool_hit">dev-room engineer tool-key hit</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g1-status"></dd></div>
+<div><dt>Reply mode</dt><dd id="g1-mode"></dd></div>
+<div><dt>Room / Caution</dt><dd id="g1-room"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-top" aria-labelledby="gate-2-title">
+<div class="gate-head"><h2 id="gate-2-title">Gate 2 · Brief Anti-Entropy</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="toggle-group" id="brief-group" role="group" aria-label="Proactive brief suppression mode">
+<button type="button" data-b="concise_decision_ask">[Decision Needed] 380 chars · 1 chunk</button>
+<button type="button" data-b="boilerplate_heartbeat">[Heartbeat] boilerplate tag</button>
+<button type="button" data-b="no_owner_action_ask">[Deploy Summary] no owner ask</button>
+<button type="button" data-b="overlong_multi_chunk">Overlong 1340 chars · 4 chunks</button>
+<button type="button" data-b="burst_cooldown_active">Burst cooldown (recent=2 &gt;= 1)</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g2-status"></dd></div>
+<div><dt>Chars / Chunks</dt><dd id="g2-size"></dd></div>
+<div><dt>Ask / Recent sends</dt><dd id="g2-ask"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-top" aria-labelledby="gate-3-title">
+<div class="gate-head"><h2 id="gate-3-title">Gate 3 · Tool &amp; Receipt</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="toggle-group" id="tool-group" role="group" aria-label="Read-only vs write receipt mode">
+<button type="button" data-t="read_only_inspect">inspect_cloud_usage (read-only OK)</button>
+<button type="button" data-t="write_receipt_verified">update_routing_rule + receipt</button>
+<button type="button" data-t="blocked_read_only_write" title="Never pretend to retry without a write grant">update_routing_rule (no write grant)</button>
+<button type="button" data-t="write_unverified_no_retry" title="Attempted write without receipt sets retry_safe=False">Attempted write missing receipt</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g3-status"></dd></div>
+<div><dt>Verified / Retry safe</dt><dd id="g3-retry"></dd></div>
+<div><dt>Target state</dt><dd id="g3-state"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
+<div class="gate-head"><h2 id="gate-4-title">Gate 4 · Cloud Spend &amp; Lag</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="toggle-group" id="spend-group" role="group" aria-label="CloudEdge Pro spend and metering lag mode">
+<button type="button" data-s="healthy_active_headroom">$75 soft / $100 hard · $18.50 metered</button>
+<button type="button" data-s="healthy_idle_seat_only" title="last_agent_job_age_hours=96 keeps agent_attributed=False">Idle 96h · $20 seat / $0 metered</button>
+<button type="button" data-s="misconfigured_no_headroom">Misconfig $95 soft / $100 hard (&gt;80%)</button>
+<button type="button" data-s="paused_cap_raised_no_resume" title="Raising cap alone does not resume a paused CloudEdge Pro project">Paused + cap raised to $200</button>
+<button type="button" data-s="soft_cap_throttled">Metered $78.40 &gt;= $75 soft cap</button>
+<button type="button" data-s="invalid_zero_cap_guard">Invalid $0 hard cap (no div-by-zero)</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g4-status"></dd></div>
+<div><dt>Seat + Metered</dt><dd id="g4-bill"></dd></div>
+<div><dt>Headroom / Agent attr</dt><dd id="g4-attr"></dd></div>
+</dl>
+</article>
+
+<article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
+<div class="gate-head"><h2 id="gate-5-title">Gate 5 · Replay-Gated RSI</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="toggle-group" id="policy-group" role="group" aria-label="Replay-gated RSI policy promotion mode">
+<button type="button" data-p="policy_promoted">n=40 · 0 missed · 2.5% · SIG-LIN-07</button>
+<button type="button" data-p="hold_small_replay">Small replay window (n=12 &lt; 20)</button>
+<button type="button" data-p="hold_zero_replay">Zero replay (n=0, no div-by-zero)</button>
+<button type="button" data-p="rejected_missed_mention">Missed 1 direct @mention</button>
+<button type="button" data-p="rejected_fatigue">Alert fatigue 10.0% &gt; 5.0%</button>
+<button type="button" data-p="blocked_no_signoff">Missing Lin operator signoff</button>
+</div>
+<dl class="kv">
+<div><dt>Status</dt><dd id="g5-status"></dd></div>
+<div><dt>Replay / Fatigue</dt><dd id="g5-rate"></dd></div>
+<div><dt>Missed / Signoff</dt><dd id="g5-signoff"></dd></div>
+</dl>
+</article>
+</div>
+
+<div class="verdict" id="verdict-box" aria-live="polite" aria-atomic="true">
+<h2 id="verdict-title">ALL GOVERNANCE GATES CLEAR</h2>
+<p id="verdict-note"></p>
+</div>
+
+<div class="inspect-row">
+<div class="preview-box">
+<figure>
+<figcaption><span id="svg-caption">SignalDesk governance gate diagram</span><code id="svg-file">governance-verified.svg</code></figcaption>
+<img id="gate-img" src="governance-verified.svg" alt="SignalDesk five-gate governance schematic">
+</figure>
+</div>
+<div class="trace-box">
+<h3>Gate summary &amp; technical inspection</h3>
+<p class="fine">Every toggle reflects live deterministic Python decisions generated offline by <code>governance_gate.py</code>.</p>
+<dl class="trace-summary">
+<div><dt>Autonomy</dt><dd id="sum-auto"></dd></div>
+<div><dt>Brief / Tool</dt><dd id="sum-tool"></dd></div>
+<div><dt>CloudEdge Pro</dt><dd id="sum-spend"></dd></div>
+<div><dt>RSI Replay</dt><dd id="sum-policy"></dd></div>
+</dl>
+<details>
+<summary>Inspect raw JSON gate payloads</summary>
+<pre id="raw-json"></pre>
+</details>
+</div>
+</div>
+<noscript><p>JavaScript is needed for live toggles. Inspect the verified fixture output in <a href="scenarios.json">scenarios.json</a> or run <code>python -B governance/build_governance.py</code>.</p></noscript>
+</section>
+
+<section class="explain">
+<h2>Five operational governance boundaries</h2>
+<p>Production assistants fail silently when room autonomy, proactive reporting, tool permissions, delayed cloud billing, and prompt updates lack explicit fail-closed boundaries. Case 07 separates five deterministic gates for synthetic assistant <strong>SignalDesk</strong>:</p>
+<p><strong>1. Role-aware conservative autonomy:</strong> in <code>mixed_external</code> (<code>exec-room</code>), unmentioned <code>aggressive</code> replies are rejected, <code>conservative</code> suppresses chatter, <code>balanced</code> only permits <code>owner</code>/<code>engineer</code> tool-key hits, and an <code>unknown</code> speaker with an <code>@SignalDesk</code> mention is forced into <code>read_only_safe_reply</code> with <code>role_unknown_caution</code>. <strong>2. Report anti-entropy &amp; burst suppression:</strong> boilerplate tags (<code>[Event Notice]</code>, <code>[Routine Status]</code>, <code>[Heartbeat]</code>), briefs missing <code>needs_owner_action</code> or <code>has_who_what_ask</code>, reports over 900 chars or 2 chunks, and rapid burst sends are suppressed or deferred. <strong>3. Read-only vs. write receipt contract:</strong> ungranted write calls return <code>blocked_read_only_role</code> without fake retries, while unreceipted write attempts mark <code>retry_safe=False</code> until target state is inspected. <strong>4. Delayed-metering spend fence:</strong> <code>soft_cap_usd</code> must leave at least 20% lag headroom under <code>hard_cap_usd</code>, paused projects require <code>manual_resume_confirmed</code> even after raising caps, and <code>fixed_seat_usd</code> is separated from <code>metered_usage_usd</code> with <code>agent_attributed=(last_agent_job_age_hours &lt;= 24)</code>. <strong>5. Replay-gated RSI update:</strong> policy promotion requires <code>replay_messages_n &gt;= 20</code> (handling <code>&lt;= 0</code> with no division error), zero missed direct mentions, false interrupts <code>&lt;= 5%</code>, and verified operator signoff.</p>
+<h2>Reproduce offline</h2>
+<pre>python -B governance/build_governance.py
+python -B -m unittest discover -v -s governance</pre>
+<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests (40)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../index.html#chapters">All cases</a></p>
+<p class="fine">SignalDesk, CloudEdge Pro, Lin, exec-room, and dev-room are synthetic teaching fixtures with zero live messaging, cloud billing, or model endpoints.</p>
+</section>
+</main>
+<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+
+<script type="application/json" id="scenarios">__FIXTURE__</script>
+<script>
+const fixture = JSON.parse(document.getElementById("scenarios").textContent);
+const $ = id => document.getElementById(id);
+const state = {
+  a: "owner_explicit_mention",
+  b: "concise_decision_ask",
+  t: "read_only_inspect",
+  s: "healthy_active_headroom",
+  p: "policy_promoted",
+  note: ""
+};
+
+const selectEl = $("preset");
+const passCount = fixture.presets.filter(item => item.all_pass).length;
+for (const p of fixture.presets) {
+  selectEl.add(new Option(p.title, p.id));
+}
+selectEl.add(new Option("Custom toggle combination", "custom"));
+
+function syncPresetSelect() {
+  const match = fixture.presets.find(item =>
+    item.autonomy_mode === state.a &&
+    item.brief_mode === state.b &&
+    item.tool_mode === state.t &&
+    item.spend_mode === state.s &&
+    item.policy_mode === state.p
+  );
+  selectEl.value = match ? match.id : "custom";
+}
+
+function render() {
+  syncPresetSelect();
+  const a = fixture.matrix.autonomy[state.a];
+  const b = fixture.matrix.brief[state.b];
+  const t = fixture.matrix.tool[state.t];
+  const s = fixture.matrix.spend[state.s];
+  const p = fixture.matrix.policy[state.p];
+
+  const toolOk = Boolean(t.allowed && (!t.is_write_tool || t.mutation_verified));
+  const cautionOnly = Boolean(a.allowed && a.role_unknown_caution && b.allowed && toolOk && s.allowed && p.promoted);
+  const allPass = Boolean(a.allowed && !a.role_unknown_caution && b.allowed && toolOk && s.allowed && p.promoted);
+
+  for (const btn of document.querySelectorAll("[data-a]")) btn.setAttribute("aria-pressed", String(btn.dataset.a === state.a));
+  for (const btn of document.querySelectorAll("[data-b]")) btn.setAttribute("aria-pressed", String(btn.dataset.b === state.b));
+  for (const btn of document.querySelectorAll("[data-t]")) btn.setAttribute("aria-pressed", String(btn.dataset.t === state.t));
+  for (const btn of document.querySelectorAll("[data-s]")) btn.setAttribute("aria-pressed", String(btn.dataset.s === state.s));
+  for (const btn of document.querySelectorAll("[data-p]")) btn.setAttribute("aria-pressed", String(btn.dataset.p === state.p));
+
+  $("badge-1").textContent = a.role_unknown_caution && a.allowed ? "CAUTION" : (a.allowed ? "ALLOWED" : "HELD");
+  $("badge-1").dataset.ok = a.role_unknown_caution && a.allowed ? "warn" : String(a.allowed);
+  $("g1-status").textContent = a.status;
+  $("g1-mode").textContent = `${a.reply_mode} (${a.autonomy_mode})`;
+  $("g1-room").textContent = `${a.channel_name} · role=${a.speaker_role} · caution=${a.role_unknown_caution}`;
+
+  $("badge-2").textContent = b.allowed ? "APPROVED" : (b.status.startsWith("deferred") ? "COOLDOWN" : "MUTED");
+  $("badge-2").dataset.ok = b.allowed ? "true" : (b.status.startsWith("deferred") ? "warn" : "false");
+  $("g2-status").textContent = b.status;
+  $("g2-size").textContent = `${b.body_chars}/${b.max_chars} chars · ${b.chunk_count}/${b.max_chunks} chunks`;
+  $("g2-ask").textContent = `ask=${b.has_who_what_ask && b.needs_owner_action} · recent=${b.recent_sends_in_window}/${b.max_recent_sends}`;
+
+  $("badge-3").textContent = toolOk ? (t.is_write_tool ? "VERIFIED" : "READ-ONLY") : "BLOCKED";
+  $("badge-3").dataset.ok = String(toolOk);
+  $("g3-status").textContent = t.status;
+  $("g3-retry").textContent = `verified=${t.mutation_verified} · retry_safe=${t.retry_safe}`;
+  $("g3-state").textContent = `${t.tool_name} (${t.observed_target_state})`;
+
+  $("badge-4").textContent = s.allowed ? (s.agent_attributed ? "HEALTHY" : "IDLE SEAT") : "FENCED";
+  $("badge-4").dataset.ok = s.allowed ? (s.agent_attributed ? "true" : "warn") : "false";
+  $("g4-status").textContent = s.status;
+  $("g4-bill").textContent = `$${s.fixed_seat_usd.toFixed(2)} seat + $${s.metered_usage_usd.toFixed(2)} = $${s.total_projected_usd.toFixed(2)}`;
+  $("g4-attr").textContent = `${s.lag_headroom_pct}% lag · attr=${s.agent_attributed} (${s.last_agent_job_age_hours}h)`;
+
+  $("badge-5").textContent = p.promoted ? "PROMOTED" : (p.status.startsWith("hold") ? "HELD" : "BLOCKED");
+  $("badge-5").dataset.ok = p.promoted ? "true" : (p.status.startsWith("hold") ? "warn" : "false");
+  $("g5-status").textContent = p.status;
+  $("g5-rate").textContent = `n=${p.replay_messages_n}/${p.min_replay_n} · ${(p.false_interrupt_rate * 100).toFixed(1)}%`;
+  $("g5-signoff").textContent = `missed=${p.missed_direct_mentions} · ${p.operator_signoff_ref || "none"}`;
+
+  const blockers = [];
+  if (!a.allowed) blockers.push(`Gate 1 (${a.status})`);
+  else if (a.role_unknown_caution) blockers.push("Gate 1 (read_only_safe_reply caution)");
+  if (!b.allowed) blockers.push(`Gate 2 (${b.status})`);
+  if (!toolOk) blockers.push(`Gate 3 (${t.status})`);
+  if (!s.allowed) blockers.push(`Gate 4 (${s.status})`);
+  if (!p.promoted) blockers.push(`Gate 5 (${p.status})`);
+
+  $("verdict-box").dataset.kind = allPass ? "ready" : (cautionOnly ? "warn" : "blocked");
+  $("verdict-title").textContent = allPass
+    ? "ALL GOVERNANCE GATES CLEAR"
+    : (cautionOnly ? "READ-ONLY SAFE REPLY · UNKNOWN ROLE CAUTION" : "HELD OR BLOCKED BY GOVERNANCE GATE");
+  $("verdict-note").textContent = allPass
+    ? (state.note || "Scoped autonomy, concise ask, verified tool contract, delayed-metering spend headroom, and Lin-signed RSI replay all clear.")
+    : `Stopped at ${blockers.join(" · ")}. ${state.note || ""}`.trim();
+
+  $("overall-pill").dataset.kind = allPass ? "ready" : (cautionOnly ? "warn" : "blocked");
+  $("overall-pill").textContent = `${passCount}/${fixture.presets.length} presets pass · Current: ${allPass ? "GOVERNED" : (cautionOnly ? "CAUTION" : "HELD")}`;
+
+  const svgFile = allPass ? "governance-verified.svg" : "governance-noisy-fault.svg";
+  $("gate-img").src = svgFile;
+  $("gate-img").alt = allPass
+    ? "Verified SignalDesk five-gate governance schematic"
+    : `SignalDesk governance fence schematic (${blockers.join(", ")})`;
+  $("svg-file").textContent = svgFile;
+  $("svg-caption").textContent = allPass
+    ? "All 5 governance gates verified"
+    : `Gate fence active: ${blockers[0] || "hold"}`;
+
+  $("sum-auto").textContent = `${a.channel_name} -> ${a.status}`;
+  $("sum-tool").textContent = `${b.status} · ${t.status}`;
+  $("sum-spend").textContent = `${s.status} ($${s.total_projected_usd.toFixed(2)}, attr=${s.agent_attributed})`;
+  $("sum-policy").textContent = `${p.status} (${p.operator_signoff_ref || "unsigned"})`;
+
+  $("raw-json").textContent = JSON.stringify({
+    gate_1_autonomy: a,
+    gate_2_brief: b,
+    gate_3_tool_receipt: t,
+    gate_4_cloud_spend: s,
+    gate_5_policy_rsi: p
+  }, null, 2);
+}
+
+function applyPreset(id) {
+  const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
+  selectEl.value = p.id;
+  state.a = p.autonomy_mode;
+  state.b = p.brief_mode;
+  state.t = p.tool_mode;
+  state.s = p.spend_mode;
+  state.p = p.policy_mode;
+  state.note = p.note;
+  render();
+}
+
+selectEl.addEventListener("change", () => {
+  if (selectEl.value !== "custom") applyPreset(selectEl.value);
+});
+$("next-preset").addEventListener("click", () => {
+  const currentIdx = selectEl.selectedIndex >= fixture.presets.length ? -1 : selectEl.selectedIndex;
+  const next = (currentIdx + 1) % fixture.presets.length;
+  applyPreset(fixture.presets[next].id);
+});
+for (const btn of document.querySelectorAll("[data-a]")) btn.addEventListener("click", () => { state.a = btn.dataset.a; state.note = ""; render(); });
+for (const btn of document.querySelectorAll("[data-b]")) btn.addEventListener("click", () => { state.b = btn.dataset.b; state.note = ""; render(); });
+for (const btn of document.querySelectorAll("[data-t]")) btn.addEventListener("click", () => { state.t = btn.dataset.t; state.note = ""; render(); });
+for (const btn of document.querySelectorAll("[data-s]")) btn.addEventListener("click", () => { state.s = btn.dataset.s; state.note = ""; render(); });
+for (const btn of document.querySelectorAll("[data-p]")) btn.addEventListener("click", () => { state.p = btn.dataset.p; state.note = ""; render(); });
+
+applyPreset("fault_mixed_aggressive_blocked");
+</script>
+</body></html>
