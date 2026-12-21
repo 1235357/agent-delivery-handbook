@@ -696,23 +696,36 @@ def triage_inbound_reply(email: InboundEmail) -> TriageDecision:
     fresh_lower = fresh_body.lower()
     excerpt = " ".join(fresh_body.split())[:160]
 
-    # Layer 1: NDR / bounce precedence beats quoted outbound spec tokens inside the body.
+    # Classify sender/header automation and fresh-text opt-outs before inline NDR fallback.
+    is_auto_sender = any(local_sender == p or local_sender.startswith(p + "+") or local_sender.startswith(p + "-")
+                         for p in _AUTO_SENDER_PREFIXES)
+    is_auto_header = auto_hdr in ("auto-replied", "auto-generated", "auto-notified") or precedence in (
+        "bulk", "auto_reply", "junk"
+    )
+    opt_out_tokens = ("unsubscribe", "remove me", "remove us", "stop emailing", "opt out")
+    has_opt_out = any(tok in fresh_lower for tok in opt_out_tokens)
+
+    # Layer 1: Authoritative NDRs scan the full body so bounces beat quoted spec tokens.
+    # Non-NDR senders must NEVER scan unstripped body_lower (quoted 550 text is not a bounce).
     is_ndr_sender = any(local_sender == p or local_sender.startswith(p + "+") or local_sender.startswith(p + "-")
                         for p in _NDR_SENDER_PREFIXES)
     is_dsn_report = "multipart/report" in ctype or "delivery-status" in ctype
-    ndr_markers = (
-        "undeliverable",
-        "delivery status notification",
-        "delivery has failed",
-        "hop count exceeded",
-        "diagnostic-code:",
-        "action: failed",
-        "554 5.4.14",
-        "550 5.1.1",
+    is_authoritative_ndr = is_ndr_sender or is_dsn_report
+    inline_ndr_headers = ("diagnostic-code:", "action: failed")
+    ndr_subject_markers = ("undeliverable", "delivery status notification", "delivery has failed")
+    is_inline_ndr = (
+        not is_auto_sender
+        and not is_auto_header
+        and not has_opt_out
+        and (
+            any(m in fresh_lower for m in inline_ndr_headers)
+            or any(m in subject_lower for m in ndr_subject_markers)
+        )
     )
-    if is_ndr_sender or is_dsn_report or any(m in body_lower or m in subject_lower for m in ndr_markers):
-        has_perm_5xx = bool(_PERMANENT_DSN_CODE_RE.search(body_lower) or _PERMANENT_DSN_CODE_RE.search(subject_lower))
-        has_temp_4xx = bool(_TRANSIENT_DSN_CODE_RE.search(body_lower)) and not has_perm_5xx
+    if is_authoritative_ndr or is_inline_ndr:
+        dsn_text = body_lower if is_authoritative_ndr else fresh_lower
+        has_perm_5xx = bool(_PERMANENT_DSN_CODE_RE.search(dsn_text) or _PERMANENT_DSN_CODE_RE.search(subject_lower))
+        has_temp_4xx = bool(_TRANSIENT_DSN_CODE_RE.search(dsn_text)) and not has_perm_5xx
         if has_temp_4xx:
             return TriageDecision(
                 message_id=msg_id,
@@ -738,15 +751,14 @@ def triage_inbound_reply(email: InboundEmail) -> TriageDecision:
             requires_human_signoff=False,
             quoted_text_stripped=stripped,
             fresh_body_excerpt=excerpt,
-            reason="ndr_bounce_precedence_over_quoted_body",
+            reason=(
+                "ndr_bounce_precedence_over_quoted_body"
+                if is_authoritative_ndr
+                else "inline_ndr_header_or_subject_bounce"
+            ),
         )
 
     # Layer 2: Helpdesk ticket acks, CSAT surveys, and no-reply autoresponders skip review queue.
-    is_auto_sender = any(local_sender == p or local_sender.startswith(p + "+") or local_sender.startswith(p + "-")
-                         for p in _AUTO_SENDER_PREFIXES)
-    is_auto_header = auto_hdr in ("auto-replied", "auto-generated", "auto-notified") or precedence in (
-        "bulk", "auto_reply", "junk"
-    )
     auto_markers = (
         "ticket #",
         "case #",
@@ -775,7 +787,7 @@ def triage_inbound_reply(email: InboundEmail) -> TriageDecision:
         )
 
     # Layer 3: Explicit opt-out check on fresh reply text only.
-    if any(tok in fresh_lower for tok in ("unsubscribe", "remove me", "remove us", "stop emailing", "opt out")):
+    if has_opt_out:
         return TriageDecision(
             message_id=msg_id,
             category="opt_out",

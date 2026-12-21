@@ -420,6 +420,162 @@ class TestHybridReplyTriage(unittest.TestCase):
         self.assertEqual(dec.intent, "general_reply")
         self.assertLess(dec.confidence, SPEC_CONFIDENCE_THRESHOLD)
 
+    def test_human_buyer_quoting_bounce_markers_routes_to_review_without_suppression(self):
+        quoted_cases = (
+            (
+                "m-q-angle",
+                "New request",
+                "Please send the CW511L valve datasheet.\n> Delivery has failed: 550 5.1.1",
+                "request_specs",
+            ),
+            (
+                "m-q-on-wrote",
+                "Re",
+                "Can you quote 12 units?\nOn Monday Chris wrote:\nDelivery has failed",
+                "commercial_inquiry",
+            ),
+            (
+                "m-q-orig-msg",
+                "Re",
+                "Can I get a sample?\n-----Original Message-----\n550 5.1.1",
+                "commercial_inquiry",
+            ),
+        )
+        for msg_id, subject, body, expected_intent in quoted_cases:
+            with self.subTest(msg_id=msg_id):
+                dec = triage_inbound_reply(
+                    InboundEmail(
+                        message_id=msg_id,
+                        sender="buyer@factory.example",
+                        subject=subject,
+                        body=body,
+                    )
+                )
+                self.assertEqual(dec.category, "human_reply")
+                self.assertEqual(dec.intent, expected_intent)
+                self.assertTrue(dec.route_to_review)
+                self.assertFalse(dec.skip_review_queue)
+                self.assertFalse(dec.suppress_recipient)
+                self.assertTrue(dec.quoted_text_stripped)
+
+    def test_opt_out_quoting_550_stays_opt_out_not_bounce(self):
+        dec = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-opt-q550",
+                sender="buyer@factory.example",
+                subject="Re",
+                body="Please stop emailing us.\n> 550 5.1.1",
+            )
+        )
+        self.assertEqual(dec.category, "opt_out")
+        self.assertEqual(dec.intent, "unsubscribe")
+        self.assertFalse(dec.route_to_review)
+        self.assertTrue(dec.skip_review_queue)
+        self.assertTrue(dec.suppress_recipient)
+
+    def test_helpdesk_auto_ack_quoting_550_stays_automated_without_suppression(self):
+        dec = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-auto-q550",
+                sender="desk@factory.example",
+                subject="Re",
+                body="Ticket #44\n> 550 5.1.1",
+                auto_submitted="auto-replied",
+            )
+        )
+        self.assertEqual(dec.category, "automated")
+        self.assertEqual(dec.intent, "auto_ack_or_csat")
+        self.assertFalse(dec.route_to_review)
+        self.assertTrue(dec.skip_review_queue)
+        self.assertFalse(dec.suppress_recipient)
+
+    def test_human_buyer_mentioning_550_error_for_quote_routes_to_review(self):
+        dec = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-fresh-550",
+                sender="buyer@factory.example",
+                subject="Re",
+                body="I got this error: 550 5.1.1. Please send a quote.",
+            )
+        )
+        self.assertEqual(dec.category, "human_reply")
+        self.assertEqual(dec.intent, "commercial_inquiry")
+        self.assertTrue(dec.route_to_review)
+        self.assertFalse(dec.skip_review_queue)
+        self.assertFalse(dec.suppress_recipient)
+
+    def test_human_buyer_quoting_unsubscribe_routes_to_review(self):
+        dec = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-q-unsub",
+                sender="buyer@factory.example",
+                subject="Re",
+                body="We fixed the issue. Can we get a sample?\n> Unsubscribe",
+            )
+        )
+        self.assertEqual(dec.category, "human_reply")
+        self.assertEqual(dec.intent, "commercial_inquiry")
+        self.assertTrue(dec.route_to_review)
+        self.assertFalse(dec.skip_review_queue)
+        self.assertFalse(dec.suppress_recipient)
+
+    def test_inline_ndr_requires_fresh_dsn_header_or_subject_and_yields_to_auto_or_opt_out(self):
+        dsn_perm = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-inline-perm",
+                sender="relay-notice@factory.example",
+                subject="Mail notice",
+                body="Action: failed\nDiagnostic-Code: smtp; 550 5.1.1",
+            )
+        )
+        self.assertEqual(dsn_perm.category, "bounce")
+        self.assertTrue(dsn_perm.suppress_recipient)
+
+        dsn_temp = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-inline-temp",
+                sender="relay-notice@factory.example",
+                subject="Mail notice",
+                body="Action: failed\nDiagnostic-Code: smtp; 450 4.4.1 temporary error",
+            )
+        )
+        self.assertEqual(dsn_temp.category, "bounce_transient")
+        self.assertFalse(dsn_temp.suppress_recipient)
+
+        subj_ndr = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-inline-subj",
+                sender="relay-notice@factory.example",
+                subject="Undeliverable: Valve catalog",
+                body="550 5.1.1 recipient rejected",
+            )
+        )
+        self.assertEqual(subj_ndr.category, "bounce")
+        self.assertTrue(subj_ndr.suppress_recipient)
+
+        auto_wins = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-inline-auto",
+                sender="desk@factory.example",
+                subject="Delivery has failed",
+                body="Ticket #55 received.",
+                auto_submitted="auto-replied",
+            )
+        )
+        self.assertEqual(auto_wins.category, "automated")
+        self.assertFalse(auto_wins.suppress_recipient)
+
+        opt_out_wins = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-inline-opt",
+                sender="buyer@factory.example",
+                subject="Delivery has failed",
+                body="Please stop emailing us.",
+            )
+        )
+        self.assertEqual(opt_out_wins.category, "opt_out")
+        self.assertTrue(opt_out_wins.suppress_recipient)
+
 
 class TestRsiCohortAndHumanSignoff(unittest.TestCase):
     def test_promotes_72h_frozen_cohort_with_n_at_least_30(self):

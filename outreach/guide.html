@@ -38,7 +38,7 @@
 <h3>第三道防线：混合式入站回复分流（NDR / 工单优先于引文语义打分）</h3>
 <p>许多退信通知（NDR）和客服工单回执会在正文底部完整引用我方原本发出的开发信。如果分类器只做关键词或语义打分，看到引文里的 <code>CW511L</code>、<code>quote</code>、<code>OEM spec</code>，就会把一封退信误判成高意向询盘。</p>
 <ol>
-<li><strong>NDR 退信优先规则</strong>：先检查 <code>postmaster@</code> / <code>mailer-daemon@</code>、<code>multipart/report</code> 及 <code>554 5.4.14</code> / <code>550 5.1.1</code>，即使引文里满是产品规格词，也必须先判定为 <code>bounce</code>（永久 5xx 触发抑制，不进人工线索池）；</li>
+<li><strong>NDR 退信优先规则（仅权威发件人扫全文）</strong>：先检查权威退信发件人（<code>postmaster@</code> / <code>mailer-daemon@</code>）与 <code>multipart/report</code> / <code>delivery-status</code> MIME 类型；此类权威 NDR 才扫描未剥离正文，即使引文里满是产品规格词，也必须先判定为 <code>bounce</code>（永久 5xx 触发抑制，不进人工线索池）；</li>
 <li><strong>自动客服与 CSAT 过滤</strong>：<code>no-reply@</code> 发来的 <code>ticket #4012</code> 工单回执或 <code>CSAT</code> 满意度问卷直接判为 <code>automated</code>，跳过销售人工审核队列（<code>skip_review_queue=True</code>），既不打扰销售，也不误拉黑客户域；</li>
 <li><strong>剥离引文后再评分</strong>：先剔除 <code>On ... wrote:</code> 与 <code>&gt;</code> 引用行，再对买家新回复内容评分。真实买家询问 <code>CW511L &lt;0.25% Pb</code> 低铅黄铜 OEM 规格时，稳定命中 <code>request_specs</code>（置信度 <code>&gt;= 0.80</code>），进入人工跟进队列。</li>
 </ol>
@@ -104,6 +104,10 @@
 </tbody>
 </table>
 </div>
+
+<h2>Quoted-bounce boundary (Gate 3)</h2>
+<p>Quoted thread text and informal mentions of SMTP codes from non-authoritative senders must never trigger permanent bounce suppression. Only authoritative NDRs (<code>postmaster@</code>, <code>mailer-daemon@</code>, or <code>multipart/report</code> / <code>delivery-status</code>) scan the unstripped body so real bounces still outrank quoted pitch keywords. For ordinary senders, <code>triage_inbound_reply</code> never scans unstripped body text for bounce markers: an inline NDR fires only when the message is neither automated nor an explicit opt-out and carries structural DSN headers (<code>Diagnostic-Code:</code>, <code>Action: failed</code>) in the fresh reply or explicit NDR subject phrases (<code>Undeliverable</code>, <code>Delivery Status Notification</code>, <code>Delivery has failed</code>). A buyer quoting <code>&gt; 550 5.1.1</code> or pasting that code while asking for a quote stays routed to human review, a helpdesk auto-ack quoting <code>550</code> stays <code>automated</code> without suppression, and an opt-out quoting <code>550</code> stays recorded as <code>opt_out</code>.</p>
+<p lang="zh-CN"><strong>引文退信边界（为何非权威发件人与引文不得触发永久抑制）：</strong>买家在回复中引用 <code>&gt; Delivery has failed: 550 5.1.1</code>、<code>On ... wrote:</code> / <code>-----Original Message-----</code> 旧邮件片段，或仅在正文里转述报错码询价时，若扫描未剥离全文，会把真实询盘、客服自动回执或明确退订全部误判为 <code>bounce</code>，造成永久误拉黑或合规分类错误。因此只有权威 NDR 发件人或 DSN MIME 报告才扫描全文；普通发件人绝不扫描未剥离正文，仅在既非自动回复也非显式退订的前提下，凭借新回复中的结构化 DSN 头（<code>Diagnostic-Code:</code> / <code>Action: failed</code>）或明确的退信主题词触发内联退信判定。</p>
 
 <h2>Scope &amp; limits</h2>
 <p>All files in <code>outreach/</code> run strictly offline on Python 3.10+ standard library modules (<code>dataclasses</code>, <code>sqlite3</code>, <code>re</code>, <code>json</code>, <code>hashlib</code>) using fictional <strong>Northbay Valve Works</strong> records and RFC 5737 documentation IP <code>192.0.2.10</code>. Offline MX lookup tables and simulated SMTP outcomes test state isolation and contract boundaries; live DNS MX resolution, TLS/SPF/DKIM alignment, and real CRM/ESP webhooks require operational verification at deployment.</p>
