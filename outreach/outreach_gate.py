@@ -713,18 +713,25 @@ def triage_inbound_reply(email: InboundEmail) -> TriageDecision:
     is_authoritative_ndr = is_ndr_sender or is_dsn_report
     inline_ndr_headers = ("diagnostic-code:", "action: failed")
     ndr_subject_markers = ("undeliverable", "delivery status notification", "delivery has failed")
+    is_reply_or_fwd_subject = subject_lower.lstrip().startswith(("re:", "fw:", "fwd:"))
+    has_fresh_ndr_header = any(m in fresh_lower for m in inline_ndr_headers)
+    has_fresh_dsn_code = bool(
+        _PERMANENT_DSN_CODE_RE.search(fresh_lower) or _TRANSIENT_DSN_CODE_RE.search(fresh_lower)
+    )
+    has_subject_ndr = any(m in subject_lower for m in ndr_subject_markers)
     is_inline_ndr = (
         not is_auto_sender
         and not is_auto_header
         and not has_opt_out
         and (
-            any(m in fresh_lower for m in inline_ndr_headers)
-            or any(m in subject_lower for m in ndr_subject_markers)
+            has_fresh_ndr_header
+            or (has_subject_ndr and (not is_reply_or_fwd_subject or has_fresh_dsn_code))
         )
     )
     if is_authoritative_ndr or is_inline_ndr:
         dsn_text = body_lower if is_authoritative_ndr else fresh_lower
-        has_perm_5xx = bool(_PERMANENT_DSN_CODE_RE.search(dsn_text) or _PERMANENT_DSN_CODE_RE.search(subject_lower))
+        subject_for_dsn = "" if (is_reply_or_fwd_subject and not is_authoritative_ndr) else subject_lower
+        has_perm_5xx = bool(_PERMANENT_DSN_CODE_RE.search(dsn_text) or _PERMANENT_DSN_CODE_RE.search(subject_for_dsn))
         has_temp_4xx = bool(_TRANSIENT_DSN_CODE_RE.search(dsn_text)) and not has_perm_5xx
         if has_temp_4xx:
             return TriageDecision(

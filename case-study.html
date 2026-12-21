@@ -11,6 +11,7 @@
 <div class="kicker">Engineering case study</div>
 <h1>When can an agent <em>claim success?</em></h1>
 <p>A sales summary includes a refunded purchase. A worker restarts after losing the reply to a notification. A designer changes a poster after review. A storefront promises fast shipping and prints a case on an unmodeled phone shell. A B2B outreach loop mistakes a proxy timeout for a permanent bounce and drafts specs without signoff. A desktop computer-use agent drops top-clipped bubbles, dismisses overlays with Escape, and loops on its own echo. An ops assistant speaks uninvited in a mixed external room, hits delayed cloud spend caps, and tries to ship policy edits without replay. Across all seven cases, idempotency, evidence provenance, and release gates keep unverified claims out of delivery.</p>
+<div class="actions" style="margin-top:18px"><a class="textlink" href="#reading-method">New to production agents? Read each case from zero ↓</a></div>
 </section>
 <div class="proof">
 <section><div class="caption">01 &nbsp; Order records</div><b>600 → 120</b><p>Five synthetic orders total 600. One payment worth 120 remains to reconcile with the provider. The actual payout is still unknown.</p><a href="payments/index.html">Inspect orders →</a></section>
@@ -25,6 +26,128 @@
 <section><h2>How the system decides</h2><p>The payment report follows a purchase through refunds. The notification worker records an intent for each channel and checks for a matching receipt after a restart. The poster checker compares the version due to go out with the version the editor approved. The storefront gate refuses hardcoded shipping claims, deduplicates signed webhooks, and locks POD device geometry and 300 DPI into a SHA-256 print manifest. The outreach gate isolates proxy timeouts from permanent bounces, strips quoted text during reply triage, pre-reserves hourly SMTP slots, and holds variant promotion until a frozen 72h cohort (n ≥ 30) and human signoff clear. The desktop CUA gate filters bubbles by bottom visibility, pauses fail-closed on Mina's active session, fences unknown WAL dispatches and self-echo hashes, compacts CJK handoffs under strict UTF-8 byte budgets, and verifies 5-state actionability plus human tokens. The governance gate restricts unmentioned external replies, suppresses noisy briefs, separates read-only tools from receipted writes, reserves 20% spend-lag headroom with manual unpause and seat attribution, and gates RSI updates on replay accuracy and owner signoff.</p></section>
 <section><h2>What the decision costs</h2><p>Failing closed can pause an unverified shipment, hold a notice for reconciliation, block a print run when a new phone shell is not modeled yet, hold an outreach variant until 30 clean deliveries and human signoff are verified, halt a desktop CUA action when a modal requires titlebar dismissal or a high-impact permission token is missing, or hold a SignalDesk reply, cloud unpause, or policy promotion until owner verification clears. The local checks verify state transitions, cryptographic signatures, SQLite fences, UTF-8 byte slicing, spend attribution, and manifest integrity offline; live settlement, carrier transit, DNS/DKIM alignment, OS accessibility trees, cloud metering webhooks, and platform transcoding still need external evidence.</p></section>
 </div>
+<section id="reading-method" aria-labelledby="reading-method-title" style="margin:38px 0 34px">
+<div class="cap"><h2 id="reading-method-title">How to read each case from zero</h2><span class="caption">10-step engineering arc · 7-boundary glossary</span></div>
+<div class="casebody">
+<section><h3>Why deterministic gates exist</h3><p>A language model or background worker can draft fluent summaries, classify emails, and trigger tools, yet an HTTP 200 status or confident reply never proves a real-world side effect settled safely. Deterministic Python and SQLite gates sit at the exact boundary where money, messages, physical print runs, SMTP reputation, OS input, or cloud spend leave the sandbox—turning silent guesses into auditable pass-or-hold states.</p></section>
+<section><h3>How to study a case</h3><p>You do not need prior distributed-systems or deliverability background. Pick any of the seven cases, open its interactive replay alongside its guide, and walk through the 10 questions below in order. Use the plain-English prerequisite glossary right beneath it whenever an unfamiliar protocol or accounting term appears.</p></section>
+</div>
+<h3 id="reading-arc-title" style="margin:28px 0 8px">1. The 10-step engineering reading arc</h3>
+<p class="mute" style="margin:0 0 14px;max-width:74ch">Every case in this repository follows the same progression from a concrete failure to a reproducible local check.</p>
+<div class="wide">
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Engineering question</th>
+<th>What to inspect as you read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01</code></td>
+<td><strong>How the workflow originally ran</strong></td>
+<td>Picture the happy-path automation before any gate existed: summing daily orders, notifying two channels, queuing a phone-case print job, triaging B2B replies, reading a desktop chat window, or posting an ops brief.</td>
+</tr>
+<tr>
+<td><code>02</code></td>
+<td><strong>What broke in practice</strong></td>
+<td>Pinpoint the silent bad default where the program did not crash yet reality diverged—counting a refunded purchase, losing a provider reply, reusing sign-off on an edited poster, falling back from <code>Slate-7</code> to <code>Slate-6</code>, blacklisting a buyer on a <code>450</code> proxy timeout, dropping a top-clipped bubble, or replying uninvited in a mixed room.</td>
+</tr>
+<tr>
+<td><code>03</code></td>
+<td><strong>Why naive retries and prompts fail</strong></td>
+<td>Check why &ldquo;retry on timeout&rdquo; or &ldquo;prompt the model to be careful&rdquo; makes the bug worse: blind retries duplicate side effects after a lost reply, and prompt text cannot verify SQLite locks, HMAC signatures, pixel bounds, or billing lag.</td>
+</tr>
+<tr>
+<td><code>04</code></td>
+<td><strong>Plain-English prerequisite concepts</strong></td>
+<td>Translate domain terms (grain, idempotency key, SHA-256 digest, signed webhook replay, SMTP <code>4xx</code> vs. <code>5xx</code>, viewport clipping, spend-lag headroom) into concrete physical rules using the glossary below before reading implementation code.</td>
+</tr>
+<tr>
+<td><code>05</code></td>
+<td><strong>Input-to-SQLite and manifest data flow</strong></td>
+<td>Trace what enters the gate (order ledger events, raw webhook bytes, SMTP diagnostics, UI bounding boxes, tool intents), which SQLite table or frozen dataclass records the transition, and what receipt or digest exits.</td>
+</tr>
+<tr>
+<td><code>06</code></td>
+<td><strong>Why this deterministic gate was chosen</strong></td>
+<td>Locate the exact invariant—atomic <code>BEGIN IMMEDIATE</code> reservation, constant-time <code>hmac.compare_digest</code>, exact shell-key lookup, quote-stripped fresh-reply triage, bottom-edge visibility check, or 20% spend buffer—that converts ambiguity into a deterministic decision.</td>
+</tr>
+<tr>
+<td><code>07</code></td>
+<td><strong>Why common alternatives fail</strong></td>
+<td>Compare tempting shortcuts that break under load or edge inputs: checking filenames instead of content hashes, counting sends after SMTP connect instead of pre-reserving slots, scoring quoted bounce text as buyer intent, sending <code>Escape</code> to arbitrary modals, or auto-resuming tasks when a spend cap rises.</td>
+</tr>
+<tr>
+<td><code>08</code></td>
+<td><strong>Remaining failure modes &amp; cost of failing closed</strong></td>
+<td>Note what each gate deliberately sacrifices to prevent corruption: holding an <code>unknown</code> notice for reconciliation, pausing an unmodeled <code>Slate-7</code> order, waiting 72h for <code>n &gt;= 30</code> deliveries, or blocking a desktop action until a human permission token arrives.</td>
+</tr>
+<tr>
+<td><code>09</code></td>
+<td><strong>Offline-verified vs. live-unverified scope</strong></td>
+<td>Separate what local Python + SQLite tests prove (state transitions, digest integrity, concurrency caps, UTF-8 byte budgets) from what still demands external production evidence (bank settlement, carrier transit, DNS/DKIM alignment, OS accessibility trees, live cloud billing webhooks).</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td><strong>Minimal command to reproduce and inspect</strong></td>
+<td>Run <code>python -B check.py</code> or the per-case <code>unittest</code> command offline, toggle one failure preset in the browser replay, and confirm the JSON fixture, SQLite state, and SVG schematic agree.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="glossary-title" style="margin:32px 0 8px">2. Plain-English prerequisite glossary across the 7 boundaries</h3>
+<p class="mute" style="margin:0 0 14px;max-width:74ch">Each case introduces one core production concept. Start with the plain-English invariant, then open the linked replay or walkthrough.</p>
+<div class="wide">
+<table>
+<thead>
+<tr>
+<th>Case &amp; walkthrough</th>
+<th>Prerequisite concept</th>
+<th>Plain-English meaning &amp; gate invariant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="payments/index.html">01 &middot; Payments &rarr;</a></td>
+<td><strong>Grain &amp; reconciliation</strong></td>
+<td><em>Grain</em> defines what a single row represents (an order attempt, a captured charge, or a refund event) so rows at different levels are never summed together. <em>Reconciliation</em> matches local records against settled provider statements so unpaid, cancelled, refunded, or duplicate notifications never inflate partner payouts (<code>600</code> face value &rarr; <code>120</code> candidate).</td>
+</tr>
+<tr>
+<td><a href="notices/guide.html">02 &middot; Notifications &rarr;</a></td>
+<td><strong>Idempotency key &amp; <code>unknown</code> state</strong></td>
+<td>An <em>idempotency key</em> is a unique request ticket persisted before calling an external service so repeats are recognized as the same intent. When a worker crashes or loses the network reply after sending, the outcome is <code>unknown</code>—the gate fences blind retries until a provider lookup confirms whether the call landed.</td>
+</tr>
+<tr>
+<td><a href="renders/index.html">03 &middot; Poster review &rarr;</a></td>
+<td><strong>Content hash vs. filename</strong></td>
+<td>A filename (<code>poster.svg</code>) is a reusable label that stays identical even after someone edits a timetable from <code>12</code> to <code>18 min</code>. A <em>content hash</em> (<code>SHA-256</code>) fingerprints the exact file bytes, binding human review to one immutable artifact, caption, workflow version, and target audience.</td>
+</tr>
+<tr>
+<td><a href="storefront/guide.html">04 &middot; Storefront &amp; POD &rarr;</a></td>
+<td><strong>Signed webhook replay</strong></td>
+<td>Platforms send HTTP event callbacks (<em>webhooks</em>) signed with a shared secret (<code>HMAC-SHA256</code>) over the raw request body. Verifying the signature blocks forged calls without poisoning the deduplication table, while recording each <code>event_id</code> atomically in SQLite stops legitimate retries from printing or shipping an order twice.</td>
+</tr>
+<tr>
+<td><a href="outreach/guide.html">05 &middot; Outreach &amp; RSI &rarr;</a></td>
+<td><strong>SMTP <code>4xx</code> transient vs. <code>5xx</code> permanent vs. 72h <code>n &gt;= 30</code> cohort</strong></td>
+<td>In <code>SMTP</code> email delivery, <code>4xx</code> codes (<code>450</code> local proxy timeout, <code>451</code> throttle) signal temporary transport delays that must never blacklist a valid buyer, whereas <code>5xx</code> codes (<code>550</code>/<code>554</code>) signal permanent mailbox rejection. Rolling Send Iteration (<em>RSI</em>) holds copy promotion until a frozen 72-hour cohort reaches at least <code>30</code> clean deliveries (<code>n &gt;= 30</code>) and human signoff approves any quote or alloy spec.</td>
+</tr>
+<tr>
+<td><a href="cua/guide.html">06 &middot; Desktop CUA &rarr;</a></td>
+<td><strong>Viewport clipping &amp; anti-echo fence</strong></td>
+<td>A desktop Computer-Use Agent (<em>CUA</em>) inspects chat bubbles via screen coordinates: a tall message scrolled partly off the top edge (<code>y &lt; top</code>, <code>y + h &gt; top</code>) is <em>viewport-clipped</em> and must remain readable rather than discarded. An <em>anti-echo fence</em> fingerprints the bot&rsquo;s own outbound text and locks post-restart <code>unknown</code> WAL claims so the agent never loops on its own replies.</td>
+</tr>
+<tr>
+<td><a href="governance/guide.html">07 &middot; Ops governance &rarr;</a></td>
+<td><strong>RBAC write receipt &amp; spend-lag headroom</strong></td>
+<td>Role-Based Access Control (<em>RBAC</em>) restricts who may invoke state-changing tools and requires an explicit <em>write receipt</em> before reporting success (forbidding blind retries on timed-out writes). Because cloud billing telemetry lags behind live usage, <em>spend-lag headroom</em> enforces a 20% safety buffer below the cap, separates fixed seat charges from agent spend, and requires manual owner resume after any budget pause.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <div class="trail"><a class="press" href="index.html">Open the handbook →</a><div class="actions"><a href="payments/index.html">Check the payment</a><a href="notices/guide.html">Trace the restart</a><a href="renders/index.html">Compare posters</a><a href="storefront/index.html">Test storefront gates</a><a href="outreach/index.html">Test outreach gates</a><a href="cua/index.html">Test CUA gates</a><a href="governance/index.html">Test governance gates</a></div></div>
 </main>
 

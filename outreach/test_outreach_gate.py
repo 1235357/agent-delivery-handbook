@@ -576,6 +576,77 @@ class TestHybridReplyTriage(unittest.TestCase):
         self.assertEqual(opt_out_wins.category, "opt_out")
         self.assertTrue(opt_out_wins.suppress_recipient)
 
+    def test_reply_or_fwd_ndr_subject_with_buyer_cw511l_request_routes_to_human_review(self):
+        for idx, subj in enumerate(
+            (
+                "Re: Delivery has failed",
+                "  re: Undeliverable: Alloy inquiry",
+                "Fwd: Delivery Status Notification",
+                "FW: Delivery has failed",
+            ),
+            1,
+        ):
+            with self.subTest(subject=subj):
+                dec = triage_inbound_reply(
+                    InboundEmail(
+                        message_id=f"m-re-ndr-human-{idx}",
+                        sender="procurement@andina-plumbing.example",
+                        subject=subj,
+                        body=(
+                            "We fixed our mail gateway — please send the CW511L PN25 manifold "
+                            "datasheet and MOQ quote.\n\n"
+                            "On Mon, Dec 14, 2026 wrote:\n"
+                            "> Delivery has failed\n"
+                            "> Diagnostic-Code: smtp; 550 5.1.1"
+                        ),
+                    )
+                )
+                self.assertEqual(dec.category, "human_reply")
+                self.assertEqual(dec.intent, "request_specs")
+                self.assertGreaterEqual(dec.confidence, SPEC_CONFIDENCE_THRESHOLD)
+                self.assertTrue(dec.route_to_review)
+                self.assertFalse(dec.skip_review_queue)
+                self.assertFalse(dec.suppress_recipient)
+                self.assertTrue(dec.requires_human_signoff)
+                self.assertTrue(dec.quoted_text_stripped)
+
+    def test_reply_or_fwd_ndr_subject_with_fresh_dsn_header_or_code_classifies_as_bounce(self):
+        with_diag = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-re-ndr-diag-550",
+                sender="relay-notice@factory.example",
+                subject="Re: Delivery has failed",
+                body="Diagnostic-Code: smtp; 550 5.1.1 No such user",
+            )
+        )
+        self.assertEqual(with_diag.category, "bounce")
+        self.assertEqual(with_diag.intent, "ndr_bounce")
+        self.assertFalse(with_diag.route_to_review)
+        self.assertTrue(with_diag.skip_review_queue)
+        self.assertTrue(with_diag.suppress_recipient)
+
+        with_code = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-fwd-ndr-code-550",
+                sender="relay-notice@factory.example",
+                subject="  Fwd: Undeliverable: Alloy inquiry",
+                body="550 5.1.1 Recipient mailbox unavailable",
+            )
+        )
+        self.assertEqual(with_code.category, "bounce")
+        self.assertTrue(with_code.suppress_recipient)
+
+        with_temp_code = triage_inbound_reply(
+            InboundEmail(
+                message_id="m-re-ndr-code-450",
+                sender="relay-notice@factory.example",
+                subject="Re: Delivery has failed",
+                body="450 4.4.1 Temporary relay congestion; retrying",
+            )
+        )
+        self.assertEqual(with_temp_code.category, "bounce_transient")
+        self.assertFalse(with_temp_code.suppress_recipient)
+
 
 class TestRsiCohortAndHumanSignoff(unittest.TestCase):
     def test_promotes_72h_frozen_cohort_with_n_at_least_30(self):

@@ -2,7 +2,7 @@
 
 An agent can finish a job while the order is refunded, the reply is missing, the artwork has changed, a storefront prints an unmodeled phone shell, an outreach agent mistakes a proxy timeout for a permanent bounce, a desktop CUA agent drops a clipped chat bubble and loops on its own echo, or an ops assistant speaks uninvited in a client room and overshoots delayed cloud spend caps. These seven small, executable case studies show what a person can verify at each step.
 
-[English overview](case-study.html) · [Interactive handbook](index.html) · [中文对账讲义](payments/lesson.html) · [通知恢复](notices/index.html) · [素材审核](renders/index.html#cn) · [Storefront & POD gate](storefront/index.html) · [B2B outreach & RSI gate](outreach/index.html) · [Desktop CUA gate](cua/index.html) · [Governance & cost gate](governance/index.html)
+[English overview](case-study.html) · [How to read from zero](case-study.html#reading-method) · [Interactive handbook](index.html) · [中文对账讲义](payments/lesson.html) · [通知恢复](notices/index.html) · [素材审核](renders/index.html#cn) · [Storefront & POD gate](storefront/index.html) · [B2B outreach & RSI gate](outreach/index.html) · [Desktop CUA gate](cua/index.html) · [Governance & cost gate](governance/index.html)
 
 | Case | What to change | Evidence to inspect |
 | --- | --- | --- |
@@ -14,6 +14,21 @@ An agent can finish a job while the order is refunded, the reply is missing, the
 | [06 · Desktop CUA gate](cua/index.html) | Keep tall clipped bubbles (`y=-120, h=420`), inspect `last[-300:]` tail evidence, reject `Escape` tray hazards, stop `RelayBot` self-echoes, pack UTF-8 CJK handoffs, and enforce tokens + `max_steps`. | [Gate code](cua/cua_gate.py) · [Tests](cua/test_cua_gate.py) · [Bilingual guide](cua/guide.html) |
 | [07 · Governance & cost gate](governance/index.html) | Enforce `exec-room` / `dev-room` autonomy bounds, suppress `[Heartbeat]` / bloated briefs, block read-only pretend writes, fence `CloudEdge Pro` spend lag & seat attribution, and gate RSI updates on replay + `Lin` signoff. | [Gate code](governance/governance_gate.py) · [Tests](governance/test_governance_gate.py) · [Bilingual guide](governance/guide.html) |
 
+## Reading From Zero: 10 Questions Every Case Answers
+
+New to production agent systems? Walk through any of the seven cases—and the full prerequisite glossary in [How to read each case from zero](case-study.html#reading-method)—using these ten engineering questions:
+
+1. **How did the workflow originally run?** Picture the concrete happy-path automation before any gate existed.
+2. **What broke in practice?** Spot the silent bad default where every step returned "OK" while reality diverged (a refunded order, a lost reply, an edited poster, an unmodeled `Slate-7` shell, a `450` proxy timeout, a top-clipped chat bubble, or an uninvited external room reply).
+3. **Why do naive retries and prompts fail?** Check why blind retries duplicate side effects after a lost reply and why prompt wording cannot verify SQLite locks, HMAC signatures, viewport coordinates, or delayed billing webhooks.
+4. **What plain-English prerequisites matter?** Translate terms like *grain*, *idempotency key*, *`unknown` state*, *SHA-256 content hash*, *signed webhook replay*, *SMTP `4xx` vs. `5xx`*, *viewport clipping*, and *spend-lag headroom* into concrete physical invariants.
+5. **How does data flow into SQLite or the manifest?** Trace raw inputs into atomic SQLite transactions (`BEGIN IMMEDIATE`), frozen dataclasses, and auditable receipts or digests.
+6. **Why was this deterministic gate chosen?** Identify the exact rule that converts an ambiguous guess into a repeatable pass or fail-closed hold.
+7. **Why do common alternatives fail?** Compare tempting shortcuts: matching filenames instead of content hashes, counting sends after SMTP connect instead of pre-reserving slots, scoring quoted bounce text as buyer intent, sending `Escape` to arbitrary overlays, or auto-resuming tasks when a spend cap rises.
+8. **What failure modes remain, and what does failing closed cost?** Weigh explicit holds (waiting for provider reconciliation, 3D shell modeling, 72h `n >= 30` cohorts, or human permission tokens) against silent state corruption.
+9. **What is verified offline vs. unverified live?** Separate local Python + SQLite proofs from live bank settlement, carrier transit, DNS/DKIM alignment, OS accessibility trees, and real cloud billing webhooks.
+10. **What minimal command reproduces the proof?** Run `python -B check.py` (or the per-case `unittest` command) and inspect the matching offline browser replay.
+
 ## Run locally
 
 Open `index.html` directly in a browser. Use Python 3.10 or later with SQLite for the offline check. Run this command from the repository root.
@@ -22,7 +37,7 @@ Open `index.html` directly in a browser. Use Python 3.10 or later with SQLite fo
 python -B check.py
 ~~~
 
-The checker runs 29 payment and workflow tests, 17 notification tests, 12 media checks, 25 storefront/POD gate tests, 30 B2B outreach & RSI gate tests, 36 desktop CUA gate tests, and 40 governance & cost guardrail tests (189 checks total), plus public-sanitization scans. It compares the displayed fixtures with five orders, six notification histories of six steps each, twelve poster scenarios, eleven Harbor Print Works storefront presets plus 24 print-manifest combinations, seventeen Northbay Valve Works outreach presets, sixteen DeskRelay CUA presets, and twenty-two SignalDesk governance presets. It also verifies local links, the generated SVG files, the page templates and local font dependencies. You can rebuild the poster view with `python -B renders/render.py --build`, the storefront view with `python -B storefront/build_storefront.py --build`, the outreach view with `python -B outreach/build_outreach.py --build`, the CUA view with `python -B cua/build_cua.py --build`, and the governance view with `python -B governance/build_governance.py --build`.
+The checker runs 29 payment and workflow tests, 17 notification tests, 12 media checks, 25 storefront/POD gate tests, 38 B2B outreach & RSI gate tests, 36 desktop CUA gate tests, and 40 governance & cost guardrail tests (197 checks total), plus public-sanitization scans. It compares the displayed fixtures with five orders, six notification histories of six steps each, twelve poster scenarios, eleven Harbor Print Works storefront presets plus 24 print-manifest combinations, seventeen Northbay Valve Works outreach presets, sixteen DeskRelay CUA presets, and twenty-two SignalDesk governance presets. It also verifies local links, the generated SVG files, the page templates and local font dependencies. You can rebuild the poster view with `python -B renders/render.py --build`, the storefront view with `python -B storefront/build_storefront.py --build`, the outreach view with `python -B outreach/build_outreach.py --build`, the CUA view with `python -B cua/build_cua.py --build`, and the governance view with `python -B governance/build_governance.py --build`.
 
 The site uses relative links and can be previewed in a project subdirectory. The short English case study is the intended entry from a portfolio. This repository can be reviewed offline. It needs no platform account, model endpoint or build service.
 
