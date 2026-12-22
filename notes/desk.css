@@ -55,3 +55,9 @@ body:has(.desk) .paperbar nav a:first-child{display:none}
 body:has(.desk) .paperbar .qrow{min-height:0;padding-block:.55rem}
 }
 @media print{.desk{display:block}.rail,.peek{display:none}}
+
+.requests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.75rem;margin:1rem 0}
+.requests>div{display:grid;gap:.35rem;border-top:2px solid #526100;padding:.85rem 1rem;background:#f0f5e3}
+.requests>div+div{border-color:#aa380e;background:#fff1e9}
+.requests small{font-size:.9rem}.requests code{font-size:1rem}
+.prose .kunling-figure img{cursor:zoom-in}

@@ -8,18 +8,21 @@
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="23"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 23</small><a class="work" href="https://1235357.github.io/#agent-continue">View the project ↗</a>
 <h1>A running bridge and a rejected key</h1><p id="thought">A <a class="wiki" href="blog-strata-04-request-admission.html">health check</a> passed. The next request failed. I followed the two replies back to <a class="wiki" href="agent-continue-blog.html">the Windows bridge</a>.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Browser request</li><li>Bridge · 200</li><li>Pairing · 403</li></ol><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
+<div class="requests">
+<div><small>01 / Health check</small><code>GET /readyz</code><strong>200 · Running</strong></div>
+<div><small>02 / Browser access</small><code>GET /ext/status</code><strong>403 · Key rejected</strong></div>
+</div><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
 <span id="agent-continue-ch-03-the-bridge-is-up-where-did-the-request-stop"></span>
-<p>After Windows restarted, Agent Continue stopped accepting commands. Its bridge answered <code>GET /readyz</code> with <code>200</code>. It answered <code>GET /ext/status</code> with <code>403 invalid_extension_token</code>.</p>
-<p>I left the running bridge alone. Its first reply confirmed it had started. The second showed it rejected the browser’s pairing token. That narrowed the fix to pairing the browser again.</p>
+<p>After Windows restarted, Agent Continue stopped accepting commands. The second response included <code>invalid_extension_token</code>.</p>
+<p>I left the bridge running and focused on pairing the browser again.</p>
 <p><a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a></p>
 <h2 id="where-does-the-request-stop">Where does the request stop?</h2>
 <p>Each reply ruled out an earlier break in the path. If the browser never reached the bridge, for example, the bridge couldn’t have sent back a <code>403</code>.</p>
 
-<figure class="kunling-figure" id="ac-l1-l6-recovery-figure">
+<details id="ac-l1-l6-recovery-figure"><summary>Six checks for a stalled command · full diagram</summary><figure class="kunling-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-l1-l6-reboot-ladder.svg"><img alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." decoding="async" loading="eager" src="figures/ac-l1-l6-reboot-ladder.svg"/></a></div>
 <figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="https://1235357.github.io/figures/ac-l1-l6-reboot-ladder.drawio">Draw.io →</a></figcaption>
-</figure>
+</figure></details>
 
 <p><a id="2-why-immutable-versioned-releases-5s-extself-test-close-the-upgrade-race"></a></p>
 <h2 id="six-checks-and-what-to-do-next-l1l6">Six checks and what to do next (L1–L6)</h2>

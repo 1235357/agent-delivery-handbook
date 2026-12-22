@@ -9,11 +9,11 @@
 <main id="main"><article data-note="3"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 03</small><a class="work" href="https://1235357.github.io/#nvidia-rag">View the project ↗</a>
 <h1>The top hit had the wrong year</h1><p id="thought">The first hit had no quarterly figures. A better match still needed <a class="wiki" href="04-preserve-evidence-before-embedding.html">one column heading</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Quarterly question</li><li>Annual note</li><li>Missing numbers</li></ol><div class="prose"><span id="ranking-is-not-confidence"></span>
-<p>You ask a search system for a company’s first-quarter revenue compared with the same quarter a year earlier. The highest-scoring result looks confident — yet it discusses a full-year customer-concentration limit and contains neither quarterly figure. A top similarity rank only tells you which stored passage sits closest to your query; it never guarantees that the passage matches the period or metric you asked for.</p>
-<p>In the fictional <strong>Horizon Photonics</strong> notebook corpus below, unfiltered <strong>dense search</strong> — comparing text <strong>embeddings</strong> (numeric vectors produced by a neural model) with <strong>cosine similarity</strong> (the angle between two vectors on a <code>0</code> to <code>1</code> scale) — scores that wrong-year passage <strong>0.631381</strong> at rank #1. Fixing retrieval therefore takes four distinct levers: <strong>metadata pre-filtering</strong>, <strong>query transformation</strong>, <strong>hybrid lexical + dense fusion</strong>, and <strong>two-stage reranking</strong>.</p>
+<p>I asked for first-quarter revenue and the figure from a year earlier. The top result discussed a limit on sales to one customer. It covered the full year.</p>
+<p>In the fictional Horizon Photonics example, that passage scored <strong>0.631381</strong>. The score measures how closely the question and passage align as vectors. It says nothing about whether the passage contains either number.</p>
 
 <p><a id="first-understand-the-exact-calculation"></a></p>
-<h2 id="why-top-1-cosine-still-misses-the-target-period">Why top-1 cosine still misses the target period</h2>
+<h2 id="why-top-1-cosine-still-misses-the-target-period">What the first result missed</h2>
 <p>Start from one fixed question across 1,204 chunks (<code>64</code> synthetic docs, <code>section-table</code> chunking <code>360/64</code>, Top-K <code>5</code>, Query Rewrite ON). Changing one retrieval setting at a time exposes what each stage can — and cannot — establish:</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
