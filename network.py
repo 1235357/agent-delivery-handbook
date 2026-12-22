@@ -1,5 +1,6 @@
 """Index authored chapter links, excluding the outline, global nav and page turns."""
 import json
+import hashlib
 import re
 import sys
 from html import unescape
@@ -56,6 +57,24 @@ def render():
     return 'window.bookGraph = '+json.dumps(ordered,ensure_ascii=False,indent=2)+'\n'
 
 
+def version_assets(check):
+    # Keep old visits from mixing a cached outline with a newly published chapter.
+    versions = {}
+    for asset in ROOT.iterdir():
+        if asset.suffix in ('.css', '.js'):
+            data = asset.read_bytes().replace(b'\r\n', b'\n')
+            versions[asset.name] = hashlib.sha256(data).hexdigest()[:12]
+    pattern = r'((?:src|href)=")([\w.-]+\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    for path in ROOT.glob('*.html'):
+        raw = path.read_text(encoding='utf8')
+        head, body = raw.split('</head>', 1)
+        result = re.sub(pattern, lambda m: m[1]+m[2]+'?v='+versions[m[2]], head)
+        if head != result:
+            if check:
+                raise SystemExit(f'Refresh asset versions for {path.name} with python network.py')
+            path.write_text(result+'</head>'+body, encoding='utf8', newline='\n')
+
+
 if __name__ == '__main__':
     target = ROOT/'network.js'
     content = render()
@@ -64,3 +83,4 @@ if __name__ == '__main__':
             raise SystemExit('Regenerate chapter navigation with python network.py')
     else:
         target.write_text(content,encoding='utf8')
+    version_assets('--check' in sys.argv)
