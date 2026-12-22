@@ -22,12 +22,10 @@
   const contrasts = {
     1: ['One filing', 'Reusable index', 'Many questions'],
     2: ['No support|Search finished', 'Timeout|Still unknown'],
-    4: ['Net income|$5,310', 'Net income|$3,020', 'Missing|Year headings'],
     5: ['Three months|$16,599 M', 'Six months|$31,480 M'],
     6: ['48 checks passed', 'Right passage?', 'Right answer?'],
     7: ['Search file A', 'Open file B', 'Ignore A’s reply'],
     8: ['Same name', 'Changed pages', 'Rebuild index'],
-    9: ['Two rows|83.69%', 'Three rows|75.84%'],
     10: ['List models|~35 ms', 'Ask a question|Timed out'],
     11: ['Top three|All private', 'Fourth result|Public price'],
     12: ['Search by words', 'Search by meaning', 'Merge visible hits'],
@@ -48,24 +46,56 @@
     41: ['Reader 1|B · January', 'Reader 2|A · January'],
     43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
     44: ['All recordings|25,750', 'With step labels|9,986'],
-    45: ['Rounded times|One winner', 'Original times|Another winner'],
-    46: ['Questions|322 matches', 'Shared image|16 questions'],
+    45: ['16 bins · IoU 0.5|CM leads by 2.40 points', 'Original times · IoU 0.5|MAP leads by 3.10 points'],
+    46: ['Matched questions|322', 'Image also in training|16 of 322'],
     48: ['4 pm|Market closes', '5:30 pm|Earnings news'],
     50: ['Title|“novel” removed', 'Checker|Warning cleared']
   }
   const pair = contrasts[current.n]
-  if(pair && !main.querySelector('.trace,.requests')) {
+  const values = {
+    5: [16599, 31480],
+    44: [25750, 9986],
+    46: [322, 16]
+  }[current.n]
+  if(pair && !main.querySelector('.trace,.requests,.experiment')) {
     const compare = pair.some(s=>s.includes('|'))
     const figure = $('div','',null,compare?'contrast':'contrast flow')
     // These repeat the same data in the lead for sighted readers.
     figure.setAttribute('aria-hidden','true')
-    for(const point of pair){
+    for (const [index,point] of pair.entries()) {
       const [name,value] = point.split('|')
       const cell = $('div','',figure)
       if(value) $('small',name,cell)
       $('strong',value||name,cell)
+      if (values) {
+        const maximum = Math.max(...values)
+        const bar = $('span','',cell,'scale')
+        bar.style.setProperty('--fill', (100 * values[index] / maximum) + '%')
+      }
     }
     main.querySelector('.opening').after(figure)
+  }
+  // Each example also works as a static illustration in the HTML.
+  const demo = main.querySelector('.experiment')
+  if (demo) {
+    const buttons=demo.querySelectorAll('button')
+    function change(i) {
+      buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
+      demo.dataset.view=i
+      const display=demo.querySelector('output')
+      if (current.n===9) {
+        const total = 11240 + 2190 + i*1390
+        const fraction = 100 * 11240 / total
+        demo.style.setProperty('--share',fraction+'%')
+        demo.style.setProperty('--other', (2190 * 100 / total) + '%')
+        display.textContent = '$11,240 ÷ $'+total.toLocaleString('en-US')+' = '+fraction.toFixed(2)+'%'
+      } else {
+        display.textContent=buttons[i].dataset.caption
+      }
+    }
+    demo.querySelector('.switch').hidden=false
+    buttons.forEach((button,i)=>button.addEventListener('click',()=>change(i)))
+    change(0)
   }
   const list = $('details', '', null, 'rail library')
   const nav = $('details', '', null, 'rail here')
@@ -135,7 +165,7 @@
         const a = link(block,name+target,desc)
         if (quotes.length>1) a.setAttribute('aria-label',entry.title+' — '+desc)
         a.dataset.number = two(entry.n)
-        if (quote) a.dataset.quote = quote
+        if (quote) {a.dataset.quote = quote; a.dataset.phrase = label}
       })
     }
   }
@@ -209,15 +239,35 @@
     label.textContent=two(entry.n)+' / '+entry.part
     title.textContent=entry.title
     snippet.textContent=a.dataset.quote ? '“'+a.dataset.quote+'”' : entry.intro
+    if (a.dataset.quote && a.dataset.phrase) {
+      const offset=snippet.textContent.indexOf(a.dataset.phrase)
+      if (offset>=0) {
+        const full=snippet.textContent
+        snippet.textContent=full.slice(0,offset)
+        $('mark',a.dataset.phrase,snippet)
+        snippet.append(full.slice(offset+a.dataset.phrase.length))
+      }
+    }
     jump.textContent=a.dataset.quote ? 'Read this passage →' : 'Open note →'
     jump.href=a.href
     a.setAttribute('aria-describedby',popup.id)
     popup.hidden=false
     const r=a.getBoundingClientRect()
-    const w=popup.offsetWidth, h=popup.offsetHeight
-    const beside = a.closest('.here') && r.left > w+30
-    popup.style.left=(beside ? r.left-w-8 : Math.max(10,Math.min(innerWidth-w-14,r.left)))+'px'
-    popup.style.top=Math.max(8, beside ? Math.min(r.top-18,innerHeight-h-10) : r.bottom+h+16<innerHeight ? r.bottom+8 : r.top-h-8)+'px'
+    const rail=!narrow.matches && a.closest('.rail')
+    const bounds=rail && rail.getBoundingClientRect()
+    const edge=document.documentElement.clientWidth
+    popup.style.width=rail ? Math.min(344,bounds.width-12)+'px' : ''
+    popup.style.maxHeight=''
+    const w=popup.offsetWidth
+    const below=innerHeight-r.bottom-14
+    const above=r.top-14
+    const down=below>=popup.offsetHeight || below>=above
+    // Keep the trigger adjacent to the card so the pointer can cross at any speed.
+    const room=down ? below : above
+    if (popup.offsetHeight>room) popup.style.maxHeight=Math.max(100,room)+'px'
+    const x=rail ? bounds.left+(bounds.width-w)/2 : r.left
+    popup.style.left=Math.max(6,Math.min(edge-w-6,x))+'px'
+    popup.style.top=Math.max(6,down ? r.bottom : r.top-popup.offsetHeight)+'px'
   }
   document.addEventListener('pointerdown',e=>{
     touch=e.pointerType==='touch'||e.pointerType==='pen'
@@ -246,8 +296,9 @@
   popup.addEventListener('focusout',later)
   function returnToText(){
     const original=source
+    const focusInside=popup.contains(document.activeElement)
     dismiss()
-    if(original && document.activeElement!==original) {
+    if(original && focusInside) {
       original.focus({preventScroll:true})
       dismiss()
     }

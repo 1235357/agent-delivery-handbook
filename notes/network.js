@@ -144,23 +144,23 @@ window.bookGraph = {
     "title": "Keeping the column heading",
     "intro": "The net income row still showed $5,310 and $3,020. I could see both year headings, but the line that told me the amounts were in millions had been cut in two.",
     "out": [
-      "09-structured-data-rag.html",
-      "03-ranking-is-not-confidence.html"
+      "03-ranking-is-not-confidence.html",
+      "09-structured-data-rag.html"
     ],
     "incoming": [
       "03-ranking-is-not-confidence.html"
     ],
     "context": {
-      "09-structured-data-rag.html": [
-        {
-          "quote": "The net income row still showed $5,310 and $3,020. I could see both year headings, but the line that told me the amounts were in millions had been cut in two.",
-          "label": "net income row"
-        }
-      ],
       "03-ranking-is-not-confidence.html": [
         {
           "quote": "The net income row still showed $5,310 and $3,020. I could see both year headings, but the line that told me the amounts were in millions had been cut in two.",
           "label": "both year headings"
+        }
+      ],
+      "09-structured-data-rag.html": [
+        {
+          "quote": "I can find the missing words because each passage records where it came from. The harder part is keeping the relationship between a number and its column when the table becomes a string of text.",
+          "label": "keeping the relationship between a number and its column"
         }
       ]
     }
@@ -312,7 +312,7 @@ window.bookGraph = {
       "05-generation-is-not-verification.html": [
         {
           "quote": "Two rows put Data Center Compute’s share of revenue at 83.69%. When I checked the original table, I found a third row. Including it brought the share down to 75.84%.",
-          "label": "the original table"
+          "label": "checked the original table"
         }
       ],
       "08-source-bound-startup.html": [

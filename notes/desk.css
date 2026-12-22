@@ -67,6 +67,9 @@ body:has(.desk) .paperbar .qrow{min-height:0;padding-block:.55rem}
 .contrast>div{flex:1;min-width:0;display:grid;align-content:center;gap:.3rem;position:relative;border-top:2px solid #002fa7;background:#edf3ff;padding:1rem .7rem;text-align:center}
 .contrast>div:nth-child(2){background:#fff2e9;border-color:#b04920}
 .contrast>div:nth-child(3){background:#eff5df;border-color:#516725}
+.contrast .scale{display:block;height:.45rem;background:#0001;margin:.5rem .25rem .1rem}
+.contrast .scale::before{content:"";display:block;width:var(--fill);height:100%;background:#002fa7}
+.contrast>div:nth-child(2) .scale::before{background:#b04920}
 .contrast small{font:500 .8rem/1.35 var(--ui);color:#404958}
 .contrast strong{font:580 clamp(1rem,1.45vw,1.3rem)/1.35 var(--ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .flow strong{font-size:1rem}
@@ -82,3 +85,29 @@ body:has(.desk) .paperbar .qrow{min-height:0;padding-block:.55rem}
 .flow>div+div:before,.trace li+li:before{content:none}
 .trace li{padding:.55rem}
 }
+
+.peek mark{background:#fff0a8;color:inherit}
+.peek{padding:1rem;font-size:.9rem}
+.peek strong{font-size:1.05rem}
+.experiment{margin:1.4rem 0;padding:1rem;background:#fafaf8;border:1px solid #d6d9df;color:#151a21;font:500 .95rem/1.5 var(--ui);font-variant-numeric:tabular-nums}
+.experiment .switch:not([hidden]){display:flex;gap:.3rem;margin-bottom:1rem;flex-wrap:wrap}
+.experiment button{background:white;border:1px solid #9ba4b3;padding:.55rem .8rem;color:#182f60;font:inherit;cursor:pointer}
+.experiment button[aria-pressed=true]{background:#002fa7;color:white;border-color:#002fa7}
+.experiment output{display:block;margin-top:1rem;font-weight:640}
+.experiment .report{background:white;border:1px solid #dddeda;padding:.72rem}
+.experiment .report div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:.25rem;text-align:right;border-top:1px solid #d6d9df;padding:.35rem 0}
+.experiment .report div>:first-child{text-align:left}
+.experiment mark{background:#fff0a8;color:inherit}
+.experiment[data-view="0"] .cut{visibility:hidden}
+.experiment[data-view="0"] mark{border-left:2px dashed #aa380e;background:#ffdfcc}
+.share{display:flex;background:#527329;height:2rem;color:white;margin-bottom:.65rem}
+.share span{display:block;background:#002fa7;width:var(--share,75.8435%)}
+.share span+span{background:#c15e29;width:var(--other,14.7773%)}
+.amounts{display:flex;gap:.7rem;flex-wrap:wrap;font-size:.85rem}
+.amounts span{border-left:.5rem solid #002fa7;padding-left:.38rem}
+.amounts span+span{border-color:#c15e29}
+.amounts span:last-child{border-color:#527329}
+.experiment[data-view="0"] .amounts span:last-child{border-color:#b9bdc5;color:#555;text-decoration:line-through}
+@media(max-width:35rem){.experiment{padding:.64rem;font-size:.85rem}.experiment button{padding:.5rem}.experiment .report{padding:.5rem}}
+
+.experiment .units{font-size:.86rem;color:#43516a;margin-bottom:.4rem}

@@ -2,15 +2,21 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping the column heading · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=d4ee94b4b6f8" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="4"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 04</small>
-<h1>Keeping the column heading</h1><p id="thought">The <a class="wiki" href="09-structured-data-rag.html">net income row</a> still showed $5,310 and $3,020. I could see <a class="wiki" href="03-ranking-is-not-confidence.html">both year headings</a>, but the line that told me the amounts were in millions had been cut in two.</p></header>
+<h1>Keeping the column heading</h1><p id="thought">The net income row still showed $5,310 and $3,020. I could see <a class="wiki" href="03-ranking-is-not-confidence.html">both year headings</a>, but the line that told me the amounts were in millions had been cut in two.</p></header>
+<figure class="experiment" aria-label="The same table before and after a cut in the unit label">
+<div class="switch" role="group" aria-label="View of the report" hidden><button type="button" data-caption="The passage starts halfway through the unit label.">Passage 2</button><button type="button" data-caption="Both amounts are in millions.">Full row on page 1</button></div>
+<div class="report"><span class="cut">(In </span><mark>millions)</mark>
+<div><span></span><b>FY2025</b><b>FY2024</b></div>
+<div><span>Net income</span><span>$5,310</span><span>$3,020</span></div></div>
+<output>Both amounts are in millions.</output></figure>
 <div class="prose"><span id="preserve-evidence-before-embedding"></span>
 <p>On page 1 of the sample report, the table says <strong>In millions</strong>. The second passage begins halfway through that line, with <code>millions)</code>. Both year headings survived the cut, along with the row label and the two amounts. The full title stayed behind in passage 1.</p>
-<p>I can find the missing words because each passage records where it came from. The harder part is keeping the relationship between a number and its column when the table becomes a string of text.</p>
+<p>I can find the missing words because each passage records where it came from. The harder part is <a class="wiki" href="09-structured-data-rag.html">keeping the relationship between a number and its column</a> when the table becomes a string of text.</p>
 <p><a id="trace-one-document-through-the-actual-code"></a></p>
 <h2 id="visual-walkthrough-spans-strategies-and-dual-stores">Keeping a way back to the page</h2>
 <p>The first step is to save the position of each passage. The next is to keep the title, headings and rows together. For a complex filing, it can also help to store the table separately and link short passages back to the section they came from.</p>

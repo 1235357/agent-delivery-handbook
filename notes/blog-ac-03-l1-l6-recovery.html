@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A running bridge and a rejected key · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=d4ee94b4b6f8" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="23"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 23</small><a class="work" href="https://1235357.github.io/#agent-continue">View the project ↗</a>
 <h1>A running bridge and a rejected key</h1><p id="thought">After Windows restarted, <a class="wiki" href="agent-continue-blog.html">the Windows bridge</a> answered its <a class="wiki" href="blog-strata-04-request-admission.html">health check</a> with a 200. Then it refused the browser’s key with a 403. I left the bridge running.</p></header>
 <div class="requests">
-<div><small>01 / Health check</small><code>GET /readyz</code><strong>200 · Running</strong></div>
-<div><small>02 / Browser access</small><code>GET /ext/status</code><strong>403 · Key rejected</strong></div>
+<div><small>Request 1 · Health check</small><code>GET /readyz</code><strong>200 · Running</strong></div>
+<div><small>Request 2 · Browser access</small><code>GET /ext/status</code><strong>403 · Key rejected</strong></div>
 </div><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
 <span id="agent-continue-ch-03-the-bridge-is-up-where-did-the-request-stop"></span>
 <p>The second reply included <code>invalid_extension_token</code>. That gave me a specific place to start.</p>

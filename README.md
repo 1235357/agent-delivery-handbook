@@ -12,6 +12,8 @@ The reading edition has a separate release cycle from the portfolio. Its first e
 
 Edit the chapter and its opening, then run `python -B network.py` and `python -B check.py`. Link the words that explain the relationship to another chapter using a relative anchor. The index derives backlinks from the actual text and excludes page turns. Give each new chapter a stable filename and number, and a row in the contents. Check that a backlink highlights the relevant sentence and the preview can be dismissed. A reader can use the HTML without JavaScript. Keep the private collection and vault out of this repository.
 
+For a quick visual check, switch between the extracted passage and the report in [chapter 4](notes/04-preserve-evidence-before-embedding.html). The unit changes while both year headings stay visible. In [chapter 9](notes/09-structured-data-rag.html), add the cloud segment. Compute stays at $11,240 million and its share drops to 75.84%. On a wide screen, hover over the second reference from chapter 21 in [chapter 23](notes/blog-ac-03-l1-l6-recovery.html). The quoted words should light up inside the right rail and leave both request results visible.
+
 Keep the short comparisons in `notes/reader.js` aligned with the figures in the text. A repeated citation gets a separate anchor such as `#ref-23-2`. Test each occurrence after edits and keep original OSEF illustrations with their paper attribution.
 
 ## Seven independent simulations
