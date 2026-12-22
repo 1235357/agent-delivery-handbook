@@ -2,18 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The wrong chat after a restart · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="20"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 20</small>
 <h1>The wrong chat after a restart</h1><p id="thought">A draft for Packaging is ready to paste. After a restart, window 101 still says “Support,” but it now belongs to another team. As with <a class="wiki" href="blog-strata-06-serving-identity.html">two servers sharing a model name</a>, a familiar label can lead to the wrong destination.</p></header>
 <div class="prose"><span id="can-an-assistant-recover-the-same-chat-after-the-window-closes"></span>
-<p data-kind="e" data-topic="The reused number" data-for="Checking the destination">In this example, a desktop assistant called Grass saved window number <code>101</code> when it opened Packaging’s Support chat.</p>
-<p>Once that window closed, Windows was free to reuse the number. The other team also named its chat Support. Both the number and the title still matched.</p>
-<p data-kind="d" data-topic="Checking the destination">Windows calls this number a window handle (<code>HWND</code>). Its <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow">IsWindow</a> function tells Grass whether the handle belongs to a window. Before pasting a private draft, Grass also needs to identify the conversation on display.</p>
+<p data-kind="e" data-topic="The reused number" data-for="Checking the destination">In this example Grass, a desktop assistant, saved window number <code>101</code> for Packaging’s Support chat.</p>
+<p>When the window closed, Windows reused its number. The other team also called its chat Support.</p>
+<p data-kind="d" data-topic="Checking the destination">Windows calls this number a window handle (<code>HWND</code>). The <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow">IsWindow</a> function confirms a window exists there. Grass still needs to identify the conversation.</p>
 <h2 id="handle-hint-independent-uia-verification">How Grass recognizes the original chat</h2>
-<p data-kind="e" data-topic="A different identifier" data-for="Checking the destination">Grass reads a chat identifier through Windows UI Automation (UIA). When Grass first opened Packaging, the app reported <code>A</code>. Now window 101 reports <code>B</code>.</p>
+<p data-kind="e" data-topic="A different identifier" data-for="Checking the destination">Grass reads chat identifiers through Windows UI Automation (UIA). Packaging originally reported <code>A</code>. Window 101 now reports <code>B</code>.</p>
 <ol data-kind="d" data-topic="Rechecking before a paste">
 <li>Grass compares the window class and the app’s <code>AutomationId</code> with the values it saved for Packaging.</li>
 <li>If either value differs, Grass stops the worker that controlled the old window.</li>
@@ -27,7 +27,7 @@
 </figure>
 
 <h2 id="three-window-recovery-table-bound_id-a">The renamed window</h2>
-<p data-kind="e" data-topic="Three possible windows" data-for="Checking the destination">Suppose two windows still have the title Support. Both report B. Window 103 has a new title, yet it is the only window that reports A, the identifier Grass saved for Packaging.</p>
+<p data-kind="e" data-topic="Three possible windows" data-for="Checking the destination">Two windows named Support report B. Only window 103, now renamed, reports Packaging’s identifier A.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -63,9 +63,9 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-my-project-grass-desktop-adapter">What changed on December 11</h2>
-<p data-kind="c" data-topic="Simulating a restart">We changed Grass to stop the old worker as soon as it detected a different chat. Our tests simulated a reused handle and a chat that never reopened.</p>
+<p data-kind="c" data-topic="Simulating a restart">We changed Grass to stop the worker on a mismatch. Our tests simulated a reused handle and a chat that never reopened.</p>
 <h2 id="what-if-the-window-changes-while-the-worker-starts">The gap between finding a window and pasting</h2>
-<p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">Someone can switch chats while the new worker starts. In this Python example, all three windows have the expected class. The dictionary <code>found</code> records what the search saw. The copy called <code>now</code> records which chats are open just before the paste.</p>
+<p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">In this Python example, all three windows have the expected class. The dictionary <code>found</code> captures the search results. Its copy <code>now</code> tracks changes before pasting.</p>
 <pre><code class="language-python">found = {101: "B", 102: "B", 103: "A"}
 
 now = found.copy()
@@ -79,7 +79,7 @@ print("candidate", target)
 print("ready" if now.get(target) == "A" else "wait")
 
 </code></pre>
-<p data-kind="t" data-topic="Open or closed" data-for="Rechecking before a paste">The search prints <code>candidate 103</code>. Window 103 now shows B, so the worker prints <code>wait</code>. If it still showed A, the worker would print <code>ready</code>. Closing the window would have the same effect as <code>del now[103]</code>. The lookup would return <code>None</code> and the draft would wait.</p>
-<p data-kind="c" data-topic="A remaining delay">Someone can still switch chats in the instant between the last check and the paste. If the app supports sending directly to a conversation by identifier, I would use that route.</p>
-<p>Before relying on another app’s <code>AutomationId</code>, I would check that it survives a restart and distinguishes the intended conversation from every other open chat.</p>
+<p data-kind="t" data-topic="Open or closed" data-for="Rechecking before a paste">The search prints <code>candidate 103</code>. When 103 switches to B, the worker prints <code>wait</code>. Staying on A would produce <code>ready</code>. Closing the window acts like <code>del now[103]</code>. The lookup returns <code>None</code> and the worker waits.</p>
+<p data-kind="c" data-topic="A remaining delay">Someone can still switch chats after the last check and before the paste. Where possible, I would send directly to the conversation by identifier.</p>
+<p>For another app, I would check that <code>AutomationId</code> survives restarts and distinguishes every open chat.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-09-project-hint-and-scope.html">Two teams, two release dates</a> <a href="agent-continue-blog.html">Behind a connected badge</a> →</nav></article></main></body></html>

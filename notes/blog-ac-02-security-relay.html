@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two routes to one desktop · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,16 +10,16 @@
 <h1>Two routes to one desktop</h1><p id="thought">At nine you let an assistant click through a form. At noon you turn off desktop control. At one it asks to click again, using the morning’s list of <a class="wiki" href="blog-weflow-03-mcp-pruner-ast.html">tools it thinks it can use</a>.</p></header>
 <div class="prose"><p><a id="agent-continue-ch-02-mv3-scheduler-gemini-consent-guard-26-tool-unified-security-gate"></a></p>
 <span id="agent-continue-ch-02-where-should-a-desktop-tool-request-be-checked"></span>
-<p data-kind="e" data-topic="The morning tool list" data-for="Permission at execution">I wanted the noon change to prevent that click even if the assistant kept the same tool list all day.</p>
-<p data-kind="d" data-topic="Permission at execution">The program about to move the mouse can read the current settings just before it acts. That gives the operator a way to withdraw permission after the assistant learns a tool’s name.</p>
+<p data-kind="e" data-topic="The morning tool list" data-for="Permission at execution">I wanted the noon change to block that click without restarting the assistant.</p>
+<p data-kind="d" data-topic="Permission at execution">The program moving the mouse can check current permissions just before it acts.</p>
 <p><a id="1-unified-26-tool-18-8-security-gate-paired-gemini-consent-guard"></a></p>
 <h2 id="two-routes-to-the-same-mouse">Two routes to the same mouse</h2>
-<p data-kind="t" data-topic="Web and local clients" data-for="Permission at execution">A web chat sends requests through a relay over the Hypertext Transfer Protocol (HTTP). A desktop app can use a local process directly through standard input and output (stdio). A check confined to the web route would miss the desktop app.</p>
+<p data-kind="t" data-topic="Web and local clients" data-for="Permission at execution">Web chat uses a relay that forwards requests over the Hypertext Transfer Protocol (HTTP). Desktop apps can reach a local process directly through standard input and output (stdio), bypassing checks confined to the web.</p>
 <ul data-kind="d" data-topic="Two permission checks">
 <li><strong>On Windows</strong>, <code>security.evaluateToolCall</code> reads the policy file for every Model Context Protocol (MCP) request. It checks for a global pause, then distinguishes the eight optional Computer Use tools from the 18 core tools.</li>
 <li><strong>In the browser</strong>, the Manifest V3 (MV3) extension looks for visible Deny and Allow buttons together on one card before it can confirm a request automatically. A person still decides on higher-risk prompts.</li>
 </ul>
-<p>Both clients reach Windows. A change to the policy file there can stop a click from either client.</p>
+<p>On Windows, a single policy change can stop either client.</p>
 
 <figure class="kunling-figure" id="ac-security-relay-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-mv3-gemini-guard-26tools.svg"><img alt="The browser checks page consent separately. Relayed HTTP and managed stdio requests reach a shared Windows tool policy, which applies pause and Computer Use settings." decoding="async" loading="eager" src="figures/ac-mv3-gemini-guard-26tools.svg"/></a></div>
@@ -29,7 +29,7 @@
 <p><a id="why-the-18-core-8-toggleable-computer-use-split-matters"></a></p>
 <p><a id="2-browser-mv3-hardening-solving-prosemirror-react-18-gemini-banner-traps"></a></p>
 <h2 id="what-happens-to-the-click">The decision at one o’clock</h2>
-<p data-kind="d" data-topic="Order of checks">A global pause blocks every tool. If the bridge is active, Windows checks whether the operator has enabled Computer Use before allowing a mouse click to proceed to the remaining checks.</p>
+<p data-kind="d" data-topic="Order of checks">A global pause blocks every tool. Otherwise, mouse clicks require Computer Use to be on before the remaining checks run.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -56,10 +56,10 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="The afternoon refusal" data-for="Order of checks">At one o’clock the assistant still knows the name <code>desktop_click</code>. Windows reads <code>{"paused": false, "computerUse": false}</code> from the policy file. The bridge is active, but desktop control is off, so the request returns <code>computer_use_disabled</code>.</p>
+<p data-kind="e" data-topic="The afternoon refusal" data-for="Order of checks">At one, the assistant still knows <code>desktop_click</code>. Windows reads <code>{"paused": false, "computerUse": false}</code>. The bridge is active, but desktop control is off, so the request returns <code>computer_use_disabled</code>.</p>
 <h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue checks a request</h2>
-<p data-kind="c" data-topic="The shared implementation">I used the same Windows check for both routes in Agent Continue <code>v5.9.1</code>. The hosted relay forwards messages that keep the connection open. The desktop keys stay off the relay.</p>
-<p data-kind="c" data-topic="Following a refusal">In <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a>, changing the permission changes what the assistant can do. If a command still fails with permission enabled, <a href="blog-ac-03-l1-l6-recovery.html">the bridge’s reply</a> can distinguish a pairing problem from a deliberate pause.</p>
-<p>The <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a> explain how the checks fit together.</p>
+<p data-kind="c" data-topic="The shared implementation">I applied the Windows check to both routes in Agent Continue <code>v5.9.1</code>. The relay forwards messages that keep the connection open without storing desktop keys.</p>
+<p data-kind="c" data-topic="Following a refusal">The <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a> shows how a permission change affects the next click. If an authorized command still fails, <a href="blog-ac-03-l1-l6-recovery.html">the bridge’s reply</a> can distinguish a pairing problem from a pause.</p>
+<p>The <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a> explain both checks.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="agent-continue-blog.html">Behind a connected badge</a> <a href="blog-ac-03-l1-l6-recovery.html">A running bridge and a rejected key</a> →</nav></article></main></body></html>

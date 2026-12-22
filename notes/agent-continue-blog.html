@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Behind a connected badge · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,12 +10,12 @@
 <h1>Behind a connected badge</h1><p id="thought">You restart your laptop. The browser’s badge turns green, but the assistant still can’t read a local file. Something answered on your computer. I wanted to know whether it was <a class="wiki" href="blog-ac-04-rollback-evidence.html">the right version of the bridge</a> and whether it <a class="wiki" href="blog-ac-03-l1-l6-recovery.html">accepted the browser’s key</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Browser</li><li>Windows bridge</li><li>Linux tool</li></ol><div class="prose"><p><a id="designing-agent-continue-v591-6-layer-health-diagnostics-multi-channel-relays-and-security-unified-mcp-control"></a></p>
 <span id="agent-continue-v591-what-a-connected-badge-can-tell-you"></span>
-<p data-kind="d" data-topic="The Windows bridge">Agent Continue uses a small Windows program called a bridge. It carries requests from a browser to tools on the same computer or on a private Linux machine.</p>
-<p>The green badge means a local process answered. The bridge’s next reply can explain why the file is still out of reach.</p>
-<p data-kind="t" data-topic="Rejected key or pause" data-for="Six separate checks">If the bridge rejects the browser’s key after a restart, the browser needs to pair with it again. The request has yet to reach Linux.</p>
-<p>If the bridge accepts the key but the operator has paused commands, pairing again changes nothing. The pause should stay in place.</p>
-<p data-kind="d" data-topic="Six separate checks">I built six checks into Agent Continue to locate the point where a command stops. The self-test, <code>POST /ext/self-test</code>, honors the same pause as a file request.</p>
-<p data-kind="c" data-topic="Two ways into Windows">The browser extension uses Chrome’s Manifest V3 (MV3) to schedule work and check the local connection. Web clients send requests over the Hypertext Transfer Protocol (HTTP). Local programs can write to a process and read its reply through standard input and output (stdio). Windows checks permissions on both routes.</p>
+<p data-kind="d" data-topic="The Windows bridge">Agent Continue’s Windows bridge carries browser requests to tools on that computer or a private Linux machine.</p>
+<p>The green badge confirms a local response. The next reply can explain why access failed.</p>
+<p data-kind="t" data-topic="Rejected key or pause" data-for="Six separate checks">If the bridge rejects the key after a restart, the browser needs to pair again. Linux never saw the request.</p>
+<p>If the key works but the operator paused commands, leave the pause in place.</p>
+<p data-kind="d" data-topic="Six separate checks">I built six checks to locate stalled commands. The self-test, <code>POST /ext/self-test</code>, respects the same pause as file requests.</p>
+<p data-kind="c" data-topic="Two ways into Windows">Chrome’s Manifest V3 (MV3) extension schedules work and checks the local connection. Windows checks permissions for both web requests over the Hypertext Transfer Protocol (HTTP) and local calls through standard input and output (stdio).</p>
 
 <figure class="kunling-figure" id="agent-continue-architecture-diagram">
 <div class="diagram-scroll-frame"><a href="figures/agent-continue-system-architecture.svg"><img alt="Browser scheduling, local bridge diagnostics, and Windows tool authorization. HTTP and managed stdio requests use the shared Windows policy evaluator." decoding="async" loading="eager" src="figures/agent-continue-system-architecture.svg"/></a></div>
@@ -23,7 +23,7 @@
 </figure>
 
 <h2 id="subsystem-contracts-prototype-anti-patterns">Who handles a command</h2>
-<p data-kind="d" data-topic="Where checks belong">Each program can prevent a different failure. The extension can block a second click while the first request is pending. On Windows, the bridge protects stored administrator keys with the Windows Data Protection API (DPAPI).</p>
+<p data-kind="d" data-topic="Where checks belong">The extension can block duplicate clicks. The bridge protects stored administrator keys with the Windows Data Protection API (DPAPI).</p>
 <div aria-label="Agent Continue architecture subsystem decomposition" class="subsystem-table-wrap" role="region">
 <table class="subsystem-table">
 <thead><tr><th>Node</th><th>Subsystem</th><th>Contract</th><th>Failure Prevented</th></tr></thead>
@@ -38,7 +38,7 @@
 </table>
 </div>
 <p><a id="why-five-common-prototype-shortcuts-break-in-real-sessions"></a></p>
-<p data-kind="e" data-topic="An occupied port" data-for="Where checks belong">A browser demonstration can work one day and reach the wrong program the next morning if another app takes the usual port. A local client can also reach the bridge without going through the browser. Both cases matter when deciding where to check a request.</p>
+<p data-kind="e" data-topic="An occupied port" data-for="Where checks belong">Another app could take the bridge’s port overnight. A local client could bypass the browser entirely. Both cases call for checks on Windows.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-badge">How Agent Continue handles it</p>
@@ -53,8 +53,8 @@
 </div>
 <p><a id="dual-transport-120s-stand-down-cooldown-targeted-reboot-ladder"></a></p>
 <h2 id="dual-transports-120s-backup-stand-down">Why the backup waits two minutes</h2>
-<p data-kind="d" data-topic="Switching web routes">A Cloudflare Worker forwards encrypted web requests to Windows using the permissions granted through OAuth. If that route drops, a backup called Quick Tunnel can take over. A desktop client using stdio keeps its own local connection.</p>
-<p data-kind="e" data-topic="A reply in progress" data-for="Switching web routes">Suppose the main route recovers while Quick Tunnel is carrying a file request. Closing the backup immediately could cut off the reply. I left it open for another <strong>120 seconds</strong> to let requests already in progress finish.</p>
+<p data-kind="d" data-topic="Switching web routes">A Cloudflare Worker forwards encrypted requests to Windows under OAuth permissions. Quick Tunnel can take over if that route fails. Local stdio stays independent.</p>
+<p data-kind="e" data-topic="A reply in progress" data-for="Switching web routes">When the main route recovers, Quick Tunnel may still be carrying a file request. Closing it immediately could cut off the reply. I kept it open another <strong>120 seconds</strong> so pending replies could finish.</p>
 
 <figure class="kunling-figure" id="agent-continue-transport-diagram">
 <div class="diagram-scroll-frame"><a href="figures/agent-continue-transport-recovery.svg"><img alt="Managed stdio and public HTTP enter the Windows bridge through separate routes. When the primary route recovers, a configured automatic Quick Tunnel backup can stay warm for a delay." decoding="async" loading="eager" src="figures/agent-continue-transport-recovery.svg"/></a></div>
@@ -76,7 +76,7 @@
 </div>
 <p><a id="inside-the-bounded-5s-post-extself-test-shared-security-gate"></a></p>
 <h2 id="loopback-self-test-l1l6-triage-ladder">Six checks along the route</h2>
-<p data-kind="c" data-topic="Local test timing">The bridge sends four requests back to the same computer at <code>127.0.0.1</code>. Each request has a time limit. In local tests, the sequence finished within five seconds.</p>
+<p data-kind="c" data-topic="Local test timing">The bridge sends four time-limited requests to itself at <code>127.0.0.1</code>. Local tests finished within five seconds.</p>
 <div aria-label="Scrollable comparison table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -113,14 +113,14 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="An expected refusal" data-for="Six separate checks">A refusal can be the expected result. A request without credentials should get a <code>401</code>. If the bridge has no public address to try, the report marks the remote check as skipped.</p>
+<p data-kind="e" data-topic="An expected refusal" data-for="Six separate checks">A request without credentials should return <code>401</code>. Without a public address, the report marks the remote check as skipped.</p>
 
 <figure class="kunling-figure" id="agent-continue-selftest-diagram">
 <div class="diagram-scroll-frame"><a href="figures/agent-continue-l1-l6-selftest.svg"><img alt="The loopback self-test checks authorization, unknown sessions, an echo and status call, optional discovery, and pause behavior. It reports elapsed time." decoding="async" loading="eager" src="figures/agent-continue-l1-l6-selftest.svg"/></a></div>
 <figcaption>An unknown session should return 404. A paused bridge should return 423. The two live tool checks show what happens when a request is allowed through. <a href="figures/agent-continue-l1-l6-selftest.svg">SVG →</a> · <a href="https://1235357.github.io/figures/agent-continue-l1-l6-selftest.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p data-kind="c" data-topic="Reading the layers">The table groups the results by what each check establishes. The first unexpected result points to the next place to look.</p>
+<p data-kind="c" data-topic="Reading the layers">The first unexpected result tells me where to look next.</p>
 <div aria-label="Scrollable comparison table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -169,23 +169,23 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="An intentional pause" data-for="Six separate checks">Suppose <code>/readyz</code> and <code>/ext/status</code> both return <code>200</code>, but <code>POST /ext/self-test</code> returns <code>423</code>. The bridge is running (L2) and accepts the key (L4). The operator has paused commands with the Kill Switch (L6).</p>
-<p data-kind="t" data-topic="Shell and desktop access" data-for="Six separate checks">At L5 the bridge tries <code>echo</code> and <code>windows_status</code>. A shell command can run while a computer is locked. Clicking a button requires an unlocked desktop.</p>
-<p>Of the 26 tools, 18 handle files, shells, pseudo-terminals (PTYs) and Secure Shell (SSH) connections. The eight optional Computer Use tools rely on Windows UI Automation (UIA) and stay off until someone enables them.</p>
+<p data-kind="e" data-topic="An intentional pause" data-for="Six separate checks">Suppose <code>/readyz</code> and <code>/ext/status</code> return <code>200</code> while <code>POST /ext/self-test</code> returns <code>423</code>. The bridge runs (L2) and accepts the key (L4), but the operator paused commands with the Kill Switch (L6).</p>
+<p data-kind="t" data-topic="Shell and desktop access" data-for="Six separate checks">L5 tests <code>echo</code> and <code>windows_status</code>. Shell commands can run on a locked computer. Clicking requires an unlocked desktop.</p>
+<p>Of 26 tools, 18 handle files, shells, pseudo-terminals (PTYs) and Secure Shell (SSH). Eight optional Computer Use tools use Windows UI Automation (UIA) and default to off.</p>
 
 <figure class="kunling-figure" id="agent-continue-26tool-bridge-figure">
 <div class="diagram-scroll-frame"><a href="figures/agent-continue-26tool-mcp-bridge.svg"><img alt="Agent Continue v5.9.1 26-tool MCP bridge separating 18 core lifecycle tools and 8 toggleable Computer Use UIA tools across Chrome MV3, Native Messaging stdio, and OpenSSH tunnels" decoding="async" loading="eager" src="figures/agent-continue-26tool-mcp-bridge.svg"/></a></div>
 <figcaption>The 18 core tools remain separate from the eight optional desktop controls. Windows checks permissions on every route. <a href="figures/agent-continue-26tool-mcp-bridge.svg">SVG →</a> · <a href="https://1235357.github.io/figures/agent-continue-26tool-mcp-bridge.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p data-kind="c" data-topic="A useful handoff">For the next engineer, I record which connection I used, where the command stopped and whether the operator paused it. I flag any check I could not run.</p>
+<p data-kind="c" data-topic="A useful handoff">I leave the next engineer the connection used, the stopping point, any deliberate pause and any checks still open.</p>
 
 <figure class="kunling-figure" id="agent-continue-session-handoff-figure">
 <div class="diagram-scroll-frame"><a href="figures/agent-continue-session-handoff.svg"><img alt="A diagnostic handoff records which local, transport, identity and tool checks completed, the observed pause state, and the next check for the operator." decoding="async" loading="eager" src="figures/agent-continue-session-handoff.svg"/></a></div>
 <figcaption>A handoff tells the next engineer where to start and which checks are still open. <a href="figures/agent-continue-session-handoff.svg">SVG →</a> · <a href="https://1235357.github.io/figures/agent-continue-session-handoff.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="The remote server" data-for="Six separate checks">A tunnel can reach a private Linux server with a graphics processor even when the server refuses the command. I check the network route, the tunnel, the Model Context Protocol (MCP) request and its permissions separately. The server can stay off the public internet.</p>
+<p data-kind="e" data-topic="The remote server" data-for="Six separate checks">A private Linux server can refuse commands through a working tunnel. I check routing, the tunnel, the Model Context Protocol (MCP) request and permissions separately without exposing the server publicly.</p>
 
 <figure class="kunling-figure" id="ac-4layer-derivation-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-4layer-workflow-derivation.svg"><img alt="Four-layer Windows-to-Linux derivation separating Network and Split-Route, Transport Tunnel, Streamable HTTP MCP Protocol, and OAuth/Policy Authorization across browser MV3, Windows bridge, and private Linux GPU nodes" decoding="async" loading="eager" src="figures/ac-4layer-workflow-derivation.svg"/></a></div>
@@ -194,14 +194,14 @@
 
 <p><a id="applied-in-my-project-agent-continue-v591"></a></p>
 <h2 id="how-agent-continue-checks-a-local-bridge">How Agent Continue checks a local bridge</h2>
-<p data-kind="c" data-topic="The local implementation">In Agent Continue <code>v5.9.1</code>, I put the permission check on Windows for every HTTP and stdio tool call. The same check covers local tools and commands that reach another machine through an OpenSSH jump host.</p>
-<p>Tests on one computer covered local HTTP permissions and tool execution. A hosted relay needs a separate live test. The next chapters trace <a href="blog-ac-02-security-relay.html">a click requested after permission changed</a> and <a href="blog-ac-03-l1-l6-recovery.html">a key rejected after a restart</a>.</p>
-<p data-kind="c" data-topic="Project references">The <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a> describe the design. For access and data handling, see the <a href="https://1235357.github.io/agent-continue/index.html">portal</a> and <a href="https://1235357.github.io/agent-continue/privacy.html">privacy policy</a>.</p>
+<p data-kind="c" data-topic="The local implementation">In Agent Continue <code>v5.9.1</code>, I made Windows check every HTTP and stdio tool call, including commands through an OpenSSH jump host.</p>
+<p>Local tests covered HTTP permissions and tool execution. A hosted relay needs separate live testing. The next chapters trace <a href="blog-ac-02-security-relay.html">a click requested after permission changed</a> and <a href="blog-ac-03-l1-l6-recovery.html">a key rejected after a restart</a>.</p>
+<p data-kind="c" data-topic="Project references">The <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a> explain the design. See also the <a href="https://1235357.github.io/agent-continue/index.html">portal</a> and <a href="https://1235357.github.io/agent-continue/privacy.html">privacy policy</a>.</p>
 <p><a id="quick-unseen-self-check"></a></p>
 <h2 id="what-if-an-upgrade-runs-while-paused">A pause survives an upgrade</h2>
-<p data-kind="e" data-topic="Restart while paused" data-for="Six separate checks">An upgrade to <code>v5.9.1</code> can finish while commands are paused. After the restart, the self-test should still show a pause at L6 and return HTTP <code>423</code>. In that state the tool should produce no result.</p>
+<p data-kind="e" data-topic="Restart while paused" data-for="Six separate checks">After an upgrade to <code>v5.9.1</code>, a paused bridge should still report L6 paused and HTTP <code>423</code>. No tool result should appear.</p>
 
 
-<p>Only the operator should resume the bridge. A fresh <code>POST /ext/self-test</code> can then check the tools at L5.</p>
+<p>Once the operator resumes the bridge, <code>POST /ext/self-test</code> can test L5 again.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-10-window-identity.html">The wrong chat after a restart</a> <a href="blog-ac-02-security-relay.html">Two routes to one desktop</a> →</nav></article></main></body></html>

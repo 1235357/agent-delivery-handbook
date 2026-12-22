@@ -2,24 +2,24 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recounting the videos · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="44"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 44</small>
 <h1>Recounting the videos</h1><p id="thought">We counted 25,750 instructional videos. Only 9,986 came with labels for <a class="wiki" href="blog-osef-video-evidence.html">the steps shown on screen</a>. We used those recordings to compare the planners.</p></header>
 <div class="prose"><span id="osef-which-videos-belong-in-the-ranking"></span>
-<p data-kind="e" data-topic="Counting video windows" data-for="The scoring denominator">My co-authors and I started with 11 video sources for OSEF. One long recording could supply dozens of windows, each showing three consecutive actions. Across the collection we found 192,493 such windows.</p>
-<p data-kind="d" data-topic="The scoring denominator">A model’s score depends on which windows enter the comparison. Before selecting them, we checked who supplied the step labels, how often validation examples repeated training examples and how well one fixed answer could score.</p>
+<p data-kind="e" data-topic="Counting video windows" data-for="The scoring denominator">For OSEF, my co-authors and I found 192,493 windows of three consecutive actions across 11 sources. A long recording could supply dozens.</p>
+<p data-kind="d" data-topic="The scoring denominator">We checked label sources, repeats across training and validation, and how well one fixed answer scored.</p>
 <h2 id="read-the-two-scales-in-figure-2">One recording can supply many examples</h2>
-<p data-kind="t" data-topic="Recordings and windows" data-for="The scoring denominator">Figure 2(a) shows how we screened the questions supplied with each dataset. Panel (b) counts a long demonstration once in the left bar and once for every three-action window in the right bar.</p>
+<p data-kind="t" data-topic="Recordings and windows" data-for="The scoring denominator">Figure 2(a) shows how we screened dataset questions. Panel (b) counts each recording once on the left and each three-action window on the right.</p>
 
 <figure class="kunling-figure" id="osef-benchmark-audit-fig2">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img alt="OSEF Figure 2: Native query screening and census of 25,750 videos and 192,493 windows." decoding="async" height="1350" loading="eager" src="figures/osef-paper-fig2-benchmark-audit.png" width="2400"/></a></div>
 <figcaption><strong>Paper Figure 2 — Screening 11 video sources.</strong> Panel (a) checks the original questions. Panel (b) divides 25,750 recordings and 192,493 three-action windows into four groups. OSEF v3 (<a href="https://arxiv.org/html/2607.29401v3#S3.F2">paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Sources with step labels" data-for="The scoring denominator">Three sources supplied their own step labels. NIV contributed 147 recordings, COIN 7,341 and CrossTask 2,498. Their <strong>9,986 videos</strong> accounted for 38.8% of the recordings but only 18.3% of the windows, or 35,179 examples (<a href="https://arxiv.org/pdf/2607.29401v3#page=4">Table 2</a>).</p>
+<p data-kind="e" data-topic="Sources with step labels" data-for="The scoring denominator">NIV supplied 147 recordings with step labels, COIN 7,341 and CrossTask 2,498. Their <strong>9,986 videos</strong> accounted for 38.8% of recordings. Their 35,179 windows made up only 18.3% of the total (<a href="https://arxiv.org/pdf/2607.29401v3#page=4">Table 2</a>).</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -56,9 +56,9 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="The COIN subset" data-for="The scoring denominator">Even 35,179 overstates the number we scored. COIN alone contains 19,269 windows. We used 4,685 of them in the mixed validation set, compared with 4,700 in an earlier run (<a href="https://arxiv.org/pdf/2607.29401v3#page=33">Appendix A.2</a>).</p>
+<p data-kind="e" data-topic="The COIN subset" data-for="The scoring denominator">We scored a subset. Of COIN’s 19,269 windows, mixed validation included 4,685, down from 4,700 in an earlier run (<a href="https://arxiv.org/pdf/2607.29401v3#page=33">Appendix A.2</a>).</p>
 <h2 id="separate-split-overlap-from-label-degeneracy">Two ways to score well without watching closely</h2>
-<p data-kind="d" data-topic="Shortcuts in the data">A model can recognize a question and plan from training. It can also guess the most frequent plan for a question it has never seen. GUIDE illustrates the first risk and EgoLearn the second.</p>
+<p data-kind="d" data-topic="Shortcuts in the data">GUIDE shows how often a question and plan can recur. EgoLearn shows how well a frequent plan can score even on fresh questions.</p>
 <div class="math-formula"><code>GUIDE exact query–plan overlap = 933 / 1,291 = 72.3%  →  722 plan hits, 0 joint hits</code></div>
 <div class="compare-pair">
 <div class="compare-card is-negative">
@@ -72,7 +72,7 @@
 <p>We kept the predicted video and interval fixed and substituted the most frequent plan from training every time. Joint successes rose from 17 to 18.</p>
 </div>
 </div>
-<p data-kind="c" data-topic="Two independent checks">The function counts exact question and plan repeats. It also substitutes the most frequent training plan while keeping the predicted location fixed. In each row, <code>loc_ok</code> records whether the saved video and interval already match the reference.</p>
+<p data-kind="c" data-topic="Two independent checks">The function counts exact repeats and tests the most frequent training plan at each saved location. <code>loc_ok</code> indicates whether the video and interval match the reference.</p>
 <pre><code class="language-python">def audit_split(train_rows, val_rows, majority_plan):
 
     train_pairs = {(r["query"], tuple(r["plan"])) for r in train_rows}
@@ -84,7 +84,7 @@
     return overlap / len(val_rows), maj_hits  # keep overlap and majority substitution separate
 
 </code></pre>
-<p data-kind="e" data-topic="Searching for exact phrases" data-for="Shortcuts in the data">We found the exact target phrase in 0 of 2,028 CrossTask questions and 0 of 4,685 COIN questions (<a href="https://arxiv.org/pdf/2607.29401v3#page=34">Appendix A.2</a>). Similar questions still appeared in training and validation. An exact text search can miss paraphrases, reused recordings and nearly identical footage.</p>
+<p data-kind="e" data-topic="Searching for exact phrases" data-for="Shortcuts in the data">The exact target phrase appeared in 0 of 2,028 CrossTask questions and 0 of 4,685 COIN questions (<a href="https://arxiv.org/pdf/2607.29401v3#page=34">Appendix A.2</a>). Similar questions crossed the split. Exact searches miss paraphrases, reused recordings and near-identical footage.</p>
 <h2 id="applied-in-osef">Which results we used to rank planners</h2>
-<p data-kind="c" data-topic="Comparison sets">We ranked planners on NIV, COIN and CrossTask in <a href="https://arxiv.org/html/2607.29401v3#S3">OSEF v3 (§3)</a> and used the other sources to investigate failures. The <a href="blog-osef-video-evidence.html">comparison of planning methods</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF brief</a> describe the results. Even with the recordings and predictions fixed, <a href="blog-osef-03-reference-sensitivity.html">changing how the scorer rounds timestamps</a> can reverse a ranking.</p>
+<p data-kind="c" data-topic="Comparison sets">In <a href="https://arxiv.org/html/2607.29401v3#S3">OSEF v3 (§3)</a>, we ranked planners on NIV, COIN and CrossTask. Other sources helped explain failures. The <a href="blog-osef-video-evidence.html">comparison of planning methods</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF brief</a> give results. Even with identical predictions, <a href="blog-osef-03-reference-sensitivity.html">changing how the scorer rounds timestamps</a> can reverse a ranking.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-video-evidence.html">Finding the clip behind a plan</a> <a href="blog-osef-03-reference-sensitivity.html">Different scores for the same clips</a> →</nav></article></main></body></html>

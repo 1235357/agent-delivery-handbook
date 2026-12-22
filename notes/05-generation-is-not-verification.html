@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When the citation changes the answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="5"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 05</small>
 <h1>When the citation changes the answer</h1><p id="thought">The <a class="wiki" href="blog-cs496-02-audit-the-receipt.html">footnote</a> took me to page 4 of NVIDIA’s quarterly report. Two columns ended on July 28, 2024. I checked <a class="wiki" href="blog-strata-05-context-to-generation.html">the passage the model saw</a> for the words “three months” beside the amount.</p></header>
 <div class="prose"><span id="generation-is-not-verification"></span>
-<p data-kind="e" data-topic="Two reporting periods" data-for="Checking the claim">The draft gave net income as <strong>$16,599 million</strong>. The page also showed $31,480 million. Both amounts shared an end date, but one covered three months and the other six. I needed the column heading to know which amount answered the question.</p>
+<p data-kind="e" data-topic="Two reporting periods" data-for="Checking the claim">The draft reported <strong>$16,599 million</strong> in net income. The page also listed $31,480 million. Both periods ended together. Only the headings distinguished three months from six.</p>
 
 <h2 id="read-the-prompt-as-a-contract-proposal">What went into the prompt</h2>
-<p data-kind="t" data-topic="Two different runs" data-for="Allocating prompt space">The notebook uses a fictional FY2024/FY2025 example to show how passages fit in a prompt. The archived WebGPU run below records how the browser handled NVIDIA’s filing.</p>
-<p data-kind="d" data-topic="Allocating prompt space">The on-device Qwen model can handle 2,048 tokens, or pieces of text, in all. Reserving 128 for the answer leaves 1,920 for instructions, the question and the passages. With sampling off, the model chooses the most likely next token at each step.</p>
-<p>The browser checks whether the model stopped normally, returned valid JSON and cited passages it received. A reader still needs to check the figures against the page.</p>
+<p data-kind="t" data-topic="Two different runs" data-for="Allocating prompt space">The notebook illustrates prompt size with fictional FY2024/FY2025 data. The archived WebGPU run uses NVIDIA’s filing.</p>
+<p data-kind="d" data-topic="Allocating prompt space">Qwen’s 2,048-token limit leaves 1,920 for instructions, question and passages after reserving 128 for the answer. With sampling off, Qwen picks the most likely next token.</p>
+<p>The browser checks normal completion, valid JSON and citations against supplied passages. A reader checks the figures.</p>
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
@@ -33,7 +33,7 @@
 <li><strong>Check the filing</strong><span>Check the row, duration, date and unit before using the figure.</span></li>
 </ol>
 <h2 id="recorded-run-d75-schema-passed-support-unestablished">What the browser recorded in run <code>d75</code></h2>
-<p data-kind="e" data-topic="The first citation" data-for="Checking the claim">The model read 1,745 input tokens, wrote 33 output tokens and stopped normally. It cited <code>E4</code>, the highest-ranked passage. The left panel records those steps. The right panel shows what remained to check.</p>
+<p data-kind="e" data-topic="The first citation" data-for="Checking the claim">The model read 1,745 input tokens, wrote 33 output tokens and stopped normally. It cited the highest-ranked passage, <code>E4</code>.</p>
 <figure aria-labelledby="generation-trace-caption" class="generation-trace">
 <figcaption id="generation-trace-caption">The browser accepted the format. The amount still needed checking.</figcaption>
 <div class="trace-verdict" id="trace-verdict"><div><strong>Execution / format</strong><span>Passed</span><small>The output has valid structure and names E4.</small></div><b aria-label="does not equal">≠</b><div><strong>Financial support</strong><span>Not established</span><small>The amount must match the right row, period and unit.</small></div></div>
@@ -61,10 +61,10 @@
 <p class="trace-legend"><span><i aria-hidden="true" class="trace-solid-key"></i>Solid arrows: recorded processing</span><span><i aria-hidden="true" class="trace-dashed-key"></i>Dashed link: unresolved evidence relationship, not a running verifier</span></p>
 <p>The diagram draws on the <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a> and <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
-<p data-kind="e" data-topic="Reading across the row" data-for="Checking the claim">I followed the citation to printed page 4 of <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s Form 10-Q on EDGAR</a>. In the Net income row, $16,599 million falls under <strong>three months</strong> and $31,480 million under <strong>six months</strong>. The heading confirms the draft gave the correct quarterly amount.</p>
+<p data-kind="e" data-topic="Reading across the row" data-for="Checking the claim">Printed page 4 of <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s Form 10-Q on EDGAR</a> confirms the draft. The Net income row shows $16,599 million under <strong>three months</strong> and $31,480 million under <strong>six months</strong>.</p>
 <h2 id="reordering-for-the-u-shaped-attention-curve">Moving a passage to the end of the prompt</h2>
-<p data-kind="d" data-topic="Position in a prompt">In <a href="https://aclanthology.org/2024.tacl-1.9/">Lost in the Middle</a>, the models studied often used information more reliably near the start or end of a long prompt. That observation suggests changing the order of the passages while holding their content fixed.</p>
-<p data-kind="e" data-topic="Five passages rearranged" data-for="Position in a prompt">The five passages in Notebook Preset 1 take 478 tokens. Ranking puts them in the order <code>[E1, E2, E3, E4, E5]</code>. Moving the second result to the end and alternating the rest gives <code>[E1, E3, E5, E4, E2]</code>. The top two passages now sit at opposite ends, with the same token count.</p>
+<p data-kind="d" data-topic="Position in a prompt">In <a href="https://aclanthology.org/2024.tacl-1.9/">Lost in the Middle</a>, models often used information near either end of a long prompt more reliably. That suggests testing passage order alone.</p>
+<p data-kind="e" data-topic="Five passages rearranged" data-for="Position in a prompt">Notebook Preset 1 packs five passages into 478 tokens. Rearranging <code>[E1, E2, E3, E4, E5]</code> into <code>[E1, E3, E5, E4, E2]</code> puts the top two results at opposite ends without changing the token count.</p>
 
 <figure class="kunling-figure" id="lost-in-the-middle-figure">
 <div class="diagram-scroll-frame">
@@ -74,7 +74,7 @@
 </figure>
 
 <h2 id="understand-what-the-validator-actually-rejects">What a format check can catch</h2>
-<p data-kind="t" data-topic="Unknown and misplaced citations" data-for="Checking the claim">If a prompt supplies only E1 through E5, a format check can reject <code>[E9]</code> immediately. A real citation attached to the wrong year can pass the same check.</p>
+<p data-kind="t" data-topic="Unknown and misplaced citations" data-for="Checking the claim">A prompt containing E1 through E5 rules out <code>[E9]</code>. A genuine citation for the wrong year can still pass.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -101,7 +101,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Checking the claim">In Figure 3, the browser reads the JSON and looks up each citation ID. The proposed second check asks whether the cited text supports each claim. For a calculated answer, it also repeats the arithmetic with the checked inputs.</p>
+<p data-kind="d" data-topic="Checking the claim">The browser checks citation IDs in the JSON. Figure 3 proposes checking each claim against the cited text and repeating calculations with verified inputs.</p>
 
 <figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
 <div class="diagram-scroll-frame">
@@ -110,7 +110,7 @@
 <figcaption>Figure 3 · A citation ID identifies a passage. A reviewer still has to connect that passage to the claim. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Conflicts and calculations" data-for="Checking the claim">When two filings disagree, source authority or the effective date may determine which one applies. Once the inputs are clear, code can repeat the calculation. Dividing $1.5 million by 10,000 orders gives $150 per order.</p>
+<p data-kind="e" data-topic="Conflicts and calculations" data-for="Checking the claim">Source authority or effective date can resolve conflicting filings. Code can repeat the arithmetic. Dividing $1.5 million by 10,000 orders gives $150 per order.</p>
 
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
@@ -120,8 +120,8 @@
 </figure>
 
 <h2 id="applied-in-my-project">Right number, wrong year</h2>
-<p data-kind="e" data-topic="The wrong fiscal year" data-for="Checking the claim">Suppose a reader asks for FY2025 revenue but limits the search to FY2024. The model could copy every digit correctly and still answer for the wrong year.</p>
-<p>The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> labels accepted Qwen output <strong>UNVERIFIED financial draft</strong>. A separate test in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-generation">Notebook In [7]</a> runs without a language model. With the wrong year selected, it returns <code>PARTIAL</code> because the number passes and the period fails. <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation">Preset 8</a> returns <code>REFUSE</code> with zero citations (<a href="https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330">engine test</a>).</p>
-<p data-kind="c" data-topic="Sources and implementation"><a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> describes the option to return passages alone. <a href="https://docs.anyscale.com/rag/quality-improvement/generation-strategies">Anyscale Generation Strategies</a> and Liu et al. (TACL 2024) discuss prompting and passage order.</p>
+<p data-kind="e" data-topic="The wrong fiscal year" data-for="Checking the claim">Suppose a reader asks for FY2025 revenue but limits the search to FY2024. Every digit could match the source and still belong to the wrong year.</p>
+<p>The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> labels accepted Qwen output <strong>UNVERIFIED financial draft</strong>. In <a href="https://1235357.github.io/browser-rag/notebook.html#cell-generation">Notebook In [7]</a>, a test without a language model returns <code>PARTIAL</code> when the number matches but the year fails. <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation">Preset 8</a> returns <code>REFUSE</code> with zero citations (<a href="https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330">engine test</a>).</p>
+<p data-kind="c" data-topic="Sources and implementation"><a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> covers passages alone. <a href="https://docs.anyscale.com/rag/quality-improvement/generation-strategies">Anyscale Generation Strategies</a> and Liu et al. (TACL 2024) discuss prompting and passage order.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="04-preserve-evidence-before-embedding.html">Keeping the column heading</a> <a href="06-evaluation-labels-before-scores.html">Where a score hides a mistake</a> →</nav></article></main></body></html>

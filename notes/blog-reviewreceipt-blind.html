@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The same answers in reverse order · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -21,15 +21,15 @@
 <output>Both chose the January draft.</output></figure>
 <div class="prose"><p><a id="reviewreceipt-deepspace-order-masked-blind-evaluation-and-tamper-evident-human-adjudication-ballots"></a></p>
 <span id="reviewreceipt-what-does-a-two-person-preference-tell-you"></span>
-<p data-kind="e" data-topic="A June start" data-for="A shared decision rule">Imagine you can start work in June. The listing says, “Start in January. You can stay through the summer.” Here are the two summaries a reader might see.</p>
+<p data-kind="e" data-topic="A June start" data-for="A shared decision rule">You can start in June. The listing says, “Start in January. You can stay through the summer.”</p>
 <ul><li><strong>Summer.</strong> “Summer internship available.”</li>
 <li><strong>January.</strong> “January start required. Summer extension optional.”</li></ul>
-<p>The first makes the job sound like a fit. The second tells you June is five months too late.</p>
+<p>Only the second draft tells you June is five months too late.</p>
 
 <p><a id="1-architecture-server-sealed-identities-complementary-order-masking"></a></p>
 <h2 id="give-both-readers-the-same-question">A rule both readers can use</h2>
-<p data-kind="d" data-topic="A shared decision rule">ReviewReceipt lets me set a rule before anyone votes. For this listing, I would write, “Keep the required start date distinct from any optional extension.” That gives even a reader who prefers short summaries a reason to choose the longer one.</p>
-<p data-kind="d" data-topic="Matching clicks to drafts">The server picks an order for the first reader and reverses it for the second. It hides the authors’ names and keeps votes private until both are final. As the middle panels of Figure 1 show, a letter identifies a position on one reader’s screen.</p>
+<p data-kind="d" data-topic="A shared decision rule">Before opening the vote in ReviewReceipt, I’d ask both readers to check one thing. Can applicants tell when they have to start?</p>
+<p data-kind="d" data-topic="Matching clicks to drafts">The server reverses the drafts for the second reader. In Figure 1, <strong>A means the draft on the left</strong>. Its author stays hidden.</p>
 
 <figure class="kunling-figure" id="reviewreceipt-blind-ballot-flow-figure">
 <div class="diagram-scroll-frame"><a href="figures/reviewreceipt-blind-ballot-flow.svg"><img alt="Two reviewers see opposite orders; server unmasks candidate identities only after both ballots lock." decoding="async" loading="eager" src="figures/reviewreceipt-blind-ballot-flow.svg"/></a></div>
@@ -72,7 +72,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="c" data-topic="Decoding the letters">The JavaScript function looks up each letter in that reader’s order and returns the draft number. The server records an abstention as lowercase <code>tie</code>, which the function translates to <code>null</code>.</p>
+<p data-kind="c" data-topic="Decoding the letters">The function maps each click to a draft using that reader’s order. An abstention arrives as <code>tie</code> and becomes <code>null</code>.</p>
 <pre><code class="language-js">function answer(order, vote) {
 
   if (vote === 'tie') return null;
@@ -103,7 +103,7 @@ for (const [first, second] of [['B', 'A'], ['A', 'A'], ['B', 'tie']]) {
 <p><a id="3-concrete-server-to-client-payload-boundary-srcactionsblindts"></a></p>
 <h2 id="what-can-the-second-reviewer-see">What stays private after the first vote</h2>
 <p data-kind="d" data-topic="Private votes">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44">room handler</a> sends the question, the rule, the vote count and whether the person asking has voted. Each reviewer also gets the drafts in their assigned order. The owner can follow progress while the choices stay private.</p>
-<p>After both votes arrive, the room reveals the drafts’ identities, each vote, its corresponding draft number and the reasons readers gave. If both readers chose Candidate 2 because it sounded more formal, I would still check the original start date. One pair of votes also tells us little about either reader’s usual preference for the first column.</p>
+<p>Once both votes arrive, I can see each click, the draft behind it and the reader’s reason. Did both readers choose the January draft for its accuracy or its formal tone? One pair of votes can’t tell me whether either reader usually favors the left column.</p>
 <p><a id="4-honest-operational-boundaries-statistical-limits"></a></p>
 <h2 id="applied-in-reviewreceipt">What the demo lets you see</h2>
 <p data-kind="c" data-topic="Local and registered voters">I built ReviewReceipt with React and Hono. Its <a href="https://scopecheck-zye.app.space/">public demo</a> gives two local voting slots to compare sample edits to Zebra’s <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/">Soft Scan Trigger</a> page. Authenticated rooms require distinct registered members.</p>

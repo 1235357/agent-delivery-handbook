@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two servers sharing a model name · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="33"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 33</small>
 <h1>Two servers sharing a model name</h1><p id="thought">Two reports agree that a document review used 270 tokens. One credits the local GPU with 200, the other with all 270. Both servers recognized the same model name. To find out whether <a class="wiki" href="qwen-serving-cutover.html">the standby model</a> did the work, I needed <a class="wiki" href="blog-cs496-02-audit-the-receipt.html">the record of each reply</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Model alias</li><li>Request route</li><li>Server reply</li></ol><div class="prose"><span id="which-model-service-actually-did-the-work"></span>
-<p data-kind="e" data-topic="A local summary" data-for="Credit for a reply">In this example the local model reads 160 tokens from a document and writes a 40-token summary. The two reports agree on those first 200 tokens.</p>
-<p>The worker sends the summary to a second server for scoring. That request times out. A local retry returns a score and reports 60 input tokens and 10 output tokens.</p>
-<p data-kind="d" data-topic="Credit for a reply">Each attempt needs its own record. Here two tasks took three attempts, and only two replies included usage figures. The reports disagree because one assigns the last 70 tokens to the server the worker tried first.</p>
+<p data-kind="e" data-topic="A local summary" data-for="Credit for a reply">The local model reads 160 tokens and writes a 40-token summary. Both reports agree on those 200 tokens.</p>
+<p>Scoring on a second server times out. A local retry returns a score with 60 input and 10 output tokens.</p>
+<p data-kind="d" data-topic="Credit for a reply">Two tasks took three attempts. Only two replies reported usage. One report wrongly credits the final 70 tokens to the first server tried.</p>
 <span id="follow-the-request-from-name-to-result"></span><h2 id="1-visual-contrast-planned-vs-receipt-bound-accounting">Where the last 70 tokens went</h2>
 <div class="compare-pair">
 <div class="compare-card is-negative">
@@ -25,10 +25,10 @@
 <p>Both replies came from the local GPU. The primary server might have kept working after the client stopped waiting.</p>
 </div>
 </div>
-<p data-kind="c" data-topic="A timeout left open">Both replies came from the local machine, so it accounts for all 270 confirmed tokens. The other server may have kept working after the caller stopped waiting. Before scheduling another job, we need to check <a href="blog-strata-04-request-admission.html">which slots are free</a>.</p>
+<p data-kind="c" data-topic="A timeout left open">The local machine accounts for all 270 confirmed tokens. The other server may have kept working after timeout. Before scheduling another job, we still need to check <a href="blog-strata-04-request-admission.html">which slots are free</a>.</p>
 <p><a id="read-a-dated-engine-receipt"></a></p>
 <h2 id="2-read-a-dated-engine-receipt">What the engine reported on December 11</h2>
-<p data-kind="e" data-topic="The catalog name" data-for="Matching a request">A later lookup by name can also misidentify a model. On December 11 the catalog offered a Qwen4 name while the engine reported a Qwen3.8 Flash Next file.</p>
+<p data-kind="e" data-topic="The catalog name" data-for="Matching a request">On December 11 the catalog offered a Qwen4 name while the engine reported a Qwen3.8 Flash Next file.</p>
 <pre><code class="language-json">{
 
   "observed_at_utc": "2026-12-11T13:12:13Z",
@@ -50,10 +50,10 @@
 }
 
 </code></pre>
-<p data-kind="d" data-topic="Matching a request">The suffix <code>00001-of-00006</code> identifies the first of six files. A disk check found all six, totaling 158,286,406,650 bytes. To identify the model behind an earlier reply, we need to connect that request to the files the worker had loaded at the time.</p>
-<p data-kind="t" data-topic="Two earlier streams" data-for="Matching a request">One earlier stream produced no text under a 16-token cap. Another, capped at 128 tokens, took 512 ms to show its first text. Without request IDs tying either stream to the snapshot, I cannot assign those observations to this build. Both runs also fell far short of testing the 262,144-token limit.</p>
+<p data-kind="d" data-topic="Matching a request">The suffix <code>00001-of-00006</code> identifies the first of six files. All six were on disk, totaling 158,286,406,650 bytes. To identify the model behind an earlier reply, we need a record of the weights loaded when the worker answered.</p>
+<p data-kind="t" data-topic="Two earlier streams" data-for="Matching a request">One earlier stream showed no text under a 16-token cap. Another, capped at 128, showed text after 512 ms. Without request IDs I cannot tie either stream to this snapshot. Neither tested the 262,144-token limit.</p>
 <h3 id="worked-fallback-ledger">Counting work across three attempts</h3>
-<p data-kind="e" data-topic="Three attempts in Python" data-for="Credit for a reply">Each row below names an attempt, the server that replied and the token count it returned. The timeout goes on a separate list so it remains visible to whoever investigates the missing result.</p>
+<p data-kind="e" data-topic="Three attempts in Python" data-for="Credit for a reply">Each row records the attempt, responding server and token count. The timeout stays on a separate list for investigation.</p>
 <pre><code class="language-python">def credit_usage(attempts):
 
     totals = {}
@@ -89,8 +89,8 @@ print(credit_usage(attempts))
 # ({'local': 270}, ['score on primary'])
 
 </code></pre>
-<p data-kind="t" data-topic="A score without counts" data-for="Credit for a reply">If the local retry returned a score without a usage count, its row would read <code>("retry locally", "local", None)</code>. The confirmed total would drop to 200. Two attempts would need investigation. Copying a count from a previous reply would hide that gap.</p>
+<p data-kind="t" data-topic="A score without counts" data-for="Credit for a reply">A local retry with a score but no count would read <code>("retry locally", "local", None)</code>. Confirmed usage would fall to 200, leaving two attempts unresolved. Copying an earlier count would hide the gap.</p>
 <h2 id="3-applied-in-my-project">What we changed in Forge</h2>
-<p data-kind="c" data-topic="Recording the responding server">The Forge document-review worker could see both its original plan and the <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110">reply from the router</a>. On December 11 we changed the worker to save the responding server’s alias and its usage figures in SQLite.</p>
-<p>Our regression test uses a substitute router that returns a fallback reply. This lets us check the saved row without taking a server offline. The separate list of attempts with unknown usage is an addition in the Python example.</p>
+<p data-kind="c" data-topic="Recording the responding server">Forge’s document-review worker saw both its plan and the <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110">reply from the router</a>. On December 11 we changed it to save the responding alias and usage in SQLite.</p>
+<p>Our regression test substitutes a router returning a fallback reply, so we can check the saved row without disconnecting a server. The Python example adds a separate list for unknown usage.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-05-context-to-generation.html">The missing passage in a bad answer</a> <a href="blog-zebra-techdocs.html">From a forum report to a documentation change</a> →</nav></article></main></body></html>

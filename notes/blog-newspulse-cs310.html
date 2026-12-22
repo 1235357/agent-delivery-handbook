@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The last headline before the cutoff · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -11,11 +11,11 @@
 <div class="prose"><p><a id="newspulse-cs-310-pipeline-staged-aws-lambda-execution-walk-forward-backtests-and-honest-demo-boundaries"></a></p>
 <span id="when-newspulse-can-use-a-headline-in-its-backtest"></span>
 
-<p data-kind="c" data-topic="The project decision">I wrote the signal and backtest handler and the Python command-line client for NewsPulse, our Northwestern CS 310 team project. To test a prediction rule on past data, I had to decide when the day’s news was available.</p>
-<p data-kind="d" data-topic="Information available at decision time">A backtest should use only information available when the simulated decision takes place. NewsPulse groups headlines by day in Coordinated Universal Time (UTC). Monday’s group closes hours after the New York market. I can use the full group to study a later return. To simulate a 4 p.m. decision, I would need each article’s arrival time and a 4 p.m. cutoff.</p>
+<p data-kind="c" data-topic="The project decision">I wrote the signal and backtest handler and Python command-line client for NewsPulse, our Northwestern CS 310 team project. Testing on historical data meant deciding when news became available.</p>
+<p data-kind="d" data-topic="Information available at decision time">A backtest can use only information available at the simulated decision time. NewsPulse groups headlines by day in Coordinated Universal Time (UTC). Monday’s group closes hours after the New York market. For a 4 p.m. decision, I would need article arrival times and a 4 p.m. cutoff.</p>
 <p><a id="1-three-stage-serverless-architecture-op-1-op-3"></a></p>
 <h2 id="three-stage-serverless-pipeline">Why the client makes three calls in order</h2>
-<p data-kind="d" data-topic="Dependencies between calls">The client makes the calls in order because each one reads what the previous calls saved. If Correlation fails to save the prices, the client stops before Signal can use an incomplete history.</p>
+<p data-kind="d" data-topic="Dependencies between calls">Each call reads earlier results. If Correlation fails to save prices, the client stops before Signal can use an incomplete history.</p>
 <ol><li><strong>Analyze</strong> scores the headlines and saves the news.</li>
 <li><strong>Correlation</strong> combines the daily news scores with prices and saves the price history.</li>
 <li><strong>Signal</strong> uses both histories to make and evaluate predictions.</li></ol>
@@ -53,7 +53,7 @@
 </table></div>
 <p><a id="2-worked-causal-boundary-walk-forward-window-at-day-t"></a></p>
 <h2 id="walk-forward-causal-window-at-day-t">What Monday’s score can use</h2>
-<p data-kind="d" data-topic="Setting the baseline">For each day <code>t</code>, the program fits its prediction rule using the preceding 30 calendar days. It calculates the mean and standard deviation of those earlier sentiment scores. Those values tell it how unusual today’s score is. To judge the prediction, it waits for a closing price one to three trading days later.</p>
+<p data-kind="d" data-topic="Setting the baseline">For day <code>t</code>, the program fits its rule using the preceding 30 calendar days. The mean and standard deviation of earlier sentiment scores show how unusual today’s score is. A closing price one to three trading days later determines the outcome.</p>
 
 <figure class="kunling-figure" id="newspulse-walkforward-window-figure">
 <div class="diagram-scroll-frame"><a href="figures/newspulse-walkforward-window.svg"><img alt="Timeline separating prior fit window, decision-date UTC sentiment feature, and later trading-day target return." decoding="async" loading="eager" src="figures/newspulse-walkforward-window.svg"/></a></div>
@@ -61,7 +61,7 @@
 </figure>
 
 <div class="math-formula"><code>Fit &amp; Z-score: [t - 30d, t)  |  Feature: UTC sentiment up to t  |  Score target: return(t + lag), lag in {1, 2, 3}</code></div>
-<p data-kind="e" data-topic="Monday and Tuesday" data-for="Information available at decision time">For Monday, July 20, a one-day delay (<code>lag = 1</code>) means Tuesday’s closing return supplies the answer. Monday’s return stays out of the earlier data used to fit the rule.</p>
+<p data-kind="e" data-topic="Monday and Tuesday" data-for="Information available at decision time">With a one-day delay (<code>lag = 1</code>), Tuesday’s return scores the prediction for Monday, July 20. Monday’s return stays out of the fit.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -88,7 +88,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="Changing Tuesday’s news" data-for="Setting the baseline">In the small example below, the earlier scores of 1 and 3 have a mean of 2 and a population standard deviation of 1. Monday’s 4 sits two standard deviations above the mean. Changing Tuesday’s news from 5 to 500 should leave that calculation alone.</p>
+<p data-kind="e" data-topic="Changing Tuesday’s news" data-for="Setting the baseline">Earlier scores of 1 and 3 have mean 2 and population standard deviation 1. Monday’s 4 sits two standard deviations above average. Changing Tuesday from 5 to 500 should leave Monday unchanged.</p>
 <pre><code class="language-python">from statistics import mean, pstdev
 
 
@@ -118,23 +118,23 @@ print(before, after)
 assert before == after == 2.0
 
 </code></pre>
-<p data-kind="c" data-topic="What the test covers">Both calls produce <code>2.0</code>. Using <code>values[:]</code> would include Tuesday in the baseline and break the assertion. The test catches that error. Determining when Monday’s headlines arrived takes a separate check.</p>
+<p data-kind="c" data-topic="What the test covers">Both calls produce <code>2.0</code>. Using <code>values[:]</code> would include Tuesday and break the assertion. Monday’s article arrival times need a separate check.</p>
 <p><a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
 <a id="4-concrete-stage-to-stage-json-contracts-op-1-op-2-op-3"></a></p>
 <h2 id="json-contract-and-denominator-guards">Why 270 articles produce 20 predictions</h2>
-<p data-kind="e" data-topic="Ninety sample days" data-for="Counting comparable predictions">The public console’s <strong>Synthetic example</strong> uses 90 days of sample AAPL data. It groups 270 articles into daily scores, forms 72 pairs and scores 20 predictions. Signal returns the following record.</p>
+<p data-kind="e" data-topic="Ninety sample days" data-for="Counting comparable predictions">The public console’s <strong>Synthetic example</strong> groups 270 articles over 90 days of sample AAPL data into daily scores. The run yields 72 pairs and 20 scored predictions.</p>
 <pre><code class="language-json">{"ticker":"AAPL","signal":"neutral","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}
 
 </code></pre>
-<p data-kind="d" data-topic="Counting comparable predictions">Several articles can contribute to one day. Both methods skip neutral calls, missing future returns and days with no price change. Of the same 20 remaining predictions, the rule got 9 right and a baseline that always predicted an increase got 11 right.</p>
-<p data-kind="t" data-topic="A second sample" data-for="Counting comparable predictions">On a separate weekday test with deliberately chosen inputs, the rule got 11 of 14 right and the baseline got 5 of 14. The order reversed. The useful check here was that both methods counted the same 14 cases.</p>
+<p data-kind="d" data-topic="Counting comparable predictions">Both methods skip neutral calls, missing future returns and flat prices. Among the same 20 predictions, the rule got 9 right. Always predicting an increase got 11 right.</p>
+<p data-kind="t" data-topic="A second sample" data-for="Counting comparable predictions">With deliberately chosen weekday inputs, the order reversed. The rule got 11 of 14 right and the baseline 5. Both counted the same 14 cases.</p>
 <p><a id="failure-mode-guards-across-serverless-hops"></a></p>
 <h3 id="incomplete-window-guards">When the program skips a day</h3>
-<p data-kind="c" data-topic="Incomplete histories">If the saved price history is incomplete, Signal asks the caller to rerun Correlation. It skips a historical day when too few earlier observations are available or the earlier sentiment scores have no variation.</p>
+<p data-kind="c" data-topic="Incomplete histories">Incomplete prices trigger a request to rerun Correlation. Signal skips days with too few earlier observations or no variation in earlier sentiment.</p>
 <p><a id="5-honest-operational-boundaries-course-scope"></a></p>
 <h2 id="applied-in-newspulse-cs-310">Where to find the example</h2>
-<p data-kind="c" data-topic="Using the console">I worked with Hong-ming Tan and Jintao Wang. The <a href="https://github.com/1235357/newspulse-cs310-demo">public console</a> offers the <strong>Synthetic example</strong>, accepts Amazon Web Services (AWS) endpoints and displays results pasted from an earlier run.</p>
-<p data-kind="e" data-topic="Reading the cutoff" data-for="Information available at decision time">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html">console</a> mentions excluding same-day news. In the example above, Monday’s news enters the signal. Monday’s return stays out of the fit, and Tuesday’s return scores the prediction.</p>
+<p data-kind="c" data-topic="Using the console">I worked with Hong-ming Tan and Jintao Wang. The <a href="https://github.com/1235357/newspulse-cs310-demo">public console</a> offers the <strong>Synthetic example</strong>, accepts Amazon Web Services (AWS) endpoints and displays pasted results.</p>
+<p data-kind="e" data-topic="Reading the cutoff" data-for="Information available at decision time">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html">console</a> mentions excluding same-day news. Here Monday’s news feeds the signal, Monday’s return stays out of the fit and Tuesday’s return scores it.</p>
 <p data-kind="c" data-topic="Related examples">The <a href="blog-newspulse-02-keep-the-run-together.html">date range example</a> follows a change in inputs between calls. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> describes where each call runs.</p>
 <p><a id="6-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-llava-gi-02-question-through-inference.html">The question that reached the model</a> <a href="blog-newspulse-02-keep-the-run-together.html">Keeping a backtest together</a> →</nav></article></main></body></html>

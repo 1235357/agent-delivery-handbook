@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From a forum report to a documentation change · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,12 +10,12 @@
 <h1>From a forum report to a documentation change</h1><p id="thought">You’re uploading a file from a handheld scanner to a server. The screen asks for the destination, but the manual calls it a “source file.” Our team could show a writer the conflicting words right away. Recommending an address to enter would take <a class="wiki" href="blog-zebra-02-versioned-triage.html">a check against the right version</a>.</p></header>
 <div class="prose"><p><a id="northwestern-forge-zebra-techdocs-separating-retrospective-forum-audit-from-human-verified-live-findings"></a></p>
 <span id="when-should-a-zebra-techdocs-page-change"></span>
-<p data-kind="e" data-topic="An upload destination" data-for="Matching the edition">The setup screen calls the destination <strong>Target URI</strong>. In the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 guide</a>, the upload instructions point to the server, but the input rule points back to the file being sent.</p>
-<p>I helped our Northwestern Forge team turn questions like this into checks for technical writers. A writer can compare those two lines right away. An engineer still needs to confirm which addresses the device accepts.</p>
+<p data-kind="e" data-topic="An upload destination" data-for="Matching the edition">The screen labels the destination <strong>Target URI</strong>. The <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 guide</a> directs uploads to the server but calls the input a source file.</p>
+<p>I helped our Northwestern Forge team develop checks for technical writers. Engineers still need to confirm which addresses the device accepts.</p>
 <p><a id="1-architecture-two-track-separation-sha-256-live-snapshot-pinning"></a></p>
 <h2 id="keep-forum-questions-and-document-findings-separate">What we counted in each review</h2>
-<p data-kind="t" data-topic="Posts and passages" data-for="Units of review">We reviewed 54 public forum posts to learn where developers needed help. In a separate review of the manuals, our team documented nine examples. Dividing nine by 54 would imply we checked each post against the manuals. A post and a verified passage are different units of review.</p>
-<p data-kind="d" data-topic="Units of review">A forum post gives support staff a question to investigate. A documentation finding gives a writer a specific passage another reader can locate in the same edition.</p>
+<p data-kind="t" data-topic="Posts and passages" data-for="Units of review">Our team reviewed 54 public forum posts to learn where developers needed help. We documented nine examples in a separate manual review. Dividing nine by 54 would wrongly imply we checked every post against the manuals.</p>
+<p data-kind="d" data-topic="Units of review">A post gives support staff a question. A documentation finding directs a writer to a passage in a specific edition.</p>
 
 <figure class="kunling-figure" id="forge-docs-workflow-figure">
 <div class="diagram-scroll-frame"><a href="figures/forge-docs-workflow.svg"><img alt="Two tracks: historical forum questions versus direct versioned TechDocs observations leading to pinned artifacts." decoding="async" loading="eager" src="figures/forge-docs-workflow.svg"/></a></div>
@@ -50,24 +50,24 @@
 </table></div>
 <p><a id="2-micro-trace-verbatim-16-character-offset-verification-browser-harness"></a></p>
 <h2 id="work-the-same-check-on-two-real-cases">Two developers need different kinds of help</h2>
-<p data-kind="t" data-topic="Two starting points" data-for="Matching the edition">A writer can investigate the upload wording even if the developer never replies. A question about removing a link depends on the version running on the device.</p>
+<p data-kind="t" data-topic="Two starting points" data-for="Matching the edition">The upload wording stands on its own. Removing a link depends on the installed version.</p>
 
 <figure class="kunling-figure" id="zebra-source-pinned-audit-figure">
 <div class="diagram-scroll-frame"><a href="figures/zebra-source-pinned-audit.svg"><img alt="Forum questions route to clarification checks; versioned TechDocs sections route to human wording comparison." decoding="async" loading="eager" src="figures/zebra-source-pinned-audit.svg"/></a></div>
 <figcaption><strong>Figure 2.</strong> The upper path leads to a follow-up with the developer. The lower path takes a writer to the conflicting lines in the guide. <a href="figures/zebra-source-pinned-audit.svg">SVG →</a> · <a href="https://1235357.github.io/figures/zebra-source-pinned-audit.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Following the file" data-for="Matching the edition">A <a href="https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer">developer asks about transferring files</a>. Picture an arrow from the handheld to the server. The <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">Target URI rule</a> points to both ends of that arrow. The upload destination is the server at the tip. The source file sits on the handheld.</p>
-<p data-kind="e" data-topic="Removing a shortcut" data-for="Matching the edition">A <a href="https://developer.zebra.com/thread/32937">developer wants to remove a web link</a>. Enterprise Home Screen 2.8 has a <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">Link Removal section</a>. I would share the section and ask which version the developer installed and where the device behaves differently. The reply might reveal an older installation or a missing instruction.</p>
+<p data-kind="e" data-topic="Following the file" data-for="Matching the edition">A <a href="https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer">developer asks about transferring files</a>. An arrow from handheld to server reveals the conflict in the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">Target URI rule</a>. The source file sits on the handheld. The destination is at the arrow’s tip.</p>
+<p data-kind="e" data-topic="Removing a shortcut" data-for="Matching the edition">A <a href="https://developer.zebra.com/thread/32937">developer wants to remove a web link</a>. I would share the <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">Link Removal section</a> for Enterprise Home Screen 2.8 and ask which version the developer installed and where the device behaves differently. The reply could reveal an older release or a missing instruction.</p>
 <p><a id="3-worked-snapshot-record-mv3-power-loss-guard"></a></p>
 <h2 id="could-a-teammate-reproduce-the-finding">Checking the same report and the same guide</h2>
-<p data-kind="c" data-topic="Checking the report file">Two copies of a report can share a filename. To identify the December 8 brief, a teammate can run this command in the folder containing the PDF. It produces a checksum to compare with the release entry in <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/DELIVERY.md">DELIVERY.md</a>.</p>
+<p data-kind="c" data-topic="Checking the report file">Filenames can match even when reports differ. Running this command beside the December 8 PDF produces a checksum to compare with <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/DELIVERY.md">DELIVERY.md</a>.</p>
 <pre><code class="language-powershell">Get-FileHash .\Zebra_Client_Decision_Brief.pdf -Algorithm SHA256
 
 # Compare the hex digest against DELIVERY.md in the pinned release commit
 
 </code></pre>
-<p data-kind="d" data-topic="Matching the edition">A matching checksum identifies the report. The online manual can change independently. To verify a finding, a reviewer needs the edition and section named in the report and the wording that prompted the proposed edit. The upload example keeps the editorial change separate from the device check.</p>
+<p data-kind="d" data-topic="Matching the edition">The checksum identifies the report. Since the online manual can change separately, a reviewer must revisit the cited edition and section to check the wording.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -97,7 +97,7 @@
 <p><a id="why-mv3-service-workers-need-outcome_unknown"></a>
 <a id="4-honest-operational-boundaries-what-this-audit-does-not-claim"></a></p>
 <h2 id="applied-in-northwestern-forge-zebra-techdocs">Another mismatch in the scanner manual</h2>
-<p data-kind="e" data-topic="The scanner status" data-for="Matching the edition">Our team found a similar mismatch in DataWedge 15.0. The description of the return value for <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/">Get Scanner Status</a> mentions the active profile. The listed values <code>WAITING</code> and <code>SCANNING</code> describe what the scanner is doing.</p>
-<p data-kind="c" data-topic="Team and individual work">The team documented its examples in the <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md">December 8 decision brief</a> and the <a href="https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit">interactive practicum showcase</a>. In my <a href="blog-cs496-evidence-agent.html">individual CS 496 project</a>, I explored when a tool drafting a support reply should ask for the device version before suggesting a fix.</p>
+<p data-kind="e" data-topic="The scanner status" data-for="Matching the edition">In DataWedge 15.0, our team found that the description of the return value for <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/">Get Scanner Status</a> mentions the active profile. Its return values <code>WAITING</code> and <code>SCANNING</code> describe scanner activity.</p>
+<p data-kind="c" data-topic="Team and individual work">Our team documented these cases in the <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md">December 8 decision brief</a> and <a href="https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit">interactive practicum showcase</a>. In my <a href="blog-cs496-evidence-agent.html">individual CS 496 project</a>, I explored when a support assistant should ask for the device version before proposing a fix.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> <a href="blog-zebra-02-versioned-triage.html">One scanner, two manuals</a> →</nav></article></main></body></html>

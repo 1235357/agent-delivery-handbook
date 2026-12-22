@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finding the clip behind a plan · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,12 +10,12 @@
 <h1>Finding the clip behind a plan</h1><p id="thought">Our planner picked <a class="wiki" href="blog-osef-03-reference-sensitivity.html">time bin 7</a> for two tasks. It got all three soap-making steps right. For cooking salmon, it chose the wrong recording and missed the second step.</p></header>
 <div class="prose"><p><a id="osef-an-authors-guided-walkthrough-of-cross-video-scene-procedure-planning-arxiv260729401v3"></a></p>
 <span id="osef-an-authors-guide-to-finding-the-video-behind-a-plan"></span>
-<p data-kind="e" data-topic="Two identical bin numbers" data-for="Three conditions for credit">Both saved runs returned <code>[7, 7]</code>. The first number marks the starting time bin and the second marks the last bin, so each prediction covers a single segment. To play that segment, a viewer still needs a recording.</p>
-<p data-kind="c" data-topic="The planning task">My co-authors and I built OSEF to find a recording and a stretch of footage that show a proposed sequence of steps. <a href="#osef-paper-fig4">Figure 4</a> shows where the salmon prediction went wrong. <a href="#osef-paper-fig3">Figure 3</a> shows how the planner can consider several recordings before choosing one.</p>
+<p data-kind="e" data-topic="Two identical bin numbers" data-for="Three conditions for credit">Both runs returned <code>[7, 7]</code>. Bin 7 marks both start and end. To play that single segment, a viewer needs the recording too.</p>
+<p data-kind="c" data-topic="The planning task">My co-authors and I built OSEF to locate footage showing a proposed sequence of steps. <a href="#osef-paper-fig4">Figure 4</a> traces the salmon error. <a href="#osef-paper-fig3">Figure 3</a> shows how the planner considers several recordings.</p>
 <p><a id="5-reading-a-real-success-and-a-real-failure-side-by-side"></a></p>
 <h2 id="follow-two-saved-predictions">Where the planner looked</h2>
-<p data-kind="t" data-topic="Soap and salmon" data-for="Three conditions for credit">For <strong>Make Soap</strong>, the orange bars show which recording the system favors. The blue bars show where the planner focuses its attention. Both favor <code>V1</code>, the reference recording labeled POS. The predicted clip covers half the reference window, just enough to pass.</p>
-<p>For <strong>Make Salmon</strong>, the planner pays more attention to the correct recording, <code>V2</code>, after the system has already picked <code>V4</code>. A viewer opening bin 7 of V4 will see the wrong demonstration. The second predicted step also differs from the reference.</p>
+<p data-kind="t" data-topic="Soap and salmon" data-for="Three conditions for credit">For <strong>Make Soap</strong>, the system’s selection scores (orange) and the planner’s attention (blue) both favor <code>V1</code>, the reference recording labeled POS. The clip covers half the reference window, just enough to pass.</p>
+<p>For <strong>Make Salmon</strong>, the planner favors the correct recording, <code>V2</code>, too late. The system has already picked <code>V4</code>. It also misses the second step.</p>
 
 <figure class="kunling-figure" id="osef-paper-fig4">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig4-success-vs-failure.png"><img alt="Figure 4: Make Soap selects POS video V1; Make Salmon picks V4 over POS V2." decoding="async" height="2534" loading="eager" src="figures/osef-paper-fig4-success-vs-failure.png" width="1900"/></a></div>
@@ -48,11 +48,11 @@
 </table></div>
 <p><a id="1-what-cross-video-scene-procedure-planning-cvspp-actually-demands"></a></p>
 <h2 id="grounding-video-window-and-steps">What counts as a match</h2>
-<p data-kind="d" data-topic="Three conditions for credit">We call the task <strong>Cross-Video Scene Procedure Planning (CVSPP)</strong>. The system receives a starting point, a goal, several recordings and a step count. For <strong>joint success</strong>, its answer must meet three conditions against a single reference.</p>
+<p data-kind="d" data-topic="Three conditions for credit">In <strong>Cross-Video Scene Procedure Planning (CVSPP)</strong>, we supply a starting point, goal, recordings and step count. For <strong>joint success</strong>, a prediction must pass three checks against a single reference.</p>
 <ul><li>Choose the correct recording.</li>
 <li>Find a time window with enough overlap. We divide the time shared by both windows by the total time either covers. This ratio, called intersection over union (IoU), must reach 0.5.</li>
 <li>Match every action in order.</li></ul>
-<p data-kind="e" data-topic="Two repair stages" data-for="Three conditions for credit">Figure 1 shows why the three checks belong together. Clips 2–3 of <code>V2</code> show the requested stage of a laptop repair. Clips 2–3 of <code>V3</code> show another stage. Combining the window from <code>V2</code> with the steps <code>(A, D, C)</code> from <code>V3</code> earns zero under the <a href="https://arxiv.org/html/2607.29401v3#S4">scoring rule in §4</a>.</p>
+<p data-kind="e" data-topic="Two repair stages" data-for="Three conditions for credit">In Figure 1, clips 2–3 of <code>V2</code> and <code>V3</code> show different stages of a laptop repair. Pairing the correct window from <code>V2</code> with steps <code>(A, D, C)</code> from <code>V3</code> earns zero under the <a href="https://arxiv.org/html/2607.29401v3#S4">scoring rule in §4</a>.</p>
 
 <figure class="kunling-figure" id="osef-paper-fig1">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig1-cvspp-task.png"><img alt="Figure 1b: V2 clips 2-3 satisfy laptop repair; V3 clips 2-3 are a same-task decoy." decoding="async" height="1560" loading="eager" src="figures/osef-paper-fig1-cvspp-task.png" width="2126"/></a></div>
@@ -63,9 +63,9 @@
 <a id="step-by-step-walkthrough-of-panel-a"></a>
 <a id="why-compatible-mass-cm-decoding-works-the-hand-calculable-example-in-panel-b"></a></p>
 <h2 id="delay-commitment-with-compatible-mass-decoding">When two nearby clips support the same plan</h2>
-<p data-kind="t" data-topic="One cut or two" data-for="Pooling compatible intervals">In Figure 3(b), a clip from <code>V2</code> has probability 0.31. Two cuts from <code>V1</code> show the same steps with slightly different boundaries. Their probabilities are 0.30 and 0.29. Maximum a posteriori (MAP) decoding chooses the most probable single answer, so <code>V2</code> wins.</p>
-<p data-kind="d" data-topic="Pooling compatible intervals">In Figure 3(a), OSEF scores intervals across recordings. The planner uses the wider video context before choosing a recording, interval and plan together. <strong>Compatible-Mass (CM) decoding</strong> adds support from intervals in the same recording that share a plan and overlap the proposed interval enough.</p>
-<p>In panel (b), the two <code>V1</code> cuts overlap by <code>6/7</code>, above the 0.5 cutoff. Their probabilities sum to <code>0.59</code>, which beats <code>V2</code> at <code>0.31</code>. Changing this decision rule requires no retraining (<a href="https://arxiv.org/html/2607.29401v3#S5.SS3">§5.3</a>, <a href="https://arxiv.org/html/2607.29401v3#osef-cm-examples">Appendix B.3</a>).</p>
+<p data-kind="t" data-topic="One cut or two" data-for="Pooling compatible intervals">A clip from <code>V2</code> scores 0.31 in Figure 3(b). Two cuts of the same steps from <code>V1</code> score 0.30 and 0.29. Maximum a posteriori (MAP) decoding picks the most probable single answer, so <code>V2</code> wins.</p>
+<p data-kind="d" data-topic="Pooling compatible intervals">In Figure 3(a), OSEF uses the wider video context to choose a recording, interval and plan together. <strong>Compatible-Mass (CM) decoding</strong> pools support from overlapping intervals in that recording with the same plan.</p>
+<p>The two <code>V1</code> cuts overlap by <code>6/7</code>, above the 0.5 cutoff. Together they score <code>0.59</code>, beating <code>V2</code> at <code>0.31</code> without retraining (<a href="https://arxiv.org/html/2607.29401v3#S5.SS3">§5.3</a>, <a href="https://arxiv.org/html/2607.29401v3#osef-cm-examples">Appendix B.3</a>).</p>
 
 <figure class="kunling-figure" id="osef-paper-fig3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig3-architecture-cm.png"><img alt="Figure 3: Interval-to-planner fusion (a) and Compatible-Mass pooling 0.30+0.29 beating 0.31 (b)." decoding="async" height="2142" loading="eager" src="figures/osef-paper-fig3-architecture-cm.png" width="2481"/></a></div>
@@ -73,7 +73,7 @@
 </figure>
 
 <div class="math-formula"><code>CM(v, I, p) = sum_{J in v : IoU(I, J) &gt;= 0.5} P(v, J) * P(p | v, J)</code></div>
-<p data-kind="c" data-topic="Reading the sum">For recording v, proposed interval I and plan p, the function checks each candidate interval J against I. It adds the joint probability of v, J and p only when the plan matches and the overlap reaches the cutoff. The example uses continuous endpoints, so the interval from 1 to 7 has length 6.</p>
+<p data-kind="c" data-topic="Reading the sum">For recording v and plan p, the function sums joint probabilities over intervals J whose overlap with proposed interval I reaches the cutoff. With continuous endpoints, 1 to 7 spans 6 units.</p>
 <pre><code class="language-python">def cm_score(rows: list[tuple[str, tuple[int, int], tuple, float]], target_idx: int, min_iou: float = 0.5) -&gt; float:
 
     v0, (s0, e0), p0, _ = rows[target_idx]
@@ -85,12 +85,12 @@
 # Two V1 boxes [1,7] (0.30) and [1,8] (0.29) share IoU=6/7&gt;=0.5 -&gt; 0.59 &gt; V2's 0.31
 
 </code></pre>
-<p data-kind="e" data-topic="Counting possible windows" data-for="Pooling compatible intervals">In the main NIV runs, the planner sees four recordings of 16 clips each. A window starting at the first clip has 16 possible ends. One starting at the second has 15. Continuing down to one gives 136 intervals per recording, or <code>4 × (16 × 17 / 2) = 544</code> across 64 clips.</p>
-<p>On CrossTask, a locator finds a window for the planner. On COIN, the model combines details from the clip with features from the wider recording (<a href="https://arxiv.org/html/2607.29401v3#S5">§5</a>).</p>
+<p data-kind="e" data-topic="Counting possible windows" data-for="Pooling compatible intervals">In the main NIV runs, each of four recordings has 16 clips. A window starting at the first clip has 16 possible ends, the next 15, down to one. That gives 136 intervals per recording, or <code>4 × (16 × 17 / 2) = 544</code> across 64 clips.</p>
+<p>A locator selects the CrossTask window. On COIN, the model combines clip details with features from the wider recording (<a href="https://arxiv.org/html/2607.29401v3#S5">§5</a>).</p>
 <p><a id="2-auditing-11-video-sources-before-trusting-any-score"></a></p>
 <h2 id="audit-the-benchmark-before-ranking">Which recordings belong in the comparison?</h2>
-<p data-kind="d" data-topic="Screening for shortcuts">We screened 25,750 eligible videos from 11 sources. NIV, COIN and CrossTask supplied labels for the steps. Some labels we derived from captions repeated one plan so often that a model could score well by always guessing it.</p>
-<p>We excluded GUIDE from the rankings because 72.3% of its validation questions and plans had appeared together in training. The <a href="blog-osef-02-benchmark-audit.html">breakdown by source</a> and <a href="https://arxiv.org/html/2607.29401v3#S3">§3</a> explain how we selected the evaluation sets.</p>
+<p data-kind="d" data-topic="Screening for shortcuts">Of 11 sources covering 25,750 eligible videos, NIV, COIN and CrossTask supplied step labels. Some caption-derived labels repeated one plan so often that guessing it scored well.</p>
+<p>We excluded GUIDE from the rankings because training contained 72.3% of its validation question and plan pairs. The <a href="blog-osef-02-benchmark-audit.html">breakdown by source</a> and <a href="https://arxiv.org/html/2607.29401v3#S3">§3</a> detail the selection.</p>
 
 <figure class="kunling-figure" id="osef-paper-fig2">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img alt="Figure 2: Native query screening and census of 25,750 eligible videos across eleven sources." decoding="async" height="1350" loading="eager" src="figures/osef-paper-fig2-benchmark-audit.png" width="2400"/></a></div>
@@ -101,8 +101,8 @@
 <a id="41-nine-adapted-planner-families-vs-shared-plan-osef-paper-table-3a"></a>
 <a id="42-compatible-mass-decoding-gain-without-retraining-paper-table-3b-table-4a"></a></p>
 <h2 id="scores-that-test-grounding">How far a model can get without watching</h2>
-<p data-kind="t" data-topic="Correct plans and joint hits" data-for="Three conditions for credit">On three-action NIV examples, a model given only the question predicted the right steps in <strong>71.87%</strong> of cases. It also found the correct video and window in just <strong>8.01%</strong> of all cases. With video, joint success reached <strong>26.93%</strong> (Table 4a, <a href="https://arxiv.org/html/2607.29401v3#S6.SS4">§6.4</a>).</p>
-<p>We then held the trained model fixed for each of three random seeds and changed the decoder. CM led on all four development sets under the time grids in Table 3b. Table 3a omits the overlap requirement. In the comparison below, <code>T</code> counts steps and <code>Cases</code> counts examples per seed. Gains are in percentage points (<a href="https://arxiv.org/html/2607.29401v3#S5.T3">Table 3</a>).</p>
+<p data-kind="t" data-topic="Correct plans and joint hits" data-for="Three conditions for credit">Given only the question, the model got <strong>71.87%</strong> of three-action NIV plans right. Joint success reached <strong>8.01%</strong> without video and <strong>26.93%</strong> with it (Table 4a, <a href="https://arxiv.org/html/2607.29401v3#S6.SS4">§6.4</a>).</p>
+<p>Holding the model fixed for each of three random seeds, we changed decoders. CM led on all four development sets under Table 3b’s time grids. Table 3a omits overlap. Below, <code>T</code> counts steps, <code>Cases</code> counts examples per seed and gains use percentage points (<a href="https://arxiv.org/html/2607.29401v3#S5.T3">Table 3</a>).</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -151,8 +151,8 @@
 </table></div>
 <p><a id="43-temporal-reference-sensitivity-a-genuine-evaluation-warning"></a></p>
 <h3 id="when-timestamps-or-endpoints-flip-a-pass">Changing the timestamps reverses one result</h3>
-<p data-kind="t" data-topic="Rounded and exact times" data-for="Three conditions for credit">At IoU 0.5, the same three-action NIV predictions gave opposite rankings. On a 16-bin grid, CM led MAP by 2.40 percentage points (29.33% versus 26.93%). With the <a href="blog-osef-03-reference-sensitivity.html">original timestamps</a>, CM trailed by 3.10 points (16.32% versus 19.42%).</p>
-<p>A clip can pass while missing both ends of a demonstration. The middle eight bins of a 16-bin reference cover exactly half its duration. In a separate historical check, only 1,712 of 3,588 joint successes covered both endpoints (<a href="https://arxiv.org/pdf/2607.29401v3#page=19">PDF p. 19</a>).</p>
+<p data-kind="t" data-topic="Rounded and exact times" data-for="Three conditions for credit">At IoU 0.5 on the 16-bin grid, CM led MAP by 2.40 percentage points (29.33% versus 26.93%). Rescoring those three-action NIV predictions with <a href="blog-osef-03-reference-sensitivity.html">original timestamps</a> put CM 3.10 points behind (16.32% versus 19.42%).</p>
+<p>The middle eight bins of a 16-bin reference pass while missing both ends. In a separate historical check, only 1,712 of 3,588 joint successes covered both endpoints (<a href="https://arxiv.org/pdf/2607.29401v3#page=19">PDF p. 19</a>).</p>
 
 <figure class="kunling-figure" id="osef-paper-fig-s3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img alt="Figure S3: At IoU 0.5 on 3-action NIV, grid projection flips CM-MAP from +2.40 to -3.10 pp." decoding="async" height="1057" loading="eager" src="figures/osef-paper-fig-s3-reference-sensitivity.png" width="1700"/></a></div>
@@ -164,16 +164,16 @@
 <a id="62-real-frame-dara-natural-opposite-order-diagnostics-figure-6"></a>
 <a id="63-eventkitchen-cooking-stress-test-local-semantic-recognition-vs-linked-retrieval"></a></p>
 <h2 id="what-stronger-visual-features-still-miss">Recognizing a step is easier when someone finds the clip</h2>
-<p data-kind="d" data-topic="Recognition and search">Giving a model the correct window isolates how well it recognizes the actions. On the same 103 NIV recordings, we compared five sets of visual features. InternVideo-Next led these local tests with 368 of 897 actions and 244 of 691 plans correct.</p>
-<p>We also combined each set of features with a text prediction. None beat text alone on log loss, a measure that penalizes assigning low probability to the right answer. Lower is better. Figure S4 shows 0.700 nats for the combination versus 0.669 for text alone.</p>
+<p data-kind="d" data-topic="Recognition and search">With the correct window supplied, we tested five sets of visual features on 103 NIV recordings. InternVideo-Next led with 368 of 897 actions and 244 of 691 plans correct.</p>
+<p>Log loss penalizes low probabilities for correct answers. None of the five combinations of visual features and text beat text alone. Figure S4 shows 0.700 versus 0.669 nats.</p>
 
 <figure class="kunling-figure" id="osef-paper-fig5">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig5-niv-visual-banks.png"><img alt="Figure S4: Five frozen visual feature banks evaluated on 103 NIV recordings." decoding="async" height="675" loading="eager" src="figures/osef-paper-fig5-niv-visual-banks.png" width="1900"/></a></div>
 <figcaption><strong>Supplementary Figure S4 — Five sets of visual features on 103 NIV videos.</strong> InternVideo-Next leads on individual clips. Combining visual features with a text prediction leaves text alone ahead on log loss. <a href="https://arxiv.org/pdf/2607.29401v3#page=51">Fig. S4</a></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Warehouse and kitchen footage" data-for="Recognition and search">In the DaRA warehouse videos, two sequences begin and end alike but swap the middle steps. Given the right window, visual features distinguished 25 of 31 pairs. When the full system also had to find the window, it got 11 of 639 cases right. A text prediction plus a locator got 46.</p>
-<p>On EventKitchen cooking footage, the local test before calibration got 46 of 233 actions right. After calibration, the full system matched the video, window and plan in 3 of 450 cases. The two tests count different outcomes.</p>
+<p data-kind="e" data-topic="Warehouse and kitchen footage" data-for="Recognition and search">In DaRA warehouse footage, sequences swap middle steps while keeping both ends. Given the right window, visual features distinguished 25 of 31 pairs. Including search, the full system got 11 of 639 cases right, versus 46 for text plus a locator.</p>
+<p>On EventKitchen, the local test recognized 46 of 233 cooking actions before calibration. After calibration, the full system matched the video, window and plan in 3 of 450 cases.</p>
 
 <figure class="kunling-figure" id="osef-paper-fig6">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig6-dara-natural-orders.png"><img alt="Figure A.19: DaRA warehouse pairs with identical outer actions and swapped middle steps." decoding="async" height="1510" loading="eager" src="figures/osef-paper-fig6-dara-natural-orders.png" width="1900"/></a></div>
@@ -207,6 +207,6 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-osef">What I’d report alongside the score</h2>
-<p data-kind="c" data-topic="Interpreting the results">I would report the timestamp rule and whether the model had to find the clip alongside each score. Our <a href="https://arxiv.org/abs/2607.29401v3">paper</a> (<a href="https://arxiv.org/pdf/2607.29401v3">PDF</a>) includes the three-seed development results, the timestamp comparison and the tests on other videos. The figures use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> except for DaRA Figure A.19, which uses CC BY-NC 4.0. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-osef">Systems Lab example</a> lets readers vary the interval scores. The <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF case brief</a> describes the full project.</p>
+<p data-kind="c" data-topic="Interpreting the results">I would report the timestamp rule and whether the model located the clip. Our <a href="https://arxiv.org/abs/2607.29401v3">paper</a> (<a href="https://arxiv.org/pdf/2607.29401v3">PDF</a>) covers three seeds and additional videos. Figures use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> except DaRA Figure A.19 (CC BY-NC 4.0). The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-osef">Systems Lab example</a> lets readers vary interval scores. The <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF case brief</a> covers the project.</p>
 <p><a id="7-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-reviewreceipt-02-no-winner.html">Agreement without a winner</a> <a href="blog-osef-02-benchmark-audit.html">Recounting the videos</a> →</nav></article></main></body></html>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The objection that disappeared · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,13 +10,13 @@
 <h1>The objection that disappeared</h1><p id="thought">Click Export twice and you might get two files. In this example, one AI reviewer spots <a class="wiki" href="blog-weflow-04-production-ops.html">the race between requests</a>. GitHub shows no warning. I followed <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html">the reviewer’s comment</a> into the summary.</p></header>
 <div class="prose"><p><a id="designing-debateengine-v020-adversarial-pydantic-v2-critique-minority-preservation-and-ci-sarif-gates"></a></p>
 <span id="why-a-reviewer-can-flag-a-bug-that-github-never-shows"></span>
-<p data-kind="d" data-topic="A gap between operations">The first click seems to do nothing, so you try again. Checking the queue and adding a job are separate operations. If both requests check before either saves a job, each sees an empty queue and starts an export. That dependence on timing is a <strong>race condition</strong>.</p>
-<p data-kind="e" data-topic="The third reviewer" data-for="Which findings reach GitHub">Two reviewers approve the code. The third explains how two requests could start duplicate exports. The review record keeps that objection under minority opinions.</p>
-<p>DebateEngine draws its alerts from a different list. I put the same objection in each place in turn to see which one produced a warning.</p>
+<p data-kind="d" data-topic="A gap between operations">The first click seems to do nothing, so you click again. Both requests check the queue before either saves a job. Each sees an empty queue and starts an export. This timing dependency is a <strong>race condition</strong>.</p>
+<p data-kind="e" data-topic="The third reviewer" data-for="Which findings reach GitHub">Two reviewers approve. The third flags duplicate exports. The record preserves that objection under minority opinions.</p>
+<p>DebateEngine draws alerts from another list. I tested the objection in both places.</p>
 <p><a id="1-architecture-structured-rounds-instead-of-free-text-chat"></a></p>
 <h2 id="follow-the-third-reviewers-objection">What an engineer needs from the third reviewer</h2>
-<p data-kind="t" data-topic="Two bug reports" data-for="A gap between operations">“Check concurrency” leaves me guessing. “Pause both requests after the queue lookup, then release them together” tells me how to reproduce the duplicate.</p>
-<p data-kind="c" data-topic="An actionable critique">The <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/critique.py">critique schema</a> specifies what a reviewer records. Alongside the affected code and defect, it asks for evidence, severity, a proposed fix and the reviewer’s confidence.</p>
+<p data-kind="t" data-topic="Two bug reports" data-for="A gap between operations">“Check concurrency” leaves me guessing. “Pause both requests after lookup, then release them together” makes the duplicate reproducible.</p>
+<p data-kind="c" data-topic="An actionable critique">The <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/critique.py">critique schema</a> records the affected code, defect, evidence, severity, proposed fix and reviewer confidence.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -43,7 +43,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="c" data-topic="Two kinds of review">On the left of Figure 1, a model called the judge combines the reviews. The <a href="blog-reviewreceipt-blind.html">human ballots on the right</a> come from a separate project.</p>
+<p data-kind="c" data-topic="Two kinds of review">In Figure 1, a model called the judge combines reviews. The <a href="blog-reviewreceipt-blind.html">human ballots on the right</a> belong to another project.</p>
 
 <figure class="kunling-figure" id="debate-engine-architecture-figure">
 <div class="diagram-scroll-frame"><a href="figures/debate-engine-architecture.svg"><img alt="Left lane: DebateEngine structured critique, peer reading, synthesis, and export. Right lane: separate ReviewReceipt ballot." decoding="async" loading="eager" src="figures/debate-engine-architecture.svg"/></a></div>
@@ -52,8 +52,8 @@
 
 <p><a id="2-measuring-peer-pressure-worked-trace-of-anonymization-cis-and-sarif"></a></p>
 <h2 id="what-changed-when-the-reviewers-revised-their-answers">A score for revisions and a list for GitHub</h2>
-<p data-kind="e" data-topic="Two accepted suggestions" data-for="What the score counts">One reviewer changes how the program handles a repeat request. Another shortens a label. Both accept a suggestion, but only the first addresses a major issue.</p>
-<p data-kind="d" data-topic="What the score counts">DebateEngine’s Conformity Impact Score (CIS) depends on how many revisions adopt suggestions about major or critical issues. A change in severity alone can move the score.</p>
+<p data-kind="e" data-topic="Two accepted suggestions" data-for="What the score counts">One reviewer changes how the program handles repeat requests. Another shortens a label. Both accept suggestions. Only the first addresses a major issue.</p>
+<p data-kind="d" data-topic="What the score counts">DebateEngine’s Conformity Impact Score (CIS) tracks how often revisions adopt major or critical suggestions. Severity alone can change it.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -75,7 +75,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Which findings reach GitHub">GitHub reads a file in Static Analysis Results Interchange Format (SARIF). The exporter takes findings from the judge’s summary of critiques. An objection recorded only as a minority opinion stays out of that file.</p>
+<p data-kind="d" data-topic="Which findings reach GitHub">GitHub reads Static Analysis Results Interchange Format (SARIF) files. The exporter uses the judge’s critique summary, leaving out objections confined to minority opinions.</p>
 
 <figure class="kunling-figure" id="debate-cis-sarif-pipeline-figure">
 <div class="diagram-scroll-frame"><a href="figures/debate-cis-sarif-pipeline.svg"><img alt="Top: two revisions produce CIS 0.50. Bottom: summary critique feeds SARIF exporter." decoding="async" loading="eager" src="figures/debate-cis-sarif-pipeline.svg"/></a></div>
@@ -84,9 +84,9 @@
 
 <p><a id="3-computing-the-conformity-index-cis-step-by-step"></a></p>
 <div class="math-formula"><code>CIS = 1 - (adopted_high_severity_changes / total_stance_changes) = 1 - 1/2 = 0.50</code></div>
-<p data-kind="e" data-topic="One major revision" data-for="What the score counts">The <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/eval/metrics.py#L206-L263">scoring code</a> pairs comments with revisions by round and role. It compares keywords to decide whether an edit changes enough to count. Here both edits count. One adopts a major suggestion, so the score is one minus one half, or 0.50.</p>
+<p data-kind="e" data-topic="One major revision" data-for="What the score counts">The <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/eval/metrics.py#L206-L263">scoring code</a> pairs comments and revisions by round and role. Keyword changes qualify both edits. One adopts a major suggestion, giving one minus one half, or 0.50.</p>
 <h2 id="run-the-two-checks">Changing one label, then adding one finding</h2>
-<p data-kind="c" data-topic="A local comparison">I supplied two invented revisions and a stand-in for the judge’s record. Calling the scoring and export functions in <a href="https://github.com/1235357/debate-engine/tree/6c3122fc5341af21d05b61772ae4acedbb8bdcf2">DebateEngine v0.2.0</a> directly lets me vary one field at a time without calling a model.</p>
+<p data-kind="c" data-topic="A local comparison">With two invented revisions and a simulated judge’s record, I tested scoring and export in <a href="https://github.com/1235357/debate-engine/tree/6c3122fc5341af21d05b61772ae4acedbb8bdcf2">DebateEngine v0.2.0</a> without calling a model.</p>
 <pre><code class="language-python">from types import SimpleNamespace as Record
 
 from debate_engine.eval.metrics import compute_cis
@@ -152,13 +152,13 @@ print(alerts())
 ['warning']
 
 </code></pre>
-<p data-kind="t" data-topic="Changing the severity" data-for="What the score counts">I relabeled the job issue from major to minor. The score doubled from 0.5 to 1.0 while the reviewers’ words stayed the same. The score alone tells me little about whether anyone yielded to peer pressure.</p>
+<p data-kind="t" data-topic="Changing the severity" data-for="What the score counts">Relabeling the job issue from major to minor doubled CIS from 0.5 to 1.0. Neither reviewer changed a word. Peer pressure remains an open question.</p>
 <p><a id="pydantic-v2-enforcement-at-the-serialization-boundary"></a></p>
-<p data-kind="t" data-topic="Moving the objection" data-for="Which findings reach GitHub">Line three prints an empty list. The objection is in <code>minority_opinions</code>, while the <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/output/sarif.py#L16-L38">exporter</a> reads <code>critiques_summary</code>. Adding the objection to that list as a major finding produces the warning on line four.</p>
+<p data-kind="t" data-topic="Moving the objection" data-for="Which findings reach GitHub">Line three is empty because the objection sits in <code>minority_opinions</code> while the <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/output/sarif.py#L16-L38">exporter</a> reads <code>critiques_summary</code>. Adding it there as a major finding produces line four’s warning.</p>
 <p><a id="4-honest-operational-boundaries-limitations"></a></p>
 <h2 id="applied-in-debateengine-v020">The test I’d want before merging</h2>
 <p data-kind="e" data-topic="Releasing two requests" data-for="A gap between operations">I co-authored <a href="https://github.com/1235357/debate-engine/tree/6c3122fc5341af21d05b61772ae4acedbb8bdcf2">DebateEngine v0.2.0</a> with <code>JerryshuaiwuDong</code>. This open-source Python package uses Pydantic v2 and a <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/.github/workflows/debate-review.yml">GitHub Actions SARIF workflow</a>.</p>
-<p>For the export example, I would pause two requests with the same job key just after the queue lookup, then release them together. After a fix, both callers should receive the same job identifier and the queue should contain exactly one job.</p>
+<p>I would pause both requests with the same job key after lookup and release them together. A fix should return one identifier to both callers and queue exactly one job.</p>
 <p data-kind="c" data-topic="An earlier failure">If <a href="blog-debate-engine-02-quorum-and-partial-review.html">a reviewer times out</a>, the objection may never reach the judge.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-cs496-02-audit-the-receipt.html">Following a sentence back to its source</a> <a href="blog-debate-engine-02-quorum-and-partial-review.html">When a reviewer drops out</a> →</nav></article></main></body></html>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The tools an assistant can see · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,12 +10,12 @@
 <h1>The tools an assistant can see</h1><p id="thought">A meeting reviewer needs to see the time and read a brief. A shortcut for short menus could also show “Send” if it ran before <a class="wiki" href="blog-ac-02-security-relay.html">the permission check</a>.</p></header>
 <div class="prose"><p><a id="weflow-harness-ch-03-3411-roletoolpruner-ast-merge-gates-0-token-sop-enforcement"></a></p>
 <span id="weflow-harness-which-tools-can-an-assistant-see"></span>
-<p data-kind="e" data-topic="Four available tools" data-for="Filtering the menu">For my test I listed four tools. Two let the reviewer check the time and read the team brief. The others could schedule a meeting and send a message.</p>
-<p>Four items fit comfortably under the limit of 20. A shortcut that returned the list unchanged would show all four names to a read-only reviewer.</p>
+<p data-kind="e" data-topic="Four available tools" data-for="Filtering the menu">My test menu offered four tools to check the time, read a brief, schedule a meeting and send a message.</p>
+<p>Four tools fit under the limit of 20. Returning the menu unchanged would expose every name to a read-only reviewer.</p>
 <p><a id="1-roletoolpruner-34-11-prefix-cache-safe-tool-ordering"></a></p>
 <h2 id="which-check-has-to-run-first">Which check runs first</h2>
-<p data-kind="d" data-topic="Filtering the menu">WeFlow first checks the session’s <strong>allowlist</strong>, the names of tools it may use. It keeps approved names in their original order. A missing list leaves the menu empty. Only after this check can a short menu skip the size limit.</p>
-<p data-kind="c" data-topic="Reading the diagram">The top row follows the four tools through this decision. The lower row shows another way an early success can hide a problem. Git can merge two files cleanly even when a Python call in one no longer matches the other.</p>
+<p data-kind="d" data-topic="Filtering the menu">WeFlow checks the session’s <strong>allowlist</strong> first, preserving approved names in order. A missing list leaves an empty menu. Only then can short menus skip the size check.</p>
+<p data-kind="c" data-topic="Reading the diagram">The diagram pairs the four-tool example with a clean Git merge that breaks a Python call.</p>
 
 <figure class="kunling-figure" id="weflow-tool-pruner-ast-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-tool-pruner-ast-gate.svg"><img alt="Two independent test cases. In the first, the read-only filter reduces a four-tool list to two entries before the size check. In the second, a Git integration checks a Python call against the updated function signature before merging." decoding="async" loading="eager" src="figures/weflow-tool-pruner-ast-gate.svg"/></a></div>
@@ -24,7 +24,7 @@
 
 <p><a id="why-read_only_tools_only-must-run-before-any-tool-count-early-exit"></a></p>
 <h2 id="try-the-same-four-tools-twice">The same four tools with and without an approval list</h2>
-<p data-kind="t" data-topic="Two menu outcomes" data-for="Filtering the menu">For both runs, I kept the limit at 20 and supplied <code>get_current_time</code>, <code>forge_org_brief</code>, <code>schedule_create</code> and <code>weflow_wechat_send</code>. With the approval list, the reviewer saw the clock and brief. Without it, the menu was empty.</p>
+<p data-kind="t" data-topic="Two menu outcomes" data-for="Filtering the menu">Both runs used a limit of 20 and <code>get_current_time</code>, <code>forge_org_brief</code>, <code>schedule_create</code> and <code>weflow_wechat_send</code>. Approval exposed the clock and brief. Without a list, nothing appeared.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -48,7 +48,7 @@
 </table></div>
 <p><a id="2-worked-example-catching-a-cross-file-breakage-at-zero-token-cost"></a></p>
 <h2 id="a-second-example-two-edits-that-break-each-other">Two edits that break each other</h2>
-<p data-kind="e" data-topic="A missing tax rate" data-for="Checking calls across files">Two developers work in separate Git worktrees. One changes a price calculation to require a tax rate. The other calls the old function in another file. Git can combine the edits because they touch different lines.</p>
+<p data-kind="e" data-topic="A missing tax rate" data-for="Checking calls across files">In separate Git worktrees, one developer adds a required tax rate to a price calculation. Another calls the old function elsewhere. Git merges the different lines cleanly.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -70,15 +70,15 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Checking calls across files">The new function needs three arguments, but the caller supplies two. WeFlow parses the Python code into an abstract syntax tree (AST), a representation of its structure. It can then compare a direct call with the definition before the program runs. If Python unpacks an argument list at runtime, the code alone may leave its length unknown.</p>
+<p data-kind="d" data-topic="Checking calls across files">The function needs three arguments and receives two. WeFlow compares calls with definitions using an abstract syntax tree (AST), which represents Python code structure. Arguments unpacked at runtime may have an unknown count.</p>
 <h2 id="applied-in-my-project-weflow-harness">What the two local tests cover</h2>
-<p data-kind="c" data-topic="Project contributions">The original developers built the tool filter and Git coordinator. At commit <code>6a967e3</code>, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-pruner">interactive tool filter</a> and local tests for the short menu and the mismatched function call.</p>
+<p data-kind="c" data-topic="Project contributions">The original developers built the filter and Git coordinator. At <code>6a967e3</code>, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-pruner">interactive tool filter</a> and local menu and function-call tests.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory
 
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
 
 </code></pre>
-<p data-kind="d" data-topic="Permission at execution">A client that remembers a hidden tool’s name can still try to call it. The receiving computer must check permission before running the tool. <a href="blog-ac-02-security-relay.html">Agent Continue</a> follows a saved request to that computer.</p>
+<p data-kind="d" data-topic="Permission at execution">Clients can request hidden tools by name. The receiving computer must check permission again. <a href="blog-ac-02-security-relay.html">Agent Continue</a> follows such a request.</p>
 <ul data-kind="c" data-topic="Implementation references">
 <li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describes the harness. <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139"><code>context_cache.py</code></a> shows the order of the menu checks, and <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L109"><code>concurrent_coordinator.py</code></a> compares calls across files.</li>
 </ul>

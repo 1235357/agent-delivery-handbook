@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An unchanged total hid a regression · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,10 +10,10 @@
 <h1>An unchanged total hid a regression</h1><p id="thought">Filtering out common words put the answer about NFC tags first and pushed the reboot instructions down to second. <a class="wiki" href="06-evaluation-labels-before-scores.html">Both versions got two of three questions right</a> on the first try.</p></header>
 <ol class="trace" aria-label="Sequence"><li>NFC moves to first</li><li>Reboot drops to second</li><li>Both score 2/3</li></ol><div class="prose"><span id="why-did-the-right-faq-rank-lower"></span>
 <p data-kind="e" data-topic="A reboot clue" data-for="Tracking each question">“My DataWedge Intent API call fails just after a reboot. What should I check?”</p>
-<p>The words “just after” tell a support engineer when to try the call. A search filter that drops common words can erase that clue.</p>
-<p data-kind="d" data-topic="Tracking each question">For our Zebra documentation practicum, I ran three questions against 15 entries in the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/">DataWedge 15.0 FAQ</a>. I saved the top three results from each of three search versions. Following each question across versions reveals changes that cancel out in the total.</p>
+<p>“Just after” tells an engineer when to test the call. A common-word filter can erase that clue.</p>
+<p data-kind="d" data-topic="Tracking each question">For our Zebra practicum, I ran three questions against 15 entries in the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/">DataWedge 15.0 FAQ</a>. Saving the top three results for each question across three versions exposed changes hidden by the total.</p>
 <h2 id="one-developer-gained-a-result-and-another-lost-first-place">Where the expected answer landed</h2>
-<p data-kind="c" data-topic="Reading the ranks">A rank of 1 puts the expected page first. A rank of 2 means the developer had to skip one result. The mark &gt;3 means the page was missing from the three results I saved.</p>
+<p data-kind="c" data-topic="Reading the ranks">Rank 1 puts the expected page first. Rank 2 puts it second. The mark &gt;3 means it missed the saved list.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -56,11 +56,11 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="The missing tag answer" data-for="Tracking each question">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v0.json">original search</a> returned three unrelated pages for the question about Near Field Communication (NFC) tags. The saved results leave the correct page’s exact rank unknown.</p>
-<p data-kind="t" data-topic="One gain and one loss" data-for="Tracking each question">With <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v1.json">common words filtered out</a>, the NFC answer moved to first place. The reboot answer slipped to second, behind a page about calls running on multiple threads. Restoring just the timing words would test whether losing that clue explains the drop.</p>
-<p data-kind="d" data-topic="Credit by position">Mean reciprocal rank at three gives a first-place answer 1 point, a second-place answer ½, a third-place answer ⅓ and a miss zero. The NFC gain of 1 outweighed the reboot loss of ½. Dividing the new total of 2½ by three questions gives 0.83, up from 0.67.</p>
+<p data-kind="e" data-topic="The missing tag answer" data-for="Tracking each question">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v0.json">original search</a> returned three unrelated pages for Near Field Communication (NFC) tags. The correct page’s exact rank remains unknown.</p>
+<p data-kind="t" data-topic="One gain and one loss" data-for="Tracking each question">With <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v1.json">common words filtered out</a>, NFC ranked first. Reboot slipped to second behind a page about calls running on multiple threads. Restoring just the timing words would test their effect.</p>
+<p data-kind="d" data-topic="Credit by position">Mean reciprocal rank at three awards 1, ½ or ⅓ by position and zero for a miss. NFC gained 1 and reboot lost ½. Averaging 2½ points across three questions raised the score from 0.67 to 0.83.</p>
 <h2 id="what-should-the-support-screen-say">Three results can still leave someone stuck</h2>
-<p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">A timeout calls for a retry. An empty list suggests changing the search terms. The last call below returns three links, just as the original NFC search did. Their titles could still leave the developer without an answer.</p>
+<p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">A timeout suggests retrying. An empty list suggests different terms. Even three links can leave a question unanswered, as the NFC search did.</p>
 <pre><code class="language-python">def message(results):
 
     if results is None:  # the request timed out in this example
@@ -80,12 +80,12 @@ for result in (None, [], ["A", "B", "C"]):
     print(message(result))
 
 </code></pre>
-<p data-kind="d" data-topic="Feedback on relevance">In a test, the answer key tells me which page should appear. In a live search, the screen can count links. It also needs a way for the developer to report that none helped.</p>
+<p data-kind="d" data-topic="Feedback on relevance">Tests have an answer key. Live search needs a way for developers to report that none of the links helped.</p>
 <h2 id="why-a-short-heading-can-beat-a-long-answer">Why a short heading can beat a long answer</h2>
-<p data-kind="d" data-topic="Weighting page headings">Version 2 scores the heading and body separately. A query word can earn credit once in each field, even if it occurs six times in the body. Inverse document frequency (IDF) gives more weight to words that appear in fewer entries.</p>
-<p>For a query q and entry d, H is the set of distinct heading words and B the set of distinct body words. In each field, the search sums the weights of matching terms t and divides by the square root of the field’s word count after removing duplicates. It doubles the heading score and adds the body score.</p>
+<p data-kind="d" data-topic="Weighting page headings">Version 2 counts a query word once per heading and once per body, even after six repetitions. Inverse document frequency (IDF) favors words appearing in fewer entries.</p>
+<p>For entry d, H and B contain distinct heading and body words. Each field sums weights for terms t matching query q and divides by the square root of its distinct word count. The search doubles the heading score before adding the body score.</p>
 <div class="math-formula"><code>Score(q, d) = 2 × (Σ IDF(t ∈ q∩H) / √|H|) + (Σ IDF(t ∈ q∩B) / √|B|)</code></div>
-<p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">Both entries below match three equally weighted words. The first earns 3 divided by √4, or 1.50, from its four-word body. The second matches two words in a four-word heading. Doubling 2 divided by √4 gives 2, and the nine-word body adds ⅓. Its score of 2.33 puts it first.</p>
+<p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">Both entries match three equally weighted words. The first earns 3 divided by √4, or 1.50. The second earns twice 2 divided by √4 from its heading plus ⅓ from its nine-word body, winning with 2.33.</p>
 <pre><code class="language-python">import math
 
 
@@ -114,7 +114,7 @@ print(round(a, 2), round(b, 2))  # 1.5 2.33
 
 </code></pre>
 <h2 id="applied-in-the-zebra-faq-prototype">What the three questions tell us</h2>
-<p data-kind="c" data-topic="Overlapping changes">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v2.json">third run</a> ranked all three expected pages first. The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/retrieve_v2.py#L17-L29">Python implementation</a> changed heading weights, length adjustments and repetition rules together, so the result leaves their individual effects open.</p>
-<p>I would change one rule at a time and use fresh questions for each comparison. The prototype stopped at ranking pages. Someone still had to write the reply and decide whether to change the scanner settings.</p>
+<p data-kind="c" data-topic="Overlapping changes">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v2.json">third run</a> ranked all three answers first. The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/retrieve_v2.py#L17-L29">Python implementation</a> changed heading weights, length adjustments and repetition rules together.</p>
+<p>I would isolate each rule on fresh questions. The prototype ranked pages. People still wrote replies and decided whether to change scanner settings.</p>
 <p>Even a top result can point to <a href="blog-zebra-02-versioned-triage.html">the wrong manual</a> or <a href="blog-cs496-02-audit-the-receipt.html">a passage that gives no support for the advice</a>.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-zebra-02-versioned-triage.html">One scanner, two manuals</a> <a href="blog-cs496-evidence-agent.html">The right fix for a different device</a> →</nav></article></main></body></html>

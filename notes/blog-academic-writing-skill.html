@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A shorter title, a harder choice · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -15,12 +15,12 @@
 <p><a id="1-architecture-four-zero-dependency-diagnostic-passes-before-revision"></a>
 <a id="2-worked-diagnostic-pass-from-draft-paragraph-to-evidence-bound-fix"></a></p>
 <h2 id="change-one-word">What changed in the second run</h2>
-<p data-kind="d" data-topic="What the checker reads">The Python script <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/check_title.py">check_title.py</a> reads a single line of text and checks it against wording rules. It needs no external packages or access to the paper.</p>
+<p data-kind="d" data-topic="What the checker reads">The Python script <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/check_title.py">check_title.py</a> checks one line against wording rules without external packages or access to the paper.</p>
 <pre><code class="language-console">python skills/research-english-academic-paper-writing-guide/scripts/check_title.py "A Novel Framework for Visual Question Answering"
 
 </code></pre>
-<p data-kind="e" data-topic="Removing one word" data-for="What the checker reads">After I removed <code>novel</code>, the count fell to six and the warning disappeared. A reader still had no way to tell what the framework did differently.</p>
-<p data-kind="d" data-topic="Conditions behind a claim">A useful title tells readers what the method lets them do and under which conditions. To decide which conditions belong in the title, I look for a change in the experiment that would change the conclusion.</p>
+<p data-kind="e" data-topic="Removing one word" data-for="What the checker reads">Removing <code>novel</code> left six words and no warning. Readers still could not tell what the framework did differently.</p>
+<p data-kind="d" data-topic="Conditions behind a claim">A useful title names the method’s benefit and its conditions. I look for changes to the experiment that reverse the conclusion.</p>
 
 <figure class="kunling-figure" id="academic-writing-skill-diagnostics-figure">
 <div class="diagram-scroll-frame"><a href="figures/academic-writing-skill-diagnostics.svg"><img alt="Title checker runs text rules on one string; author separately audits manuscript claims." decoding="async" loading="eager" src="figures/academic-writing-skill-diagnostics.svg"/></a></div>
@@ -28,8 +28,8 @@
 </figure>
 
 <h2 id="can-i-say-the-method-wins">A result I’d hesitate to put in a title</h2>
-<p data-kind="e" data-topic="Selecting a video" data-for="Conditions behind a claim">In our OSEF project, a model chooses a recording, finds a time interval and predicts the actions in it. We compared two ways to select the answer. One pools support for nearby clips showing the same plan. The other picks the single most probable answer.</p>
-<p>My co-authors and I scored the same three-action NIV predictions twice. The video and every step had to match one reference. The predicted and reference intervals also had to share at least half the time covered by either. We first placed the reference endpoints on a 16-bin grid, then kept the original timestamps.</p>
+<p data-kind="e" data-topic="Selecting a video" data-for="Conditions behind a claim">Our OSEF model predicts a recording, interval and actions. We compared pooling support for nearby clips showing the same plan with picking the single most probable answer.</p>
+<p>My co-authors and I scored identical three-action NIV predictions on a 16-bin grid and with original timestamps. Each recording and step sequence had to match one reference. The intervals had to share at least half the time either covered.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -48,7 +48,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="A reversal in ranking" data-for="Conditions behind a claim">On the grid, pooling led by 2.40 percentage points. With the original timestamps, it fell behind by 3.10 points. A title claiming that pooling improves planning would hide this reversal. The <a href="blog-osef-03-reference-sensitivity.html">original figure and scoring example</a> show how moving one boundary changes which prediction passes.</p>
+<p data-kind="t" data-topic="A reversal in ranking" data-for="Conditions behind a claim">Pooling led by 2.40 percentage points on the grid and trailed by 3.10 with original timestamps. Claiming a general improvement would hide the reversal. The <a href="blog-osef-03-reference-sensitivity.html">original figure and scoring example</a> show how moving a boundary can change the outcome.</p>
 
 <figure class="kunling-figure" id="academic-skill-diagnostic-pass-figure">
 <div class="diagram-scroll-frame"><a href="figures/academic-skill-diagnostic-pass.svg"><img alt="Author compares overbroad draft claim against evaluated split and sensitivity reversal before editing." decoding="async" loading="eager" src="figures/academic-skill-diagnostic-pass.svg"/></a></div>

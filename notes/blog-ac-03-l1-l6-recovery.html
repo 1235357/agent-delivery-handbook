@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A running bridge and a rejected key · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -13,11 +13,11 @@
 <div><small>Request 2 · Browser access</small><code>GET /ext/status</code><strong>403 · Key rejected</strong></div>
 </div><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
 <span id="agent-continue-ch-03-the-bridge-is-up-where-did-the-request-stop"></span>
-<p data-kind="e" data-topic="The rejected key" data-for="Reading a refusal">The two requests asked different questions. The first asked whether the bridge was running. The second asked whether it trusted this browser.</p>
-<p>The clue was in the second reply, <code>invalid_extension_token</code>. I needed to pair the browser again.</p>
+<p data-kind="e" data-topic="The rejected key" data-for="Reading a refusal">The first request checked whether the bridge was running. The second checked whether it trusted this browser.</p>
+<p>I found <code>invalid_extension_token</code> in the second reply. I needed to pair the browser again.</p>
 <p><a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a></p>
 <h2 id="where-does-the-request-stop">The clue in the second reply</h2>
-<p data-kind="d" data-topic="Reading a refusal">An HTTP <code>403</code> tells me something answered. The error message tells me <strong>which check failed</strong>. Here it was the fourth one, where the bridge checks the browser’s identity. Restarting the bridge would leave the browser with the same key.</p>
+<p data-kind="d" data-topic="Reading a refusal">The <code>403</code> told me the bridge had answered. The error message told me <strong>which check failed</strong>. At layer four the bridge checks the browser’s identity. Restarting the bridge would leave the browser with the same key.</p>
 
 <details id="ac-l1-l6-recovery-figure"><summary>Six checks for a stalled command · full diagram</summary><figure class="kunling-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-l1-l6-reboot-ladder.svg"><img alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." decoding="async" loading="eager" src="figures/ac-l1-l6-reboot-ladder.svg"/></a></div>
@@ -78,7 +78,7 @@
 <p data-kind="e" data-topic="One failed tool" data-for="Reading a refusal">Suppose the health and identity checks now both return <code>200</code>. During <code>POST /ext/self-test</code> the bridge echoes a message successfully, but <code>windows_status</code> fails.</p>
 <p>The echo completed its round trip, so I would keep the pairing. At layer five (L5), the failed tool’s report can distinguish a local policy restriction from an error inside the tool.</p>
 <h2 id="applied-in-my-project-agent-continue-v591">Tracing a request through Agent Continue</h2>
-<p data-kind="c" data-topic="Results in both places">I built the six checks into Agent Continue. In <code>v5.9.1</code>, the browser popup and the Windows bridge both show the results. A time limit keeps a stalled tool from holding the self-test open.</p>
+<p data-kind="c" data-topic="Results in both places">I built six checks into Agent Continue. In <code>v5.9.1</code> both the browser popup and the Windows bridge show the results.</p>
 <p data-kind="c" data-topic="Local timing limits">The five-second budget covers checks on one computer. A remote user also waits for the relay. During an update, <a href="blog-ac-04-rollback-evidence.html">two small files decide which version answers</a> when Windows starts the bridge.</p>
 <p>The <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a> show where each check runs.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>

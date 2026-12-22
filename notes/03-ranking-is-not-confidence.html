@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The top hit had the wrong year · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="3"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 03</small><a class="work" href="https://1235357.github.io/#nvidia-rag">View the project ↗</a>
 <h1>The top hit had the wrong year</h1><p id="thought">I asked for first-quarter revenue. The top result described an annual sales limit. Even after I found the right quarter, I still needed <a class="wiki" href="04-preserve-evidence-before-embedding.html">one column heading</a> to tell a division’s sales from the company total.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Quarterly question</li><li>Annual note</li><li>Missing numbers</li></ol><div class="prose"><span id="ranking-is-not-confidence"></span>
-<p data-kind="e" data-topic="A sales limit" data-for="What similarity measures">I wanted to compare first-quarter revenue in fiscal year 2026 with the same quarter a year earlier. The company in this example, Horizon Photonics, is fictional. The top result described a cap on sales to one customer. It gave neither revenue figure.</p>
-<p data-kind="d" data-topic="What similarity measures">The winning score, <strong>0.631381</strong>, measured how closely the passage’s numerical representation, or vector, matched the question. A passage can score well because it discusses sales even when it covers the wrong period.</p>
+<p data-kind="e" data-topic="A sales limit" data-for="What similarity measures">I asked how first-quarter revenue at fictional Horizon Photonics changed from fiscal 2025 to 2026. The top result gave a customer’s sales limit and neither revenue figure.</p>
+<p data-kind="d" data-topic="What similarity measures">The score of <strong>0.631381</strong> measured how closely the passage’s numerical representation, or vector, matched the question. A passage about sales can rank highly even for the wrong period.</p>
 
 <p><a id="first-understand-the-exact-calculation"></a></p>
 <h2 id="why-top-1-cosine-still-misses-the-target-period">How the annual note lost first place</h2>
-<p data-kind="e" data-topic="Four controlled searches" data-for="What similarity measures">I searched 64 synthetic documents four times with the same question. Splitting the documents at sections and tables with the <code>360/64</code> setting produced 1,204 passages. Each search rewrote the question and returned five results.</p>
+<p data-kind="e" data-topic="Four controlled searches" data-for="What similarity measures">I searched 64 synthetic documents four times. Splitting at sections and tables with <code>360/64</code> produced 1,204 passages. Each search rewrote the same question and returned five results.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -46,8 +46,8 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="Three different leaders" data-for="What similarity measures">Filtering for <code>Q1 FY2026</code> narrowed the field to 18 passages. The runner-up now won with its original score of <code>0.603122</code>. Its 14% figure described a product ramp.</p>
-<p>A second ranking pass brought the Data Center Compute row to the top. That division reported $3,560 million and $2,410 million. The company totals, $4,480 million and $3,180 million, appeared in another passage, <code>fin-q1-fy2026::p1::u16-161-305</code>.</p>
+<p data-kind="t" data-topic="Three different leaders" data-for="What similarity measures">Filtering for <code>Q1 FY2026</code> left 18 passages. The runner-up won at the same score, <code>0.603122</code>. Its 14% described a product ramp.</p>
+<p>Reranking favored Data Center Compute, with $3,560 million and $2,410 million. The company totals of $4,480 million and $3,180 million appeared elsewhere, in <code>fin-q1-fy2026::p1::u16-161-305</code>.</p>
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
@@ -65,8 +65,8 @@
 <li><strong>Check the table.</strong> Check the company, period, row and unit before quoting a figure.</li>
 </ul>
 <h2 id="query-transformation-rewrite-multi-query-and-hyde">How a filing says “Q1”</h2>
-<p data-kind="e" data-topic="Filing vocabulary" data-for="Rewriting a query">An analyst might write <code>Q1</code> for the first quarter and <code>YoY</code> for a year-over-year comparison. The filing might say <code>three months ended</code> and <code>compared to the prior-year period</code>. Rewriting the question in the language of the filing can help the search find those passages (<a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale retrieval strategies</a>).</p>
-<p data-kind="d" data-topic="Rewriting a query">Figure 2 shows three ways to change the search text. A single rewrite expands the shorthand. <strong>Multi-query search</strong> tries several phrasings. Hypothetical Document Embeddings (HyDE) uses the vector of a model-written paragraph that resembles the filing. Any figure in that paragraph still needs support from the filing itself.</p>
+<p data-kind="e" data-topic="Filing vocabulary" data-for="Rewriting a query">Rewriting an analyst’s <code>Q1</code> and <code>YoY</code> as <code>three months ended</code> and <code>compared to the prior-year period</code> brings first-quarter and year-over-year questions closer to the filing’s language (<a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale retrieval strategies</a>).</p>
+<p data-kind="d" data-topic="Rewriting a query">A rewrite expands shorthand once. <strong>Multi-query search</strong> tries several phrasings. Hypothetical Document Embeddings (HyDE) searches with the vector of a model-written paragraph resembling the filing. Its figures still need verification.</p>
 
 <figure class="kunling-figure" id="query-transformation-hyde-figure">
 <div class="diagram-scroll-frame">
@@ -76,8 +76,8 @@
 </figure>
 
 <h2 id="hybrid-search-and-exact-reciprocal-rank-fusion-rrf">Combining a keyword search with a vector search</h2>
-<p data-kind="t" data-topic="Incompatible score scales" data-for="Combining ranked lists">Vector search can connect “top line” with “revenue.” BM25 rewards an exact match for “Data Center Compute.” A BM25 score can exceed 20, while cosine similarity, a measure of how closely two vectors align, tops out at 1. Adding the scores would favor the larger scale.</p>
-<p data-kind="d" data-topic="Combining ranked lists"><strong>Reciprocal rank fusion (RRF)</strong> gives a passage credit for its position in each list. In Figure 3, <code>score(d) = Σ 1 / (k + rank_i)</code>. Here d is the passage, rank_i is its position in list i, and <code>k = 60</code> sets how quickly credit falls with rank. A passage near the top of both lists earns credit twice.</p>
+<p data-kind="t" data-topic="Incompatible score scales" data-for="Combining ranked lists">Vector search connects “top line” with “revenue.” BM25 rewards exact matches like “Data Center Compute.” Adding scores favors BM25, which can exceed 20. Cosine similarity measures vector alignment and peaks at 1.</p>
+<p data-kind="d" data-topic="Combining ranked lists"><strong>Reciprocal rank fusion (RRF)</strong> combines positions using <code>score(d) = Σ 1 / (k + rank_i)</code>. For passage d, rank_i is its position in list i. The constant <code>k = 60</code> controls how fast credit falls. Ranking highly in both lists earns credit twice.</p>
 
 <figure class="kunling-figure" id="query-intent-hybrid-rerank-figure">
 <div class="diagram-scroll-frame">
@@ -86,7 +86,7 @@
 <figcaption>Figure 3 · Each search supplies a ranking. Reciprocal rank fusion combines the positions before the next pass. <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="A runner-up wins" data-for="Combining ranked lists">The annual note ranked first by vector similarity and 62nd by BM25. The Q1 product passage placed second and fourth, enough to win the combined ranking. The segment table then rose from <code>0.030310</code> to first place when the reranker added <code>0.012053</code>, bringing its score to <code>0.042363</code>.</p>
+<p data-kind="e" data-topic="A runner-up wins" data-for="Combining ranked lists">The annual note ranked first by vector similarity and 62nd by BM25. The Q1 product passage ranked second and fourth, winning the combined ranking. Reranking lifted the segment table from <code>0.030310</code> by <code>0.012053</code> to first place at <code>0.042363</code>.</p>
 <pre><code class="language-python">def rrf_score(*ranks: int, k: int = 60) -&gt; float:
 
     return sum(1.0 / (k + r) for r in ranks)
@@ -101,8 +101,8 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 
 </code></pre>
 <h2 id="top-k-is-a-ranking-budget-not-a-quality-guarantee">What the reranker can see</h2>
-<p data-kind="d" data-topic="Limits of a shortlist">A <strong>bi-encoder</strong> represents the question and each passage separately. Computing passage vectors in advance speeds up the search, but a single vector for a whole table can obscure which heading belongs to a cell. A second pass can reconsider only the passages the first search keeps.</p>
-<p data-kind="e" data-topic="The fifty-first passage" data-for="Limits of a shortlist">In Figure 4, the bi-encoder and BM25 supply 50 candidates. The reranker compares those 50 and keeps five. A revenue table in 51st place never reaches it.</p>
+<p data-kind="d" data-topic="Limits of a shortlist">A <strong>bi-encoder</strong> encodes questions and passages separately. Preparing passage vectors ahead of time speeds up search, but one vector per table can obscure which heading belongs to a cell.</p>
+<p data-kind="e" data-topic="The fifty-first passage" data-for="Limits of a shortlist">In Figure 4, the reranker keeps five of 50 candidates from the bi-encoder and BM25. It never sees the 51st.</p>
 
 <figure class="kunling-figure" id="biencoder-to-crossencoder-figure">
 <div class="diagram-scroll-frame">
@@ -111,7 +111,7 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 <figcaption>Figure 4 · The first search keeps 50 passages. The second chooses five from that list. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p data-kind="t" data-topic="Three ways to rerank" data-for="Limits of a shortlist">A <strong>cross-encoder</strong> reads the question and each passage together, repeating the work for each pair. ColBERT saves a vector for each passage token in advance. Its MaxSim rule sums the best match for each question token. A listwise model reads several passages in one prompt and compares them directly.</p>
+<p data-kind="t" data-topic="Three ways to rerank" data-for="Limits of a shortlist">A <strong>cross-encoder</strong> reads each question and passage together. ColBERT stores passage vectors per token. Its MaxSim rule adds the best match for each question token. A listwise model compares several passages in one prompt.</p>
 
 <figure class="kunling-figure" id="reranking-paradigms-colbert-figure">
 <div class="diagram-scroll-frame">
@@ -121,8 +121,8 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 </figure>
 
 <h3 id="when-to-fine-tune-the-embedding-model-mnrl">When the right passage keeps missing the shortlist</h3>
-<p data-kind="d" data-topic="Training with competing passages">When specialist terms repeatedly keep the right passage out of the first 50, training the bi-encoder on question and passage pairs may help. MultipleNegativesRankingLoss (MNRL) treats other passages in the same training batch as wrong answers.</p>
-<p>If two passages answer the same question, that rule teaches the model to push one useful passage away. Remove duplicates and overlapping answers, then test on questions the model did not see in training.</p>
+<p data-kind="d" data-topic="Training with competing passages">If specialist terms keep good passages outside the first 50, train the bi-encoder on question and passage pairs. MultipleNegativesRankingLoss (MNRL) treats other passages in each batch as wrong answers.</p>
+<p>If two passages both answer the question, training could push a useful passage away. Remove duplicates and overlapping answers and test on unseen questions.</p>
 
 <figure class="kunling-figure" id="embedding-finetuning-mnrl-figure">
 <div class="diagram-scroll-frame">
@@ -132,8 +132,8 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 </figure>
 
 <h2 id="applied-in-my-project">Following the rankings in the notebook</h2>
-<p data-kind="e" data-topic="Notebook and PDF calculations" data-for="Combining ranked lists">In the <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">Jupyter RAG Notebook</a>, cell <code>In &#91;4&#93;</code> searches the 64 synthetic documents using 64-dimensional vectors and BM25. It combines the lists and applies a rule-based reranker (<a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145">notebook-engine.mjs</a>).</p>
-<p>For a local PDF, the WebGPU option and the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> show a different calculation, a dot product between 384-dimensional MiniLM vectors. <a href="blog-weflow-02-rbac-ledger.html">WeFlow-Harness Ch. 02</a> and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> also limit eligible sources before ranking.</p>
+<p data-kind="e" data-topic="Notebook and PDF calculations" data-for="Combining ranked lists">In the <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">Jupyter RAG Notebook</a>, cell <code>In &#91;4&#93;</code> combines 64-dimensional vector and BM25 rankings for 64 synthetic documents before rule-based reranking (<a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145">notebook-engine.mjs</a>).</p>
+<p>For local PDFs, WebGPU and the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> show a dot product between 384-dimensional MiniLM vectors. <a href="blog-weflow-02-rbac-ledger.html">WeFlow-Harness Ch. 02</a> and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> restrict eligible sources before ranking.</p>
 
 <figure aria-label="Browser lab for the similarity walkthrough" class="architecture-figure" id="browser-ranking-lab">
 <div class="figure-heading"><span class="figure-status">COMPUTATION NOTEBOOK</span><h2>Inside a passage score</h2></div>
@@ -141,6 +141,6 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 <figcaption>The PDF viewer can show keyword matches or break down a 384-dimensional WebGPU vector score beside the source text. <a href="https://1235357.github.io/browser-rag/inspector.html">Open full-size →</a> · <a href="07-operational-receipts.html">Execution contracts →</a>.</figcaption>
 </figure>
 
-<p data-kind="c" data-topic="Search method reference"><a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale Retrieval Strategies</a> describes the search methods used here.</p>
+<p data-kind="c" data-topic="Search method reference"><a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale Retrieval Strategies</a> covers these methods.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="02-contracts-before-services.html">A refusal and a timeout</a> <a href="04-preserve-evidence-before-embedding.html">Keeping the column heading</a> →</nav></article></main></body></html>

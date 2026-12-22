@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A familiar image in the test set · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,28 +10,28 @@
 <h1>A familiar image in the test set</h1><p id="thought">Each of the 322 predictions matched a question in the validation file. But 16 questions about <a class="wiki" href="blog-llava-gi-02-question-through-inference.html">the same picture</a> shared an image ID with the training set.</p></header>
 <div class="prose"><p><a id="fine-tuning-llava-gi-adapting-llava-13b-to-kvasir-vqa-with-pytorch-lora-under-non-clinical-scope-bounds"></a></p>
 <span id="llava-gi-what-counts-as-a-held-out-question"></span>
-<p data-kind="e" data-topic="Two questions about one picture" data-for="Checking image overlap">On Monday a model sees a photograph and gets a question about its black border. On Tuesday it sees the photograph again and has to count the objects. The second question is new. The picture is familiar.</p>
-<p data-kind="c" data-topic="The validation question">I found this pattern in saved files from LLaVA-GI, a student and faculty project at Wenzhou-Kean University. The model answers questions about endoscopy images. I wanted to know how many validation questions referred to image identifiers absent from training.</p>
+<p data-kind="e" data-topic="Two questions about one picture" data-for="Checking image overlap">On Monday a model answers a question about a photograph’s black border. On Tuesday it counts objects in the same picture.</p>
+<p data-kind="c" data-topic="The validation question">I checked saved files from LLaVA-GI, a student and faculty project at Wenzhou-Kean University. How many validation questions concerned endoscopy images absent from training?</p>
 
 <p><a id="1-original-project-pipeline-authentic-sample-evaluation"></a>
 <a id="2-system-functional-decomposition"></a>
 <a id="3-worked-data-trace-from-endoscopy-pixels-to-visual-tokens"></a></p>
 <h2 id="visual-walkthrough-lora-adaptation-and-audit">Two checks on the same set of files</h2>
-<p data-kind="c" data-topic="Reading the training curve">Our team adapted LLaVA-13B using low-rank adaptation (LoRA), which trains a small set of extra weights. The falling loss in Figure 1 shows the model fitting its training examples. To identify pictures that appeared again, I needed the underlying files.</p>
+<p data-kind="c" data-topic="Reading the training curve">Our team used low-rank adaptation (LoRA) to train a small set of extra weights for LLaVA-13B. Falling loss in Figure 1 shows the model fitting its training examples.</p>
 
 <figure class="kunling-figure" id="llava-gi-authentic-figure">
 <div class="diagram-scroll-frame"><a href="figures/llava-gi-authentic-pipeline-eval.png"><img alt="LLaVA-GI Kvasir-VQA example record, training loss curve, and sample predictions." decoding="async" loading="eager" src="figures/llava-gi-authentic-pipeline-eval.png"/></a></div>
 <figcaption><strong>Figure 1 — Records from Kvasir-VQA training.</strong> A sample prompt, the training loss curve and example predictions show what went into the run and what came out.</figcaption>
 </figure>
 
-<p data-kind="d" data-topic="Checking image overlap">The right side of Figure 2 shows the three files needed to check the saved predictions and look for repeated image identifiers. The training and validation records tell me which images each set contains. The prediction file tells me which questions the model answered.</p>
+<p data-kind="d" data-topic="Checking image overlap">Figure 2 shows the three files I needed. Training and validation records list image identifiers. Saved predictions identify the questions the model answered.</p>
 
 <figure class="kunling-figure" id="llava-gi-lora-pipeline-figure">
 <div class="diagram-scroll-frame"><a href="figures/llava-gi-lora-pipeline.svg"><img alt="LLaVA-13B LoRA adaptation pipeline followed by output alignment and split auditing." decoding="async" loading="eager" src="figures/llava-gi-lora-pipeline.svg"/></a></div>
 <figcaption><strong>Figure 2 — Training and checking the files.</strong> The team used LoRA to adapt LLaVA-13B. A separate comparison of image IDs shows which frames may have appeared in both sets. <a href="figures/llava-gi-lora-pipeline.svg">SVG →</a> · <a href="https://1235357.github.io/figures/llava-gi-lora-pipeline.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p data-kind="t" data-topic="Two matching rules" data-for="Checking image overlap">I first paired each prediction with a validation question using both the image identifier and the prompt. Then I compared the identifiers alone across training and validation. Dropping the prompt makes two different questions about one picture count as a match.</p>
+<p data-kind="t" data-topic="Two matching rules" data-for="Checking image overlap">I matched predictions to validation questions by image identifier and prompt. Comparing identifiers alone across training and validation then revealed repeated pictures even when the questions differed.</p>
 
 <figure class="kunling-figure" id="llava-gi-lora-vqa-flow-figure">
 <div class="diagram-scroll-frame"><a href="figures/llava-gi-lora-vqa-flow.svg"><img alt="Audit flow matching 322 outputs on composite keys and finding 1 shared image covering 16 validation rows." decoding="async" loading="eager" src="figures/llava-gi-lora-vqa-flow.svg"/></a></div>
@@ -39,7 +39,7 @@
 </figure>
 
 <h2 id="reproduce-the-counts">How 322 questions became 306</h2>
-<p data-kind="c" data-topic="Files for the comparison">The Python 3 example reads <a href="https://github.com/Lareina2441/LLaVA-GI/archive/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a.zip">the saved project files</a> from the folder containing <code>data</code>. The training and validation folders each have a <code>dataset.json</code> file. The saved predictions are in the validation folder.</p>
+<p data-kind="c" data-topic="Files for the comparison">The Python 3 example reads <a href="https://github.com/Lareina2441/LLaVA-GI/archive/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a.zip">the saved project files</a> from the folder containing <code>data</code>. Training and validation each have a <code>dataset.json</code> file. Validation also contains the predictions.</p>
 <pre><code class="language-python">from pathlib import Path
 
 import json
@@ -93,11 +93,11 @@ print(len(expected), len(images), len(copies))
 print(len(shared), sum(r["id"] in shared for r in valid))
 
 </code></pre>
-<p data-kind="e" data-topic="The first output line" data-for="Checking image overlap">The first line prints <code>322 19 0</code>. The validation set contains 322 distinct pairs of images and questions across 19 image IDs. No complete combination of image, question and answer repeats across the two sets. The assertions also catch duplicate predictions that could hide a missing one.</p>
-<p data-kind="e" data-topic="The shared image" data-for="Checking image overlap">The second line prints <code>1 16</code>. One image ID appears in both sets and accounts for 16 validation questions. Setting them aside leaves <strong>306 questions across 18 image IDs</strong> to score separately. These counts alone leave open whether the model memorized the image or how much its score would change.</p>
+<p data-kind="e" data-topic="The first output line" data-for="Checking image overlap">The first line, <code>322 19 0</code>, reports 322 distinct image and question pairs, 19 validation image IDs and zero complete image, question and answer repeats across sets. The assertions catch duplicates that could conceal missing predictions.</p>
+<p data-kind="e" data-topic="The shared image" data-for="Checking image overlap">The second line, <code>1 16</code>, identifies one shared image ID covering 16 validation questions. Excluding them leaves <strong>306 questions across 18 image IDs</strong> for separate scoring. Memorization and the effect on scores remain open questions.</p>
 <p><a id="4-why-rouge-1-recall-alone-lies-and-how-paired-cider-catches-it"></a></p>
 <h2 id="would-you-give-yes-or-no-full-credit">When “yes or no” earns full credit</h2>
-<p data-kind="t" data-topic="Two replies to one question" data-for="Matching the answer">Suppose the expected answer is “yes.” Both “yes” and “yes or no” contain every word in the reference. Only the first gives the reader a decision.</p>
+<p data-kind="t" data-topic="Two replies to one question" data-for="Matching the answer">When the reference is “yes,” both “yes” and “yes or no” contain every required word. Only one gives a decision.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">ROUGE-1 recall</p>
@@ -111,7 +111,7 @@ print(len(shared), sum(r["id"] in shared for r in valid))
 </div>
 </div>
 <h2 id="applied-in-llava-gi">Which answers to count</h2>
-<p data-kind="d" data-topic="Matching the answer">For a yes/no question, I would define the accepted spellings before scoring and inspect ambiguous replies separately. For longer descriptions, the project also discusses CIDEr, a metric that compares word sequences with reference descriptions. These comparisons measure agreement with written answers. Clinical accuracy remains untested here.</p>
-<p data-kind="c" data-topic="Project records">The <a href="https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a">project files</a> include the training settings. A separate <a href="blog-llava-gi-02-question-through-inference.html">look at the model call</a> traces a saved question through the program. The <a href="https://1235357.github.io/projects/llava-gi.html">project overview</a> describes the broader team effort.</p>
+<p data-kind="d" data-topic="Matching the answer">I would specify accepted yes/no spellings before scoring and inspect ambiguous replies separately. For longer descriptions, CIDEr compares word sequences against references. Clinical accuracy remains untested.</p>
+<p data-kind="c" data-topic="Project records">The <a href="https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a">project files</a> include training settings. A <a href="blog-llava-gi-02-question-through-inference.html">look at the model call</a> traces one saved question. The <a href="https://1235357.github.io/projects/llava-gi.html">project overview</a> describes the team effort.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-03-reference-sensitivity.html">Different scores for the same clips</a> <a href="blog-llava-gi-02-question-through-inference.html">The question that reached the model</a> →</nav></article></main></body></html>
