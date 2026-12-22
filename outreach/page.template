@@ -18,7 +18,7 @@
 <p>A sales email stalls on its way out of Northbay Valve Works. Compare a 450 timeout with a 550 rejection to see when the system stops sending to that address.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">3/17 presets pass all release gates</span>
-<a href="guide.html" class="textlink">Case notes · 中文 →</a>
+<a href="guide.html" class="textlink">Case notes →</a>
 </div>
 </section>
 
@@ -81,7 +81,7 @@
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
 <div class="gate-head"><h2 id="gate-4-title">4 · 72-hour sample</h2><span class="badge" id="badge-4">PASS</span></div>
-<div class="toggle-group" id="cohort-group" role="group" aria-label="RSI cohort snapshot mode">
+<div class="toggle-group" id="cohort-group" role="group" aria-label="72-hour copy-iteration (RSI) cohort snapshot mode">
 <button type="button" data-c="cohort_pass">72h frozen, n=42, bounce 2.4%, spec 9.5%</button>
 <button type="button" data-c="cohort_open_36h">Open 36h snapshot (not frozen)</button>
 <button type="button" data-c="cohort_small_n18">72h frozen, n=18 (&lt; 30 denominator)</button>
@@ -144,11 +144,11 @@
 <h2>Reproduce offline</h2>
 <pre>python -B outreach/build_outreach.py
 python -B -m unittest discover -v -s outreach</pre>
-<p><a href="outreach_gate.py">Gate implementation (Python)</a> · <a href="test_outreach_gate.py">Unit tests (28+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
+<p><a href="outreach_gate.py">Gate implementation (Python)</a> · <a href="test_outreach_gate.py">Unit tests (28+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">Northbay Valve Works, buyer domains (.example), alloy fixtures, and RFC 5737 proxy IP 192.0.2.10 are synthetic teaching records with zero external mail or CRM connectivity.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="guide.html">Engineering guide →</a></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>

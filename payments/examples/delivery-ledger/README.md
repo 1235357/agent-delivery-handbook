@@ -1,6 +1,6 @@
-# Delivery ledger · 用回执检查一份业务周报
+# Delivery ledger · Checking a weekly report with receipts
 
-进入项目内的 `payments` 目录执行下列命令。需要 Python 3.10 或更高版本，只用标准库。
+Run these commands from the `payments` directory. Python 3.10+ and the standard library are sufficient.
 
 ```shell
 python -B examples/delivery-ledger/accounting.py
@@ -8,36 +8,36 @@ python -B examples/delivery-ledger/demo.py
 python -B -m unittest discover -v -s examples/delivery-ledger
 ```
 
-每次演示在临时目录创建 SQLite 库，中途关闭、重新打开连接，退出后清理临时目录。输入全是合成记录。代码没有网络客户端、账号配置、定时任务或发信接口。输出的 `live=True` 是模拟非测试结算的分支标志。禁止用真实客户资料替换样例。
+Each demo creates a temporary SQLite database, closes and reopens connections mid-run, and cleans up on exit. All inputs are synthetic records. The code contains no network clients, account credentials, schedulers, or outbound messaging endpoints. The `live=True` flag in output is a synthetic branch toggle for non-test settlement. Never substitute real customer data into these fixtures.
 
-| 文件 | 阅读时跟踪的变化 |
+| File | State transition to trace while reading |
 | --- | --- |
-| [accounting.py](accounting.py) | 订单应付与支付对账候选分开。五笔的应付为 600 元，只有一笔 120 元满足示例中的对账条件。 |
-| [demo.py](demo.py) | 一个请求的回答丢失，重启后原动作还在。另一笔订单部分退款，同一笔退款换了通知号。 |
-| [ledger.py](ledger.py) | 一次事务如何同时保护事件和业务结果。查看 `_event`、`_reserve`、`refund`、`view`。 |
-| [evidence.py](evidence.py) | 两种分母如何改变对同一轮文案的解释。素材、批次或文案变动会使原审阅记录失效。 |
-| [capacity.py](capacity.py) | 同一组工作在两个模拟调度规则下有相同占用量，准时且有凭据的完成数不同。 |
-| [测试一](test_ledger.py) · [测试二](test_evidence.py) | 八个独立连接竞抢，超额退款，群切换，过期版本，缺失分母和重复事件。 |
+| [accounting.py](accounting.py) | Separates nominal order total from payment-reconciliation candidates. Five orders total 600, and only one 120 order qualifies as a reconciliation candidate. |
+| [demo.py](demo.py) | One request loses its reply and stays pending across restart; another order takes a partial refund repeated under a second notification ID. |
+| [ledger.py](ledger.py) | Shows how one transaction protects both event recording and business state. Inspect `_event`, `_reserve`, `refund`, and `view`. |
+| [evidence.py](evidence.py) | Shows how two denominators change the reading of the same copy test, and how changing artwork, batch, or copy invalidates prior approval. |
+| [capacity.py](capacity.py) | Runs the same workload under two scheduling rules with equal utilization but different on-time verified completions. |
+| [test_ledger.py](test_ledger.py) · [test_evidence.py](test_evidence.py) | Eight-connection concurrency races, over-refunds, channel rotation, stale versions, incomplete denominators, and duplicate events. |
 
-### 运行后能说明什么
+### What the run demonstrates
 
-1. 首次模拟预留成功，进程重开连接后再次预留返回 `false`。未知结果需要原服务核对。执行代码没有实现远端“恰好一次”。同一通报的邮件受理和群端待核分别保留。
-2. 订单贡献依次为 3500、1700、1700、−7300 分。商品及履约成本、费用均假设不可退，分成按退款后保留金额四舍五入到分。贡献尚未扣除所有费用。
-3. 同样四家企业，按送达企业计算的询盘率分别是 1/1 和 1/2。按分组时的企业计算，两组都是 1/2。四条合成记录无法证明文案有效。
-4. 两种策略在 28 个可用工位时间单位中均用掉 17 个。准时且有证明的工作分别为 2 和 5 件。时钟没有硬件单位。模型的名称也无法证明它占有几块显卡。
+1. The first simulated reservation succeeds; reopening the database and attempting to reserve again returns `false`. An `unknown` outcome requires reconciliation with the remote service. Local code alone cannot provide remote exactly-once execution. Email acceptance and pending group-chat verification are tracked separately.
+2. Order contribution progresses through 3500, 1700, 1700, and −7300 cents. Product/fulfillment cost and fixed fees are assumed nonrefundable, and partner share is rounded to cents on retained sales after cumulative refunds. Contribution excludes overhead, ads, and taxes.
+3. Across the same four companies, inquiry rate per delivered company is 1/1 vs. 1/2, while per assigned company both are 1/2. Four synthetic records cannot prove copy effectiveness.
+4. Both scheduling policies use 17 of 28 available slot-ticks, while on-time verified completions are 2 vs. 5. Clock ticks carry no hardware units, and a model name does not prove GPU allocation.
 
-### 适用范围
+### Scope and limits
 
-这个例子只检查接收方已核对的事件。事件号应来自带生产者命名空间的不可变记录，应用端须先验证身份、权限、渠道和凭证。本地例子假设业务身份归一、时区固定、每个订单只支付一次、每个 id 只指代一个对象、同类工作可在全部已知池间替换。`version` 需要外部可信的审阅记录，内容摘要本身不能替代签字。`eligible` 等布尔值只是试验输入。模型或用户自行填写的值不能用作生产授权。
+This example validates only receiver-checked events. Production event IDs should come from immutable producer-namespaced records, and applications must authenticate sender identity, permissions, channel binding, and receipts first. This local prototype assumes canonical business IDs, fixed time zones, single-payment orders, unique ID mapping, and fungible worker slots within a known pool. A `version` requires an external trusted review record; a content hash alone does not replace sign-off. Booleans such as `eligible` are synthetic test inputs and must never serve as production authorization when user- or model-supplied.
 
-如果服务在响应丢失后不能按业务键查询，保持待核并交给系统所有者处理。若服务端已经接受，首联账上仍只记录受理。后续退信、询盘、报价或成交需要各自的证据。此处只有严格顺序的示范路径，乱序输入由调用方保留并重放。生产还需要可靠的事件收件箱和对账过程。
+If a remote service cannot be queried by business key after a lost response, leave the item unresolved and route it to a system owner. Once the remote service accepts a request, the outreach ledger records acceptance only; subsequent bounces, inquiries, quotes, or closed deals each require separate evidence. This sample demonstrates an in-order path; out-of-order events must be buffered and replayed by the caller. Production requires durable inboxes and reconciliation jobs.
 
-[中文工程讲义](../../reading/business-events.md) · [AWS 对幂等请求的分析](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [SQLite 事务说明](https://www.sqlite.org/lang_transaction.html)
+[Weekly report analysis](../../reading/business-events.md) · [AWS on idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html)
 
-### 从模拟到真实压测
+### From simulation to real load testing
 
-在 `payments` 目录运行 `python -B examples/delivery-ledger/compare.py examples/delivery-ledger/windows.json`。输入为两批长度相同、工作项相同的回放。只记录批内数字编号、类别、到达时间、相对期限、最终耗时、尝试次数与最终证据类型。每项工作一行，毫秒计时，未完成用 `unfinished` 和空耗时。不要输入文本、机器名或业务标识。
+From `payments`, run `python -B examples/delivery-ledger/compare.py examples/delivery-ledger/windows.json`. The input contains two replay windows of equal length over the same workload items, recording only numeric item ID, class, arrival time, relative deadline, elapsed latency, attempt count, and final evidence class — one row per item in milliseconds, with `unfinished` and null latency for incomplete work. Never put prose, hostnames, or business identifiers in the replay file.
 
-[窗口样例](windows.json)中，交互请求变快了，但报告返回了空正文。两边准时且有证据的完成数都等于 1，候选重试更多。比较时一起读各类别的数量、未完结、无回执和第 95 百分位。尾延迟只在已验证的交互样本上按最近秩计算。窗口很小、样本过少、未完成任务多时无法据此估算容量。每小时完成数是按观察时间折算的速率。
+In [windows.json](windows.json), interactive latency improves while the report returns an empty body. Both sides finish with 1 verified on-time item, and the candidate runs more retries. Compare class counts, unfinished items, missing receipts, and p95 together. Tail latency uses nearest-rank p95 over verified interactive samples only. Small windows, sparse samples, or high unfinished counts cannot support capacity projections; hourly throughput is only an observed-window rate.
 
-导入实际回放前，从同一份脱敏工作清单生成两份输入。先由独立程序核实结果质量及业务回执，再标记 `verified`。工具能核对编号、类别、到达时间、时限、窗口长度和声明的样例属性，无法判断是否有人删掉两边相同的失败、冒用编号、更改输入内容或伪造回执。另存请求清单及版本摘要，按照同一批任务核数。
+Before importing real replays, generate both inputs from the same sanitized manifest. Verify output quality and business receipts with an independent checker before marking `verified`. The tool verifies IDs, classes, arrival times, deadlines, window length, and declared fixture fields, but cannot detect symmetric deletion of failures on both sides, spoofed IDs, altered prompts, or forged receipts. Archive the request manifest and version digest separately and reconcile counts against that exact batch.

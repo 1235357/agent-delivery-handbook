@@ -20,4 +20,7 @@ details{margin-top:14px}summary{font-size:16px;font-weight:700;color:var(--ikb);
 pre{padding:16px;background:var(--canvas);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .text{max-width:760px;margin:50px auto 70px;overflow-wrap:anywhere}.text h2{margin:45px 0 18px;font-size:31px}.text p{margin:15px 0}.text :lang(zh-CN){line-height:1.95}.text :lang(zh-CN) h2{font-size:28px;line-height:1.4}.fine{font-size:15px;color:var(--muted)}
 @media(max-width:720px){
- .controls{gap:10px}.controls label,.controls select{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>div,figure{padding:8px 10px}.grid strong{font-size:15px}figure{padding:0 7px}figcaption,figure footer{font-size:13px;display:grid;gap:0}figure footer span:last-child{font-size:12px}.verdict{grid-template-columns:minmax(0,1fr);gap:6px;padding:15px}.intro{padding:24px 0 18px}.intro p,.text,.verdict p{font-size:16px}select{font-size:15px;padding-inline:7px}.text h2{font-size:25px}.sheet p{font-size:14px}figcaption code{overflow-wrap:anywhere}}
+ .controls{gap:10px}.controls label,.controls select,.controls button{width:100%}.controls button{justify-content:center}.controls a{margin-left:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>div,figure{padding:10px}.grid strong{font-size:15px}figure{padding:0 10px}figcaption,figure footer{font-size:13px;display:grid;gap:2px}figure footer span:last-child{font-size:12px}.verdict{grid-template-columns:minmax(0,1fr);gap:6px;padding:15px}.intro{padding:24px 0 18px}.intro p,.text,.verdict p{font-size:16px}select{font-size:15px;padding-inline:10px}.text h2{font-size:25px}.sheet p{font-size:14px}figcaption code{overflow-wrap:anywhere}}
+@media(max-width:560px){
+ .pair{grid-template-columns:minmax(0,1fr)}
+}

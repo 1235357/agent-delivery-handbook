@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two workers, one job · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script><link rel="stylesheet" href="diagrams.css?v=f01e60e73e8c"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,23 +10,23 @@
 <h1>Two workers, one job</h1><p id="thought">Worker A went quiet for 32 seconds. By the time it sent a result for job 42, worker B had taken over. Accepting A’s reply could <a class="wiki" href="07-operational-receipts.html">overwrite its replacement’s work</a>.</p></header>
 <div class="prose"><p><a id="weflow-harness-ch-04-production-ops-battles-wal-single-lease-zero-clobber-staging-swap-oom-guards"></a></p>
 <span id="when-a-worker-goes-quiet-who-owns-the-job"></span>
-<p data-kind="e" data-topic="A thirty-second handoff" data-for="Temporary job ownership">Worker A has 30 seconds for job 42. B takes over at 31 seconds. A finishes one second later, ahead of B.</p>
-<p data-kind="d" data-topic="Temporary job ownership">A <strong>lease</strong> grants temporary control. Even if the queue cannot tell whether A crashed, disconnected or ran slowly, it knows the current owner.</p>
+<p data-kind="e" data-topic="A thirty-second handoff" data-for="Temporary job ownership">Worker A holds job 42 for 30 seconds, goes quiet and loses it to B at 31 seconds; A then finishes at 32 seconds, one second before B.</p>
+<p data-kind="d" data-topic="Temporary job ownership">A <strong>job lease</strong> grants bounded temporary ownership so the queue always knows the active owner even when a quiet worker’s status is unknown.</p>
 <p><a id="1-sqlite-begin-immediate-single-lease-zero-clobber-staging-swap"></a></p>
 <p><a id="atomic-lease-claim-begin-immediate-120s-stale-reclaim"></a></p>
 <h2 id="give-each-attempt-its-own-id">One job number and two attempts</h2>
-<p data-kind="e" data-topic="Two distinct attempts" data-for="Temporary job ownership">Job 42 stays the same, but B’s takeover changes <code>tok_A</code> to <code>tok_B</code>. The queue checks both worker and token before saving results.</p>
-<p data-kind="d" data-topic="Coordinating simultaneous claims">SQLite’s <code>BEGIN IMMEDIATE</code> starts a write transaction before job selection. A competing writer must wait or retry.</p>
-<p data-kind="c" data-topic="Reading the diagram">The upper diagram follows job 42. The lower one shows a console release.</p>
+<p data-kind="e" data-topic="Two distinct attempts" data-for="Temporary job ownership">Job 42 stays fixed, yet B’s takeover replaces <code>tok_A</code> with <code>tok_B</code>; checking both worker and token prevents A from overwriting B.</p>
+<p data-kind="d" data-topic="Coordinating simultaneous claims">SQLite’s <code>BEGIN IMMEDIATE</code> acquires the write lock before row selection, forcing simultaneous claims to wait or retry.</p>
+<p data-kind="c" data-topic="Reading the diagram">The top row follows job 42; the bottom row shows a zero-clobber console release.</p>
 
 <figure class="kunling-figure" id="weflow-wal-staging-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-wal-lease-and-staging-swap.svg"><img alt="Top row: worker A claims a task, worker B reclaims it, and the hub accepts only B's matching token. Bottom row: build a separate release, test its assets, then switch the active release if checks pass." decoding="async" loading="eager" src="figures/weflow-wal-lease-and-staging-swap.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Who can publish the result?</div><div class="figure-annotation">Check the current owner or release before changing the shared record</div><div class="figure-annotation">Task queue</div><div class="figure-annotation">Web release</div><div class="figure-annotation">A rejected completion keeps the newer task owner. A failed smoke test keeps the old release.</div><div class="figure-label"><b>Worker A claims task 42</b><span>01 Row stores A and token A</span><span class="figure-path">expiry → Worker B reclaims task 42</span></div><div class="figure-label"><b>Worker B reclaims task 42</b><span>02 Row now stores B and token B</span><span class="figure-path">result → Controller checks the token</span></div><div class="figure-label"><b>Controller checks the token</b><span>03 Reject A’s late result Accept B’s matching result</span></div><div class="figure-label"><b>Build a separate candidate</b><span>04 Leave live assets untouched</span><span class="figure-path">check → Fetch candidate assets</span></div><div class="figure-label"><b>Fetch candidate assets</b><span>05 Verify more than the root URL</span><span class="figure-path">pass → Switch live release</span></div><div class="figure-label"><b>Switch live release</b><span>06 Keep old assets for open pages</span></div></div></details>
-<figcaption>B gets a new token when it claims the job. In the lower example, the console switches releases once the new files pass their checks.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-wal-lease-and-staging-swap.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-wal-lease-and-staging-swap.svg">SVG ↗</a><a href="https://1235357.github.io/figures/weflow-wal-lease-and-staging-swap.drawio">Draw.io ↗</a></div></details></figcaption>
+<figcaption>B gets a new token when it claims the job. In the lower example, the console switches releases once the new files pass their checks.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-wal-lease-and-staging-swap.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-wal-lease-and-staging-swap.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="who-can-finish-job-42">Why the second result wins</h2>
-<p data-kind="e" data-topic="B returns second" data-for="Temporary job ownership">At 32 seconds, the queue rejects A’s expired token. At 33 seconds, B’s current token lets the queue save B’s work.</p>
+<p data-kind="e" data-topic="B returns second" data-for="Temporary job ownership">At 32 seconds, the hub rejects worker A’s expired token <code>tok_A</code>; one second later, worker B arrives with active token <code>tok_B</code> and saves the result cleanly.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -65,19 +65,19 @@
 </table></div>
 <p><a id="2-host-oom-guard-high-water-mark-circuit-breaker-dual-timer-fence"></a></p>
 <h2 id="should-another-job-start">When the next run has to wait</h2>
-<p data-kind="d" data-topic="Delaying the next run">A lock prevents a timer from starting another copy while the first reads a large file. Low memory can postpone the next run even after the lock clears.</p>
+<p data-kind="d" data-topic="Delaying the next run">Overlapping schedulers and low host memory are separate reasons to hold work: a lock blocks double dispatch during a run, and a memory watermark defers the next batch even after the lock clears.</p>
 
 <figure class="kunling-figure" id="weflow-oom-timer-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-oom-and-dual-timer-guard.svg"><img alt="Design sketch showing that low memory and overlapping timer invocations are separate reasons to defer background work." decoding="async" loading="eager" src="figures/weflow-oom-and-dual-timer-guard.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">WeFlow-Harness Ops: OOM Guardrails, Dual-Timer Masking &amp; Unknown-State Sync</div><div class="figure-annotation">Stopping silent memory-pressure kills and overlapping cron/systemd double-dispatch incidents</div><div class="figure-annotation">Zone A · Memory watermark &amp; single-authority timer cutover</div><div class="figure-annotation">Zone B · Atomic quota lock &amp; fail-closed external switches</div><div class="figure-annotation">Solid arrows: OOM &amp; single-timer ops flow | Dashed crimson: server-side env-only fail-closed switch.</div><div class="figure-label"><b>OOM Watermark</b><span>01 Watches host RAM &amp; GPU VRAM Sheds batch before OOM</span><span class="figure-path">mask → Mask Legacy Cron</span></div><div class="figure-label"><b>Mask Legacy Cron</b><span>02 systemctl disable old timer Single active scheduler</span><span class="figure-path">uniq → Daily Run Unique</span></div><div class="figure-label"><b>Daily Run Unique</b><span>03 UNIQUE(proj, date, wf_ver) DB-level dedupe guard</span><span class="figure-path">single-authority dispatch → Quota Reserve</span></div><div class="figure-label"><b>Quota Reserve</b><span>04 SQLite write-lock (immediate) per box 5 racers vs lim=2 -&gt; 2 win</span><span class="figure-path">poll → UNKNOWN Query</span></div><div class="figure-label"><b>UNKNOWN Query</b><span>05 Timeout -&gt; read-only poll Never blind-retries send</span><span class="figure-path">lock → Env-Only Lock</span></div><div class="figure-label"><b>Env-Only Lock</b><span>06 dry_run=True by default Requires --check-only OK</span></div></div></details>
-<figcaption>Either an active lock or low memory can postpone the next run.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-oom-and-dual-timer-guard.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-oom-and-dual-timer-guard.svg">SVG ↗</a><a href="https://1235357.github.io/figures/weflow-oom-and-dual-timer-guard.drawio">Draw.io ↗</a></div></details></figcaption>
+<figcaption>Either an active lock or low memory can postpone the next run.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-oom-and-dual-timer-guard.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-oom-and-dual-timer-guard.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <p><a id="show-a-successful-read-even-when-another-source-is-blocked"></a></p>
 <h2 id="why-did-the-notes-panel-stay-blank">Why the notes panel stayed blank</h2>
-<p data-kind="c" data-topic="Changing console versions">Open tabs may request older files. The design retains them while testing new files separately, then switches releases with one pointer.</p>
-<p data-kind="e" data-topic="Notes arrive first" data-for="Independent panel updates">I investigated another delay. The notes were ready, but their panel stayed blank until the catalog loaded.</p>
+<p data-kind="c" data-topic="Changing console versions">During a web release, open tabs may still fetch older assets. Staging the new build separately, testing its files and flipping one active pointer keeps open sessions working.</p>
+<p data-kind="e" data-topic="Notes arrive first" data-for="Independent panel updates">A related delay surfaced inside the console UI: the notes payload arrived promptly, yet its panel stayed blank until a slower catalog request finished.</p>
 <pre><code class="language-js">{
 
   const notes = Promise.resolve("notes");
@@ -103,9 +103,9 @@
 }
 
 </code></pre>
-<p data-kind="d" data-topic="Independent panel updates">Both versions request identical data. Independent panels print <code>Separate: notes</code> before <code>Catalog finishes now</code>, letting readers start on the notes immediately.</p>
+<p data-kind="d" data-topic="Independent panel updates">Both versions request identical endpoints, but decoupling each panel prints <code>Separate: notes</code> before <code>Catalog finishes now</code> instead of blocking on <code>Promise.all</code>.</p>
 <h2 id="applied-in-my-project-weflow-harness">What the job check can prevent</h2>
-<p data-kind="c" data-topic="Project contributions">The original developers built WeFlow’s federation hub. Its <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224"><code>federation_client.py</code></a> checks <code>owner</code> and <code>lease_token</code>. I built the harness and changed the console to display each panel independently.</p>
-<p data-kind="t" data-topic="Effects outside the queue" data-for="Temporary job ownership">Rejecting a stale update cannot recall an email already sent. <a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a> follows a missing delivery confirmation.</p>
-<p data-kind="c" data-topic="Related chapters"><a href="blog-weflow-harness.html">Chapter 11</a> and the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describe the wider system. <a href="qwen-serving-cutover.html">Serving Cutover</a> follows a switch between model services.</p>
+<p data-kind="c" data-topic="Project contributions">The original WeFlow contributors built the federation hub (<a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224"><code>federation_client.py</code></a> checks <code>owner</code> and <code>lease_token</code>). I built the harness and decoupled the console panels.</p>
+<p data-kind="t" data-topic="Effects outside the queue" data-for="Temporary job ownership">A lease token guards only queue state; it cannot recall an email already sent (<a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a>).</p>
+<p data-kind="c" data-topic="Related chapters">See <a href="blog-weflow-harness.html">Chapter 11</a>, the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> and <a href="qwen-serving-cutover.html">Serving Cutover</a>.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-03-mcp-pruner-ast.html">The tools an assistant can see</a> <a href="blog-weflow-05-evidence-and-completion.html">The missing delivery confirmation</a> →</nav></article></main></body></html>

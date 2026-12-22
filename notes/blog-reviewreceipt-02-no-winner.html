@@ -1,19 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agreement without a winner · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="42"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 42</small>
 <h1>Agreement without a winner</h1><p id="thought">One draft tells a customer to install an update. The other says to keep the current version. Both reviewers decline to choose, yet the report says they agree. I checked <a class="wiki" href="blog-reviewreceipt-blind.html">what each person clicked</a> before deciding what to send.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Two drafts</li><li>Both abstain</li><li>No winner</li></ol><div class="prose"><span id="reviewreceipt-how-can-both-reviewers-agree-without-choosing-a-winner"></span>
-<p data-kind="e" data-topic="The missing version" data-for="Matching abstentions">Without the customer’s software version, neither reviewer knows whether the update applies.</p>
-<p>Both choose <strong>Tie / cannot judge</strong>. The report records <code>"agreement": true</code>.</p>
-<p>I would hold both drafts and ask for the version.</p>
+<p data-kind="e" data-topic="The missing version" data-for="Matching abstentions">Without the customer’s software version, neither reviewer can tell whether the update applies. Both choose <strong>Tie / cannot judge</strong>, yet the report still records <code>"agreement": true</code> when the right step is to hold both drafts and ask for the version.</p>
 <h2 id="what-did-each-person-actually-choose">Two ways to agree</h2>
-<p data-kind="e" data-topic="The update draft" data-for="Translating screen positions">Reviewers see <a href="blog-reviewreceipt-blind.html">the same drafts in opposite orders</a>. Update appears under A for the first reader and B for the second.</p>
+<p data-kind="e" data-topic="The update draft" data-for="Translating screen positions">Reviewers see <a href="blog-reviewreceipt-blind.html">the same two drafts in opposite orders</a>, placing Update under A for the first reader and under B for the second.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -38,8 +36,8 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Translating screen positions">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> stores each draft’s original number in <code>canonical</code>. Both Update clicks become 1. An abstention becomes <code>null</code>.</p>
-<p data-kind="d" data-topic="Matching abstentions">JavaScript returns true for both <code>null === null</code> and <code>1 === 1</code>. Only the second pair identifies a shared choice.</p>
+<p data-kind="d" data-topic="Translating screen positions">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> stores each draft’s original number in <code>canonical</code>, mapping both Update clicks to 1 and any abstention to <code>null</code>.</p>
+<p data-kind="d" data-topic="Matching abstentions">In JavaScript, both <code>null === null</code> and <code>1 === 1</code> evaluate to true, yet only the second pair reflects a shared choice.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-title">“We both picked Update.”</p>
@@ -84,5 +82,5 @@ false disagreement
 true null
 
 </code></pre>
-<p data-kind="t" data-topic="Equal values and split votes" data-for="Reporting an outcome">The first pair chose Update. The second pair abstained, so the result is <code>inconclusive</code>. On line three, <code>disagreement</code> means one Update vote and one abstention. Nobody chose Keep. Line four repeats one person’s vote, so the function returns <code>null</code>.</p>
+<p data-kind="t" data-topic="Equal values and split votes" data-for="Reporting an outcome">The first pair chose Update, whereas the second both abstained and yielded <code>inconclusive</code>. On line three, <code>disagreement</code> reflects one Update vote and one abstention (nobody chose Keep), and line four returns <code>null</code> because the same reviewer appears twice.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-reviewreceipt-blind.html">The same answers in reverse order</a> <a href="blog-osef-video-evidence.html">Finding the clip behind a plan</a> →</nav></article></main></body></html>

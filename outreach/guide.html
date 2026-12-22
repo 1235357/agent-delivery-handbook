@@ -16,45 +16,50 @@
 <h1>Two reasons an email never arrived</h1>
 <p>A timeout at the sender’s proxy leaves the buyer’s mailbox untested. A reply saying “No such user” tells a different story. The distinction matters when the next campaign uses the same address list.</p>
 <p><a href="index.html">Open the simulation →</a></p>
-<section lang="zh-CN">
-<h2>邮件没发出去，该删掉买家地址吗？</h2>
-<p>虚构的阀门厂 Northbay Valve Works 给采购员发信。发送日志里有两种失败记录，<a href="outreach_gate.py">处理程序</a>只会根据其中一种停用买家地址。</p>
-<h3>先看超时发生在哪里</h3>
-<p>当代理链路返回 <code>450 4.0.0 ... socks-server(/192.0.2.10:1080) connection timed out</code> 时，问题出在本地出口隧道，而不是目标买家的邮箱不存在。如果系统见报错就把客户写进退信黑名单（suppression list），优质 OEM 线索会被永久误杀。</p>
+<section>
+<h2>When an email fails to leave, should you suppress the buyer’s address?</h2>
+<p>The synthetic manufacturer Northbay Valve Works emails procurement leads. Delivery logs contain two very different failure types, and <a href="outreach_gate.py">the gate code</a> suppresses a buyer’s address on only one of them.</p>
+<h3>First check which layer timed out</h3>
+<p>When the proxy path returns <code>450 4.0.0 ... socks-server(/192.0.2.10:1080) connection timed out</code>, the fault sits in the sender’s egress tunnel, not the buyer’s mailbox. Treating every send error as a permanent bounce permanently blacklists qualified OEM prospects.</p>
 <ul>
-<li><code>classify_smtp_outcome</code> 显式区分故障层（<code>fault_layer</code>）：<code>egress_proxy</code>（<code>450 socks-server</code> 超时）返回 <code>transient_egress_defer</code>，<code>suppress_recipient=False</code> 且允许重试；</li>
-<li>只有真正的永久退信（如 <code>550 5.1.1 No Such User</code> 或 <code>554 5.4.14</code>）才归入 <code>recipient_mailbox</code>，写入 SQLite <code>suppressed_recipients</code> 表永久拦截。</li>
+<li><code>classify_smtp_outcome</code> separates failures by <code>fault_layer</code>: an <code>egress_proxy</code> error (<code>450 socks-server</code> timeout) returns <code>transient_egress_defer</code> with <code>suppress_recipient=False</code> and allows retry;</li>
+<li>Only genuine permanent rejections (such as <code>550 5.1.1 No Such User</code> or <code>554 5.4.14</code>) map to <code>recipient_mailbox</code> and write to SQLite’s <code>suppressed_recipients</code> table.</li>
 </ul>
+<p>Separating proxy faults from mailbox rejections keeps a transient network outage from erasing valid buyers.</p>
 
-<h3>网页上的文件名也可能像邮箱地址</h3>
-<p>网页爬虫经常把前端包名或静态资源当成邮箱抓回 CRM——例如 <code>asset@16.14.0.js</code>、<code>bundle@app.css</code>、<code>logo@header.svg</code> 或 <code>badge@icon.png</code>。它们不仅浪费 <code>SMTP_MAX_SENDS_PER_HOUR</code> 配额，还会拉高无效投递率、污染 RSI 实验分母。</p>
+<h3>Filenames on web pages can look like email addresses</h3>
+<p>Scrapers routinely ingest frontend bundle names and static assets into CRM tables: addresses like <code>asset@16.14.0.js</code>, <code>bundle@app.css</code>, <code>logo@header.svg</code>, or <code>badge@icon.png</code>. Sending to them burns <code>SMTP_MAX_SENDS_PER_HOUR</code> quota, inflates failure counts, and poisons copy-iteration (recursive self-improvement, or RSI) cohort denominators.</p>
 <ul>
-<li><code>validate_prospect_address</code> 在扣减发信配额之前，先拦截 <code>.js</code>/<code>.css</code>/<code>.svg</code>/<code>.png</code> 等静态资源后缀以及纯数字伪顶级域；</li>
-<li>紧接着核对目标域名的 MX 记录（本离线复现内置确定性 MX 映射表），缺失 MX 的域名直接返回 <code>rejected_no_mx</code>，零外部连接消耗。</li>
+<li><code>validate_prospect_address</code> rejects static-asset suffixes (<code>.js</code>, <code>.css</code>, <code>.svg</code>, <code>.png</code>) and all-numeric pseudo-TLDs before any hourly slot is reserved;</li>
+<li>Next it verifies the target domain’s MX record against the deterministic offline MX table; domains without MX immediately return <code>rejected_no_mx</code> with zero outbound attempts.</li>
 </ul>
+<p>Filtering invalid targets up front protects both hourly send pacing and downstream conversion metrics.</p>
 
-<h3>退信里为什么会出现采购意向？</h3>
-<p>许多退信通知（NDR）和客服工单回执会在正文底部完整引用我方原本发出的开发信。如果分类器只做关键词或语义打分，看到引文里的 <code>CW511L</code>、<code>quote</code>、<code>OEM spec</code>，就会把一封退信误判成高意向询盘。</p>
+<h3>Why does a bounce notice look like buying intent?</h3>
+<p>Many non-delivery reports (NDRs) and automated helpdesk receipts quote the full original outreach pitch at the bottom. A classifier that scores the raw body sees <code>CW511L</code>, <code>quote</code>, and <code>OEM spec</code> in the quoted footer and routes a hard bounce straight into the hot-lead queue.</p>
 <ol>
-<li><strong>NDR 退信优先规则（仅权威发件人扫全文）</strong>：先检查权威退信发件人（<code>postmaster@</code> / <code>mailer-daemon@</code>）与 <code>multipart/report</code> / <code>delivery-status</code> MIME 类型；此类权威 NDR 才扫描未剥离正文，即使引文里满是产品规格词，也必须先判定为 <code>bounce</code>（永久 5xx 触发抑制，不进人工线索池）；</li>
-<li><strong>自动客服与 CSAT 过滤</strong>：<code>no-reply@</code> 发来的 <code>ticket #4012</code> 工单回执或 <code>CSAT</code> 满意度问卷直接判为 <code>automated</code>，跳过销售人工审核队列（<code>skip_review_queue=True</code>），既不打扰销售，也不误拉黑客户域；</li>
-<li><strong>剥离引文后再评分</strong>：先剔除 <code>On ... wrote:</code> 与 <code>&gt;</code> 引用行，再对买家新回复内容评分。真实买家询问 <code>CW511L &lt;0.25% Pb</code> 低铅黄铜 OEM 规格时，稳定命中 <code>request_specs</code>（置信度 <code>&gt;= 0.80</code>），进入人工跟进队列。</li>
+<li><strong>Authoritative NDR priority (full-body scan only for authoritative senders):</strong> Check authoritative bounce senders (<code>postmaster@</code>, <code>mailer-daemon@</code>) and <code>multipart/report</code> / <code>delivery-status</code> MIME types first. Only those authoritative NDRs scan unstripped bodies so permanent 5xx bounces always classify as <code>bounce</code> (suppressing the recipient and skipping sales review) even when quoting product specs;</li>
+<li><strong>Automated helpdesk and CSAT filtering:</strong> <code>no-reply@</code> auto-acknowledgments like <code>ticket #4012</code> or CSAT surveys classify as <code>automated</code> with <code>skip_review_queue=True</code>, keeping sales noise-free without blacklisting real customer domains;</li>
+<li><strong>Strip quoted threads before scoring buyer intent:</strong> Remove <code>On ... wrote:</code> and <code>&gt;</code> quote blocks before scoring fresh reply text. A real buyer asking about <code>CW511L &lt;0.25% Pb</code> low-lead brass OEM specs cleanly hits <code>request_specs</code> (confidence <code>&gt;= 0.80</code>) and enters the human review queue.</li>
 </ol>
+<p>Running structural bounce and auto-reply checks before intent scoring ensures sales reviews only fresh buyer messages.</p>
 
-<h3>连接断开后，下一封信还能发吗？</h3>
-<p>这是第二章“发件箱模式”在 B2B 邮件场景的严格延伸：</p>
+<h3>After a dropped connection, can the next email still go out?</h3>
+<p>This extends Case 02’s transactional outbox strictly into B2B mail pacing:</p>
 <ul>
-<li><strong>预占配额（Pre-reserve）</strong>：多线程并发发信时，若先发后统计就会超发。<code>OutreachSendGate.reserve_send</code> 在 SQLite <code>BEGIN IMMEDIATE</code> 事务内先数清当前小时窗口的 <code>reserved + sent_confirmed + send_unknown</code>，达到 <code>SMTP_MAX_SENDS_PER_HOUR</code> 立刻拒绝新增连接；</li>
-<li><strong><code>451 MI:SFQ</code> 与 <code>UNCERTAIN_RESULT</code> 的本质区别</strong>：<code>451 MI:SFQ</code> 是服务器在接收 <code>DATA</code> 之前的限流拒收，释放配额槽且可安全退避重发（<code>resend_safe=True</code>）；而在 <code>DATA</code> 之后发生连接断开（<code>UNCERTAIN_RESULT</code>），服务商可能已投递成功，系统必须进入 <code>send_unknown</code> 不可重发栅栏，在人工或权威回查（<code>reconcile_send_unknown</code>）确认之前，严禁同批次或新 <code>send_id</code> 再次补发。</li>
+<li><strong>Pre-reserve hourly quota:</strong> Counting sends only after connecting lets concurrent workers burst past caps. <code>OutreachSendGate.reserve_send</code> counts <code>reserved + sent_confirmed + send_unknown</code> inside a SQLite <code>BEGIN IMMEDIATE</code> transaction and refuses new connections once <code>SMTP_MAX_SENDS_PER_HOUR</code> is reached;</li>
+<li><strong><code>451 MI:SFQ</code> vs. <code>UNCERTAIN_RESULT</code>:</strong> <code>451 MI:SFQ</code> is a pre-<code>DATA</code> rate throttle that releases the quota slot and leaves retries safe (<code>resend_safe=True</code>). By contrast, a disconnect after <code>DATA</code> (<code>UNCERTAIN_RESULT</code>) means the server may already have accepted the mail: the slot enters the <code>send_unknown</code> fence and blocks retries under the same or new <code>send_id</code> until <code>reconcile_send_unknown</code> resolves it.</li>
 </ul>
+<p>Reserving slots before connecting prevents bursts while keeping post-<code>DATA</code> disconnects fenced until reconciled.</p>
 
-<h3>改文案和给客户报价分别需要什么依据？</h3>
-<p>自动化话术迭代（RSI）最怕在窗口未关闭或有效样本不足时过早“选优”：</p>
+<h3>What evidence governs copy changes vs. customer quotes?</h3>
+<p>Automated copy iteration (RSI) fails when it picks winners on open windows or tiny samples, so Gate 4 and Gate 5 separate statistical readiness from commercial commitments:</p>
 <ul>
-<li><strong>72h 冻结快照 + <code>n &gt;= 30</code> 有效分母</strong>：剔除静态资源拦截、代理超时和 451 退避后，必须等 72 小时观察窗口冻结且实际触达分母 <code>delivered_n &gt;= 30</code>，才允许评估版本晋级；</li>
-<li><strong>预注册熔断规则（Pre-registered Stop Rules）</strong>：只要永久退信率（&gt; 5%）、退订投诉率（&gt; 2%）或未知状态占比（&gt; 3%）任一越线，立刻触发 <code>stopped_rule_breach</code> 停机止损；</li>
-<li><strong>敏感承诺强制人工签批</strong>：任何包含价格报价（USD/FOB/MOQ）、合规认证（ISO 9001/EN 12165/RoHS）或合金公差承诺（<code>CW511L &lt;0.25% Pb</code>）的外发草稿，缺少 <code>human_signoff_id</code> 一律在 <code>evaluate_outbound_signoff</code> 被当场拦截。</li>
+<li><strong>72-hour frozen snapshot + <code>n &gt;= 30</code> valid denominator:</strong> Excluding static-asset rejections, proxy timeouts, and 451 defers, wait until the 72-hour observation window closes and delivered denominator <code>delivered_n &gt;= 30</code> before evaluating promotion;</li>
+<li><strong>Pre-registered stop rules:</strong> Breaching permanent bounce rate (&gt; 5%), unsubscribe/complaint rate (&gt; 2%), or uncertain-send share (&gt; 3%) immediately halts the campaign with <code>stopped_rule_breach</code>;</li>
+<li><strong>Mandatory human sign-off on commercial commitments:</strong> Any outbound draft stating pricing (USD/FOB/MOQ), compliance certifications (ISO 9001/EN 12165/RoHS), or alloy tolerances (<code>CW511L &lt;0.25% Pb</code>) without a valid <code>human_signoff_id</code> is blocked in <code>evaluate_outbound_signoff</code>.</li>
 </ul>
+<p>Even when a draft clears its 72-hour cohort metrics, pricing and technical specifications still require a human signature.</p>
 </section>
 
 <h2>How the checks work</h2>
@@ -94,7 +99,7 @@
 <td><code>OutreachSendGate</code></td>
 </tr>
 <tr>
-<td><strong>5. 72h RSI &amp; Signoff</strong></td>
+<td><strong>5. 72h Copy Iteration (RSI) &amp; Signoff</strong></td>
 <td>36h / <code>n=18</code> promotes noisy prompt; agent sends unapproved FOB quote/spec</td>
 <td>Requires 72h frozen <code>n &gt;= 30</code>, stop-rule checks, and <code>human_signoff_id</code></td>
 <td><code>evaluate_rsi_cohort</code> &amp; <code>evaluate_outbound_signoff</code></td>
@@ -105,7 +110,6 @@
 
 <h2>Quoted-bounce boundary (Gate 3)</h2>
 <p>Quoted thread text and informal mentions of SMTP codes from non-authoritative senders must never trigger permanent bounce suppression. Only authoritative NDRs (<code>postmaster@</code>, <code>mailer-daemon@</code>, or <code>multipart/report</code> / <code>delivery-status</code>) scan the unstripped body so real bounces still outrank quoted pitch keywords. For ordinary senders, <code>triage_inbound_reply</code> never scans unstripped body text for bounce markers: an inline NDR fires only when the message is neither automated nor an explicit opt-out and carries structural DSN headers (<code>Diagnostic-Code:</code>, <code>Action: failed</code>) in the fresh reply or explicit NDR subject phrases (<code>Undeliverable</code>, <code>Delivery Status Notification</code>, <code>Delivery has failed</code>). A buyer quoting <code>&gt; 550 5.1.1</code> or pasting that code while asking for a quote stays routed to human review, a helpdesk auto-ack quoting <code>550</code> stays <code>automated</code> without suppression, and an opt-out quoting <code>550</code> stays recorded as <code>opt_out</code>.</p>
-<p lang="zh-CN"><strong>引文退信边界（为何非权威发件人与引文不得触发永久抑制）：</strong>买家在回复中引用 <code>&gt; Delivery has failed: 550 5.1.1</code>、<code>On ... wrote:</code> / <code>-----Original Message-----</code> 旧邮件片段，或仅在正文里转述报错码询价时，若扫描未剥离全文，会把真实询盘、客服自动回执或明确退订全部误判为 <code>bounce</code>，造成永久误拉黑或合规分类错误。因此只有权威 NDR 发件人或 DSN MIME 报告才扫描全文；普通发件人绝不扫描未剥离正文，仅在既非自动回复也非显式退订的前提下，凭借新回复中的结构化 DSN 头（<code>Diagnostic-Code:</code> / <code>Action: failed</code>）或明确的退信主题词触发内联退信判定。</p>
 
 <h2>Scope &amp; limits</h2>
 <p>All files in <code>outreach/</code> run strictly offline on Python 3.10+ standard library modules (<code>dataclasses</code>, <code>sqlite3</code>, <code>re</code>, <code>json</code>, <code>hashlib</code>) using fictional <strong>Northbay Valve Works</strong> records and RFC 5737 documentation IP <code>192.0.2.10</code>. Offline MX lookup tables and simulated SMTP outcomes test state isolation and contract boundaries; live DNS MX resolution, TLS/SPF/DKIM alignment, and real CRM/ESP webhooks require operational verification at deployment.</p>
@@ -119,6 +123,6 @@ python -B -m unittest discover -v -s outreach</code></pre>
 <div class="actions"><a href="outreach_gate.py">Inspect outreach_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>
-<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="../case-study.html">Case study overview →</a></footer>
+<footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="../case-study.html">Case study overview →</a></footer>
 </div>
 </body></html>

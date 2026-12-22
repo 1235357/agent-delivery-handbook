@@ -15,13 +15,13 @@
 .gate-card{background:#fff;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .gate-top{grid-column:span 2}
 .gate-bottom{grid-column:span 3}
-.gate-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--hair);padding-bottom:10px}
+.gate-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--hair);padding-bottom:10px}
 .gate-head h2{font-size:18px;line-height:1.25;margin:0}
 .badge{font:700 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;background:var(--tint);color:var(--ikb)}
 .badge[data-ok=false]{background:#fee8de;color:var(--burnt)}
 .badge[data-ok=warn]{background:#fbf6e1;color:var(--ochre)}
 .toggle-group{display:grid;gap:6px}
-.toggle-group button{text-align:left;padding:8px 11px;min-height:40px;border:1px solid var(--line);background:var(--paper);font:600 13.5px/1.35 var(--ui);border-radius:0}
+.toggle-group button{text-align:left;padding:8px 11px;min-height:44px;border:1px solid var(--line);background:var(--paper);font:600 13.5px/1.35 var(--ui);border-radius:0}
 .toggle-group button:hover{background:var(--canvas)}
 .toggle-group button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .kv{margin:auto 0 0;border-top:1px solid var(--hair);padding-top:10px;display:grid;gap:6px;font-size:14px}
@@ -51,14 +51,15 @@
 .explain pre{padding:15px 18px;background:var(--tint);overflow-x:auto;font:14px/1.65 var(--mono);margin:14px 0}
 .fine{font-size:15px;color:var(--muted)}
 @media(max-width:960px){
- .gates{grid-template-columns:1fr}
+ .gates{grid-template-columns:minmax(0,1fr)}
  .gate-top,.gate-bottom{grid-column:auto}
- .inspect-row{grid-template-columns:1fr}
- .verdict{grid-template-columns:1fr;gap:6px}
+ .inspect-row{grid-template-columns:minmax(0,1fr)}
+ .verdict{grid-template-columns:minmax(0,1fr);gap:6px}
 }
 @media(max-width:600px){
  .intro{padding:24px 0 16px}
- .controls label{width:100%}
+ .controls label,.controls button{width:100%}
+ .controls button{justify-content:center}
  .gate-card,.preview-box,.trace-box{padding:14px}
  .kv div,.trace-summary div{flex-direction:column;gap:2px}
  .kv dd,.trace-summary dd{text-align:left}

@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A draft survives a restart · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="16"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 16</small>
 <h1>A draft survives a restart</h1><p id="thought">After a restart, the weekly update came back with the same typo. Saving corrected text under the old ID brought back the original again. That matters when a reviewer needs to know <a class="wiki" href="blog-email-02-sha256-approval.html">which version was approved</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Save draft</li><li>App restarts</li><li>Same ID</li></ol><div class="prose"><span id="replay-a-draft-after-restart"></span>
-<p data-kind="e" data-topic="A persistent typo" data-for="Identity of a draft">The app closes after you click Save. You reopen it, fix a typo and save again. The reviewer still sees the typo.</p>
-<p>The first save succeeded. Reusing the campaign ID made WeFlow treat the correction as a retry. The same rule protects against a double click.</p>
+<p data-kind="e" data-topic="A persistent typo" data-for="Identity of a draft">Suppose the app restarts right after you click Save. You reopen it, fix a typo and save again, yet the reviewer still sees the original typo.</p>
+<p>The first save had already written to disk. Reusing the campaign ID made WeFlow treat your correction as a retry of the earlier click, the same safeguard that prevents duplicate drafts on a double click.</p>
 <h2 id="how-does-the-app-recognize-a-retry">How the app recognizes a retry</h2>
-<p data-kind="d" data-topic="Identity of a draft">Project, campaign and platform form an <strong>idempotency key</strong>. The lookup retrieves the same draft even if the text changes. A revision needs a new campaign ID.</p>
-<p data-kind="c" data-topic="Capacity comes first">WeFlow checks queue capacity <strong>before</strong> looking up drafts. When the queue is full, another click reveals nothing about the first save. <code>list_publications()</code> lists saved drafts.</p>
+<p data-kind="d" data-topic="Identity of a draft">Project, campaign and platform form an <strong>idempotency key</strong>: reusing an existing key always returns the saved draft even if the body changed, so a real revision needs a new campaign ID.</p>
+<p data-kind="c" data-topic="Capacity comes first">WeFlow also enforces queue capacity <strong>before</strong> key lookup, so a full queue trips the capacity brake instead of confirming a prior save; callers inspect stored drafts via <code>list_publications()</code>.</p>
 <h2 id="predict-what-the-reviewer-sees">What appeared after the restart</h2>
-<p data-kind="e" data-topic="The third and fifth clicks" data-for="Identity of a draft">The queue holds two drafts. On click three, room remains and the first campaign returns its original text. By click five, a full queue blocks the lookup.</p>
+<p data-kind="e" data-topic="The third and fifth clicks" data-for="Identity of a draft">With a two-draft queue limit, call 3 still finds space and replays the original body for <code>weekly-01</code>, whereas call 5 hits capacity and returns <code>NOOP_WATERMARK_BRAKE</code> before lookup runs.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -59,7 +59,7 @@
 </tbody>
 </table></div>
 <h2 id="close-the-database-and-try-again">Reading the draft from disk</h2>
-<p data-kind="e" data-topic="A fresh database connection" data-for="Identity of a draft">Each temporary SQLite row counts as pending. Python opens and closes a connection per call, forcing the next one to read from disk.</p>
+<p data-kind="e" data-topic="A fresh database connection" data-for="Identity of a draft">This minimal SQLite script mirrors that sequence, opening and closing a fresh database connection on every call so each replay reads durable state back from disk.</p>
 <pre><code class="language-python">import sqlite3
 
 from contextlib import closing
@@ -119,8 +119,8 @@ with TemporaryDirectory() as folder:
         print(save(path, "A", campaign, text))
 
 </code></pre>
-<p data-kind="t" data-topic="A new campaign ID" data-for="Identity of a draft">Calls one through three return <code>Original</code>, the fourth <code>Second</code> and the fifth <code>Queue full</code>. A fresh correction ID, <code>03</code>, would fill slot two on call three, leaving campaign <code>02</code> waiting.</p>
+<p data-kind="t" data-topic="A new campaign ID" data-for="Identity of a draft">Calls 1 through 3 return <code>Original</code>, call 4 stores <code>Second</code> and call 5 hits <code>Queue full</code>. Giving the correction a fresh campaign ID (<code>03</code>) on call 3 would fill slot two immediately and leave campaign <code>02</code> waiting.</p>
 <h2 id="applied-in-my-project-weflow-harness">What the restart test covers</h2>
-<p data-kind="c" data-topic="Local restart tests">The original developers built WeFlow’s <code>SocialDistributionHub</code> at <code>6a967e3</code>. The code in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L337"><code>connectors.py</code></a> checks capacity, looks up keys and lists drafts. I reopened SQLite between local test calls without contacting live platforms.</p>
-<p><a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a> covers a timeout after sending. The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describes the system.</p>
+<p data-kind="c" data-topic="Local restart tests">The original WeFlow contributors built <code>SocialDistributionHub</code> (<code>6a967e3</code>, <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/connectors.py#L185-L337"><code>connectors.py</code></a>). I tested restart durability locally by reopening SQLite between calls without external platforms.</p>
+<p><a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a> traces what happens when a send times out after approval, and the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describes the broader pipeline.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-05-evidence-and-completion.html">The missing delivery confirmation</a> <a href="blog-weflow-07-context-in-a-real-workflow.html">A reply moves into a group chat</a> →</nav></article></main></body></html>

@@ -9,8 +9,8 @@
 <nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
 <main id="main" class="read"><div class="kicker">02 / Notifications</div><h1>Should the worker send the notice again?</h1>
 <p>A video is ready for review. The team expects a chat message and the editor expects an email. After a crash, the chat record says <code>unknown</code>. The worker might have stopped before it sent the message, or the provider might have accepted the message just before the connection dropped.</p>
-<p>In the <a href="index.html">Chinese simulation</a>, compare 调用之前停机 (stopped before sending) and 回执丢失 (lost reply). Use 上一步 and 下一步 to move back and forward. The email can go out in either case.</p>
-<p><a href="traces.json">Six recorded runs</a> · <a href="engineering-note.html">中文工程记录</a></p>
+<p>In the <a href="index.html">interactive simulation</a>, compare <strong>Stopped before call</strong> and <strong>Lost reply</strong>. Use <strong>Previous</strong> and <strong>Next</strong> to step back and forward. The email can go out in either case.</p>
+<p><a href="traces.json">Six recorded runs</a> · <a href="engineering-note.html">Engineering notes</a></p>
 <h2>Reproduce</h2>
 <p>Use Python 3.10 or newer. No additional packages are needed. Run these commands from the <code>notices</code> directory.</p>
 <pre><code class="language-shell">python -B replay.py
@@ -68,6 +68,7 @@ python -B -m unittest discover -v
 </table></div>
 <p>The external counters are part of the simulator. They are deliberately unavailable to the reservation logic. The example never interprets “unknown” as permission to repeat an external action.</p>
 <h2>What to inspect in the code</h2>
+<p>Start with the outbox store and replay harness below to trace how each write boundary holds across crashes and restarts:</p>
 <ul>
 <li><a href="notice_outbox.py">notice_outbox.py</a> stores a fact and its channel intents under one write transaction. Source, job and revision identify a business observation. The channel distinguishes requests.</li>
 <li>The reservation step persists a possible attempt before returning control. This can leave a genuine omission unresolved. Production recovery needs an authoritative lookup, an applicable provider idempotency guarantee or human review.</li>
@@ -76,9 +77,9 @@ python -B -m unittest discover -v
 </ul>
 <h2>Scope</h2>
 <p>A trusted producer supplies immutable synthetic facts and verified route versions. No system authenticates real senders or recipients here. An actual implementation must verify both, persist enough provider context for reconciliation and handle the gap between reservation and a remote call. A local database transaction cannot make the remote side effect atomic. The reference includes no integration code or data from any private service. A successful replay says nothing about a live deployment, customer delivery or sales.</p>
-<p>The companion <a href="engineering-note.html">Chinese engineering notes (HTML)</a> mirror <a href="engineering-note.md">the source Markdown note</a>. Use this standalone example as a design and review artifact.</p>
+<p>The companion <a href="engineering-note.html">engineering notes (HTML)</a> mirror <a href="engineering-note.md">the source Markdown note</a>. Use this standalone example as a design and review artifact.</p>
 
-<div class="trail"><a class="press" href="index.html">[ZH] Open the Chinese replay →</a>
+<div class="trail"><a class="press" href="index.html">Open the interactive replay →</a>
 <a href="../cases.html#chapters">All cases</a></div></main>
-<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span>
+<footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span>
 <a href="../case-study.html">Case study overview ↗</a></footer></div></body></html>

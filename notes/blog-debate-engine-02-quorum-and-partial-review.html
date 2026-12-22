@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When a reviewer drops out · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="40"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 40</small>
-<h1>When a reviewer drops out</h1><p id="thought">A nurse works from 10 p.m. Tuesday to 6 a.m. Wednesday. Two <a class="wiki" href="blog-debate-engine.html">automated reviews</a> come back, but the reviewer checking midnight times out. I’d <a class="wiki" href="blog-weflow-08-qualify-one-record.html">check for missing hours</a> before approving the roster change.</p></header>
+<h1>When a reviewer drops out</h1><p id="thought">A nurse works overnight from 10 p.m. Tuesday to 6 a.m. Wednesday. Two <a class="wiki" href="blog-debate-engine.html">automated reviews</a> return while the reviewer checking midnight boundaries times out, so I would <a class="wiki" href="blog-weflow-08-qualify-one-record.html">verify the missing hours</a> before approving the roster change.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Three reviewers</li><li>Two replies</li><li>One missing</li></ol><div class="prose"><span id="when-can-a-review-continue-after-a-critic-fails"></span>
 
-<p data-kind="e" data-topic="The overnight shift" data-for="Review coverage">One reviewer flags a date label. The other fears Tuesday’s edit could erase the nurse’s last six hours.</p>
-<p data-kind="d" data-topic="Review coverage">DebateEngine can summarize both comments. I would still edit Tuesday’s roster and check Wednesday for the midnight to 6 a.m. shift.</p>
+<p data-kind="e" data-topic="The overnight shift" data-for="Review coverage">One reviewer flags a date label, and the other worries Tuesday’s edit might drop the nurse’s final six hours.</p>
+<p data-kind="d" data-topic="Review coverage">DebateEngine can summarize both comments, yet I would still edit Tuesday’s roster and check Wednesday directly for the midnight-to-6 a.m. shift.</p>
 <h2 id="what-can-two-replies-tell-us">When two replies are enough to continue</h2>
-<p data-kind="d" data-topic="Counting qualifying calls">A <strong>quorum</strong> sets the minimum response count. Here two of three calls must qualify before another model, the judge, combines comments.</p>
+<p data-kind="d" data-topic="Counting qualifying calls">Before the judge model combines feedback, at least two of the three reviewer calls must qualify. That minimum threshold is a <strong>quorum</strong>.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-title">What a completed review tells us</p>
@@ -24,7 +24,7 @@
 <p>After the Tuesday edit, the nurse should still appear on Wednesday’s roster from midnight to 6 a.m.</p>
 </div>
 </div>
-<p data-kind="t" data-topic="Three possible outcomes" data-for="Counting qualifying calls">With two readable replies, the judge can attempt a summary. With one, the engineer receives the comment directly. The last row covers judge failure.</p>
+<p data-kind="t" data-topic="Three possible outcomes" data-for="Counting qualifying calls">Two readable replies let the judge synthesize a summary, whereas a single reply skips the judge and hands the raw comment straight back; the last row shows what happens when the judge call itself fails.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -52,8 +52,8 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-debateengine-quickcritiqueengine">A reply can count even when the program can’t read it</h2>
-<p data-kind="e" data-topic="A missing field" data-for="Counting qualifying calls">What if the second reply omits a required field? I varied only that call across three simulated panels in <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a>.</p>
-<p data-kind="c" data-topic="Running the example">This local example needs no model. Install the project from its root with <code>python -m pip install .</code> in a Python 3.11 or later virtual environment.</p>
+<p data-kind="e" data-topic="A missing field" data-for="Counting qualifying calls">What if the second reply arrives without a required field? Varying only that second status across three local runs in <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a> shows how the quorum gate behaves.</p>
+<p data-kind="c" data-topic="Running the example">You can run this check offline without an API key by installing the package from the repository root with <code>python -m pip install .</code> inside a Python 3.11+ virtual environment.</p>
 <pre><code class="language-python">from debate_engine.orchestration.base import check_quorum
 
 from debate_engine.providers.llm_provider import CallResult
@@ -78,7 +78,7 @@ PARSE_FAILED True 2
 ROLE_FAILED False 1
 
 </code></pre>
-<p data-kind="t" data-topic="A counted but unreadable reply" data-for="Counting qualifying calls">Both <code>SUCCESS</code> and <code>PARSE_FAILED</code> count. The <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L265-L305">loop that collects the comments</a> can retain a fallback comment after a failed parse. If parsing returns nothing, the call counts but the judge gets one fewer comment.</p>
-<p data-kind="d" data-topic="Readable comments">I would show qualifying calls beside readable comments. Even two qualifying calls can leave an empty list, which <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects.</p>
+<p data-kind="t" data-topic="A counted but unreadable reply" data-for="Counting qualifying calls">Both <code>SUCCESS</code> and <code>PARSE_FAILED</code> count toward quorum. Although the <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L265-L305">collection loop</a> can retain a fallback comment after a failed parse, if parsing yields nothing the call still counts while the judge receives one fewer comment.</p>
+<p data-kind="d" data-topic="Readable comments">That is why I would report qualifying calls beside readable comments: two qualifying calls can still leave an empty list, which <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects.</p>
 <p data-kind="c" data-topic="One more handoff">A comment that survives review can still <a href="blog-debate-engine.html">disappear on its way to a GitHub alert</a>.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-debate-engine.html">The objection that disappeared</a> <a href="blog-reviewreceipt-blind.html">The same answers in reverse order</a> →</nav></article></main></body></html>

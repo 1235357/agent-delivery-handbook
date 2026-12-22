@@ -14,40 +14,48 @@
 <main id="main" class="read">
 <div class="kicker">06 / Desktop chat · Case notes</div>
 <h1>The reply that scrolled behind the header</h1>
-<p>RelayBot posts updates to a chat window that Mina also uses. A missing reply can prompt the bot to send again, interrupt Mina or even answer its own message. The sequence starts with a single screen measurement.</p>
+<p>RelayBot, a simulated desktop computer-use agent (CUA), posts updates to a chat window that Mina also uses. A missing reply can prompt the bot to send again, interrupt Mina, or even answer its own message. The sequence starts with a single screen measurement.</p>
 <p><a href="index.html">Open the simulation →</a></p>
-<section lang="zh-CN">
-<h2>一条长消息怎样从屏幕记录里消失了？</h2>
-<p>在虚构的桌面程序 DeskRelay 里，Mina 和 RelayBot 共用一个聊天窗口。消息发往主频道 <code>ops-desk</code>，备用频道是 <code>ops-backup</code>。<a href="cua_gate.py">程序</a>先看窗口里有哪些消息，再决定是否操作。</p>
-<h3>消息顶部被遮住时，还能读到多少？</h3>
+<section>
+<h2>How did a long message disappear from the screen log?</h2>
+<p>In the synthetic desktop client DeskRelay, Mina and RelayBot share one chat window. Traffic normally goes to the primary channel <code>ops-desk</code>, with <code>ops-backup</code> as fallback. <a href="cua_gate.py">The gate module</a> inspects visible screen state first before deciding whether to act.</p>
+<h3>When the top of a message scrolls off-screen, how much is still readable?</h3>
+<p>To verify that a reply actually landed, Gate 1 reads the accessibility tree through three safeguards rather than trusting the top edge of each bubble:</p>
 <ul>
-<li><strong>顶部裁切漏检 bug</strong>：旧逻辑按 <code>y + min(h, 40) &lt; frame_y + 90</code> 过滤气泡时，一条高 <code>h=420</code>、顶部卷出标题栏 <code>y=-120</code> 的长消息气泡虽然在视口内仍有 <code>210px</code> 可见（<code>y + h = 300 &gt; 90</code>），却会被误删；改用底部可见性规则（仅排除 <code>y + h &lt;= frame_y + 90</code> 与 <code>y &gt; input_y - 2</code>）才能稳定保留，而真正滑出视口的 <code>y=-400, h=420</code>（<code>y + h = 20 &lt;= 90</code>）则准确跳过。</li>
-<li><strong>增量 ID 与折叠前缀匹配</strong>：通过 <code>before_ids</code> 差集避免把历史旧气泡当成新回执，同时支持长消息折叠 <code>...More</code> 前缀匹配。</li>
-<li><strong>尾证据防陈旧</strong>：超时未命中时返回 <code>last[-300:]</code>（最新末尾 300 字符），杜绝 <code>last[:300]</code> 只看到陈旧开头的误判。</li>
+<li><strong>Bottom-edge visibility check:</strong> A legacy rule that checks only the top 40 pixels drops a tall bubble (<code>y=-120, h=420</code>) even though <code>210px</code> still sit below the header. Filtering on the bottom edge (keeping bubbles where <code>y + h &gt; frame_y + 90</code> and <code>y &lt;= input_y - 2</code>) retains partially scrolled messages while still skipping truly off-screen history.</li>
+<li><strong>Delta IDs and collapsed previews:</strong> Comparing visible IDs against <code>before_ids</code> prevents an older bubble from passing as a new receipt, while prefix matching recognizes long messages collapsed with <code>...More</code>.</li>
+<li><strong>Fresh tail evidence on timeout:</strong> When verification times out, Gate 1 inspects <code>last[-300:]</code> (the newest 300 characters) instead of <code>last[:300]</code>, which captures only stale text at the top of the thread.</li>
 </ul>
+<p>Together, those checks keep long replies visible without mistaking old chat history for fresh confirmation.</p>
 
-<h3>Mina 接管窗口后，谁还能按键？</h3>
+<h3>Once Mina takes over the window, who can press keys?</h3>
+<p>Sharing a live window with a human operator means modal dismissal and channel routing both have to yield to the person at the keyboard:</p>
 <ul>
-<li><strong>拒绝 <code>Escape</code> 误隐藏窗口</strong>：部分桌面客户端按下 <code>Escape</code> 会触发 <code>withdraw_to_tray_hazard</code>（直接退回系统托盘）。门禁要求使用中性标题栏坐标点击（<code>neutral_titlebar_click(240, 18)</code>）消隐遮罩。</li>
-<li><strong>人工接管禁止切备频道</strong>：一旦检测到 <code>manual_control_active</code> 或 <code>composer_not_empty</code>（Mina 正在输入），必须原地 fail-closed 暂停，<strong>严禁</strong>自动降级切换到 <code>ops-backup</code> 抢占焦点；仅当窗口丢失或主频道不可达且无人工冲突时，才允许持久化入队或切换备频道；<code>receipt_unknown</code> 一律禁止盲目重试。</li>
+<li><strong>Dismiss overlays without risking the tray:</strong> Pressing <code>Escape</code> in desktop chat apps can hide the whole window to the system tray. Gate 2 blocks <code>Escape</code> and clicks a neutral titlebar point (<code>(240, 18)</code>) instead.</li>
+<li><strong>Pause cleanly whenever the operator is active:</strong> If Mina has manual control or an unsent draft in the composer, DeskRelay pauses in place and never switches to <code>ops-backup</code> or steals focus. Durable queuing or backup routing is allowed only when the window is lost or <code>ops-desk</code> is unreachable with no human conflict, and an uncertain receipt always halts retries.</li>
 </ul>
+<p>That boundary guarantees automation steps back the moment a human starts typing.</p>
 
-<h3>怎样认出机器人自己发的消息？</h3>
+<h3>How does the bot recognize its own outgoing message?</h3>
+<p>A desktop bridge reads back the same chat stream it writes to, so Gate 3 pairs a durable SQLite outbox with content hashing to stop both crash duplicates and reply loops:</p>
 <ul>
-<li><strong>幂等状态机</strong>：WAL 模式 SQLite 按 <code>request_id</code> 保证入队幂等，严格执行 <code>pending -&gt; sending -&gt; sent | unknown | paused | failed</code>，对可重试失败施加单调指数退避（<code>5s -&gt; 10s -&gt; 20s</code>）。</li>
-<li><strong>跨重启 <code>unknown</code> 围栏</strong>：Worker 在 <code>sending</code> 阶段崩溃重启后，自动恢复为 <code>unknown</code> 并保持 fail-closed 拦截，直到通过界面回读对账确认（<code>reconcile_unknown</code>）。</li>
-<li><strong>自回声防环（<code>is_self_echo</code>）</strong>：为每次发信记录规范化内容的 SHA-256 哈希，当轮询重新读到 <code>RelayBot</code> 自己刚渲染的气泡（含 <code>...More</code> 折叠前缀）时直接拦截，防止“自己回复自己”的死循环。</li>
+<li><strong>Idempotent outbox transitions:</strong> SQLite in WAL mode deduplicates enqueues by <code>request_id</code>, moves rows strictly along <code>pending → sending → sent | unknown | paused | failed</code>, and backs off monotonically (<code>5s → 10s → 20s</code>) on retryable errors.</li>
+<li><strong>Cross-restart unknown fence:</strong> If the worker crashes mid-send, restart recovers in-flight rows as <code>unknown</code> and blocks resending until screen readback reconciles them via <code>reconcile_unknown</code>.</li>
+<li><strong>Self-echo suppression:</strong> Recording a normalized SHA-256 hash of every outbound message lets <code>is_self_echo</code> catch <code>RelayBot</code>’s own rendered bubbles (including collapsed <code>...More</code> text) so the agent never replies to itself.</li>
 </ul>
+<p>With state and echo hashes persisted locally, neither a crash nor a screen poll can trigger an uncontrolled loop.</p>
 
-<h3>中文交接记录能装进多少字节？</h3>
-<p>交接上下文包（<code>pack_handoff_context</code>）按严格 UTF-8 字节上限（如 <code>max_bytes=1200</code>）打包 <code>constraints</code>、<code>open_blockers</code>、<code>decisions</code> 与 <code>recent_chat</code>。系统优先保住高优先级约束与未解阻塞项，率先裁剪冗余聊天噪声；截断多字节中文或 Emoji 时逐字符边界回退（<code>truncate_utf8_safe</code>），确保绝不产生乱码半字符，并完整返回 <code>truncated_items</code> 与 <code>used_bytes / max_bytes</code>。</p>
+<h3>How much context fits into a strict UTF-8 handoff budget?</h3>
+<p><code>pack_handoff_context</code> packs <code>constraints</code>, <code>open_blockers</code>, <code>decisions</code>, and <code>recent_chat</code> under a hard UTF-8 byte ceiling (such as <code>1200</code> or <code>220</code> bytes). High-priority constraints and open blockers are preserved first while noisy chat history is shed first. When truncating multi-byte UTF-8 characters (such as CJK glyphs, typographic punctuation, or emoji), <code>truncate_utf8_safe</code> backs off cleanly to character boundaries so no invalid byte sequence is emitted, returning both the trimmed list and exact byte usage.</p>
 
-<h3>这一步需要谁授权？</h3>
+<h3>Who authorizes the next action?</h3>
+<p>Before an agent reports completion or touches sensitive controls, Gate 5 splits execution into explicit checkpoints and caps runaway loops:</p>
 <ul>
-<li><strong>五态分离</strong>：显式区分 <code>window_found</code>、<code>target_focused</code>、<code>action_dispatched</code>、<code>receipt_verified</code>、<code>human_confirmed</code>——找到窗口或发出点击绝不等于“回执已验证”。</li>
-<li><strong>高风险人工令牌（<code>blocked_requires_human_permission</code>）</strong>：<code>external_publish</code>、<code>billing_change</code>、<code>credential_grant</code>、<code>bulk_send</code> 必须持有未过期且动作类型匹配的签批令牌（<code>PermissionToken</code>），否则一律拦截。</li>
-<li><strong>反熵增步数熔断</strong>：一旦执行步数 <code>step_count &gt; max_steps</code>，立即返回 <code>anti_entropy_step_cap_exceeded</code> 终止无效循环。</li>
+<li><strong>Five separate actionability states:</strong> Window detection, keyboard focus, click dispatch, receipt verification, and human approval are tracked independently so firing a click never counts as verified delivery.</li>
+<li><strong>Signed tokens for high-impact actions:</strong> Publishing externally, changing billing, granting credentials, or bulk sending all require a valid, non-expired, action-matched <code>PermissionToken</code>; anything missing or expired fails closed.</li>
+<li><strong>Anti-entropy step cap:</strong> Once <code>step_count &gt; max_steps</code>, the gate halts the loop immediately instead of burning more clicks on a stuck screen.</li>
 </ul>
+<p>Separating visibility, authorization, and verification ensures a desktop agent claims success only when every required checkpoint holds.</p>
 </section>
 
 <h2>How the checks work</h2>
@@ -117,6 +125,6 @@ python -B -m unittest discover -v -s cua</code></pre>
 <div class="actions"><a href="cua_gate.py">Inspect cua_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>
-<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="../case-study.html">Case study overview →</a></footer>
+<footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="../case-study.html">Case study overview →</a></footer>
 </div>
 </body></html>

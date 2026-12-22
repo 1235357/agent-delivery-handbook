@@ -44,7 +44,7 @@ h3{font-size:27px;line-height:1.24;letter-spacing:-.018em}
 .links{display:grid;gap:8px;justify-items:start;font-size:15px;font-weight:600}
 .technical{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 1.22fr;gap:6%;margin-top:12px;padding:36px 0}
 .technical h2{font-size:34px;margin:9px 0 15px}.technical p{color:var(--mute);max-width:55ch}
-pre{overflow-x:auto;background:#e6edfa;font-size:15px;padding:16px 19px;line-height:1.75;margin:12px 0;border-radius:0}
+pre{max-width:100%;overflow-x:auto;background:#e6edfa;font-size:15px;padding:16px 19px;line-height:1.75;margin:12px 0;border-radius:0}
 code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}
 footer{color:var(--mute);padding:27px 0 38px;font-size:14px;line-height:1.6;gap:12px}
 .read{max-width:790px;margin:60px auto 40px}.read h1{font-size:clamp(38px,5vw,60px);margin:21px 0 30px}
@@ -52,7 +52,7 @@ footer{color:var(--mute);padding:27px 0 38px;font-size:14px;line-height:1.6;gap:
 .read:lang(zh-CN){font-size:17px;line-height:1.98}.read:lang(zh-CN) h1{font-size:clamp(31px,3.4vw,45px);line-height:1.35;letter-spacing:0}
 .read:lang(zh-CN) h2,.read:lang(zh-CN) h3{line-height:1.45;letter-spacing:0}
 .read :not(pre)>code{font-size:.91em;background:#e6edfa;padding:.1em .25em}
-.wide{overflow:auto;margin:18px 0}table{border-collapse:collapse;min-width:540px;width:100%;font-size:16px;line-height:1.55}
+.wide{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0}table{border-collapse:collapse;min-width:540px;width:100%;font-size:16px;line-height:1.55}
 td,th{padding:10px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--sheet)}
 .caseintro{max-width:900px;padding:49px 0 29px}
 .caseintro h1{font-size:clamp(48px,5.4vw,76px)}
@@ -99,4 +99,6 @@ h1 em{font-style:normal;font-weight:inherit}
 .read h1,.caseintro h1{font-weight:800;line-height:1.09}
 @media(max-width:1060px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}.proof section{grid-column:span 1}}
 @media(max-width:900px){.hero h1{font-size:clamp(48px,6vw,60px)}.proof p{max-width:none}}
-@media(max-width:740px){.hero h1{font-size:clamp(44px,11vw,64px)}.read h1{font-size:38px}.caseintro h1{font-size:clamp(39px,10vw,54px)}.wrap{width:auto}.proof{grid-template-columns:1fr;gap:1px}.proof section{grid-column:auto}.links{grid-column:2/-1}}
+@media(max-width:740px){.hero h1{font-size:clamp(40px,10.5vw,60px)}.read h1{font-size:36px}.caseintro h1{font-size:clamp(36px,9.5vw,52px)}.wrap{width:auto}.proof{grid-template-columns:minmax(0,1fr);gap:1px}.proof section{grid-column:auto}.links{grid-column:2/-1}}
+@media(max-width:480px){.index{grid-template-columns:minmax(0,1fr);gap:8px;padding:22px 0}.index p,.index .links{grid-column:auto}.index .links{gap:10px 18px}.receipt{padding:18px 16px 20px}.receipt .pick{flex-direction:column}.actions .press{width:100%;text-align:center}.trail{flex-direction:column;align-items:stretch}.trail .press{text-align:center}}
+@media(pointer:coarse){.press,.textlink,.links a,.trail a,nav a,.receipt button{min-height:44px;display:inline-flex;align-items:center}}

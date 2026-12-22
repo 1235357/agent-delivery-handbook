@@ -1,6 +1,6 @@
 # Delivery evidence · Engineering case notes
 
-Open [the interactive case](index.html) in a browser. It runs offline. For an annotated walkthrough in Chinese, see [the chapter](reading/business-events.md) and [implementation notes](examples/delivery-ledger/README.md).
+Open [the interactive case](index.html) in a browser. It runs offline. For the full walkthrough, see [the weekly report analysis](reading/business-events.md) and [implementation notes](examples/delivery-ledger/README.md).
 
 This standalone review edition uses synthetic events. The code has no message transport, remote account, production data, or model dependency. It requires Python 3.10 or newer and SQLite through the standard library. Run the commands below from the `payments` directory.
 
@@ -17,6 +17,6 @@ Five purchase records have a combined face value of 600. Only one record, worth 
 
 ### Scope
 
-This is an AI-assisted educational prototype for review. It does not establish individual authorship, customer outcomes or any production claim. The fixtures deliberately omit user data, deployment configuration and private code. A provider statement, actual authorization and a trusted payment record would be required to verify a live transaction. Recording a local reservation cannot guarantee exactly-once delivery across a network.
+All code in `payments/` runs strictly offline on Python 3.10+ standard library modules and `sqlite3` using synthetic order and refund fixtures. It contains no live payment endpoints, user data, or deployment credentials. In production, confirming a settled payout still requires an authoritative provider statement and verified authorization, and a local database reservation cannot by itself guarantee exactly-once delivery across a network.
 
-The examples are independently reproducible. External sources are linked for background and are not bundled. Publication, attribution and license review are pending.
+External engineering references are linked at the point of use for background and are not bundled in this repository.

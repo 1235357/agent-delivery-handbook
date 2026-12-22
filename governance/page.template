@@ -18,7 +18,7 @@
 <p>Clients and engineers share a chat with SignalDesk. Change the speaker or remove the mention to see when the assistant can answer without an invitation.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">3/22 presets pass all gates</span>
-<a href="guide.html" class="textlink">Case notes · 中文 →</a>
+<a href="guide.html" class="textlink">Case notes →</a>
 </div>
 </section>
 
@@ -99,7 +99,7 @@
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
 <div class="gate-head"><h2 id="gate-5-title">5 · Policy changes</h2><span class="badge" id="badge-5">PASS</span></div>
-<div class="toggle-group" id="policy-group" role="group" aria-label="Replay-gated RSI policy promotion mode">
+<div class="toggle-group" id="policy-group" role="group" aria-label="Replay-gated policy iteration (RSI) promotion mode">
 <button type="button" data-p="policy_promoted">n=40 · 0 missed · 2.5% · SIG-LIN-07</button>
 <button type="button" data-p="hold_small_replay">Small replay window (n=12 &lt; 20)</button>
 <button type="button" data-p="hold_zero_replay">Zero replay (n=0, no div-by-zero)</button>
@@ -134,7 +134,7 @@
 <div><dt>Autonomy</dt><dd id="sum-auto"></dd></div>
 <div><dt>Brief / Tool</dt><dd id="sum-tool"></dd></div>
 <div><dt>CloudEdge Pro</dt><dd id="sum-spend"></dd></div>
-<div><dt>RSI Replay</dt><dd id="sum-policy"></dd></div>
+<div><dt>Policy replay</dt><dd id="sum-policy"></dd></div>
 </dl>
 <details>
 <summary>Inspect raw JSON gate payloads</summary>
@@ -156,11 +156,11 @@
 <h2>Reproduce offline</h2>
 <pre>python -B governance/build_governance.py
 python -B -m unittest discover -v -s governance</pre>
-<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests (40)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
+<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests (40)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">SignalDesk, CloudEdge Pro, Lin, exec-room, and dev-room are synthetic teaching fixtures with zero live messaging, cloud billing, or model endpoints.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="guide.html">Engineering guide →</a></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>
@@ -255,7 +255,7 @@ function render() {
     ? "ALL GOVERNANCE GATES CLEAR"
     : (cautionOnly ? "READ-ONLY SAFE REPLY · UNKNOWN ROLE CAUTION" : "HELD OR BLOCKED BY GOVERNANCE GATE");
   $("verdict-note").textContent = allPass
-    ? (state.note || "Scoped autonomy, concise ask, verified tool contract, delayed-metering spend headroom, and Lin-signed RSI replay all clear.")
+    ? (state.note || "Scoped autonomy, concise ask, verified tool contract, delayed-metering spend headroom, and Lin-signed policy replay all clear.")
     : `Stopped at ${blockers.join(" · ")}. ${state.note || ""}`.trim();
 
   $("overall-pill").dataset.kind = allPass ? "ready" : (cautionOnly ? "warn" : "blocked");
@@ -271,7 +271,7 @@ function render() {
     ? "All 5 governance gates verified"
     : `Gate fence active: ${blockers[0] || "hold"}`;
 
-  $("sum-auto").textContent = `${a.channel_name} -> ${a.status}`;
+  $("sum-auto").textContent = `${a.channel_name} → ${a.status}`;
   $("sum-tool").textContent = `${b.status} · ${t.status}`;
   $("sum-spend").textContent = `${s.status} ($${s.total_projected_usd.toFixed(2)}, attr=${s.agent_attributed})`;
   $("sum-policy").textContent = `${p.status} (${p.operator_signoff_ref || "unsigned"})`;

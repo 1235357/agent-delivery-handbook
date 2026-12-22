@@ -13,7 +13,7 @@
 <p>The editor approved a train every 12 minutes. The new poster says 18 minutes. Both files are called <code>poster.svg</code>. The two images show what changed after approval.</p></section>
 <section class="lab" aria-label="Inspect a synthetic poster handoff">
 <div class="controls"><label for="select">Change the handoff</label><select id="select"></select>
-<button id="next" type="button">Next case →</button><span class="verdict-pill" id="verdict-pill" aria-live="polite">1/12 · Verdict</span><a href="#cn" lang="zh-CN">中文说明 ↓</a></div>
+<button id="next" type="button">Next case →</button><span class="verdict-pill" id="verdict-pill" aria-live="polite">1/12 · Verdict</span><a href="#walkthrough">Walkthrough notes ↓</a></div>
 <div class="pair">
 <figure><figcaption>Approved <code>poster.svg</code></figcaption>
 <img src="line-12.svg" alt="Approved Blue Line poster with a 12-minute interval">
@@ -38,13 +38,13 @@
 <h2>From a render to a post</h2>
 <p><a href="https://docs.comfy.org/development/comfyui-server/comms_messages">ComfyUI’s event reference</a> distinguishes an <code>executed</code> UI update from <code>execution_success</code> for the job. A cached node can also contribute output. The <a href="https://docs.comfy.org/development/comfyui-server/comms_routes">history route</a> lets a client look for the saved result of that job. This replay simplifies those events into a local record.</p>
 <p>Delivery is a separate step. The example requires the submitted version, request, accepted post ID and observed version to agree. If a platform transcodes the file, equality of the delivered bytes may fail. A real adapter needs a documented mapping between the reviewed source, the platform’s media ID and the published derivative. The lookup and approval checks in this demo use synthetic records.</p>
-<section id="cn" lang="zh-CN">
-<h2>文件名相同，审核记录还有效吗？</h2>
-<p>把选择框切到第一项。左边叫 <code>poster.svg</code>，右边叫 <code>exhibit.svg</code>，两个编号仍一致。打开 <a href="render.py">render.py</a> 的 <code>Render.key()</code>。比较的对象里有成品字节的摘要、配文、去向和工作流版本，文件名留给读者辨认。</p>
-<p>再换到第三项。两张海报都写着 12 分钟，右边的配文却说六分钟一班。如果系统只核图片，新文案就能带着旧审核出门。这里把读者将同时看到的图和文字放进同一份审核记录。换目的地时也要重审，因为权限可以随渠道变化。</p>
-<p>最后切到第九项。发出请求后没等到答复，马上重试可能重复发布。应先去原渠道核对这一次请求。第八项多出了一条与回执相符的可见记录。它只能证明某次观察时该版本可见。读者是否看过、是否采取了行动，还要找另一组证据。</p>
-<h3>工程笔记</h3>
-<p>把 <code>current</code> 和 <code>reviewed</code> 看成两张清单的指纹。工作流结束回答生成器做完没有，清单一致回答送审内容变过没有，现场读回答目的地有什么。任何一步得到肯定结果，都不能替另外两步签字。</p>
+<section id="walkthrough"><span id="cn" aria-hidden="true"></span>
+<h2>When the filename stays the same, is the review still valid?</h2>
+<p>Switch the picker to case 01. The approved file is named <code>poster.svg</code> and the candidate is named <code>exhibit.svg</code>, yet both digests still match. Inspect <code>Render.key()</code> in <a href="render.py">render.py</a>: the comparison hashes the rendered bytes alongside the exact caption, destination, and workflow version, leaving the filename as a human label only.</p>
+<p>Next switch to case 03. Both posters show a 12-minute interval, but the candidate caption promises a train every six minutes. If a gate hashes only the image, unreviewed copy slips out under an old approval. Binding the artwork and caption into one review manifest ensures readers see only what was approved together — and changing the destination likewise requires re-review because permissions vary by channel.</p>
+<p>Finally switch to case 09. When a handoff request loses its reply, retrying immediately risks duplicate publication; reconcile that request against the target platform first. Case 08 adds a live readback matching the receipt, which establishes only that this exact version was observable at readback time — whether anyone read it or acted on it requires separate evidence.</p>
+<h3>Engineering note</h3>
+<p>Treat <code>current</code> and <code>reviewed</code> as fingerprints of two complete manifests. Workflow completion answers whether the renderer finished, manifest equality answers whether anything submitted for review changed, and live readback answers what is currently visible at the destination. A green check at any single stage never signs off for the other two.</p>
 </section>
 <h2>Reproduce this example</h2>
 <pre>python -B renders/render.py

@@ -271,7 +271,8 @@ def main():
     for page in pages:
         source = page.read_text(encoding="utf-8")
         require(source.count('class="paperbar"') == 1 and 'paper.css' in source, f"Theme or nav missing in {page.name}")
-        require('name="color-scheme" content="light"' in source, f"Missing light color-scheme meta in {page.name}")
+        expected_scheme = 'name="color-scheme" content="light dark"' if page.parent == ROOT / "notes" else 'name="color-scheme" content="light"'
+        require(expected_scheme in source, f"Missing expected color-scheme meta in {page.name}")
         require('#f6f5f0' not in source.lower(), f"Disallowed warm beige token in {page.name}")
 
     style_links = 0

@@ -9,7 +9,7 @@
 <nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
 <main id="main" class="read"><div class="kicker">01 / Payments</div><h1>How five orders became one payment to check</h1>
 <p>The five orders total 600. Remove the unpaid, cancelled, test and refunded purchases and just 120 remains. The payment provider still has to confirm what settled.</p>
-<p><a href="index.html">Open the simulated order journal</a> · <a href="lesson.html">中文周报分析</a> · <a href="examples/delivery-ledger/README.md">Implementation notes</a></p>
+<p><a href="index.html">Open the simulated order journal</a> · <a href="lesson.html">Weekly report analysis</a> · <a href="examples/delivery-ledger/README.md">Implementation notes</a></p>
 <h2>Reproduce the report</h2>
 <p>Run these commands from <code>payments</code> with Python 3.10 or newer. They use synthetic records and the standard SQLite library.</p>
 <pre><code class="language-sh">python -B examples/delivery-ledger/accounting.py
@@ -20,10 +20,10 @@ python -B -m unittest discover -v -s examples/delivery-ledger
 <h3>What the results mean</h3>
 <p>Five purchase records have a combined face value of 600. Only one record, worth 120, matches a single payment with no refund in the first fixture. A second fixture assigns a partner 10% of retained sales. It reverses a full refund and ignores a duplicate notification for the same partial refund. A third fixture shows why a constant aggregate throughput can mask a change in interactive latency or missing report evidence.</p>
 <h3>Scope</h3>
-<p>This is an AI-assisted educational prototype for review. It does not establish individual authorship, customer outcomes or any production claim. The fixtures deliberately omit user data, deployment configuration and private code. A provider statement, actual authorization and a trusted payment record would be required to verify a live transaction. Recording a local reservation cannot guarantee exactly-once delivery across a network.</p>
-<p>The examples are independently reproducible. External sources are linked for background and are not bundled. Publication, attribution and license review are pending.</p>
+<p>All code in <code>payments/</code> runs strictly offline on Python 3.10+ standard library modules and <code>sqlite3</code> using synthetic order and refund fixtures. It contains no live payment endpoints, user data, or deployment credentials. In production, confirming a settled payout still requires an authoritative provider statement and verified authorization, and a local database reservation cannot by itself guarantee exactly-once delivery across a network.</p>
+<p>External engineering references are linked at the point of use for background and are not bundled in this repository.</p>
 
 <div class="trail"><a class="press" href="index.html">Open the payment replay →</a>
 <a href="../cases.html#chapters">All cases</a></div></main>
-<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span>
+<footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span>
 <a href="../case-study.html">Case study overview ↗</a></footer></div></body></html>

@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One scanner, two manuals · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="35"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 35</small><a class="work" href="https://1235357.github.io/#forge-docs">View the project ↗</a>
-<h1>One scanner, two manuals</h1><p id="thought">A developer wants a scanner to read the words on a label. The manual explains how to take a picture. I’d check <a class="wiki" href="blog-cs496-evidence-agent.html">which build the scanner runs</a> before suggesting a setting.</p></header>
+<h1>One scanner, two manuals</h1><p id="thought">A developer wants a scanner to read printed words from a label, yet the manual only explains how to take a picture. Before suggesting a setting, I would check <a class="wiki" href="blog-cs496-evidence-agent.html">which build the scanner runs</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Check the build</li><li>Find the text option</li><li>Choose how long it lasts</li></ol><div class="prose"><span id="which-edition-answers-the-ticket"></span>
-<p data-kind="t" data-topic="Pictures and text" data-for="Checking installed support">Optical character recognition (OCR) converts a label photo into text. The closest DataWedge 11.2 entry, <code>free_form_capture</code>, captures the photo.</p>
-<p data-kind="d" data-topic="Checking installed support">The 15.0 manual lists <code>free_form_ocr</code> separately. The earlier manual may have omitted it, or support may have arrived later. The full build number lets support check.</p>
+<p data-kind="t" data-topic="Pictures and text" data-for="Checking installed support">Taking a label photo does not turn its letters into text; that step requires optical character recognition (OCR). In DataWedge 11.2, however, the closest entry is <code>free_form_capture</code>, which only saves the image.</p>
+<p data-kind="d" data-topic="Checking installed support">The DataWedge 15.0 manual lists <code>free_form_ocr</code> separately. Because the 11.2 table may have omitted it, or OCR may have arrived in a later patch, support needs the full build number to check.</p>
 
 <h2 id="compare-the-same-field-across-editions">What happens when the next person picks up the scanner?</h2>
-<p data-kind="e" data-topic="A borrowed scanner" data-for="Saving a profile">The demo works until a coworker switches to another app’s scanner profile. Switching profiles replaces the first app’s temporary settings.</p>
+<p data-kind="e" data-topic="A borrowed scanner" data-for="Saving a profile">A quick demo can look fine until a coworker switches to another app’s scanner profile, wiping out the first app’s temporary settings.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-title">A reply that skips a step</p>
@@ -24,7 +24,7 @@
 <p>“Should the scanner remember that choice next time? If so, send me the full build number and I’ll check whether you can save it with Set Config.”</p>
 </div>
 </div>
-<p data-kind="c" data-topic="The missing build">The <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html">archived thread</a> cites 11.2 without naming the installed build. The <a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">11.2 Set Config table</a> and <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">15.0 table</a> both use <code>selected_workflow_name</code> to select a task.</p>
+<p data-kind="c" data-topic="The missing build">The <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html">archived thread</a> cites DataWedge 11.2 without naming the installed build, while both the <a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">11.2 Set Config table</a> and the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">15.0 table</a> select tasks through <code>selected_workflow_name</code>.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -48,9 +48,9 @@
 </tbody>
 </table></div>
 
-<p data-kind="d" data-topic="Saving a profile"><a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/">Switch Data Capture</a> lasts until the next profile change. To keep the setting, the app can update its profile with <code>Set Config</code> if the build supports it.</p>
+<p data-kind="d" data-topic="Saving a profile"><a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/">Switch Data Capture</a> holds only until the next profile change; to persist the choice, the app must update its profile through <code>Set Config</code> once the build confirms support.</p>
 <h2 id="try-routing-the-ticket">When to send the saved profile instructions</h2>
-<p data-kind="d" data-topic="Evidence for instructions">Before suggesting a lasting change, I check the build, the matching manual and support for that patch.</p>
+<p data-kind="d" data-topic="Evidence for instructions">Before recommending a lasting change, I check three things in order: the installed build, the matching manual table, and the release notes for that patch.</p>
 <pre><code class="language-python">def triage_ticket(build, field_listed, build_confirmed):
 
     if not build:
@@ -74,10 +74,11 @@ print(triage_ticket(None, False, False))
 print(triage_ticket("15.0.68", True, False))
 
 </code></pre>
-<ul data-kind="e" data-topic="Two support tickets" data-for="Evidence for instructions"><li>The first ticket gives no build number, so I would ask the developer to read it from the device.</li>
-<li>The second names <code>15.0.68</code>. The 15.0 manual covers several patches. I would check the release notes for this one before setting <code>build_confirmed</code> to <code>True</code>.</li></ul>
+<p data-kind="e" data-topic="Two support tickets" data-for="Evidence for instructions">Running those two sample calls shows where triage stops:</p>
+<ul><li>The first ticket omits the build number, so I would ask the developer to read it from the scanner.</li>
+<li>The second names <code>15.0.68</code>. Because the 15.0 manual spans several patches, I would check the patch release notes before setting <code>build_confirmed</code> to <code>True</code>.</li></ul>
 <h2 id="applied-in-zebra-versioned-triage">Who can settle the missing row?</h2>
-<p data-kind="c" data-topic="Two readers">In our <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a>, we wrote separately for developers and documentation writers. Each can resolve a different part of the ticket.</p>
+<p data-kind="c" data-topic="Two readers">In our <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a>, our team wrote separately for developers and documentation writers because each side can settle a different half of the ticket.</p>
 <p data-kind="e" data-topic="The device question" data-for="Checking installed support">I would ask <strong>the developer</strong>, “Which DataWedge build does the scanner show? The 15.0 guide lists <code>free_form_ocr</code> for text and <code>free_form_capture</code> for images.”</p>
-<p data-kind="e" data-topic="The release history" data-for="Checking installed support">I would ask <strong>the writer</strong>, “Can engineering confirm the first build that supported <code>free_form_ocr</code>?” If 11.2 did, the table needs a row. Otherwise, readers need a link to the later release.</p>
+<p data-kind="e" data-topic="The release history" data-for="Checking installed support">I would ask <strong>the writer</strong>, “Can engineering confirm the first build that supported <code>free_form_ocr</code>?” If 11.2 supported it, the table needs a row; otherwise, readers need a pointer to the later release.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-zebra-techdocs.html">From a forum report to a documentation change</a> <a href="blog-zebra-03-rank-the-right-faq.html">An unchanged total hid a regression</a> →</nav></article></main></body></html>

@@ -1,75 +1,75 @@
-# 通知发出以后，回执丢了
+# The notice went out, and the receipt vanished
 
-一段短片进入复核。运营同事在工作群里等提醒，负责人希望在邮箱里留一份记录。两边本来各发一次。现在进程重启了，邮件有回执，群消息没有。值班的人面对两个风险。立即重发，可能把同一段内容发两遍。一直等，可能让一次复核无声地错过。
+A short clip enters review. Operations is waiting for a ping in team chat, and the lead wants a copy by email. Each channel is supposed to fire once. Now the worker restarts: email has a receipt, while team chat does not. On-call faces two competing risks. Resending right away may deliver the same notice twice. Waiting indefinitely may let a review slip by silently.
 
-这篇手记把这两个风险拆开。文中的数字来自随附程序在临时数据库中的运行。服务商、项目与收件渠道均为模拟。打开[双渠道回放](index.html)，选择“回执丢失”，画面停在第 5 步。
+All numbers below come from running the bundled code against temporary SQLite databases. Providers, projects, and channels are synthetic. Open the [two-channel replay](index.html) and select “Lost reply”; it starts paused on step 5.
 
-## 一、第一眼看错了什么
+## 1. One local log, two different crashes
 
-表里的“服务商调用”只有运行演示的人能看见。设想把这两列遮住，留下工作进程重启后实际能查到的记录。
+The “Provider calls” columns below are visible only to the simulator harness. After a restart, the worker can inspect only the first two local state columns.
 
-| 中断发生在哪一刻 | 本地群通知 | 本地邮件 | 服务商群调用 | 服务商邮件调用 |
+| Exact point of interruption | Local team chat | Local email | Provider chat calls | Provider email calls |
 | --- | --- | --- | --- | --- |
-| 已领取，尚未调用服务商 | 结果未知 | 待处理 | 0 | 0 |
-| 服务商收到请求，响应在途中丢失 | 结果未知 | 待处理 | 1 | 0 |
+| Claimed, before calling provider | Unknown | Pending | 0 | 0 |
+| Provider received request, reply lost in transit | Unknown | Pending | 1 | 0 |
 
-两次运行都只留下“结果未知”。若写一条规则，看到未知就重发，那么第二行会多调用一次。若把未知一律当成成功，第一行就会漏掉一次。**决定下一步所需的信息，恰好丢在了进程与服务商之间。**
+Both runs leave the exact same local state: “Unknown”. A rule that blindly retries every unknown entry duplicates the call in row 2. A rule that assumes unknown succeeded silently drops the call in row 1. **The exact bit of information needed for the next step was lost between the process and the provider.**
 
-最小修正是保留原请求号，向能回答“这次请求到底怎样了”的一方核对。如果服务商没有这样的接口，就把它列入人工核查，保留发生时间和责任人。这里的参考实现只处理提供给它的凭据，未实现线上回查或人工工单。
+The minimal fix is to preserve the original request ID and query the party that can answer what happened to that request. When a provider offers no lookup endpoint, route the item to manual verification with timestamp and owner. This reference implementation consumes supplied receipts and intentionally omits live lookup clients or ticketing integrations.
 
-## 二、先看一家公司的真实故障
+## 2. Start with a real production contradiction
 
-美团外卖订单团队在[订单中心演进](https://tech.meituan.com/2016/09/09/mt-waimai-order-evolution.html)中描述过一种用户可见的矛盾。用户已经支付，订单仍显示未支付。阅读这段时可以在纸上画出支付方、订单方两个方框。前者知道钱的变化，后者需要另一条可靠的证据才能更新展示。文中随后还讨论了后台异步工作受到进程重启的影响。这篇文章记录的是当时的系统，不能据此推断该团队今天的实现。
+In [Meituan’s order-center evolution post](https://tech.meituan.com/2016/09/09/mt-waimai-order-evolution.html), the delivery team describes a user-visible contradiction: a customer already paid, yet the order still showed as unpaid. Sketch two boxes on paper: payments and orders. Payments knows money moved; orders needs a reliable piece of evidence before updating its view. The article goes on to analyze how process restarts interrupt background asynchronous jobs. That note describes the architecture at the time and does not imply how the team’s system works today.
 
-把两个方框换成短片系统和通知系统，“短片已入复核队列”“运营收到提醒”“运营批准发布”就变成三件事。短片系统有资格证明第一件。送达记录或用户回读可以提供第二件的相应证据。第三件仍要看负责人的审批记录。**模型即使正确概括了短片，也不能替这三个系统签字。**
+Swap those two boxes for a video pipeline and a notification service. “Clip entered review”, “operations received the alert”, and “lead approved publication” become three separate facts. The video system can certify the first; a delivery receipt or readback supplies evidence for the second; the third still depends on the reviewer’s approval record. **Even if a model summarizes the clip accurately, it cannot sign off on behalf of those three systems.**
 
-同一个判断还适用于销售。邮件系统返回受理记录，可以说明发送请求进入了下一环节。需要收到匹配的客户回复并判断业务价值，才能让这次联系计入有效询盘。订单已登记、平台确认付款、完成结算，也应该保留各自的证据。
+The same discipline holds in sales outreach. A mail provider’s acceptance receipt proves only that a send entered the pipeline. Counting a contact as a qualified inquiry still requires a matching buyer reply evaluated for commercial intent. Order entry, payment capture, and payout settlement likewise require their own independent evidence.
 
-## 三、沿着三次写入走过一次重启
+## 3. Follow three writes across a restart
 
-打开[实现文件](notice_outbox.py)并搜索下面三个方法。关键在于三个写入时机。
+Open the [implementation](notice_outbox.py) and search for the three methods below. Everything turns on the timing of three writes.
 
-### 写入一　保存业务事实与通知意图
+### Write 1 · Persist the business fact and notification intent together
 
-`commit` 给每次进展一个稳定身份，由来源、工作编号和版本组成。同一身份带着相同事实回来，只返回 `replay`。同一版本把“静默”改成“请通知”，会得到冲突。项目在版本之间也不能被偷偷替换。即使标题一模一样，两个独立任务仍然拥有各自的身份。
+`commit` assigns each progress event a stable identity composed of source, job ID, and revision. Replaying the same identity with identical facts returns `replay`. Flipping the same revision from silent to notify raises a conflict, and projects cannot be silently swapped across revisions. Even with identical titles, two independent jobs keep distinct identities.
 
-业务事实和两个渠道的待办在同一次 SQLite 事务中落库。这就是[事务发件箱](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)在这个小系统里的含义。测试故意让第二条通知的写入失败，重新打开数据库后，事实和第一条通知都不存在。撤掉模拟故障，再提交一次，两个待办都能看到。
+The business fact and both channel outbox rows commit in one SQLite transaction. That is what the [transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) guarantees in this small system. A test injects a failure while inserting the second notice; reopening the database confirms neither the fact nor the first notice survived. Clearing the fault and committing again persists both outbox rows atomically.
 
-这个保证有明确的范围。三行记录共用一个事务。真实系统如果先在甲库更新业务状态，再往乙库写通知意图，中间依旧可能中断。解决办法包括让业务写入方在同一事务留存发件记录，或从已经持久化的变更日志读取。不能仅靠在乙库增加一张表来补齐甲库的缺口。
+This guarantee has a clear boundary: all three rows share one transaction. If a production system updates business state in database A and later writes notification intent to database B, crashes can still strike in between. Closing that gap requires writing the outbox inside database A’s transaction or tailing its durable change log; adding a table to database B alone cannot close a split-database hole.
 
-### 写入二　领取任务，保留未决记录
+### Write 2 · Claim the job and hold an unresolved record
 
-`reserve` 在一个写事务里取得尚未处理的任务，核对渠道、绑定版本和时效，将状态改为 `unknown` 后再把请求交给调用方。三个工作线程同时领取同一条群通知，只有一个能拿到。邮件有另一条记录，仍可独立推进。
+`reserve` fetches an unclaimed row inside a write transaction, checks channel, binding version, and expiry, and flips state to `unknown` before handing the request to the caller. When three worker threads race for the same team-chat row, only one claims it; email has its own row and continues independently.
 
-代价正是第一张表的第一行。进程可能刚保存 `unknown` 就停止，实际服务商调用为零。这个设计优先避免未经核实的二次动作。生产方案还需要根据服务商提供的查询、一致性和幂等期限，设置核查时限。演示选择的十五分钟只用于淘汰尚未领取的过期提醒。
+The tradeoff is row 1 of the first table: the process may crash immediately after persisting `unknown` with zero provider calls made. This design prioritizes avoiding unverified duplicate side effects. Production deployments must pair it with reconciliation timeouts aligned to the provider’s lookup API, consistency model, and idempotency window. The 15-minute TTL in this demo exists only to expire unclaimed stale reminders.
 
-### 写入三　凭据只能更新它对应的请求
+### Write 3 · Receipts can update only their matching request
 
-`record_receipt` 同时核对请求号和内容摘要。本地模拟允许一次可信的最终回读直接确认原请求，也保留“通道已受理”这个中间状态。邮件的回执配上群消息的请求号，会触发冲突。迟来的受理记录不能把已确认的请求退回处理中。
+`record_receipt` validates both request ID and content digest. The local simulator lets a trusted final readback confirm a request directly while retaining “channel accepted” as an intermediate state. Presenting an email receipt against a group-chat request ID raises a conflict, and a late acceptance notice can never downgrade an already confirmed request back to in-progress.
 
-这里的摘要帮助发现内容错配，无法证明凭据由谁签发。真实接入需要独立验证来源、账户、接收对象和实际内容。外部接口允许按同一个幂等键重试时，还要核对有效期和参数约束。[Amazon 的工程说明](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)讨论了如何区分重复请求和两个看起来完全相同的独立意图。[Stripe 的事件处理文档](https://docs.stripe.com/webhooks)列出了重复和乱序送达的情况。两份材料分别处理发起请求与接收回调，不能把一种保证直接套给另一方。
+The digest detects payload mismatches but does not authenticate who issued the receipt. Real integrations must independently verify sender identity, account, recipient, and payload. When a remote API supports retrying with an idempotency key, check its expiry window and parameter lock rules. [AWS’s note on idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) explains how to distinguish a retried request from two separate identical intents, while [Stripe’s webhook guide](https://docs.stripe.com/webhooks) catalogs duplicate and out-of-order deliveries. Outbound retries and inbound callbacks carry different guarantees and cannot be conflated.
 
-## 四、第一次看懂以后，换一个现场
+## 4. Once that makes sense, change the scenario
 
-选择“出现新版本”。第 1 版短片的群通知已被模拟服务商处理，回执迟到。这时第 2 版完成。旧邮件尚未被领取，可以安全地标为已被取代。旧群通知却必须保留，因为这件事可能已经发生。
+Switch to “New revision arrives”. Revision 1’s group-chat alert was already handled by the simulated provider, with its receipt still in flight, when revision 2 completes. The unclaimed revision-1 email can be safely marked superseded, whereas revision 1’s group-chat row must remain tracked because that call may already have fired.
 
-| 复核时点 | 群通知第 1 版 | 群通知第 2 版 | 邮件第 1 版 | 邮件第 2 版 |
+| Checkpoint | Team chat rev 1 | Team chat rev 2 | Email rev 1 | Email rev 2 |
 | --- | --- | --- | --- | --- |
-| 新请求得到确认 | 结果未知 | 已核对 | 已被取代 | 已核对 |
-| 旧回执到达 | 已核对 | 已核对 | 已被取代 | 已核对 |
+| New requests confirmed | Unknown | Receipt verified | Superseded | Receipt verified |
+| Late rev-1 receipt arrives | Receipt verified | Receipt verified | Superseded | Receipt verified |
 
-最后群调用两次，邮件调用一次。两次群调用对应两个不同版本。假如只用“每个任务最多发一次”判断重复，恰好会丢掉最新进展。判断重复需要先选定正确的业务单位。
+In the end, team chat makes two calls and email makes one. Those two chat calls correspond to two distinct revisions. A naive rule of “at most one alert per job” would silently drop the latest revision. Deduplication only works when anchored to the right business unit.
 
-再把例子换成群迁移。旧群的未领通知应当失效。已有调用的旧记录仍可继续核对。即使两个群显示的名称相同，新的收件对象也不应接收旧群的历史内容。这个例子只演示绑定版本。现实中必须从正式渠道取稳定的群身份，并在实际发送前再确认。
+Now switch to channel rotation. Pending notices targeting the old group binding should retire immediately, while already-issued calls can still reconcile against their old request IDs. Even if two chat rooms share a display name, a new destination must never receive historical notices queued for an earlier room. This example models binding versions; real systems must fetch immutable room IDs from the platform and re-verify before sending.
 
-## 五、工程记录怎么写得经得起复查
+## 5. Writing engineering notes that hold up under review
 
-下面三条是案例批注，供个人阅读时修改。它们不代表读者已经亲自完成实验。
+These three takeaways summarize what changed between the naive retry assumption and the reconciled outbox design:
 
-- **起初的假设**　数据库里没有成功的回执，说明那次发送失败了。
-- **改变判断的证据**　重启时第 2、3 种情形的本地字段相同，模拟服务商却分别记录 0 和 1 次群调用。补发策略无法只凭本地状态作出正确判断。
-- **留在项目里的修改**　按业务版本与渠道独立记录，保留未决身份，先核回执。若真的要接外部系统，先查清其正式契约，再用不对外发送的影子运行记录缺口。
+- **Initial assumption:** If the database has no success receipt, the send must have failed.
+- **Evidence that changed the model:** At restart, scenarios 2 and 3 have identical local rows while the simulated provider recorded 0 vs. 1 chat calls. Retry logic cannot make the right decision from local state alone.
+- **Design change kept in the system:** Track rows per revision and channel, preserve unresolved request IDs, and reconcile receipts first. Before integrating a live external API, audit its real contract and log gaps in shadow mode without sending outward traffic.
 
-评估一轮迭代，至少同时报告该通知的事件数、每个渠道的可核对数、重复动作数、漏报数和最久未决时间。缺少服务商记录时，漏报数应写为未知。仅看重复数会奖励“从不发送”的系统。
+When evaluating an iteration, report at least five metrics together: events eligible for notification, verifiable deliveries per channel, duplicate actions, missed notices, and oldest unresolved age. Without provider logs, record missed notices as unknown; tracking duplicates alone rewards a system that never sends anything.
 
-[回到交互回放](index.html) · [复现实验的代码](replay.py) · [运行记录](traces.json) · [回归测试](test_notice_outbox.py)
+[Back to interactive replay](index.html) · [Replay script](replay.py) · [Recorded traces](traces.json) · [Regression tests](test_notice_outbox.py)

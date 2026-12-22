@@ -16,36 +16,38 @@
 <h1>Shipping, payment and the wrong camera cutout</h1>
 <p>The shop promises two-day delivery in Europe using a local warehouse estimate. Then the same payment event arrives twice. Even if the shop fixes both problems, the older camera cutout still belongs to a different phone.</p>
 <p><a href="index.html">Open the simulation →</a></p>
-<section lang="zh-CN">
-<h2>旧款手机壳能用在新机型上吗？</h2>
-<p>欧洲买家在虚构商店 Harbor Print Works 订了一个 Slate-7 手机壳。订单系统显示成功，买家却还可能遇到三个问题。</p>
-<h3>两天能送到吗？</h3>
-<p>打开 <code>evaluate_fulfillment</code>。前台哪怕写好了看似合理的仓库名和时效，只要找不到同时满足以下条件的 <code>SupplierProvenance</code>，就会被当场拦截：</p>
+<section>
+<h2>Can an older phone-case template cover a new model?</h2>
+<p>A buyer in Europe orders a Slate-7 case from the synthetic merchant Harbor Print Works. Even when checkout reports success, three distinct defects can still reach production.</p>
+<h3>Will it actually arrive in two days?</h3>
+<p>Open <code>evaluate_fulfillment</code>. Even when storefront copy hardcodes a plausible warehouse name and delivery window, Gate A blocks the claim unless a matching <code>SupplierProvenance</code> record satisfies every condition:</p>
 <ol>
-<li>供应商记录必须真实经过核验（<code>verified=True</code>），且拥有非空的凭证编号 <code>evidence_ref</code>；</li>
-<li>记录里的 <code>sku</code> 与 <code>region</code> 必须与当前订单严格一致（美国仓凭证不能替欧洲订单担保）；</li>
-<li>如果前端模板还硬编码了 <code>claimed_origin</code> 或 <code>claimed_window</code>，必须与核验凭证逐字一致。</li>
+<li>The supplier record is verified (<code>verified=True</code>) and carries a non-empty <code>evidence_ref</code>;</li>
+<li>Its <code>sku</code> and <code>region</code> match the order exactly — US warehouse proof cannot backstop a European shipment;</li>
+<li>If the frontend template also passes a hardcoded <code>claimed_origin</code> or <code>claimed_window</code>, it must match the verified record verbatim.</li>
 </ol>
-<p>只要任意一项缺席，Gate A 不会猜一个相近仓库，而是确定性地回退为 <code>"Shipping estimate pending supplier verification"</code>。这把“展示未核实的承诺”直接变成不可能状态。</p>
+<p>If any single condition fails, Gate A refuses to guess a nearby warehouse and deterministically falls back to <code>"Shipping estimate pending supplier verification"</code>, making unverified shipping promises unreachable.</p>
 
-<h3>同一笔付款为什么通知了两次？</h3>
-<p>第二章（<a href="../notices/index.html">通知发件箱</a>）讲的是“往外发消息时回执丢了怎么办”；这一章补齐另一半：<strong>从外部电商平台往里收 Webhook 时，怎么防止伪造和重复触发</strong>。</p>
-<p>看 <code>WebhookGate.process</code> 的四个严格顺序：</p>
+<h3>Why did one payment trigger two notifications?</h3>
+<p>Case 02 (<a href="../notices/index.html">notification outbox</a>) addresses outbound sends when a reply vanishes. This case closes the inbound half: <strong>preventing forged or replayed storefront webhooks from dispatching duplicate print jobs</strong>.</p>
+<p>Follow the four strict checks in <code>WebhookGate.process</code>:</p>
 <ol>
-<li><strong>先查店铺白名单</strong>（<code>allowed_shops</code>）：不在白名单的域名直接返回 <code>rejected_shop</code>，零数据库写入；</li>
-<li><strong>再验 HMAC-SHA256</strong>：用 <code>hmac.compare_digest</code> 对原始字节 <code>raw_body</code> 验签。伪造签名返回 <code>rejected_hmac</code>，既不触发动作，也不能抢占真实的 <code>event_id</code> 去“毒化”幂等表；</li>
-<li><strong>核对 JSON 载荷与 SHA-256 摘要</strong>：把原始体哈希记下来；</li>
-<li><strong>SQLite 原子事务去重</strong>（<code>BEGIN IMMEDIATE</code>）：以 <code>event_id</code> 为主键写入 <code>webhook_events</code> 与 <code>dispatch_log</code>。相同 <code>event_id</code> 重放返回 <code>rejected_duplicate</code>，触发次数 <code>triggered_actions=0</code>，累计派发次数纹丝不动；如果同一个 <code>event_id</code> 却换了不同的请求体，立刻报 <code>rejected_conflict</code>。</li>
+<li><strong>Enforce the shop allowlist first</strong> (<code>allowed_shops</code>): unknown shop domains immediately return <code>rejected_shop</code> with zero database writes;</li>
+<li><strong>Verify HMAC-SHA256 in constant time</strong>: check raw request bytes (<code>raw_body</code>) with <code>hmac.compare_digest</code>. Forged signatures return <code>rejected_hmac</code> without firing actions or poisoning the idempotency table with a real <code>event_id</code>;</li>
+<li><strong>Validate JSON and record payload SHA-256</strong>: store the raw-body digest alongside the event;</li>
+<li><strong>Deduplicate atomically in SQLite</strong> (<code>BEGIN IMMEDIATE</code>): insert into <code>webhook_events</code> and <code>dispatch_log</code> keyed by <code>event_id</code>. Replaying the same <code>event_id</code> returns <code>rejected_duplicate</code> with <code>triggered_actions=0</code> and leaves total dispatches unchanged; reusing an <code>event_id</code> with altered bytes raises <code>rejected_conflict</code>.</li>
 </ol>
+<p>Checking allowlist and signature before touching SQLite ensures forged traffic can neither trigger a job nor occupy a legitimate <code>event_id</code>.</p>
 
-<h3>摄像头开孔和机型能对上吗？</h3>
-<p>第三章（<a href="../renders/index.html">海报审核</a>）验证了“改了分钟数不能沿用旧审核”。在定制印刷场景里，除图片内容外，还多出了物理壳型和印刷精度约束：</p>
+<h3>Does the camera cutout match the device?</h3>
+<p>Case 03 (<a href="../renders/index.html">poster review</a>) showed why changing the timetable invalidates an old approval. Print-on-demand adds physical shell geometry and print resolution to that boundary:</p>
 <ul>
-<li><strong>设计版本匹配</strong>：<code>design_revision == expected_design_revision</code>，防止旧版设计稿混入新版下单；</li>
-<li><strong>精确机型匹配</strong>：用字典精确查找 <code>DEFAULT_SHELLS.get(device_model)</code>，绝不做前缀截取或把 <code>Slate-7</code> 降级成 <code>Slate-6</code>；</li>
-<li><strong>精度与安全区门禁</strong>：必须 <code>dpi &gt;= 300</code>（且拒绝把布尔值 <code>True</code> 当整数）且 <code>safe_area_ok is True</code>，防止摄像头孔位切掉关键画面；</li>
-<li><strong>确定性打印清单哈希</strong>：全部通过后，把订单号、机型、壳模编号 <code>mesh_id</code>、画布像素尺寸、版本、图稿 SHA-256 序列化并生成 <code>manifest_sha256</code>，供下游生产线核对。</li>
+<li><strong>Exact design revision match</strong>: <code>design_revision == expected_design_revision</code> keeps stale artwork out of newer production runs;</li>
+<li><strong>Exact model lookup</strong>: <code>DEFAULT_SHELLS.get(device_model)</code> performs an exact dictionary lookup with zero prefix fallback — <code>Slate-7</code> never silently downgrades to <code>Slate-6</code>;</li>
+<li><strong>Resolution and safe-area gates</strong>: require <code>dpi &gt;= 300</code> (rejecting Python booleans like <code>True</code> as integers) and <code>safe_area_ok is True</code> so the camera cutout never slices key artwork;</li>
+<li><strong>Deterministic print manifest hash</strong>: once every gate passes, serialize order ID, device model, <code>mesh_id</code>, canvas dimensions, revision, and artwork SHA-256 into <code>manifest_sha256</code> for downstream production checks.</li>
 </ul>
+<p>If any physical or revision check fails, Gate C withholds the manifest hash entirely rather than printing on an approximate shell.</p>
 </section>
 
 <h2>How the checks work</h2>
@@ -94,6 +96,6 @@ python -B -m unittest discover -v -s storefront</code></pre>
 <div class="actions"><a href="storefront_gate.py">Inspect storefront_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>
-<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="../case-study.html">Case study overview →</a></footer>
+<footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="../case-study.html">Case study overview →</a></footer>
 </div>
 </body></html>

@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cancelling a browser request · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script><link rel="stylesheet" href="diagrams.css?v=f01e60e73e8c"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="7"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 07</small>
 <h1>Cancelling a browser request</h1><p id="thought">I opened a second PDF before the first search finished. When the old result arrived, the browser had to decide <a class="wiki" href="blog-weflow-04-production-ops.html">which worker still had permission</a> to update the screen.</p></header>
 <div class="prose"><span id="a-rag-answer-needs-an-execution-contract"></span>
-<p data-kind="e" data-topic="A late citation" data-for="Recognizing stale results">Two seconds after I switch reports, the first search returns a citation. Its page number would point to a different table in the second report.</p>
-<p data-kind="d" data-topic="Identifying the active job">A Web Worker runs JavaScript in the background. The browser assigns each job three identifiers, <code>(runtimeId, documentEpoch, operationId)</code>, and retires the old job when I change files.</p>
+<p data-kind="e" data-topic="A late citation" data-for="Recognizing stale results">Two seconds after I switch reports, the first search finishes and returns a citation whose page number now points to a different table in the second report.</p>
+<p data-kind="d" data-topic="Identifying the active job">Because a Web Worker runs JavaScript in the background, the browser tags every job with three identifiers, <code>(runtimeId, documentEpoch, operationId)</code>, and retires the active job as soon as I switch files.</p>
 <h2 id="the-readers-browser-owns-the-work">What stays when the question changes</h2>
-<p data-kind="e" data-topic="A local PDF" data-for="Identifying the active job">In the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, separate clicks extract PDF text locally, split it into passages and prepare a search. BM25 matches keywords. WebGPU can use the graphics processor to encode numerical vectors.</p>
-<p data-kind="t" data-topic="Clearing questions and files" data-for="Identifying the active job">Clearing a question removes results but retains passages. Clearing or replacing the PDF removes pages and passages too.</p>
+<p data-kind="e" data-topic="A local PDF" data-for="Identifying the active job">In the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, separate clicks extract PDF text locally, split it into passages and prepare search using either BM25 keyword matching or WebGPU vector similarity on the local graphics processor.</p>
+<p data-kind="t" data-topic="Clearing questions and files" data-for="Identifying the active job">Clearing the question removes search results while keeping parsed passages intact, whereas clearing or replacing the PDF discards pages and passages as well.</p>
 
 <figure class="kunling-figure" id="browser-execution-lifecycle-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/07-browser-execution-lifecycle.svg"><img alt="A local or sample PDF is parsed and held by the Inspector session. The reader selects lexical or dense retrieval. Results must match the active operation." decoding="async" loading="eager" src="figures/07-browser-execution-lifecycle.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Browser Inspector · From a selected PDF to an accepted retrieval</div><div class="figure-label"><b>Local PDF / Demo PDF</b><span class="figure-path">→ PDF.js Worker</span></div><div class="figure-label"><b>PDF.js Worker</b><span>UTF-16 Spans</span><span class="figure-path">→ PDF Session</span></div><div class="figure-label"><b>PDF Session</b><span>Source + Chunks</span><span class="figure-path">Dense → WebGPU MiniLM</span><span class="figure-path">Opt-In → JavaScript BM25</span></div><div class="figure-label"><b>WebGPU MiniLM</b><span>Dense Vectors</span><span class="figure-path">→ Active Attempt</span></div><div class="figure-label"><b>JavaScript BM25</b><span>No WebGPU</span><span class="figure-path">→ Active Attempt</span></div><div class="figure-label"><b>Active Attempt</b></div><div class="figure-annotation">A result must match the active runtime, document epoch and operation.</div></div></details>
-<figcaption>Figure 1 · Both search options use the same passages. The browser checks which document a result belongs to before displaying it.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/07-browser-execution-lifecycle.excalidraw" download>Excalidraw ↓</a><a href="figures/07-browser-execution-lifecycle.svg">SVG ↗</a><a href="https://1235357.github.io/figures/07-browser-execution-lifecycle.drawio">Draw.io ↗</a></div></details></figcaption>
+<figcaption>Figure 1 · Both search options use the same passages. The browser checks which document a result belongs to before displaying it.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/07-browser-execution-lifecycle.excalidraw" download>Excalidraw ↓</a><a href="figures/07-browser-execution-lifecycle.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
@@ -32,7 +32,7 @@
 </figure>
 
 <h2 id="explicit-epoch-cancellation-in-javascript">Why a cancellation flag falls short</h2>
-<p data-kind="d" data-topic="Recognizing stale results">A new search can reset <code>isCancelled</code> before an old result arrives. Replacing a PDF increments <code>documentEpoch</code>, the document version counter. Retrying changes <code>operationId</code>. Restarting a worker changes <code>runtimeId</code>. The controller clears the active identity before calling cancellation handlers.</p>
+<p data-kind="d" data-topic="Recognizing stale results">An <code>isCancelled</code> flag fails once a new search resets it before an old reply lands. Instead, the controller tracks a <strong>document epoch</strong> (<code>documentEpoch</code>) incremented on PDF changes, plus <code>operationId</code> on retries and <code>runtimeId</code> on worker restarts, clearing the active identity before running cancellation handlers.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="Simulated file change" data-for="Recognizing stale results">This Node.js example simulates a file change and sends a stale result to <code>browser-rag/protocol.mjs</code> without loading a PDF or model.</p>
+<p data-kind="e" data-topic="Simulated file change" data-for="Recognizing stale results">This standalone Node.js script exercises <code>browser-rag/protocol.mjs</code> by switching documents and delivering a late reply without loading a PDF or model.</p>
 <pre><code class="language-js">import { createController } from './browser-rag/protocol.mjs';
 
 
@@ -101,7 +101,7 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 </figure>
 
 <h2 id="an-enterprise-caller-needs-failure-semantics">Who records the cancellation?</h2>
-<p data-kind="d" data-topic="Recording the outcome">Calling <code>worker.terminate()</code> stops the worker immediately (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate">MDN</a>). Waiting for its final message could leave the screen spinning forever. The session records completion, failure or cancellation itself. Servers can trace timeouts with <code>X-Request-ID</code> (<a href="blog-strata-04-request-admission.html">Strata request admission</a>).</p>
+<p data-kind="d" data-topic="Recording the outcome">Because <code>worker.terminate()</code> stops a worker instantly (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate">MDN</a>), waiting for its final reply would stall the UI. The session records completion, error or cancellation itself, just as servers trace timeouts via <code>X-Request-ID</code> (<a href="blog-strata-04-request-admission.html">Strata request admission</a>).</p>
 
 <figure aria-label="Generation attempt ownership and cancellation sequence" class="architecture-figure" id="cancel-in-flight" data-outline="Cancelling a draft">
 <div class="visual-sequence" data-source-digest="a4d315fec0ea34a38c8e9365b36488f901aa01c09b07f91c41afc2b528c63017"><svg aria-labelledby="sq-owned-generation-1-title" class="sq-panel flow-panel" data-alternative="false" data-segment="1" role="img" style="width:100%;max-width:480px;height:auto" viewBox="0 0 360 583" text-anchor="middle" font-family="Arial, sans-serif" font-size="17"><title id="sq-owned-generation-1-title">1 · Launch an owned attempt</title><style>
@@ -189,8 +189,8 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 </figure>
 
 <h2 id="a-public-model-run-with-its-evidence-preserved">What a saved run can tell us</h2>
-<p data-kind="e" data-topic="A completed model run" data-for="Recording the outcome"><a href="05-generation-is-not-verification.html#recorded-run-d75-schema-passed-support-unestablished">Archived run <code>d75</code></a> preserves the prompt, token counts, output and inspection result. It confirms completion and a supplied citation. Checking the column still requires the table.</p>
-<p data-kind="t" data-topic="A direct lookup" data-for="Recording the outcome">Figure 5 uses Python to locate a cell by metric, period, date, unit and page position without a language model.</p>
+<p data-kind="e" data-topic="A completed model run" data-for="Recording the outcome"><a href="05-generation-is-not-verification.html#recorded-run-d75-schema-passed-support-unestablished">Archived run <code>d75</code></a> preserves the prompt, token counts, raw output and inspection receipt, confirming normal completion and a valid citation while still leaving column alignment to table inspection.</p>
+<p data-kind="t" data-topic="A direct lookup" data-for="Recording the outcome">Figure 5 shows a complementary Python path that locates a single cell directly by metric, period, date, unit and page coordinates without calling a language model.</p>
 
 <figure aria-label="Selecting the correct table cell" class="architecture-figure" id="table-cell" data-outline="Finding the right cell">
 <div class="visual-sequence" data-source-digest="9f1e0c5856f2c6398256b1f0a185913b3381108b2dc4b9f765e15585f906dbe1"><svg aria-labelledby="sq-table-cell-selection-1-title" class="sq-panel flow-panel" data-alternative="false" data-segment="1" role="img" style="width:100%;max-width:480px;height:auto" viewBox="0 0 360 583" text-anchor="middle" font-family="Arial, sans-serif" font-size="17"><title id="sq-table-cell-selection-1-title">1 · Bind four source cells</title><style>
@@ -277,16 +277,16 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 <figcaption>Figure 5 · Two columns end on the same date. The cell lookup uses their three-month and six-month headings to distinguish them (<a href="https://github.com/1235357/nvidia-financial-rag/tree/main/acceptance">Python experiment files</a>). <a href="https://1235357.github.io/figures/table-cell-selection.archify.html?theme=light">Open full-size →</a> · <a href="https://1235357.github.io/figures/table-cell-selection.archify.json">Editable JSON</a></figcaption>
 </figure>
 
-<p data-kind="c" data-topic="Browser memory use">The Notebook searches 64 bundled documents without downloading weights. The Inspector downloads WebGPU models on request. WebAssembly (WASM) and WebGPU share browser memory limits.</p>
+<p data-kind="c" data-topic="Browser memory use">The Notebook searches 64 bundled documents with zero downloads; the Inspector fetches pinned WebGPU weights only on request, sharing browser memory limits with WebAssembly (WASM).</p>
 
 <figure class="kunling-figure" id="browser-wasm-memory-budget-figure">
 <div class="diagram-scroll-frame"><a href="figures/07b-browser-wasm-memory-budget.svg"><img alt="The teaching Notebook can use a bundled corpus and local scoring. The Inspector's dense path explicitly prepares a WebGPU model." decoding="async" loading="eager" src="figures/07b-browser-wasm-memory-budget.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Two browser labs use two different workloads</div><div class="figure-annotation">Run score calculations on a teaching corpus, or trace retrieval back to a PDF you choose.</div><div class="figure-annotation">RAG Notebook · Bundled synthetic corpus</div><div class="figure-annotation">Browser Inspector · User-selected or sample PDF</div><div class="figure-annotation">The Notebook runs its own teaching calculations. Open the Inspector separately to work with actual PDF pages.</div><div class="figure-label"><b>Bundled Corpus</b><span>01 64 sample documents Seven subject collections</span><span class="figure-path">load → Run Retrieval</span></div><div class="figure-label"><b>Run Retrieval</b><span>02 Deterministic projections BM25 and rank fusion</span><span class="figure-path">trace → Inspect a Score</span></div><div class="figure-label"><b>Inspect a Score</b><span>03 Open a cell and its JSON See terms and rank inputs</span><span class="figure-path">separate lab → Build PDF Chunks</span></div><div class="figure-label"><b>Build PDF Chunks</b><span>04 PDF.js extracts page data Keep page and span IDs</span><span class="figure-path">embed → Select Dense Retrieval</span></div><div class="figure-label"><b>Select Dense Retrieval</b><span>05 Explicit MiniLM on WebGPU Prepare pinned model assets</span><span class="figure-path">on failure → Report Backend Failure</span></div><div class="figure-label"><b>Report Backend Failure</b><span>06 No implicit change of scorer BM25 is a separate action</span></div></div></details>
-<figcaption>Figure 6 · The sample notebook and the PDF Inspector use different amounts of local computing power.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/07b-browser-wasm-memory-budget.excalidraw" download>Excalidraw ↓</a><a href="figures/07b-browser-wasm-memory-budget.svg">SVG ↗</a><a href="https://1235357.github.io/figures/07b-browser-wasm-memory-budget.drawio">Draw.io ↗</a></div></details></figcaption>
+<figcaption>Figure 6 · The sample notebook and the PDF Inspector use different amounts of local computing power.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/07b-browser-wasm-memory-budget.excalidraw" download>Excalidraw ↓</a><a href="figures/07b-browser-wasm-memory-budget.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="applied-in-my-project">Where the old result stops</h2>
-<p data-kind="e" data-topic="Rejection in the Inspector" data-for="Recognizing stale results">In the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, <code>pdf-session.mjs</code> and <code>protocol.mjs</code> reject stale results by comparing all three identifiers (<a href="https://github.com/1235357/1235357.github.io/blob/3ec288e96b5f89b68b89db1059f417c8b41656a8/browser-rag/tests/protocol.test.mjs">protocol.test.mjs</a>). <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> shows how the service tracks HTTP requests.</p>
-<p data-kind="t" data-topic="Two PDF readers" data-for="Checking incoming messages">The Inspector uses PDF.js in the browser. Python uses PyMuPDF to inspect physical page positions.</p>
+<p data-kind="e" data-topic="Rejection in the Inspector" data-for="Recognizing stale results">In the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, <code>pdf-session.mjs</code> and <code>protocol.mjs</code> reject stale worker replies whenever any of the three identifiers disagrees (<a href="https://github.com/1235357/1235357.github.io/blob/3ec288e96b5f89b68b89db1059f417c8b41656a8/browser-rag/tests/protocol.test.mjs">protocol.test.mjs</a>), mirroring how <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> tracks server-side HTTP requests.</p>
+<p data-kind="t" data-topic="Two PDF readers" data-for="Checking incoming messages">Under the hood, the browser Inspector extracts text with PDF.js while the Python pipeline uses PyMuPDF to inspect physical page geometry.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="06-evaluation-labels-before-scores.html">Where a score hides a mistake</a> <a href="08-source-bound-startup.html">A familiar filename, a different report</a> →</nav></article></main></body></html>

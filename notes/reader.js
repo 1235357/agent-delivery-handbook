@@ -175,24 +175,27 @@
     }
   }
   // A definition belongs to this chapter. Match only the exact authored term
-  // in running text, once. Keep existing links and code unchanged.
+  // in running text, once. Keep existing links, headings and code unchanged.
   if(current.concept) {
     const [name,,subject]=current.concept
-    const nodes=document.createTreeWalker(prose,NodeFilter.SHOW_TEXT)
-    while(nodes.nextNode()){
-      const node=nodes.currentNode
-      if(!node.parentElement.closest('.passage p, .passage li') ||
-         node.parentElement.closest('a,code,pre,button,svg,summary,.tagline'))continue
-      const offset=node.data.toLowerCase().indexOf(name.toLowerCase())
-      if(offset<0 || /[a-z0-9]/i.test((node.data[offset-1]||'')+(node.data[offset+name.length]||'')))continue
-      const token=node.splitText(offset)
-      token.splitText(name.length)
-      const term=link(null,'#concept',token.data)
-      term.dataset.definition='true'
-      term.dataset.preview=subject
-      term.className='wiki term'
-      token.replaceWith(term)
-      break
+    const existingConceptLink=main.querySelector('.prose a[href="#concept"], #thought a[href="#concept"]')
+    if(!existingConceptLink) {
+      const nodes=document.createTreeWalker(main,NodeFilter.SHOW_TEXT)
+      while(nodes.nextNode()){
+        const node=nodes.currentNode
+        if(!node.parentElement.closest('.passage p, .passage li, .prose > p, #thought') ||
+           node.parentElement.closest('a,code,pre,button,svg,summary,.tagline,h1,h2,h3,h4,h5,h6,figcaption,table,.experiment,.contrast'))continue
+        const offset=node.data.toLowerCase().indexOf(name.toLowerCase())
+        if(offset<0 || /[a-z0-9]/i.test((node.data[offset-1]||'')+(node.data[offset+name.length]||'')))continue
+        const token=node.splitText(offset)
+        token.splitText(name.length)
+        const term=link(null,'#concept',token.data)
+        term.dataset.definition='true'
+        term.dataset.preview=subject
+        term.className='wiki term'
+        token.replaceWith(term)
+        break
+      }
     }
   }
   // Leave small snippets inline. Longer listings open in place, including for
@@ -231,6 +234,10 @@
   function setTheme(on){
     dark.setAttribute('aria-pressed',String(on))
     dark.textContent=on?'☀':'☾'
+    dark.setAttribute('aria-label',on?'Light mode':'Night mode')
+    dark.title=on?'Switch to light mode':'Switch to night mode'
+    document.documentElement.style.colorScheme=on?'dark':'light'
+    document.documentElement.classList.toggle('night',on)
     document.body.classList.toggle('night',on)
     write('night',String(on))
   }
@@ -296,6 +303,7 @@
   for(const p of passages.values()){
     p.item=link(trail,'#'+p.group.id,p.topic)
     p.item.dataset.role=p.kind
+    p.item.dataset.preview=p.topic
     p.item.setAttribute('aria-label',kinds[p.kind]+' · '+p.topic)
     p.item.classList.toggle('nested',!!p.to)
   }
@@ -440,14 +448,23 @@
   const popup = $('aside','',document.body,'peek')
   popup.id='preview'
   popup.hidden=true
+  popup.setAttribute('role','tooltip')
   popup.setAttribute('aria-label','Note preview')
-  const close = $('button','×',popup)
+  const body = $('div','',popup,'peek-body')
+  const head = $('div','',body,'peek-head')
+  const meta = $('span','',head,'peek-meta')
+  const pill = $('span','',meta,'peek-pill')
+  const label = $('small','',meta,'peek-loc')
+  const close = $('button','×',head,'peek-close')
   close.type='button'
   close.setAttribute('aria-label','Close preview')
-  const label = $('small','',popup)
-  const title = $('strong','',popup)
-  const snippet = $('p','',popup)
-  const jump = link(popup,'','Open note →')
+  const title = $('strong','',body,'peek-title')
+  const snippet = $('p','',body,'peek-snippet')
+  const conceptBox = $('div','',body,'peek-concept')
+  conceptBox.hidden=true
+  const foot = $('div','',body,'peek-foot')
+  const jump = link(foot,'','Open note →')
+  jump.className='peek-jump'
   let source, timer, revealTimer, touch=false, corridor
   const dismiss=()=>{
     clearTimeout(revealTimer)
@@ -455,16 +472,24 @@
     source?.removeAttribute('aria-describedby')
     source=null
     corridor=null
+    delete popup.dataset.side
     popup.hidden=true
   }
   const later=()=>{ clearTimeout(timer);timer=setTimeout(dismiss,240) }
+  const setPill=(text,role)=>{
+    pill.textContent=text
+    pill.dataset.role=role
+  }
   const show=a=>{
     const entry=resolve(a)
     const preview=passages.get(a.dataset.preview)
     if(!entry || (entry===current && !preview))return
     dismiss()
     source=a
-    label.textContent=two(entry.n)+' / '+entry.part
+    conceptBox.hidden=true
+    conceptBox.replaceChildren()
+    setPill('Chapter','chapter')
+    label.textContent='Ch. '+two(entry.n)+' · '+entry.part
     title.textContent=entry.title
     snippet.textContent=a.dataset.quote ? '“'+a.dataset.quote+'”' : entry.intro
     if (a.dataset.quote && a.dataset.phrase) {
@@ -476,79 +501,117 @@
         snippet.append(full.slice(offset+a.dataset.phrase.length))
       }
     }
-    jump.textContent=a.dataset.quote ? 'Read this passage →' : 'Open note →'
+    jump.textContent=a.dataset.quote || a.hash ? 'Open passage →' : 'Open note →'
+    if (entry!==current && a.hash==='#concept' && entry.concept) {
+      setPill('Idea','d')
+      label.textContent='Concept · Ch. '+two(entry.n)
+      title.textContent=entry.concept[0]
+      snippet.textContent=entry.concept[1]
+      jump.textContent='Open passage →'
+    } else if (entry!==current && !a.dataset.quote && !a.dataset.hint && entry.concept) {
+      const [termName, termDef] = entry.concept
+      $('span','Key concept · '+termName,conceptBox,'peek-concept-label')
+      $('span',termDef,conceptBox,'peek-concept-def')
+      conceptBox.hidden=false
+    }
     if(preview){
-      label.textContent=kinds[preview.kind]+' · This chapter'
+      setPill(kinds[preview.kind],preview.kind)
+      label.textContent='This chapter'
       title.textContent=preview.topic
       const excerpt=preview.group.querySelector('p:not(:has(>a:only-child:empty)),li')?.textContent?.trim()||''
       const end=excerpt.slice(0,225).match(/^.*[.?!](?=\s)/)
       snippet.textContent=excerpt.length<=235 ? excerpt :
         (end?.[0] || excerpt.slice(0,225).replace(/\s+\S*$/,'')+'…')
       if(a.dataset.definition){
-        label.textContent='Concept · '+two(current.n)
+        setPill('Idea','d')
+        label.textContent='Concept · Ch. '+two(current.n)
         title.textContent=current.concept[0]
         snippet.textContent=current.concept[1]
       }
-      jump.textContent='Read this passage →'
+      jump.textContent='Open passage →'
     }
     if(a.dataset.hint){
+      setPill('Chapter','chapter')
+      label.textContent='Ch. '+two(entry.n)+' · '+entry.part
       title.textContent=a.dataset.gloss || entry.title
       snippet.textContent=a.dataset.hint
-      jump.textContent='Read this section →'
+      jump.textContent='Open passage →'
     }
     jump.href=a.href
     a.setAttribute('aria-describedby',popup.id)
+    popup.style.width=''
+    body.style.maxHeight=''
     popup.hidden=false
     const r=a.getBoundingClientRect()
     const rail=!narrow.matches && a.closest('.rail')
-    const bounds=rail && rail.getBoundingClientRect()
     const edge=document.documentElement.clientWidth
-    const text=main.querySelector('article').getBoundingClientRect()
-    const gutter=Math.min(text.left,edge-text.right)
-    const margin=!narrow.matches && !rail && gutter>=245
-    const onLeft=r.left+r.width/2<edge/2
-    popup.style.width=rail ? Math.min(344,bounds.width-12)+'px' :
-      margin ? Math.min(350,gutter-16)+'px' : ''
-    popup.style.maxHeight=''
-    // A definition lives in the nearest margin, level with the phrase.
-    // The text and the figure below it remain in view.
-    if (margin) {
-      const left=onLeft ? text.left-popup.offsetWidth-10 : text.right+10
-      const top=Math.max(8,Math.min(r.top-24,innerHeight-popup.offsetHeight-8))
-      popup.style.left=left+'px'
-      popup.style.top=top+'px'
-      corridor={r,card:popup.getBoundingClientRect(),onLeft}
+    const vh=innerHeight
+    const pad=12
+    const gap=8
+    // Anchor sidebar links beside their rail toward the reading column without covering the row.
+    if (rail) {
+      const bounds=rail.getBoundingClientRect()
+      const isLeftRail=rail.classList.contains('library') || bounds.left+bounds.width/2<edge/2
+      const w=popup.offsetWidth
+      const maxH=vh-pad*2
+      if (popup.offsetHeight>maxH) body.style.maxHeight=Math.max(140,Math.floor(maxH))+'px'
+      const h=popup.offsetHeight
+      const rawLeft=isLeftRail ? bounds.right+10 : bounds.left-w-10
+      const left=Math.max(pad,Math.min(edge-w-pad,rawLeft))
+      const top=Math.max(pad,Math.min(vh-h-pad,r.top-10))
+      popup.dataset.side=isLeftRail ? 'right' : 'left'
+      popup.style.left=Math.round(left)+'px'
+      popup.style.top=Math.round(top)+'px'
+      corridor={r,card:popup.getBoundingClientRect(),axis:'x',side:popup.dataset.side}
       return
     }
+    // Obsidian-style trigger-anchored card: directly below the hovered link, flipping above if tight.
     const w=popup.offsetWidth
-    const below=innerHeight-r.bottom-14
-    const above=r.top-14
-    const down=below>=popup.offsetHeight || below>=above
-    // Keep the trigger adjacent to the card so the pointer can cross at any speed.
-    const room=down ? below : above
-    if (popup.offsetHeight>room) popup.style.maxHeight=Math.max(100,room)+'px'
-    const x=rail ? bounds.left+(bounds.width-w)/2 : r.left
-    popup.style.left=Math.max(6,Math.min(edge-w-6,x))+'px'
-    popup.style.top=Math.max(6,down ? r.bottom : r.top-popup.offsetHeight)+'px'
+    let h=popup.offsetHeight
+    const below=vh-r.bottom
+    const above=r.top
+    const placeAbove=below<h+16 && above>below
+    const room=(placeAbove ? above : below)-gap-pad
+    if (h>room) {
+      body.style.maxHeight=Math.max(110,Math.floor(room))+'px'
+      h=popup.offsetHeight
+    }
+    const mainBox=!narrow.matches ? main.getBoundingClientRect() : null
+    const minL=mainBox && mainBox.width>=w+20 ? Math.max(pad,mainBox.left+10) : pad
+    const maxL=mainBox && mainBox.width>=w+20 ? Math.min(edge-w-pad,mainBox.right-w-10) : edge-w-pad
+    const left=Math.max(minL,Math.min(maxL,r.left-8))
+    const top=placeAbove ? Math.max(pad,r.top-h-gap) : Math.max(pad,Math.min(vh-h-pad,r.bottom+gap))
+    popup.dataset.side=placeAbove ? 'above' : 'below'
+    popup.style.left=Math.round(left)+'px'
+    popup.style.top=Math.round(top)+'px'
+    corridor={r,card:popup.getBoundingClientRect(),axis:'y',side:popup.dataset.side}
   }
-  // Keep the floating card reachable even when crossing the gutter slowly.
+  // Keep the floating card reachable as the pointer crosses from trigger to preview card.
   document.addEventListener('pointermove',e=>{
     if (!corridor || e.pointerType!=='mouse') return
-    const {r,card,onLeft}=corridor
+    const {r,card,axis,side}=corridor
     const x=e.clientX, y=e.clientY
-    if (popup.contains(e.target) || source?.contains(e.target) || e.target.closest?.('a.wiki,.relation,[data-definition]')) {
+    if (popup.contains(e.target) || source?.contains(e.target)) {
       clearTimeout(timer)
       return
     }
-    const start=onLeft ? r.right : r.left
-    const end=onLeft ? card.right : card.left
-    const t=(x-start)/(end-start)
-    const within=t>=0 && t<=1 &&
-      y>=r.top+(card.top-r.top)*t-10 &&
-      y<=r.bottom+(card.bottom-r.bottom)*t+10
+    let within=false
+    if (axis==='y') {
+      const yMin=side==='below' ? r.bottom-2 : card.bottom-2
+      const yMax=side==='below' ? card.top+2 : r.top+2
+      within=y>=yMin && y<=yMax && x>=Math.min(r.left,card.left)-14 && x<=Math.max(r.right,card.right)+14
+    } else {
+      const start=side==='right' ? r.right : r.left
+      const end=side==='right' ? card.left : card.right
+      const span=end-start
+      const t=Math.abs(span)<1 ? 0.5 : (x-start)/span
+      within=t>=0 && t<=1 &&
+        y>=r.top+(card.top-r.top)*t-14 &&
+        y<=r.bottom+(card.bottom-r.bottom)*t+14
+    }
     if (within) {
       clearTimeout(timer)
-      timer=setTimeout(dismiss,900)
+      timer=setTimeout(dismiss,700)
     } else if (!popup.contains(document.activeElement) && source!==document.activeElement) {
       // Don't keep resetting the normal hide timer when moving away.
       corridor=null
@@ -565,6 +628,7 @@
       if(e.pointerType!=='mouse')return
       clearTimeout(timer)
       clearTimeout(revealTimer)
+      if(source===a && !popup.hidden)return
       revealTimer=setTimeout(()=>show(a),235)
     })
     a.addEventListener('pointerleave',e=>{

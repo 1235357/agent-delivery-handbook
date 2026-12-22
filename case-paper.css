@@ -50,10 +50,11 @@ body.case-lab{
 @media(max-width:640px){
  .case-lab .qrow nav .extra{display:none}
  .case-lab .paperbar .qrow{min-height:3.5rem;padding-block:.35rem;flex-wrap:wrap;row-gap:0}
- .case-lab .qrow .identity{font-size:1.16rem;gap:.32rem}
+ .case-lab .qrow .identity{font-size:1.16rem;gap:.32rem;min-height:44px;display:inline-flex;align-items:center}
+ .case-lab .qrow nav a{min-height:44px;display:inline-flex;align-items:center}
  .case-lab .qrow .four{width:1.44rem;height:1.44rem;flex-basis:1.44rem}
  .case-lab main .hero{gap:1.35rem;padding-block:1.5rem}
- .case-lab main .hero h1,.case-lab main .intro h1,.case-lab main.read h1{font-size:clamp(2.1rem,9vw,2.85rem);max-width:none}
+ .case-lab main .hero h1,.case-lab main .intro h1,.case-lab main.read h1{font-size:clamp(2.05rem,8.8vw,2.85rem);max-width:none}
  .case-lab main .hero h1 br{display:none}
  .case-lab .copy .note{margin-top:.75rem}
  .case-lab main .hero h1:lang(zh-CN),.case-lab main.read h1:lang(zh-CN){font-size:1.78rem}
@@ -63,7 +64,14 @@ body.case-lab{
  .case-lab .read .wide{border-right:2px solid var(--line)}
  .case-lab .controls{gap:.62rem}
  .case-lab .controls select{width:100%;flex-basis:100%}
+ .case-lab .controls button{width:100%;justify-content:center}
  .case-lab .gates,.case-lab .inspect-row,.case-lab .verdict{grid-template-columns:minmax(0,1fr)}
+ .case-lab .pill,.case-lab .verdict-pill{max-width:100%;overflow-wrap:anywhere}
+}
+@media(pointer:coarse){
+ .case-lab :is(button,select,.press,.textlink,.controls a,.trail a){min-height:44px}
+ .case-lab :is(.press,.textlink,.controls a,.trail a){display:inline-flex;align-items:center}
+ .case-lab summary{min-height:44px;padding-block:10px}
 }
 
 /* Mirror the selected label at narrow widths. The native select keeps its keyboard and touch behavior. */

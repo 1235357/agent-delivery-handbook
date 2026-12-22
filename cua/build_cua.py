@@ -294,11 +294,11 @@ def _run_outbox_mode(mode: str) -> dict:
 def _run_handoff_mode(mode: str) -> dict:
     bundle = HandoffBundle(
         constraints=(
-            "禁止对弹窗发送 Escape（防止退回托盘）",
-            "Mina 手动输入时暂停且禁止切 ops-backup",
+            "Never send Escape to modals — avoids tray withdraw",
+            "Pause on Mina’s draft; never switch to ops-backup",
         ),
         open_blockers=(
-            "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]",
+            "Verify tall bubble y=-120 h=420 tail last[-300:]",
         ),
         decisions=(
             "WAL SQLite outbox with SHA-256 self-echo fence",
@@ -306,7 +306,7 @@ def _run_handoff_mode(mode: str) -> dict:
         recent_chat=(
             "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
             "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-            "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+            "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         ),
     )
     budgets = {
@@ -465,12 +465,12 @@ def build_snapshot() -> dict:
         ("fence_wal_restart_unknown", "12 WAL crash recovery fences unknown across restarts",
          "fixed_tall_kept", "primary_ready", "unknown_restart_fence", "budget_fit_cjk", "verified_standard",
          "In-flight 'sending' rows recover as 'unknown' after restart and stay blocked until UI receipt reconciliation runs."),
-        ("backoff_monotonic_retry", "13 Monotonic backoff (5s -> 10s -> 20s) on retry",
+        ("backoff_monotonic_retry", "13 Monotonic backoff (5s → 10s → 20s) on retry",
          "fixed_tall_kept", "primary_ready", "monotonic_backoff_retry", "budget_fit_cjk", "verified_standard",
          "Transient UI failures schedule strictly non-decreasing backoff intervals before transitioning to failed at cap."),
-        ("handoff_tight_cjk_budget", "14 Tight UTF-8 budget keeps CJK constraints & drops noise",
+        ("handoff_tight_cjk_budget", "14 Tight UTF-8 budget keeps priority constraints & drops noise",
          "fixed_tall_kept", "primary_ready", "sent_idempotent", "tight_budget_cjk_safe", "verified_standard",
-         "Under a 220B UTF-8 budget, CJK constraints and open_blockers stay intact while low-priority decisions and noisy chat are intentionally dropped."),
+         "Under a 220B UTF-8 budget, multi-byte constraints and open_blockers stay intact while low-priority decisions and noisy chat are intentionally dropped."),
         ("fence_missing_perm_token", "15 High-impact billing_change blocked without token",
          "fixed_tall_kept", "primary_ready", "sent_idempotent", "budget_fit_cjk", "high_impact_no_token",
          "High-impact actions fail closed with blocked_requires_human_permission even when human_confirmed lacks a signed token."),

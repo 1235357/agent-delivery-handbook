@@ -15,10 +15,10 @@
 <section class="intro">
 <div class="eyebrow">06 / Desktop chat · Simulation</div>
 <h1>Did the agent <em>miss a message?</em></h1>
-<p>The first line of a long message scrolls out of sight. DeskRelay can still see the last 210 pixels. Switch between the two ways of reading the screen to see why one drops the whole message.</p>
+<p>The first line of a long message scrolls out of sight. DeskRelay, a simulated desktop computer-use agent (CUA), can still see the last 210 pixels. Switch between the two ways of reading the screen to see why one drops the whole message.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">4/16 presets pass all gates</span>
-<a href="guide.html" class="textlink">Case notes · 中文 →</a>
+<a href="guide.html" class="textlink">Case notes →</a>
 </div>
 </section>
 
@@ -50,13 +50,13 @@
 <div class="gate-head"><h2 id="gate-2-title">2 · Window control</h2><span class="badge" id="badge-2">PASS</span></div>
 <div class="toggle-group" id="dispatch-group" role="group" aria-label="Window modal and manual takeover mode">
 <button type="button" data-d="primary_ready">Clean ops-desk dispatch</button>
-<button type="button" data-d="overlay_titlebar_click" title="Neutral titlebar coordinate click avoids system tray withdraw">Modal -> titlebar click (240,18)</button>
-<button type="button" data-d="overlay_escape_hazard" title="Escape triggers withdraw_to_tray_hazard">Modal -> Escape (tray hazard)</button>
-<button type="button" data-d="manual_control_pause" title="Operator Mina active -> pause fail-closed, no ops-backup fallback">Mina manual control active</button>
+<button type="button" data-d="overlay_titlebar_click" title="Neutral titlebar coordinate click avoids system tray withdraw">Modal → titlebar click (240,18)</button>
+<button type="button" data-d="overlay_escape_hazard" title="Escape triggers withdraw_to_tray_hazard">Modal → Escape (tray hazard)</button>
+<button type="button" data-d="manual_control_pause" title="Operator Mina active → pause fail-closed, no ops-backup fallback">Mina manual control active</button>
 <button type="button" data-d="composer_draft_pause" title="Non-empty composer pauses without switching to ops-backup">Composer draft not empty</button>
-<button type="button" data-d="channel_unreachable_fallback">ops-desk unreachable -> ops-backup</button>
-<button type="button" data-d="window_lost_queue">Window lost -> durable queue</button>
-<button type="button" data-d="receipt_unknown_halt">Receipt unknown -> fail closed</button>
+<button type="button" data-d="channel_unreachable_fallback">ops-desk unreachable → ops-backup</button>
+<button type="button" data-d="window_lost_queue">Window lost → durable queue</button>
+<button type="button" data-d="receipt_unknown_halt">Receipt unknown → fail closed</button>
 </div>
 <dl class="kv">
 <div><dt>Status</dt><dd id="g2-status"></dd></div>
@@ -70,8 +70,8 @@
 <div class="toggle-group" id="outbox-group" role="group" aria-label="SQLite WAL outbox and self-echo mode">
 <button type="button" data-o="sent_idempotent">WAL sent + request_id idempotency</button>
 <button type="button" data-o="self_echo_suppressed" title="SHA-256 echo guard catches RelayBot re-reading its own bubble">RelayBot self-echo caught</button>
-<button type="button" data-o="unknown_restart_fence" title="In-flight sending row recovers as unknown across restarts">Crash -> unknown restart fence</button>
-<button type="button" data-o="monotonic_backoff_retry">Monotonic backoff (5s -> 10s -> 20s)</button>
+<button type="button" data-o="unknown_restart_fence" title="In-flight sending row recovers as unknown across restarts">Crash → unknown restart fence</button>
+<button type="button" data-o="monotonic_backoff_retry">Monotonic backoff (5s → 10s → 20s)</button>
 </div>
 <dl class="kv">
 <div><dt>Outbox / Journal</dt><dd id="g3-state"></dd></div>
@@ -83,8 +83,8 @@
 <article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
 <div class="gate-head"><h2 id="gate-4-title">4 · Handoff size</h2><span class="badge" id="badge-4">PASS</span></div>
 <div class="toggle-group" id="handoff-group" role="group" aria-label="UTF-8 context handoff budget mode">
-<button type="button" data-h="budget_fit_cjk">1200B UTF-8 budget (all CJK + rules fit)</button>
-<button type="button" data-h="tight_budget_cjk_safe" title="Preserves constraints and open_blockers ahead of noisy chat without splitting CJK chars">220B tight budget (CJK safe, chat dropped)</button>
+<button type="button" data-h="budget_fit_cjk">1200B UTF-8 budget (all multi-byte rules fit)</button>
+<button type="button" data-h="tight_budget_cjk_safe" title="Preserves constraints and open_blockers ahead of noisy chat without splitting multi-byte UTF-8 chars">220B tight budget (UTF-8 safe, chat dropped)</button>
 </div>
 <dl class="kv">
 <div><dt>UTF-8 Bytes</dt><dd id="g4-bytes"></dd></div>
@@ -151,11 +151,11 @@
 <h2>Reproduce offline</h2>
 <pre>python -B cua/build_cua.py
 python -B -m unittest discover -v -s cua</pre>
-<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests (36)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
+<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests (36)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">DeskRelay, ops-desk, ops-backup, RelayBot, and Mina are synthetic teaching fixtures with zero external UI automation or network calls.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="guide.html">Engineering guide →</a></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>
@@ -227,7 +227,7 @@ function render() {
   $("g3-state").textContent = `${o.state} (${o.journal_mode})`;
   $("g3-echo").textContent = `${o.is_echo} (${o.echo_hash_prefix})`;
   $("g3-recovery").textContent = o.backoff_schedule.length > 1
-    ? `${o.backoff_schedule.join("->")}s`
+    ? `${o.backoff_schedule.join(" → ")}s`
     : `${o.post_restart_claim_state} (allow=${o.post_restart_claim_allowed})`;
 
   $("badge-4").textContent = !hPriorityOk ? "OVERFLOW" : (hTrimmed ? "PRIORITY FIT" : "FULL FIT");
@@ -256,8 +256,8 @@ function render() {
     : "ISOLATED OR HELD BY GATE";
   $("verdict-note").textContent = allPass
     ? (state.note || (hTrimmed
-        ? `High-priority CJK constraints & blockers fit intact (${h.used_bytes}/${h.max_bytes}B); ${h.truncated_items.length} low-priority items trimmed cleanly.`
-        : "Tall bubble verified, modal safe, WAL outbox confirmed, CJK budget fits, and 5/5 states cleared."))
+        ? `High-priority constraints & blockers fit intact (${h.used_bytes}/${h.max_bytes}B); ${h.truncated_items.length} low-priority items trimmed cleanly.`
+        : "Tall bubble verified, modal safe, WAL outbox confirmed, UTF-8 budget fits, and 5/5 states cleared."))
     : `Stopped at ${blockers.join(" · ")}. ${state.note || ""}`.trim();
 
   $("overall-pill").dataset.kind = allPass ? "ready" : "blocked";
@@ -273,7 +273,7 @@ function render() {
     ? "All 5 CUA delivery gates verified"
     : `Gate fence active: ${blockers[0] || "hold"}`;
 
-  $("sum-view").textContent = `${v.filter_mode} -> ${v.status}`;
+  $("sum-view").textContent = `${v.filter_mode} → ${v.status}`;
   $("sum-disp").textContent = `${d.action} (${d.effective_channel || "paused/queued"})`;
   $("sum-out").textContent = `${o.state} · ${h.used_bytes}/${h.max_bytes}B`;
   $("sum-act").textContent = `${a.status} · token=${a.permission_token_id || "none"}`;

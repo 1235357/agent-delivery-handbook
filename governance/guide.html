@@ -16,38 +16,46 @@
 <h1>Who can ask the assistant to act?</h1>
 <p>Lin runs SignalDesk in two rooms. Customers and vendors can read the shared room. Only the development team uses the other one. The same request can lead to a different reply depending on who asked and where.</p>
 <p><a href="index.html">Open the simulation →</a></p>
-<section lang="zh-CN">
-<h2>同一句话，换个群还能回复吗？</h2>
-<p>Lin 管理着虚构的运维助手 SignalDesk。客户和供应商能看到 <code>exec-room</code>，开发组内部使用 <code>dev-room</code>。<a href="governance_gate.py">程序</a>先看消息来自哪个群、谁发的、有没有点名助手。</p>
-<h3>谁在什么场合可以叫助手回复？</h3>
+<section>
+<h2>Does the same message earn a reply in a different room?</h2>
+<p>Lin operates the synthetic ops assistant SignalDesk across two rooms: customers and vendors read <code>exec-room</code>, while only the engineering team uses <code>dev-room</code>. <a href="governance_gate.py">The governance gate</a> inspects room visibility, speaker role, and whether the assistant was explicitly mentioned before deciding how to answer.</p>
+<h3>Who can invite the assistant to reply — and where?</h3>
+<p>Gate 1 ties reply authority to both the room boundary and the speaker’s verified role:</p>
 <ul>
-<li><strong>显式 @ 触发与未知身份降级</strong>：当被显式 <code>@SignalDesk</code> 时允许响应；但若发生在 <code>mixed_external</code>（外部混合群）且发言人身份为 <code>unknown</code>，系统强制降级为 <code>read_only_safe_reply</code> 并标记 <code>role_unknown_caution</code>，禁止执行写操作或暴露内部细节。</li>
-<li><strong>混合群严禁激进自治</strong>：在 <code>exec-room</code> 未被显式 @ 时，<code>aggressive</code> 模式直接拦截（<code>blocked_aggressive_in_mixed_room</code>）；<code>conservative</code> 默认静默（<code>suppressed_conservative</code>）；<code>balanced</code> 仅对白名单角色（<code>owner</code> / <code>engineer</code>）且命中命名或工具关键词的请求放行（<code>reply_allowed_scoped_whitelist</code>），其余外部发言一律静默。</li>
-<li><strong>内部开发群作用域放行</strong>：在 <code>internal_dev</code>（<code>dev-room</code>），未显式 @ 但命中关键词或工具关键字时允许响应（<code>reply_allowed_internal</code>）。</li>
+<li><strong>Explicit mentions with unknown-role caution:</strong> Mentioning <code>@SignalDesk</code> allows a reply, but an unverified speaker inside a mixed external room downgrades the response to a read-only safe reply with no write paths or internal details exposed.</li>
+<li><strong>No aggressive autonomy in client rooms:</strong> Without an explicit mention in <code>exec-room</code>, aggressive mode is blocked outright, conservative mode stays quiet, and balanced mode answers only whitelisted owners or engineers who mention a registered tool.</li>
+<li><strong>Scoped triggers in internal rooms:</strong> Inside <code>dev-room</code>, unmentioned questions matching registered engineering keywords are permitted to answer directly.</li>
 </ul>
+<p>By gating replies on audience and role first, the assistant stays helpful to engineers without speaking out of turn in front of customers.</p>
 
-<h3>哪些消息值得打断负责人？</h3>
+<h3>Which status updates deserve to interrupt the owner?</h3>
+<p>Proactive status pings quickly train operators to mute alerts, so Gate 2 filters every outbound brief before posting:</p>
 <ul>
-<li><strong>低信噪模板词静默</strong>：带 <code>[Event Notice]</code>、<code>[Routine Status]</code>、<code>[Heartbeat]</code> 等固定样板标签的汇报直接抑制（<code>suppressed_low_signal_boilerplate</code>）。</li>
-<li><strong>决策要素门禁</strong>：缺少 <code>needs_owner_action</code> 或缺少明确的“谁 / 做什么 / 请求什么”（<code>has_who_what_ask</code>）时直接拦截，不打扰负责人。</li>
-<li><strong>篇幅与频次防线</strong>：超过 <code>max_chars=900</code> 或分段 <code>max_chunks=2</code> 的长文要求先压缩再发；时间窗内已达发送上限（<code>recent_sends_in_window &gt;= max_recent_sends</code>）时进入冷却推迟（<code>deferred_cooldown_anti_fatigue</code>）。</li>
+<li><strong>Drop boilerplate pings:</strong> Routine updates tagged <code>[Event Notice]</code>, <code>[Routine Status]</code>, or <code>[Heartbeat]</code> are suppressed automatically.</li>
+<li><strong>Require a concrete decision ask:</strong> Updates that need no owner action or omit a clear who/what/ask structure are held back instead of interrupting Lin.</li>
+<li><strong>Enforce length and burst caps:</strong> Briefs over <code>900</code> characters or two chunks must be compacted first, and exceeding the rolling send limit defers delivery into cooldown.</li>
 </ul>
+<p>Only short, decision-ready updates cross the channel boundary.</p>
 
-<h3>助手真的改动了记录吗？</h3>
+<h3>Did the assistant actually change the record?</h3>
+<p>Gate 3 separates checking a setting from mutating it so the assistant never blurs permission denials with transient errors:</p>
 <ul>
-<li><strong>只读与无权拦截分离</strong>：非写入工具直接 <code>read_only_ok</code>；若写工具缺乏写权限（<code>agent_has_write_grant=False</code>），返回 <code>blocked_read_only_role</code>，明确告知操作员无法变更状态，<strong>严禁假装重试</strong>。</li>
-<li><strong>无结构化回执禁止盲目重试</strong>：已尝试执行写入但未拿到结构化回执时，返回 <code>write_outcome_unverified</code> 且强制 <code>retry_safe=False</code>，要求先核查 <code>observed_target_state</code> 与审计日志；只有拿到结构化回执才确认 <code>write_receipt_verified</code>。</li>
+<li><strong>Keep read-only roles honest:</strong> Read-only inspections pass directly, whereas attempting a write tool without a write grant fails closed immediately (<code>blocked_read_only_role</code>) so the assistant reports the lack of permission instead of pretending to retry.</li>
+<li><strong>Block blind retries when receipts vanish:</strong> If an attempted write returns no structured receipt, Gate 3 marks the outcome unverified with <code>retry_safe=False</code> and requires inspecting live target state and audit logs before any second attempt.</li>
 </ul>
+<p>A claimed mutation therefore requires both an explicit write grant and a matching receipt.</p>
 
-<h3>账单有延迟，预算还剩多少？</h3>
+<h3>When billing lags behind usage, how much budget is left?</h3>
+<p>Because <strong>CloudEdge Pro</strong> metering reports arrive after jobs run, Gate 4 guards against silent overspend and misattributed bills:</p>
 <ul>
-<li><strong>强制预留 20% 计量延迟缓冲</strong>：由于 <strong>CloudEdge Pro</strong> 计量存在延迟（<code>metering_lag_minutes</code>），<code>soft_cap_usd</code> 不得超过 <code>hard_cap_usd * 0.80</code>（同时安全拦截 <code>hard_cap_usd &lt;= 0</code> 防除零），否则判定 <code>misconfigured_no_lag_headroom</code>。</li>
-<li><strong>暂停恢复双保险</strong>：项目处于暂停态（<code>project_paused=True</code>）时，仅仅调高上限并不能自动放行流量，缺少 <code>manual_resume_confirmed</code> 一律维持 <code>paused_requires_manual_resume</code>；按量用量达到软上限则触发限流（<code>soft_cap_triggered_throttle</code>）。</li>
-<li><strong>固定席位 vs 按量消耗拆账</strong>：永远分别输出 <code>fixed_seat_usd</code>、<code>metered_usage_usd</code> 与总预估账单，并用 <code>agent_attributed = (last_agent_job_age_hours &lt;= 24)</code> 防止闲置代理被错误归因固定席位费或历史延迟尾账。</li>
+<li><strong>Hold 20% headroom for metering lag:</strong> The soft spending cap may not exceed <code>80%</code> of the hard cap (and non-positive hard caps are rejected safely without division by zero); otherwise the configuration fails closed before traffic starts.</li>
+<li><strong>Require manual resume after a pause:</strong> Once a project is paused, raising the spending ceiling alone never restarts work; Lin must explicitly confirm resume before metered traffic resumes, and hitting the soft cap throttles usage.</li>
+<li><strong>Separate fixed seats from metered usage:</strong> Fixed seat fees and metered spend are reported independently, and usage is attributed to the agent only when an agent job ran within the last <code>24h</code>, keeping an idle assistant from absorbing recurring seat charges.</li>
 </ul>
+<p>That split keeps delayed invoices from turning a routine cap adjustment into an unplanned restart.</p>
 
-<h3>新规则何时可以替换旧规则？</h3>
-<p>任何路由或自治策略更新都必须先通过离线历史消息回放：样本数 <code>replay_messages_n &lt; 20</code>（含 <code>&lt;= 0</code> 时安全防除零）一律保持 <code>hold_insufficient_replay_window</code>；出现任何漏接显式 @（<code>missed_direct_mentions &gt; 0</code>）或误触发率超过 <code>5%</code> 直接否决；所有指标达标后仍需填写 <code>Lin</code> 的人工签批单号（<code>operator_signoff_ref</code>）方可晋级（<code>policy_promoted</code>）。</p>
+<h3>When can a new policy replace the live one?</h3>
+<p>Any routing or autonomy update goes through replay-gated policy iteration (often called recursive self-improvement, or RSI) over historical transcripts before going live. Replay windows smaller than <code>20</code> messages (including safe zero handling) hold automatically, any missed direct <code>@mention</code> or false-interrupt rate above <code>5%</code> rejects the candidate, and even a clean replay still requires Lin’s explicit sign-off reference (<code>operator_signoff_ref</code>) before promotion.</p>
 </section>
 
 <h2>How the checks work</h2>
@@ -87,7 +95,7 @@
 <td><code>evaluate_spend_guardrail</code></td>
 </tr>
 <tr>
-<td><strong>5. Replay-Gated RSI</strong></td>
+<td><strong>5. Replay-Gated Policy Iteration (RSI)</strong></td>
 <td>Small or noisy prompt edits ship unverified, miss direct @mentions, or lack owner signoff</td>
 <td>Holds <code>n &lt; 20</code> (div-by-zero safe), rejects missed mentions &amp; <code>&gt;5%</code> false interrupts, requires <code>operator_signoff_ref</code></td>
 <td><code>evaluate_policy_update</code></td>
@@ -117,6 +125,6 @@ python -B -m unittest discover -v -s governance</code></pre>
 <div class="actions"><a href="governance_gate.py">Inspect governance_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>
-<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="../case-study.html">Case study overview →</a></footer>
+<footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="../case-study.html">Case study overview →</a></footer>
 </div>
 </body></html>

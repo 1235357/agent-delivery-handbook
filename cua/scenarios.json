@@ -65,14 +65,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -80,10 +80,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -166,14 +166,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -181,10 +181,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -266,14 +266,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -281,10 +281,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -364,14 +364,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -379,10 +379,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -465,14 +465,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -480,10 +480,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -565,14 +565,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -580,10 +580,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -665,14 +665,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -680,10 +680,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -765,14 +765,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -780,10 +780,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -865,14 +865,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -880,10 +880,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -965,14 +965,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -980,10 +980,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1065,14 +1065,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -1080,10 +1080,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1165,14 +1165,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -1180,10 +1180,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1209,7 +1209,7 @@
     },
     {
       "id": "backoff_monotonic_retry",
-      "title": "13 Monotonic backoff (5s -> 10s -> 20s) on retry",
+      "title": "13 Monotonic backoff (5s → 10s → 20s) on retry",
       "note": "Transient UI failures schedule strictly non-decreasing backoff intervals before transitioning to failed at cap.",
       "viewport_mode": "fixed_tall_kept",
       "dispatch_mode": "primary_ready",
@@ -1267,14 +1267,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -1282,10 +1282,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1311,8 +1311,8 @@
     },
     {
       "id": "handoff_tight_cjk_budget",
-      "title": "14 Tight UTF-8 budget keeps CJK constraints & drops noise",
-      "note": "Under a 220B UTF-8 budget, CJK constraints and open_blockers stay intact while low-priority decisions and noisy chat are intentionally dropped.",
+      "title": "14 Tight UTF-8 budget keeps priority constraints & drops noise",
+      "note": "Under a 220B UTF-8 budget, multi-byte constraints and open_blockers stay intact while low-priority decisions and noisy chat are intentionally dropped.",
       "viewport_mode": "fixed_tall_kept",
       "dispatch_mode": "primary_ready",
       "outbox_mode": "sent_idempotent",
@@ -1367,14 +1367,14 @@
       },
       "handoff": {
         "max_bytes": 220,
-        "used_bytes": 193,
+        "used_bytes": 190,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [],
         "recent_chat": [],
@@ -1382,9 +1382,9 @@
           "decisions:WAL SQLite outbox with SHA-256 self-echo fence",
           "recent_chat:Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "recent_chat:RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "recent_chat:Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "recent_chat:Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]",
         "mode": "tight_budget_cjk_safe",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1466,14 +1466,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -1481,10 +1481,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1566,14 +1566,14 @@
       },
       "handoff": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -1581,10 +1581,10 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
@@ -1857,14 +1857,14 @@
     "handoff": {
       "budget_fit_cjk": {
         "max_bytes": 1200,
-        "used_bytes": 524,
+        "used_bytes": 520,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [
           "WAL SQLite outbox with SHA-256 self-echo fence"
@@ -1872,24 +1872,24 @@
         "recent_chat": [
           "Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
         "truncated_items": [],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]\n\n[DECISIONS]\n- WAL SQLite outbox with SHA-256 self-echo fence\n\n[RECENT_CHAT]\n- Mina: noisy chat log line 01 — checking desktop tray state and window focus\n- RelayBot: noisy chat log line 02 — scrolling transcript history for review\n- Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation",
         "mode": "budget_fit_cjk",
         "utf8_valid": true,
         "priority_preserved": true
       },
       "tight_budget_cjk_safe": {
         "max_bytes": 220,
-        "used_bytes": 193,
+        "used_bytes": 190,
         "within_budget": true,
         "constraints": [
-          "禁止对弹窗发送 Escape（防止退回托盘）",
-          "Mina 手动输入时暂停且禁止切 ops-backup"
+          "Never send Escape to modals — avoids tray withdraw",
+          "Pause on Mina’s draft; never switch to ops-backup"
         ],
         "open_blockers": [
-          "核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]"
+          "Verify tall bubble y=-120 h=420 tail last[-300:]"
         ],
         "decisions": [],
         "recent_chat": [],
@@ -1897,9 +1897,9 @@
           "decisions:WAL SQLite outbox with SHA-256 self-echo fence",
           "recent_chat:Mina: noisy chat log line 01 — checking desktop tray state and window focus",
           "recent_chat:RelayBot: noisy chat log line 02 — scrolling transcript history for review",
-          "recent_chat:Mina: noisy chat log line 03 — 冗余聊天上下文测试多字节UTF-8安全截断边界"
+          "recent_chat:Mina: noisy chat log line 03 — redundant chat context testing multi-byte UTF-8 truncation"
         ],
-        "rendered_text": "[CONSTRAINTS]\n- 禁止对弹窗发送 Escape（防止退回托盘）\n- Mina 手动输入时暂停且禁止切 ops-backup\n\n[OPEN_BLOCKERS]\n- 核验 tall 气泡 y=-120 h=420 尾证据 last[-300:]",
+        "rendered_text": "[CONSTRAINTS]\n- Never send Escape to modals — avoids tray withdraw\n- Pause on Mina’s draft; never switch to ops-backup\n\n[OPEN_BLOCKERS]\n- Verify tall bubble y=-120 h=420 tail last[-300:]",
         "mode": "tight_budget_cjk_safe",
         "utf8_valid": true,
         "priority_preserved": true

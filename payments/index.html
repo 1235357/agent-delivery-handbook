@@ -20,21 +20,21 @@ h1{font-size:clamp(46px,5.7vw,83px);line-height:1.03;margin:22px 0 24px;max-widt
 .receipt{background:#ffffff;padding:clamp(18px,2.4vw,38px);box-shadow:none;border-top:5px solid var(--ink);position:relative}
 .receipt:after{content:"";position:absolute;height:9px;left:0;right:0;bottom:-9px;background:linear-gradient(135deg,#ffffff 6px,transparent 0) 0 0/14px 14px,linear-gradient(225deg,#ffffff 6px,transparent 0) 0 0/14px 14px}
 .mode{gap:0;background:#f2f2ef;padding:4px;margin:12px 0 16px}
-button{border:none;font:inherit;font-size:15px;cursor:pointer;background:transparent;color:inherit;flex:1;padding:9px 5px}
+button{border:none;font:inherit;font-size:15px;cursor:pointer;background:transparent;color:inherit;flex:1;min-height:44px;padding:10px 8px}
 button[aria-pressed=true]{color:white;background:var(--ink);font-weight:600}button:hover:not([aria-pressed=true]){background:#d4d4d0}
 :focus-visible{outline:3px solid var(--ikb);outline-offset:3px}
 .row{display:grid;grid-template-columns:25px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f2f2ef;line-height:1.3;font-size:16px}
 .num,.value,output{font-variant-numeric:tabular-nums}.num{font:13px var(--font-code);color:var(--muted)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .value{font-weight:600}.excluded .value{color:#525250;text-decoration:line-through;text-decoration-color:var(--accent)}.keep{color:var(--sea);font-weight:650}
-.cross{border-top:1px dashed var(--ink);padding:14px 0 4px;margin-top:12px}#total{font:800 clamp(40px,4vw,60px)/1 var(--display);letter-spacing:-.03em;color:var(--sea)}#why{font-size:14px;color:var(--muted);min-height:3.2em;line-height:1.5;margin-top:12px}
-.story{border-top:1px solid var(--rule);padding:48px 0;display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,5vw,80px)}h2{font-size:clamp(32px,3.4vw,51px);line-height:1.09;margin:12px 0 20px}
+.cross{border-top:1px dashed var(--ink);padding:14px 0 4px;margin-top:12px;flex-wrap:wrap}#total{font:800 clamp(40px,4vw,60px)/1 var(--display);letter-spacing:-.03em;color:var(--sea)}#why{font-size:14px;color:var(--muted);min-height:3.2em;line-height:1.5;margin-top:12px}
+.story{border-top:1px solid var(--rule);padding:48px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px)}.hero>*,.story>*{min-width:0}h2{font-size:clamp(32px,3.4vw,51px);line-height:1.09;margin:12px 0 20px}
 .story p{max-width:52ch;margin-bottom:16px}.calculator{background:var(--ink);color:#ffffff;align-self:center;padding:clamp(20px,3vw,38px)}
-input{width:100%;accent-color:#e6edfa;margin:28px 0 2px;cursor:pointer}.labels{color:#d4d4d0;font-size:13px}.out{font:44px var(--display);color:#e6edfa}
+input{width:100%;min-height:44px;accent-color:#e6edfa;margin:18px 0 2px;cursor:pointer}.labels{color:#d4d4d0;font-size:13px}.out{font:44px var(--display);color:#e6edfa}
 .range{padding:6px 0;line-height:1.35}.calcbody{margin-top:20px;border-top:1px solid #525250;padding-top:14px}
 pre{overflow:auto;background:#f2f2ef;color:var(--ink);font:14px/1.8 var(--font-code);white-space:pre-wrap;overflow-wrap:anywhere;padding:16px}
 footer{border-top:1px solid var(--line);color:var(--muted);padding:22px 0 42px;flex-wrap:wrap}.fine{color:var(--muted);font-size:14px}
-@media(max-width:840px){.hero,.story{grid-template-columns:1fr}.copy p{max-width:55ch}h1{max-width:16ch}.receipt{max-width:580px}.mark,small,.mono{font-size:11px}header a{font-size:13px} .story{padding-block:32px}}
+@media(max-width:840px){.hero,.story{grid-template-columns:minmax(0,1fr)}.copy p{max-width:55ch}h1{max-width:16ch}.receipt{max-width:580px}.mark,small,.mono{font-size:11px}header a{font-size:13px} .story{padding-block:32px}}
 @media(max-width:530px){header a{white-space:nowrap;font-size:12px}.mark{font-size:10px;gap:6px;letter-spacing:.02em}.stamp{width:19px;height:21px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
@@ -89,7 +89,7 @@ python -B -m unittest discover -s examples/delivery-ledger</pre>
 <a href="guide.html">Read the implementation notes ↗</a>
 </div></section>
 </main>
-<footer><span class="mono">Local demonstration · Synthetic data</span><span><a href="guide.html">[EN] Implementation guide</a> · <a href="lesson.html" lang="zh-CN">[ZH] 中文工程讲义 ↗</a></span></footer>
+<footer><span class="mono">Offline simulation · Synthetic data · Zhentong Ye</span><span><a href="guide.html">Implementation guide</a> · <a href="lesson.html">Weekly report analysis ↗</a></span></footer>
 </div>
 <script type="application/json" id="fixture">{"fixture": true, "items": [{"id": 1, "state": "pending", "category": "unpaid", "nominal": 12000, "candidate": 0}, {"id": 2, "state": "cancelled", "category": "unpaid", "nominal": 12000, "candidate": 0}, {"id": 3, "state": "complete", "category": "test", "nominal": 12000, "candidate": 0}, {"id": 4, "state": "returned", "category": "returned", "nominal": 12000, "candidate": 0}, {"id": 5, "state": "complete", "category": "candidate", "nominal": 12000, "candidate": 12000}], "nominal": 60000, "candidate": 12000}</script>
 <script>

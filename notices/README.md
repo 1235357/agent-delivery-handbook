@@ -4,7 +4,7 @@ A media draft enters review. Both an internal group and an email recipient need 
 
 This small reference implementation shows two histories with the same local state. In one history the provider never received a call. In the other it processed one call and the response vanished. The two histories require different recovery actions.
 
-**Open [index.html](index.html)** for a six-scenario Chinese walkthrough. All numbers come from the runnable SQLite example. The page embeds [the recorded traces](traces.json) and works offline. [Chinese engineering notes](engineering-note.html) connect the case to a production incident, event identity, the transactional outbox and provider readback.
+**Open [index.html](index.html)** for a six-scenario interactive walkthrough. All numbers come from the runnable SQLite example. The page embeds [the recorded traces](traces.json) and works offline. The [engineering notes](engineering-note.html) connect the case to a production incident, event identity, the transactional outbox, and provider readback.
 
 ## Reproduce
 
@@ -31,6 +31,8 @@ The first command creates temporary databases, reopens each one and prints JSON.
 The external counters are part of the simulator. They are deliberately unavailable to the reservation logic. The example never interprets “unknown” as permission to repeat an external action.
 
 ## What to inspect in the code
+
+Start with the outbox store and replay harness below to trace how each write boundary holds across restarts:
 
 - [notice_outbox.py](notice_outbox.py) stores a fact and its channel intents under one write transaction. Source, job and revision identify a business observation. The channel distinguishes requests.
 - The reservation step persists a possible attempt before returning control. This can leave a genuine omission unresolved. Production recovery needs an authoritative lookup, an applicable provider idempotency guarantee or human review.

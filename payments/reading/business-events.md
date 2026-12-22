@@ -1,87 +1,87 @@
-# 同一份周报，为什么销售、财务和工程师都要改
+# Why sales, finance, and engineering all have to revise the same weekly report
 
-周一，助手交出三行周报。
+On Monday morning, the assistant delivers a three-line weekly update.
 
-> 新文案的询盘率翻倍。新渠道第一单贡献 35 元。两套调度策略都完成了 7 件工作，效果相同。
+> The new copy doubled our inquiry rate. The first order on the new channel contributed 35. Both scheduling policies finished 7 jobs, with identical performance.
 
-这三行都能在下面的演示数据里找到依据。销售要据此增加发信量，财务准备给伙伴结算，工程师打算把后台任务排满。先把这三项决定按住。它们各自漏了一条会改变决定的记录。
+Every one of those three lines has a number behind it in the sample dataset below. Sales wants to ramp up send volume, finance is preparing partner settlement, and engineering plans to pack the background queue full. Hold all three decisions: each one missed a record that changes the conclusion.
 
-本章用一组虚构业务事件，串起程序重启、指标定义和交付验收。进入项目的 `payments` 目录，运行 `python -B examples/delivery-ledger/demo.py` 就能拿到完整输入所对应的结果。程序只在本机创建临时数据库，没有收件人、客户、真实付款或显卡。
+This note uses synthetic business events to connect process restarts, metric definitions, and delivery verification. From the `payments` directory, run `python -B examples/delivery-ledger/demo.py` to reproduce the outputs for the complete input set. The script writes only to a temporary local SQLite database — with no real recipients, customers, payments, or GPUs.
 
-## 客户收到几封信，取决于谁记得上一次尝试
+## How many emails a buyer gets depends on who remembers the first attempt
 
-第一次发出请求，网络在服务端答复前断开。此时有两种可能。请求还没有到服务端，或者已经到达而答复丢失。从工作进程留下的超时日志看，两种情形一样。直接重发对第一种可能有帮助，对第二种却可能让客户收到两封信。
+On the first send attempt, the network drops before the server responds. Two outcomes are now possible: either the request never reached the server, or the server processed it and only the reply was lost. From the worker’s timeout log alone, both cases look identical. A blind retry helps in the first case, but sends the buyer a duplicate email in the second.
 
-在 `ledger.py` 里找到 `contact`。它把“这个项目第一次联系这家企业”作为一次业务动作。无论任务分给哪个工作进程，业务动作都保持原来的名字。再看 `_reserve`。它先把动作和这版内容的摘要记到磁盘，状态记为 `unknown`，表示外部结果待核。重复提交同一版内容取回原有决定。更换内容后再用同一个动作名会报告冲突。
+Look up `contact` in `ledger.py`. It treats “first outreach to this company for this project” as one business action. Whichever worker picks up the job, that action keeps the same identity. Next look at `_reserve`: before making any call, it writes the action and a digest of this version’s payload to disk with status `unknown`, marking the remote outcome as unverified. Re-submitting the same payload returns the existing decision; re-using the same action name with changed content raises a conflict.
 
-这就是这里说的**幂等**。同一项意图被处理多次，第二次不应再产生一份业务效果。[AWS 的工程说明](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)讨论了调用方如何标识同一次意图，以及为何要辨认参数已经改变的旧请求。两个客户可以订购内容完全相同的商品，因而仅对商品描述做哈希也会误删一笔真订单。
+That is what **idempotency** means here: processing the same intent more than once should not create a second business side effect. [AWS’s engineering note on idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) explains how callers identify a single intent and why servers must reject stale requests whose parameters changed. Two different buyers can order the exact same product, so hashing only the item description would falsely drop a legitimate order.
 
-一台机器上，八个连接同时争取首联机会，测试中只有一个取得预留。SQLite 的 [BEGIN IMMEDIATE](https://www.sqlite.org/lang_transaction.html) 在读出旧记录前先争取写事务。它可以保护本地这张表。它管不到另一台机器上的邮件服务。如果恰好在预留之后、实际发出之前断电，这一封也可能根本没有发出。下一步得查原请求的回执。查不到就保留未知，实际系统还要为长期待核的动作指定跟进人。
+On one machine, eight connections race for the same first-contact slot and only one wins the reservation in the test suite. SQLite’s [BEGIN IMMEDIATE](https://www.sqlite.org/lang_transaction.html) acquires a write lock before reading prior rows. It protects the local table, not the remote mail service on another machine. If power fails right after reserving and before transmitting, the email may never leave at all. The next step must check the original request’s receipt. When no receipt can be found, the state remains `unknown`, and a production system must assign an owner to follow up on long-pending actions.
 
-再沿着示例里的 `states` 读下去。服务商接受了请求，接收端确认送达，业务人员核实对方提出了采购问题。三项证据依次到达。接收端确认送达时，客户可能还没打开邮件。[邮件服务的事件说明](https://docs.aws.amazon.com/ses/latest/dg/monitor-using-event-publishing.html)有助于判断每一个信号能支持哪一句话。
+Follow `states` further through the example. First the provider accepts the request, then the receiving server confirms delivery, and finally a sales operator verifies that the reply contains a genuine purchasing inquiry. Those three pieces of evidence arrive in sequence. Delivery confirmation alone does not mean the customer opened the email. [Mail event publishing documentation](https://docs.aws.amazon.com/ses/latest/dg/monitor-using-event-publishing.html) helps map each signal to the exact claim it can support.
 
-## 销售漏看了分母里消失的一家公司
+## Sales missed the company that disappeared from the denominator
 
-试验开始时，每个版本分到两家公司。短版有一家送达，这家提出了询盘。详版两家都送达，其中一家提出了询盘。
+At the start of the test, each copy variant was assigned two companies. The short version reached one company, which replied with an inquiry. The detailed version reached both companies, and one replied with an inquiry.
 
-| 版本 | 分组时的企业 | 确认送达 | 合格询盘 | 每家送达企业获得询盘的比例 | 每家入组企业获得询盘的比例 |
+| Variant | Assigned companies | Confirmed delivered | Qualified inquiries | Inquiries per delivered company | Inquiries per assigned company |
 | --- | --- | --- | --- | --- | --- |
-| 短版 | 2 | 1 | 1 | 1/1 | 1/2 |
-| 详版 | 2 | 2 | 1 | 1/2 | 1/2 |
+| Short | 2 | 1 | 1 | 1/1 | 1/2 |
+| Detailed | 2 | 2 | 1 | 1/2 | 1/2 |
 
-销售下一周还要花相同时间调查四家企业。如果目标是衡量调查加触达整条路径，两组带回来的结果相同。送达率为什么不同还需要单独追查。这四行只用来说明分母的作用，样本量远不足以给文案定胜负。
+Next week, the sales team will still spend the same effort researching four companies. If the goal is to measure the full research-plus-outreach funnel, both variants produced the exact same return. Why delivery rates differed deserves its own investigation. These four rows illustrate how the denominator shapes the headline; the sample size is nowhere near enough to declare a winning draft.
 
-还有一条更早的边界。一个邮箱的摘要已经更新，另一个邮箱还有第二页没同步。前台此刻能显示已经看到几条询盘，却无法确定整个观察期收到了多少。`evidence.py` 的 `cohort` 比较授权账号集合、当前集合、完成核对的集合和时间窗。即使账号数量一样，也要核对是否换了账号。试验输出里 `partial` 下的比率为空，`complete` 才有分数。读过整封信、判定没有采购意向，才有依据写下一个零。
+There is an even earlier boundary. One inbox summary has finished syncing while a second inbox still has page two unread. The dashboard can report how many inquiries have been seen so far, but cannot claim a total for the observation window. In `evidence.py`, `cohort` compares the authorized account set, the active account set, the fully reconciled set, and the time window. Even when the account count stays constant, the code checks whether one account was swapped for another. In the demo output, `partial` leaves the rate null; only `complete` produces a score. Only after reading the entire message and confirming there is no buying intent do you have grounds to record a zero.
 
-这也解释了[美团商家助手评测实践](https://tech.meituan.com/2026/11/17/Agent-Evaluation-White-Paper-02.html)对这份周报的价值。把一次低分拆成可以定位的问题，才知道该改哪一层。漏掉第二页要修收信流程。读到了完整询价却判成寒暄，才轮到改分类定义、例文或模型。
+This mirrors the lesson from [Meituan’s merchant-assistant evaluation white paper](https://tech.meituan.com/2026/11/17/Agent-Evaluation-White-Paper-02.html): decompose a low score into localized failure layers so you fix the right component. A missing second page is an inbox-ingestion bug; only when the full inquiry was read and misclassified as small talk should you tune rubric definitions, examples, or the model.
 
-## 财务看到的 35 元，属于退款发生之前
+## The 35 finance saw belonged to the moment before refunds
 
-一箱商品收了 120 元。商品和履约花掉 70 元，渠道固定收费 3 元。假设合作方按退款后保留货款的 10% 分成，两项成本都收不回。在这个简化约定下，单笔贡献等于保留货款减去成本、渠道费用和分成。
+One carton of goods brought in 120. Merchandise and fulfillment cost 70, and the fixed channel fee was 3. Suppose the partner earns 10% of retained sales after refunds, and neither cost is recoverable. Under this simplified contract, per-order contribution equals retained sales minus product cost, fixed fee, and partner share.
 
-| 先后收到的消息 | 保留货款 | 应计分成 | 贡献 |
+| Incoming event sequence | Retained sales | Accrued share | Contribution |
 | --- | ---: | ---: | ---: |
-| 支付成功 | 120 元 | 12 元 | 35 元 |
-| 第一笔退款 20 元成功 | 100 元 | 10 元 | 17 元 |
-| 新通知再次报告第一笔退款 | 100 元 | 10 元 | 17 元 |
-| 余款全部退回 | 0 元 | 0 元 | −73 元 |
+| Payment succeeded | 120 | 12 | 35 |
+| First refund of 20 succeeded | 100 | 10 | 17 |
+| New notification repeats first refund | 100 | 10 | 17 |
+| Remaining balance refunded | 0 | 0 | −73 |
 
-同一笔退款可以带着两个通知号到来。程序先核对通知号，再核对退款单号。换了通知号而退款单号没变，金额不能再扣一次。同一退款单号却带来不同金额，就留下冲突，等原账核对。[微信支付的退款开发指引](https://pay.wechatpay.cn/doc/v3/merchant/4013071031)写明了重试沿用原商户退款单号和查询退款结果的处理方式。这里的程序只处理已经确认的合成退款，不调用支付接口。
+The same refund can arrive under two different notification IDs. The ledger checks the notification ID first, then the refund ID. If a new notification carries the same refund ID, the amount is never deducted twice. If the same refund ID arrives with a different amount, the ledger records a conflict for statement reconciliation. [WeChat Pay’s refund integration guide](https://pay.wechatpay.cn/doc/v3/merchant/4013071031) documents why retries must reuse the original merchant refund ID and query refund status explicitly. This local script processes only confirmed synthetic refunds and never calls a live payment API.
 
-打开 `view`，能看到每次都按累计退款重新计算分成。这样能避免把一笔退款拆成几次时逐次舍入积累误差。生产合同如果约定按每笔流水结算，则必须采用合同的取整方式。仓储损耗、获客费用、税和人工若未计入，周报里的 35 元还不能叫净利润。
+Open `view` and notice that partner share is recomputed from cumulative refunds every time. That avoids rounding drift when a refund is split across multiple installments. If a production contract specifies per-entry rounding instead, the code must follow the contract’s exact rounding rule. And until warehouse shrinkage, customer acquisition, taxes, and labor are included, the 35 in the weekly update is contribution, not net profit.
 
-## 工程师补上了每件工作的最后期限
+## Engineering added a deadline to every piece of work
 
-设想两个工位。起初两份后台报告各需连续六拍。接下来四位用户每隔一拍发来一次短请求，每次只需一拍，用户最多愿意等两拍。另有一份后台结果虽然返回，却没有足够证据可供复核。一次外部操作答复丢失，单独放进待核清单。
+Picture two worker slots. Initially, two background reports arrive that each take six continuous ticks. Next, four interactive users send short requests every other tick, each needing one tick and tolerating at most two ticks of wait. One additional background report returns output without enough evidence to verify, and one external action loses its reply and sits in a separate reconciliation queue.
 
-`capacity.py` 用一个整数时钟重放这段历史。已经开工的长任务不能抢占。两个工位一开始都交给后台，第一位用户要到第七拍才拿到回复。从第一拍发起算起，共等了六拍。留一个工位给交互，第一位用户到第二拍就能拿到回复。代价是第二份长报告晚了。
+`capacity.py` replays that history on an integer clock. Once a long job starts, it cannot be preempted. When both slots accept background work immediately, the first user waits until tick 7 for a reply — six ticks from arrival at tick 1. Reserving one slot for interactive traffic answers that first user by tick 2, at the cost of finishing the second background report later.
 
-| 同样观察 14 拍 | 两个工位都可跑后台 | 固定留一个工位给交互 |
+| Same 14-tick observation window | Both slots open to background | One slot reserved for interactive |
 | --- | ---: | ---: |
-| 实际占用 / 可用工位时间 | 17/28 | 17/28 |
-| 返回的结果 | 7 | 7 |
-| 最慢的交互耗时 | 6 拍 | 1 拍 |
-| 有证据且准时完成 | 2 | 5 |
+| Busy / available slot-ticks | 17/28 | 17/28 |
+| Completed responses returned | 7 | 7 |
+| Worst interactive latency | 6 ticks | 1 tick |
+| Verified and on time | 2 | 5 |
 
-把到达的用户请求全拿掉，只留下两份各需四拍、五拍内交付的报告。两个工位同时开工，第四拍两份都能交付。固定留空一个工位，第二份到第八拍才完成。这时准时数由两份降到一份。**允许后台借用闲置容量的前提，是知道下次交互到来时能多快归还。** 这需要用真实任务的长度和等待时间测量。
+Now remove all interactive arrivals and leave only two four-tick reports due within five ticks. With both slots open, both finish on tick 4. Keeping one slot permanently idle pushes the second report to tick 8, dropping on-time completion from two to one. **Letting background jobs borrow idle capacity requires knowing how fast you can reclaim that slot when the next user arrives** — which depends on measuring real job durations and wait distributions.
 
-[美团关于时延约束和有效吞吐的实践](https://tech.meituan.com/2026/10/15/Small-Language-Model-in-meituan.html)给出了从服务目标看吞吐的角度。这组试验额外要求业务证明。拍数是合成时钟，不能换算成某款模型的每秒输出量。
+[Meituan’s work on latency-constrained effective throughput](https://tech.meituan.com/2026/10/15/Small-Language-Model-in-meituan.html) frames throughput through service-level objectives. This simulation adds business-evidence verification on top. The ticks are a synthetic clock and do not convert into tokens per second for any specific model.
 
-## 把一次内容投放追到源代码
+## Tracing a content campaign back to source code
 
-一张商品海报要从横版改成竖版，随后交给短视频团队。验收人说“主图很好看，但把三盒组合的价格挪到单盒旁边了”。先把商品、件数、价格与有效日期一项项对应，再比较画面是否好看。广告有没有多卖出货，还要另外查。
+A product poster is adapted from landscape to portrait and handed to the short-video team. The reviewer responds: “The hero image looks great, but the three-pack price ended up next to the single box.” Match product, pack count, price, and validity dates line by line before judging visual polish. Whether the ad drove incremental sales is a separate question entirely.
 
-1. **编辑与质检分开。** 读[美团的海报工程实践](https://tech.meituan.com/2026/06/18/AIGC-poster.html)。在 [MeiGen-AI/PosterOmni](https://github.com/MeiGen-AI/PosterOmni/blob/242d35fdb75e53f93c0dbd02e267785c2c4f08aa/posteromni_inference.py#L104-L164) 追踪随机种子和目标比例，在 [MeiGen-AI/PosterReward](https://github.com/MeiGen-AI/PosterReward/blob/33a9ef798c74277fafffba557c7c820aff3178fc/posterreward_analyser.py#L11-L20) 看分析提示如何拆分判断维度。价签是否对应正确商品要回到商品记录。高分图片也可能说错了价格。
-2. **排队和出片分开。** [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI/blob/6fe8a34635f29664a0e2b12cc135c4426fe24dda/server.py#L1153-L1237) 返回工作号后可以查历史。打开 [Wan-Video/Wan2.2](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/image2video.py#L172-L206) 看时间步如何决定切换模型。结果异常时先核实哪个任务、哪张输入、哪些模型版本和参数，再查生成的文件。阅读源码本身没有生成视频。
-3. **推理服务和应用任务分开。** [vllm-project/vllm](https://github.com/vllm-project/vllm/blob/e1881041a3a65e75c8cb91dc41b02172564462cd/vllm/v1/core/sched/scheduler.py#L932-L1044) 在分配资源遇到困难时考虑让出哪些请求。对照上节的两份报告，服务为一个请求释放了缓存，不说明应用已经把报告写好，更不能直接重做可能已发生的外部操作。
-4. **归因与增量分开。** [Netflix 的广告测量实践](https://netflixtechblog.com/to-catch-an-uplift-measuring-the-impact-of-ads-on-netflix-b5f3e838b56d?source=rss----2615bd06b42e---4)解释了一个常见错误。先把人分成两组，事后只从投放组挑出真正看到广告的人，再与整个对照组比较。两组被选中的条件已经不同。[google/meridian-geox](https://github.com/google/meridian-geox/blob/075b88ef08e5c0213ebbcbb047fc161ce3d6acf8/meridian_geox/design.py#L381-L413) 则展示按地区组织对照的实现。两种做法对数据的要求有区别。
+1. **Separate editing from verification.** Read [Meituan’s AIGC poster engineering note](https://tech.meituan.com/2026/06/18/AIGC-poster.html). Trace seeds and target aspect ratios in [MeiGen-AI/PosterOmni](https://github.com/MeiGen-AI/PosterOmni/blob/242d35fdb75e53f93c0dbd02e267785c2c4f08aa/posteromni_inference.py#L104-L164), and see how evaluation dimensions are split in [MeiGen-AI/PosterReward](https://github.com/MeiGen-AI/PosterReward/blob/33a9ef798c74277fafffba557c7c820aff3178fc/posterreward_analyser.py#L11-L20). Whether a price tag matches the right SKU must be checked against the product catalog; a high aesthetic score can still print the wrong price.
+2. **Separate queuing from final output.** [Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI/blob/6fe8a34635f29664a0e2b12cc135c4426fe24dda/server.py#L1153-L1237) returns a prompt ID so clients can inspect job history. Look at [Wan-Video/Wan2.2](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/image2video.py#L172-L206) to see how timesteps control model switching. When output looks wrong, verify the exact job ID, input image, model revision, and parameters before inspecting the rendered file. Reading the source code here executes no video generation.
+3. **Separate inference serving from application jobs.** [vllm-project/vllm](https://github.com/vllm-project/vllm/blob/e1881041a3a65e75c8cb91dc41b02172564462cd/vllm/v1/core/sched/scheduler.py#L932-L1044) chooses which requests to preempt under memory pressure. Comparing back to the two reports above, releasing KV cache for a request does not mean the application finished writing the report, nor does it authorize blindly repeating an external side effect that may already have occurred.
+4. **Separate attribution from incrementality.** [Netflix’s ad-lift measurement post](https://netflixtechblog.com/to-catch-an-uplift-measuring-the-impact-of-ads-on-netflix-b5f3e838b56d?source=rss----2615bd06b42e---4) highlights a classic selection trap: splitting people into two groups, then keeping only exposed users from treatment while comparing against the entire control group. The two groups are no longer selected on the same basis. [google/meridian-geox](https://github.com/google/meridian-geox/blob/075b88ef08e5c0213ebbcbb047fc161ce3d6acf8/meridian_geox/design.py#L381-L413) illustrates geo-based experimental design with distinct data requirements.
 
-**一张可以心算的对照表。** 假设两组各 20 人，各有 8 人本来就常买。恰好只有投放组里这 8 人看到了内容。两组都各有 4 位常买者下单。只用看过的 8 人去比对照组全部 20 人，下单率是 50% 和 20%。保留最初分配，则两组都是 20%。这组数字演示了筛选造成的差异。真实经营还要检查分组方式、样本量、库存、跨组传播和退款记录。无法观察谁本来会看到内容时，不能凭印象给未曝光的人补标签。
+**A mental-math check.** Suppose two groups each have 20 people, including 8 frequent buyers per group. Suppose only those 8 frequent buyers in the treatment group happen to see the campaign, and 4 frequent buyers place an order in each group. Comparing only the 8 exposed people against all 20 in control yields 50% vs. 20%. Preserving the original randomized assignment gives 20% vs. 20%. These numbers illustrate selection distortion alone; real business analysis still checks randomization, sample size, stockouts, spillover, and refunds. When you cannot observe who would have been exposed in control, you cannot label unexposed users by guesswork.
 
-## 可写入交接单的学习笔记
+## Notes ready for the handoff sheet
 
-旧周报有三个太早下的结论。销售应先核完邮箱范围，分别列出按入组和按送达计算的询盘率。财务应注明订单截至哪一笔退款、采用哪一版分成条款。工程团队应把完成数、准时数和缺证数分别报告，再依据下一批流量决定工位的分配。
+The original weekly update jumped to three premature conclusions. Sales should verify inbox coverage first and report inquiry rates by both assigned and delivered denominators. Finance should state which refund cutoff and commission terms apply to the order. Engineering should report total completions, on-time verified completions, and missing-evidence items separately before sizing worker slots for the next workload.
 
-同样的检查也适用于向协作群汇报。邮件已受理，群消息回执未到，就分别写明。审核过的短视频换了字幕或批次，应回到这一版素材重新核对。一次审核只覆盖当时看过的内容。
+The same discipline applies to team updates: if email is accepted while the group-chat receipt is still missing, report each channel separately. If an approved video changes subtitles or batch metadata, return to that exact asset version for re-review. An approval covers only the artifact that was actually inspected.
 
-在 `payments` 目录运行 `python -B -m unittest discover -v -s examples/delivery-ledger` 可以复核本章的竞争、退款、分母和通报用例。
+From the `payments` directory, run `python -B -m unittest discover -v -s examples/delivery-ledger` to verify the concurrency, refund, denominator, and notification tests for this chapter.

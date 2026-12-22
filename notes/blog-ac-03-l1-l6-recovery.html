@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A running bridge and a rejected key · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script><link rel="stylesheet" href="diagrams.css?v=f01e60e73e8c"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -13,16 +13,21 @@
 <div><small>Request 2 · Browser access</small><code>GET /ext/status</code><strong>403 · Key rejected</strong></div>
 </div><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
 <span id="agent-continue-ch-03-the-bridge-is-up-where-did-the-request-stop"></span>
-<p data-kind="e" data-topic="The rejected key" data-for="Reading a refusal">The first request checked whether the bridge was running. The second checked whether it trusted this browser.</p>
-<p>I found <code>invalid_extension_token</code> in the second reply. I needed to pair the browser again.</p>
+<p data-kind="e" data-topic="The rejected key" data-for="Reading a refusal"><code>GET /readyz</code> proved the bridge was running on Windows, while <code>GET /ext/status</code> returned <code>invalid_extension_token</code>, showing the bridge no longer trusted this browser’s key.</p>
 <p><a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a></p>
 <h2 id="where-does-the-request-stop">The clue in the second reply</h2>
-<p data-kind="d" data-topic="Reading a refusal">The <code>403</code> told me the bridge had answered. The error message told me <strong>which check failed</strong>. At layer four the bridge checks the browser’s identity. Restarting the bridge would leave the browser with the same key.</p>
+<p data-kind="d" data-topic="Reading a refusal">Reading both replies in sequence shows why restarting the bridge leaves the error intact:</p>
+<ol>
+<li>HTTP <code>200</code> from <code>/readyz</code> confirms the process is alive at layer two (L2).</li>
+<li>HTTP <code>403</code> with <code>invalid_extension_token</code> pinpoints an identity failure at layer four (L4).</li>
+<li>Restarting keeps the browser on the same stale key; repeating browser pairing issues a key both sides accept.</li>
+</ol>
+<p>Pinning the refusal to its layer turns a vague disconnect into one targeted fix.</p>
 
 <details id="ac-l1-l6-recovery-figure"><summary>Six checks for a stalled command · full diagram</summary><figure class="kunling-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-l1-l6-reboot-ladder.svg"><img alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." decoding="async" loading="eager" src="figures/ac-l1-l6-reboot-ladder.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Agent Continue v5.9.1: Six Checks for a Disconnected Bridge</div><div class="figure-annotation">A local readiness reply, accepted identity, completed tool call and operator pause each need their own evidence.</div><div class="figure-annotation">L1–L3 · Browser, device and transport</div><div class="figure-annotation">L4–L6 · Identity, tool execution and revocation</div><div class="figure-annotation">For the pairing example, read L2 with L4. An active pause at L6 calls for operator review.</div><div class="figure-label"><b>L1 / Browser</b><span>01 Is the extension active? Can it access the loopback bridge?</span></div><div class="figure-label"><b>L2 / Device</b><span>02 Does local /readyz respond? HTTP 200 shows local readiness.</span></div><div class="figure-label"><b>L3 / Transport</b><span>03 Which channel is selected? Check that channel separately.</span></div><div class="figure-label"><b>L4 / Identity</b><span>04 Check the paired extension status. HTTP 403 can indicate invalid pairing.</span></div><div class="figure-label"><b>L5 / Tools</b><span>05 Run the loopback self-test. Check echo and windows_status.</span></div><div class="figure-label"><b>L6 / Revocation</b><span>06 Check operator pause and revocation. Preserve an active pause.</span></div></div></details>
-<figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/ac-l1-l6-reboot-ladder.excalidraw" download>Excalidraw ↓</a><a href="figures/ac-l1-l6-reboot-ladder.svg">SVG ↗</a><a href="https://1235357.github.io/figures/ac-l1-l6-reboot-ladder.drawio">Draw.io ↗</a></div></details></figcaption>
+<figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/ac-l1-l6-reboot-ladder.excalidraw" download>Excalidraw ↓</a><a href="figures/ac-l1-l6-reboot-ladder.svg">SVG ↗</a></div></details></figcaption>
 </figure></details>
 
 <p><a id="2-why-immutable-versioned-releases-5s-extself-test-close-the-upgrade-race"></a></p>
@@ -76,11 +81,9 @@
 </tbody>
 </table></div>
 <h2 id="try-a-different-failure">A different failure after pairing</h2>
-<p data-kind="e" data-topic="One failed tool" data-for="Reading a refusal">Suppose the health and identity checks now both return <code>200</code>. During <code>POST /ext/self-test</code> the bridge echoes a message successfully, but <code>windows_status</code> fails.</p>
-<p>The echo completed its round trip, so I would keep the pairing. At layer five (L5), the failed tool’s report can distinguish a local policy restriction from an error inside the tool.</p>
+<p data-kind="e" data-topic="One failed tool" data-for="Reading a refusal">Suppose both <code>/readyz</code> and <code>/ext/status</code> now return <code>200</code>, and <code>POST /ext/self-test</code> passes <code>echo</code> while <code>windows_status</code> fails. Because <code>echo</code> confirmed pairing, keep the key and inspect layer five (L5) for a policy restriction or tool error.</p>
 <h2 id="applied-in-my-project-agent-continue-v591">Tracing a request through Agent Continue</h2>
-<p data-kind="c" data-topic="Results in both places">I built six checks into Agent Continue. In <code>v5.9.1</code> both the browser popup and the Windows bridge show the results.</p>
-<p data-kind="c" data-topic="Local timing limits">The five-second budget covers checks on one computer. A remote user also waits for the relay. During an update, <a href="blog-ac-04-rollback-evidence.html">two small files decide which version answers</a> when Windows starts the bridge.</p>
-<p>The <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a> show where each check runs.</p>
+<p data-kind="c" data-topic="Results in both places">In Agent Continue <code>v5.9.1</code>, both the extension popup and Windows bridge show all six layer statuses side by side.</p>
+<p data-kind="c" data-topic="Local timing limits">The five-second timeout covers one machine; remote users also wait for the relay. During upgrades, <a href="blog-ac-04-rollback-evidence.html">two small files decide which version boots</a> next. See the <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-ac-02-security-relay.html">Two routes to one desktop</a> <a href="blog-ac-04-rollback-evidence.html">The version that boots tomorrow</a> →</nav></article></main></body></html>

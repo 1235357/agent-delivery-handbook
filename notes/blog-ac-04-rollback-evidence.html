@@ -1,25 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The version that boots tomorrow · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="24"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 24</small>
 <h1>The version that boots tomorrow</h1><p id="thought">A failed update leaves the old bridge running again. A week later you click Rollback to go back one more version, and the same bridge starts. Two small files decide what survives <a class="wiki" href="blog-weflow-06-durable-draft.html">the next restart</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Update fails</li><li>Restore binary</li><li>Check startup path</li></ol><div class="prose"><span id="agent-continue-ch-04-what-survives-a-failed-upgrade"></span>
-<p data-kind="e" data-topic="A lost fallback" data-for="Saving both references">In this example the installer restored the working version at startup but also saved it as the fallback.</p>
-<p>The older release remains on disk, but the launcher has lost the path to it.</p>
+<p data-kind="e" data-topic="A lost fallback" data-for="Saving both references">After the failed upgrade reverted, the installer restored the working bridge at startup but left that same version saved as the fallback. The older release remains on disk with no pointer back to it.</p>
 <h2 id="which-version-starts-next-which-one-can-you-go-back-to">One file for startup and one for rollback</h2>
-<p data-kind="d" data-topic="Release references">Agent Continue stores releases in separate folders. The launcher finds them through two JSON files.</p>
+<p data-kind="d" data-topic="Release references">Agent Continue keeps each release in its own folder and guides the launcher with two JavaScript Object Notation (JSON) files:</p>
 <ul>
-<li><code>current-release.json</code> names the verified folder to start next.</li>
+<li><code>current-release.json</code> names the verified folder to boot next.</li>
 <li><code>previous-release.json</code> names the verified folder to restore on rollback.</li>
 </ul>
-<p data-kind="d" data-topic="Saving both references">An update changes both references. The installer must save both in advance and restore both if the new release fails its startup check.</p>
+<p>Swapping those pointers switches releases without overwriting binaries in place.</p>
+<p data-kind="d" data-topic="Saving both references">Restoring only the startup file breaks rollback in three steps:</p>
+<ol>
+<li>Before upgrade, <code>current-release.json</code> holds <code>V3</code> and <code>previous-release.json</code> holds the rollback target, <code>V1</code>.</li>
+<li>Activating candidate <code>V2</code> shifts both files forward: <code>V2</code> becomes current and <code>V3</code> becomes previous.</li>
+<li>If <code>V2</code> fails startup and recovery resets only <code>current-release.json</code> to <code>V3</code>, both files now name <code>V3</code> and <code>V1</code> is lost.</li>
+</ol>
+<p>Saving both pointers before activation and restoring both together keeps <code>V3</code> running and <code>V1</code> reachable.</p>
 <h2 id="a-failed-update-one-file-at-a-time">A failed update, one file at a time</h2>
-<p data-kind="t" data-topic="Two recovery paths" data-for="Saving both references">V1, V2 and V3 name folders. V3 runs with V1 as fallback. When V2 fails, both recovery paths restart V3. Only the last preserves the reference to V1.</p>
+<p data-kind="t" data-topic="Two recovery paths" data-for="Saving both references">Both recovery paths restart <code>V3</code> after <code>V2</code> fails, yet only restoring both files keeps <code>V1</code> available a week later.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -57,7 +63,7 @@
 </tbody>
 </table></div>
 <h2 id="a-healthy-reply-from-the-wrong-version">A healthy reply from the wrong version</h2>
-<p data-kind="e" data-topic="A lingering process" data-for="Release identity">V3 may still answer health checks after the installer copies V2. The installer needs to identify the process serving requests.</p>
+<p data-kind="e" data-topic="A lingering process" data-for="Release identity">After copying <code>V2</code> to disk, an old <code>V3</code> process can still answer health checks with <code>200</code>, so liveness alone never proves which binary is serving.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -81,11 +87,10 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue rolls back an update</h2>
-<p data-kind="c" data-topic="Testing the saved files">In Agent Continue <code>v5.9.1</code>, I used <code>release-manager.mjs</code> to save and restore both references. This test creates temporary release folders and runs from the repository root with Node.js 22.13 or later.</p>
+<p data-kind="c" data-topic="Testing the saved files">In Agent Continue <code>v5.9.1</code>, <code>release-manager.mjs</code> snapshots and restores both pointers atomically; run this test from the repository root with Node.js 22.13 or later.</p>
 <pre><code class="language-bash">node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/immutable-upgrade.test.mjs
 
 </code></pre>
-<p data-kind="d" data-topic="Release identity">The test checks saved references and files. The Windows installer separately asks the bridge for its release ID over an authenticated local connection and compares it with the ID it just installed.</p>
-<p>Continuous integration covers PowerShell 5.1 and 7. To verify that an open client survives the switch, that client must make another successful request.</p>
+<p data-kind="d" data-topic="Release identity">That test checks the saved files, while the installer separately queries the live bridge’s release ID over an authenticated local connection to match the staged build. Continuous integration runs on PowerShell 5.1 and 7, and proving an open client survived the cutover still requires one follow-up call from that client.</p>
 
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-ac-03-l1-l6-recovery.html">A running bridge and a rejected key</a> <a href="blog-universal-email-mcp.html">A draft and a missing reply</a> →</nav></article></main></body></html>
