@@ -3,30 +3,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Storefront &amp; POD Gate Walkthrough (EN / 中文) · Agent Delivery Handbook</title>
+<title>Shipping, payment and the wrong camera cutout · Engineering notes</title>
 <link rel="stylesheet" href="../paper.css">
 <link rel="stylesheet" href="../handbook.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <div class="wrap">
 <main id="main" class="read">
-<div class="kicker">04 / Storefront &amp; POD Gate · Bilingual Walkthrough</div>
-<h1>Three silent defaults that ship the wrong phone case</h1>
-<p>Before touching code, picture one Monday morning at <strong>Harbor Print Works</strong>, a fictional print-on-demand phone case storefront. A shopper in Europe buys a <strong>Slate-7</strong> case. The product page promises 2-day shipping from a hardcoded local depot. An automated retry sends the <code>orders/paid</code> webhook a second time. Because <code>Slate-7</code> has no calibrated 3D shell yet, a helper quietly falls back to the <code>Slate-6</code> camera cutout.</p>
-<p>Every automated step returns HTTP 200. Yet the customer gets an impossible shipping promise, two downstream catalog runs, and a case whose camera opening does not fit their phone. Open <a href="index.html">the interactive 3-gate replay</a> to toggle each failure individually, or read the concrete-first Chinese and English walkthrough below.</p>
-
+<div class="kicker">04 / Phone cases · Case notes</div>
+<h1>Shipping, payment and the wrong camera cutout</h1>
+<p>The shop promises two-day delivery in Europe using a local warehouse estimate. Then the same payment event arrives twice. Even if the shop fixes both problems, the older camera cutout still belongs to a different phone.</p>
+<p><a href="index.html">Open the simulation →</a></p>
 <section lang="zh-CN">
-<h2>中文精读 · 先看一个真实会翻车的订单</h2>
-<p>周一早上，虚构的定制手机壳商店 <strong>Harbor Print Works</strong> 收到一笔订单：欧洲买家下单了一款新机型 <code>Slate-7</code> 的定制壳。后台流水线一路绿灯，但上线后同时暴露出三个互相独立的“静默默认值”错误：</p>
-<ul>
-<li><strong>前台写死了发货承诺</strong>：模板里写着“本地仓直发，2 天送达”，却没有任何经过核验的供应商履约凭证能匹配这件商品和收货地区。</li>
-<li><strong>Webhook 回调被重放或伪造</strong>：同一个 <code>event_id</code> 重试了一次，或者有人用未在白名单内的店铺域名发来伪造通知，下游却把目录校验和履约触发了两次。</li>
-<li><strong>未建模机型被静默降级</strong>：工厂还没有建好 <code>Slate-7</code> 的三维壳模版，代码图省事顺手回退成 <code>Slate-6</code>，或者直接放行了 150 DPI 的模糊图与越界裁切图。</li>
-</ul>
-<p>这三个错误有一个共同特征：<strong>程序并没有崩溃，只是用“看起来合理”的默认值替真实世界签了字。</strong> 下面沿着 <a href="storefront_gate.py">storefront_gate.py</a> 的三道门，拆开每一步必须核对什么证据。</p>
-
-<h3>第一道门：履约诚实门（Gate A · 拒绝无依据的写死发货地）</h3>
+<h2>旧款手机壳能用在新机型上吗？</h2>
+<p>欧洲买家在虚构商店 Harbor Print Works 订了一个 Slate-7 手机壳。订单系统显示成功，买家却还可能遇到三个问题。</p>
+<h3>两天能送到吗？</h3>
 <p>打开 <code>evaluate_fulfillment</code>。前台哪怕写好了看似合理的仓库名和时效，只要找不到同时满足以下条件的 <code>SupplierProvenance</code>，就会被当场拦截：</p>
 <ol>
 <li>供应商记录必须真实经过核验（<code>verified=True</code>），且拥有非空的凭证编号 <code>evidence_ref</code>；</li>
@@ -35,7 +28,7 @@
 </ol>
 <p>只要任意一项缺席，Gate A 不会猜一个相近仓库，而是确定性地回退为 <code>"Shipping estimate pending supplier verification"</code>。这把“展示未核实的承诺”直接变成不可能状态。</p>
 
-<h3>第二道门：签名 Webhook 幂等与防重放门（Gate B）</h3>
+<h3>同一笔付款为什么通知了两次？</h3>
 <p>第二章（<a href="../notices/index.html">通知发件箱</a>）讲的是“往外发消息时回执丢了怎么办”；这一章补齐另一半：<strong>从外部电商平台往里收 Webhook 时，怎么防止伪造和重复触发</strong>。</p>
 <p>看 <code>WebhookGate.process</code> 的四个严格顺序：</p>
 <ol>
@@ -45,7 +38,7 @@
 <li><strong>SQLite 原子事务去重</strong>（<code>BEGIN IMMEDIATE</code>）：以 <code>event_id</code> 为主键写入 <code>webhook_events</code> 与 <code>dispatch_log</code>。相同 <code>event_id</code> 重放返回 <code>rejected_duplicate</code>，触发次数 <code>triggered_actions=0</code>，累计派发次数纹丝不动；如果同一个 <code>event_id</code> 却换了不同的请求体，立刻报 <code>rejected_conflict</code>。</li>
 </ol>
 
-<h3>第三道门：POD 印刷清单与壳模严格绑定门（Gate C）</h3>
+<h3>摄像头开孔和机型能对上吗？</h3>
 <p>第三章（<a href="../renders/index.html">海报审核</a>）验证了“改了分钟数不能沿用旧审核”。在定制印刷场景里，除图片内容外，还多出了物理壳型和印刷精度约束：</p>
 <ul>
 <li><strong>设计版本匹配</strong>：<code>design_revision == expected_design_revision</code>，防止旧版设计稿混入新版下单；</li>
@@ -55,7 +48,7 @@
 </ul>
 </section>
 
-<h2>Summary table · What each gate proves</h2>
+<h2>How the checks work</h2>
 <div class="wide">
 <table>
 <thead>
@@ -97,10 +90,10 @@
 python -B -m unittest discover -v -s storefront</code></pre>
 
 <div class="trail">
-<a class="press" href="index.html">Open the interactive 3-gate replay →</a>
-<div class="actions"><a href="storefront_gate.py">Inspect storefront_gate.py</a><a href="../index.html#chapters">All 4 cases</a></div>
+<a class="press" href="index.html">Open the simulation →</a>
+<div class="actions"><a href="storefront_gate.py">Inspect storefront_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>
-<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="../case-study.html">Case study overview →</a></footer>
+<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="../case-study.html">Case study overview →</a></footer>
 </div>
 </body></html>

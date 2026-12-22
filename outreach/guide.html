@@ -3,39 +3,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>B2B Outreach &amp; RSI Gate Walkthrough (EN / 中文) · Agent Delivery Handbook</title>
+<title>Two reasons an email never arrived · Engineering notes</title>
 <link rel="stylesheet" href="../paper.css">
 <link rel="stylesheet" href="../handbook.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <div class="wrap">
 <main id="main" class="read">
-<div class="kicker">05 / B2B Outreach &amp; RSI Gate · Bilingual Walkthrough</div>
-<h1>Five ways an automated outreach loop misreads its own evidence</h1>
-<p>Consider a fictional B2B brass plumbing supplier, <strong>Northbay Valve Works</strong> (<code>sales@northbay-valves.example</code>), running an AI-assisted OEM acquisition and reply-triage workflow targeting European and Pacific fixtures distributors (<code>andina-plumbing.example</code>, <code>pacific-fixtures.example</code>, <code>nordic-sanitary.example</code>).</p>
-<p>Without explicit isolation gates, five unrelated defects cascade into one corrupted CRM state: a local SOCKS proxy timeout permanently blacklists a valid buyer, scraped JavaScript filenames consume hourly SMTP quota, bounce NDRs quoting the original pitch get misclassified as hot leads, concurrent workers burst past hourly send caps or silently resend after a post-<code>DATA</code> socket drop, and a 36-hour campaign with 18 deliveries promotes a copy variant while drafting unapproved pricing and alloy guarantees. Open <a href="index.html">the interactive 5-gate replay</a> or read the bilingual engineering architecture below.</p>
-
+<div class="kicker">05 / Sales email · Case notes</div>
+<h1>Two reasons an email never arrived</h1>
+<p>A timeout at the sender’s proxy leaves the buyer’s mailbox untested. A reply saying “No such user” tells a different story. The distinction matters when the next campaign uses the same address list.</p>
+<p><a href="index.html">Open the simulation →</a></p>
 <section lang="zh-CN">
-<h2>中文精读 · B2B 数字营销与 CRM 获客系统如何做故障隔离</h2>
-<p>在真实的外贸与 B2B 客户开发（Digital Marketing &amp; CRM Acquisition）系统里，邮件触达与自动迭代（RSI，Rolling Send Iteration）最致命的错误不是“发不出去”，而是<strong>把传输层故障、抓取脏数据、自动回复噪声和样本不足的统计波动混进同一张状态表</strong>，导致系统越自动越错误。</p>
-<p>沿用虚构黄铜阀门厂商 <strong>Northbay Valve Works</strong> 的合成数据，下面沿着 <a href="outreach_gate.py">outreach_gate.py</a> 的五道防线，逐一拆解如何把每一类故障干净地隔离开：</p>
-
-<h3>第一道防线：把“出口代理超时”与“收件人永久退信”彻底拆层</h3>
+<h2>邮件没发出去，该删掉买家地址吗？</h2>
+<p>虚构的阀门厂 Northbay Valve Works 给采购员发信。发送日志里有两种失败记录，<a href="outreach_gate.py">处理程序</a>只会根据其中一种停用买家地址。</p>
+<h3>先看超时发生在哪里</h3>
 <p>当代理链路返回 <code>450 4.0.0 ... socks-server(/192.0.2.10:1080) connection timed out</code> 时，问题出在本地出口隧道，而不是目标买家的邮箱不存在。如果系统见报错就把客户写进退信黑名单（suppression list），优质 OEM 线索会被永久误杀。</p>
 <ul>
 <li><code>classify_smtp_outcome</code> 显式区分故障层（<code>fault_layer</code>）：<code>egress_proxy</code>（<code>450 socks-server</code> 超时）返回 <code>transient_egress_defer</code>，<code>suppress_recipient=False</code> 且允许重试；</li>
 <li>只有真正的永久退信（如 <code>550 5.1.1 No Such User</code> 或 <code>554 5.4.14</code>）才归入 <code>recipient_mailbox</code>，写入 SQLite <code>suppressed_recipients</code> 表永久拦截。</li>
 </ul>
 
-<h3>第二道防线：发送前拦截静态资源爬虫地址与无 MX 域名</h3>
+<h3>网页上的文件名也可能像邮箱地址</h3>
 <p>网页爬虫经常把前端包名或静态资源当成邮箱抓回 CRM——例如 <code>asset@16.14.0.js</code>、<code>bundle@app.css</code>、<code>logo@header.svg</code> 或 <code>badge@icon.png</code>。它们不仅浪费 <code>SMTP_MAX_SENDS_PER_HOUR</code> 配额，还会拉高无效投递率、污染 RSI 实验分母。</p>
 <ul>
 <li><code>validate_prospect_address</code> 在扣减发信配额之前，先拦截 <code>.js</code>/<code>.css</code>/<code>.svg</code>/<code>.png</code> 等静态资源后缀以及纯数字伪顶级域；</li>
 <li>紧接着核对目标域名的 MX 记录（本离线复现内置确定性 MX 映射表），缺失 MX 的域名直接返回 <code>rejected_no_mx</code>，零外部连接消耗。</li>
 </ul>
 
-<h3>第三道防线：混合式入站回复分流（NDR / 工单优先于引文语义打分）</h3>
+<h3>退信里为什么会出现采购意向？</h3>
 <p>许多退信通知（NDR）和客服工单回执会在正文底部完整引用我方原本发出的开发信。如果分类器只做关键词或语义打分，看到引文里的 <code>CW511L</code>、<code>quote</code>、<code>OEM spec</code>，就会把一封退信误判成高意向询盘。</p>
 <ol>
 <li><strong>NDR 退信优先规则（仅权威发件人扫全文）</strong>：先检查权威退信发件人（<code>postmaster@</code> / <code>mailer-daemon@</code>）与 <code>multipart/report</code> / <code>delivery-status</code> MIME 类型；此类权威 NDR 才扫描未剥离正文，即使引文里满是产品规格词，也必须先判定为 <code>bounce</code>（永久 5xx 触发抑制，不进人工线索池）；</li>
@@ -43,14 +41,14 @@
 <li><strong>剥离引文后再评分</strong>：先剔除 <code>On ... wrote:</code> 与 <code>&gt;</code> 引用行，再对买家新回复内容评分。真实买家询问 <code>CW511L &lt;0.25% Pb</code> 低铅黄铜 OEM 规格时，稳定命中 <code>request_specs</code>（置信度 <code>&gt;= 0.80</code>），进入人工跟进队列。</li>
 </ol>
 
-<h3>第四道防线：SQLite 预占式小时限流 + <code>451 MI:SFQ</code> 与 <code>send_unknown</code> 非重发栅栏</h3>
+<h3>连接断开后，下一封信还能发吗？</h3>
 <p>这是第二章“发件箱模式”在 B2B 邮件场景的严格延伸：</p>
 <ul>
 <li><strong>预占配额（Pre-reserve）</strong>：多线程并发发信时，若先发后统计就会超发。<code>OutreachSendGate.reserve_send</code> 在 SQLite <code>BEGIN IMMEDIATE</code> 事务内先数清当前小时窗口的 <code>reserved + sent_confirmed + send_unknown</code>，达到 <code>SMTP_MAX_SENDS_PER_HOUR</code> 立刻拒绝新增连接；</li>
 <li><strong><code>451 MI:SFQ</code> 与 <code>UNCERTAIN_RESULT</code> 的本质区别</strong>：<code>451 MI:SFQ</code> 是服务器在接收 <code>DATA</code> 之前的限流拒收，释放配额槽且可安全退避重发（<code>resend_safe=True</code>）；而在 <code>DATA</code> 之后发生连接断开（<code>UNCERTAIN_RESULT</code>），服务商可能已投递成功，系统必须进入 <code>send_unknown</code> 不可重发栅栏，在人工或权威回查（<code>reconcile_send_unknown</code>）确认之前，严禁同批次或新 <code>send_id</code> 再次补发。</li>
 </ul>
 
-<h3>第五道防线：72 小时冻结快照 RSI 队列门禁 + 报价/认证/规格人工签发</h3>
+<h3>改文案和给客户报价分别需要什么依据？</h3>
 <p>自动化话术迭代（RSI）最怕在窗口未关闭或有效样本不足时过早“选优”：</p>
 <ul>
 <li><strong>72h 冻结快照 + <code>n &gt;= 30</code> 有效分母</strong>：剔除静态资源拦截、代理超时和 451 退避后，必须等 72 小时观察窗口冻结且实际触达分母 <code>delivered_n &gt;= 30</code>，才允许评估版本晋级；</li>
@@ -59,7 +57,7 @@
 </ul>
 </section>
 
-<h2>Summary table · Five failure boundaries isolated</h2>
+<h2>How the checks work</h2>
 <div class="wide">
 <table>
 <thead>
@@ -117,10 +115,10 @@
 python -B -m unittest discover -v -s outreach</code></pre>
 
 <div class="trail">
-<a class="press" href="index.html">Open the interactive 5-gate replay →</a>
-<div class="actions"><a href="outreach_gate.py">Inspect outreach_gate.py</a><a href="../index.html#chapters">All 5 cases</a></div>
+<a class="press" href="index.html">Open the simulation →</a>
+<div class="actions"><a href="outreach_gate.py">Inspect outreach_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>
-<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="../case-study.html">Case study overview →</a></footer>
+<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="../case-study.html">Case study overview →</a></footer>
 </div>
 </body></html>

@@ -1628,7 +1628,7 @@ window.bookGraph = {
     "n": 45,
     "part": "Video, data and writing",
     "title": "Different scores for the same clips",
-    "intro": "We scored the same clips twice. One method won when we rounded the timestamps. The other won when we kept the original times. The videos in the comparison never changed.",
+    "intro": "We asked two methods to locate the same steps in a set of videos. One pooled votes for overlapping clips. The other picked the single most likely answer. Rounding the start and end times changed which method won.",
     "out": [
       "blog-osef-02-benchmark-audit.html",
       "blog-osef-video-evidence.html"
@@ -1641,8 +1641,8 @@ window.bookGraph = {
     "context": {
       "blog-osef-02-benchmark-audit.html": [
         {
-          "quote": "We scored the same clips twice. One method won when we rounded the timestamps. The other won when we kept the original times. The videos in the comparison never changed.",
-          "label": "videos in the comparison"
+          "quote": "We asked two methods to locate the same steps in a set of videos. One pooled votes for overlapping clips. The other picked the single most likely answer. Rounding the start and end times changed which method won.",
+          "label": "set of videos"
         },
         {
           "quote": "The pooling example, review of the 11 video sources and OSEF case brief explain these choices.",
@@ -1665,8 +1665,8 @@ window.bookGraph = {
   "blog-llava-gi.html": {
     "n": 46,
     "part": "Video, data and writing",
-    "title": "A familiar image in the test set",
-    "intro": "Each of the 322 predictions matched a question in the validation file. But 16 questions about the same picture shared an image ID with the training set.",
+    "title": "A training image in the validation set",
+    "intro": "I matched 322 predictions to validation questions. Sixteen of those questions used the same picture. Its ID also appeared in the training data.",
     "out": [
       "blog-llava-gi-02-question-through-inference.html"
     ],
@@ -1676,7 +1676,7 @@ window.bookGraph = {
     "context": {
       "blog-llava-gi-02-question-through-inference.html": [
         {
-          "quote": "Each of the 322 predictions matched a question in the validation file. But 16 questions about the same picture shared an image ID with the training set.",
+          "quote": "I matched 322 predictions to validation questions. Sixteen of those questions used the same picture. Its ID also appeared in the training data.",
           "label": "the same picture"
         },
         {

@@ -47,12 +47,13 @@ body main .hero{padding-top:28px}
 body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail)}
 @media(max-width:520px){body main h1{font-size:clamp(31px,8.2vw,43px)}}
 body{background:#fafaf8}main{padding-top:20px}main .hero{padding-top:0}body main h1{letter-spacing:0}</style>
-</head>
-<body><a class="skip" href="#main">跳到正文</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="主导航"><a href="../case-study.html">英文简例</a><a href="../index.html#chapters">工程案例</a><a href="../index.html#run">本地复核</a><a href="https://1235357.github.io/">个人主页 ↗</a></nav></div></header>
+<link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">跳到正文</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main">
 <section class="hero">
-<div><div class="kicker">FIELD NOTES &nbsp; / &nbsp; 02</div><h1>通知发出以后，回执丢了</h1></div>
-<p>一段短片进入复核。工作群和邮件各应收到一次提醒。服务在中途重启，系统凭什么决定哪一条还能继续处理？</p>
+<div><div class="kicker">02 / 团队通知 · 模拟回放</div><h1>通知发出以后，回执丢了</h1></div>
+<p>一段短片进入复核。工作群和邮件各应收到一次提醒。服务中途重启了。切换到“回执丢失”，看看群消息和邮件各发了几次。</p>
 </section>
 <section class="workspace" aria-label="两条通知的六种回放">
 <div class="bar"><b><span class="number">01—06</span> 选择现场情况</b><span class="caption">每一步来自 Python 与 SQLite 的实际运行记录</span></div>
@@ -77,7 +78,7 @@ body{background:#fafaf8}main{padding-top:20px}main .hero{padding-top:0}body main
 <div class="compare"><button type="button" id="compare0">调用之前停机 ↗</button><button type="button" id="compare1">回执丢失 ↗</button></div>
 <p>“模拟调用次数”来自演示的外部计数器。它让读者看见当时发生的事，业务程序本身看不到这个答案。</p>
 </section>
-<section><h3>怎样把这条经验带进项目</h3>
+<section><h3>重启后怎样查回原请求</h3>
 <p>把业务事实和通知意图一起提交，给每个渠道独立的请求号。进入“结果未知”后保留原请求号。新版本有自己的身份，旧版本的迟到回执只能更新旧记录。</p>
 <p><a href="engineering-note.html">读批注与工程记录</a> · <a href="notice_outbox.py">看实现</a> · <a href="traces.json">查六条轨迹</a></p>
 <p>在目录中执行 <code>python replay.py</code> 可复现数据。网页本身仅回放结果，无法发邮件、发消息或访问业务系统。</p>

@@ -3,38 +3,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Computer-Use Agent (CUA) Delivery Gate · Agent Delivery Handbook</title>
+<title>Did the agent miss a message? · Engineering notes</title>
 <link rel="stylesheet" href="../paper.css">
 <link rel="stylesheet" href="../handbook.css">
 <link rel="stylesheet" href="cua.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
-<div class="eyebrow">06 / Desktop CUA Delivery Gate · Offline replay</div>
-<h1>Did the desktop agent <em>act safely?</em></h1>
-<p>Fictional desktop bridge <strong>DeskRelay</strong> routes <strong>RelayBot</strong> updates to <code>ops-desk</code> (fallback <code>ops-backup</code>) alongside human operator <strong>Mina</strong>. Toggle viewport clipping, modal &amp; manual guards, WAL outbox self-echo fences, UTF-8 handoff budgets, and 5-state permission gates below.</p>
+<div class="eyebrow">06 / Desktop chat · Simulation</div>
+<h1>Did the agent <em>miss a message?</em></h1>
+<p>The first line of a long message scrolls out of sight. DeskRelay can still see the last 210 pixels. Switch between the two ways of reading the screen to see why one drops the whole message.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">4/16 presets pass all gates</span>
-<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual engineering guide →</a>
+<a href="guide.html" class="textlink">Case notes · 中文 →</a>
 </div>
 </section>
 
 <section class="workbench" aria-label="Interactive DeskRelay CUA five-gate workbench">
 <div class="controls">
-<label for="preset">Preset scenario</label>
-<select id="preset"></select>
+<label for="preset">Scenario</label>
+<div class="selector"><select id="preset"></select>
+<span id="selection-name" aria-hidden="true"></span></div>
 <button type="button" id="next-preset">Next scenario →</button>
 </div>
 
 <div class="gates">
 <article class="gate-card gate-top" aria-labelledby="gate-1-title">
-<div class="gate-head"><h2 id="gate-1-title">Gate 1 · Viewport &amp; Tail</h2><span class="badge" id="badge-1">PASS</span></div>
+<div class="gate-head"><h2 id="gate-1-title">1 · Visible messages</h2><span class="badge" id="badge-1">PASS</span></div>
 <div class="toggle-group" id="viewport-group" role="group" aria-label="Accessibility viewport filter mode">
-<button type="button" data-v="fixed_tall_kept" title="y+h > frame_y+90 keeps tall top-clipped bubbles and matches ...More prefix">Tall bubble y=-120 h=420 (fixed + ...More)</button>
+<button type="button" data-v="fixed_tall_kept" title="y+h > frame_y+90 keeps tall top-clipped bubbles and matches ...More prefix">Long message · check the bottom edge</button>
 <button type="button" data-v="fixed_exact_match" title="Standard visible bubble matched by before_ids delta">Standard bubble exact match</button>
-<button type="button" data-v="buggy_top_clip_drop" title="Legacy y+min(h,40) < frame_y+90 drops tall bubbles">Buggy y+min(h,40) top-clip drop</button>
+<button type="button" data-v="buggy_top_clip_drop" title="Legacy y+min(h,40) < frame_y+90 drops tall bubbles">Same message · check only the top 40 pixels</button>
 <button type="button" data-v="timeout_tail_evidence" title="Returns last[-300:] tail instead of stale last[:300] head">Timeout returns last[-300:] tail</button>
 </div>
 <dl class="kv">
@@ -45,7 +47,7 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-2-title">
-<div class="gate-head"><h2 id="gate-2-title">Gate 2 · Window &amp; Modal</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="gate-head"><h2 id="gate-2-title">2 · Window control</h2><span class="badge" id="badge-2">PASS</span></div>
 <div class="toggle-group" id="dispatch-group" role="group" aria-label="Window modal and manual takeover mode">
 <button type="button" data-d="primary_ready">Clean ops-desk dispatch</button>
 <button type="button" data-d="overlay_titlebar_click" title="Neutral titlebar coordinate click avoids system tray withdraw">Modal -> titlebar click (240,18)</button>
@@ -64,7 +66,7 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-3-title">
-<div class="gate-head"><h2 id="gate-3-title">Gate 3 · WAL &amp; Self-Echo</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="gate-head"><h2 id="gate-3-title">3 · Repeat messages</h2><span class="badge" id="badge-3">PASS</span></div>
 <div class="toggle-group" id="outbox-group" role="group" aria-label="SQLite WAL outbox and self-echo mode">
 <button type="button" data-o="sent_idempotent">WAL sent + request_id idempotency</button>
 <button type="button" data-o="self_echo_suppressed" title="SHA-256 echo guard catches RelayBot re-reading its own bubble">RelayBot self-echo caught</button>
@@ -79,7 +81,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
-<div class="gate-head"><h2 id="gate-4-title">Gate 4 · Byte-Budgeted Handoff</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="gate-head"><h2 id="gate-4-title">4 · Handoff size</h2><span class="badge" id="badge-4">PASS</span></div>
 <div class="toggle-group" id="handoff-group" role="group" aria-label="UTF-8 context handoff budget mode">
 <button type="button" data-h="budget_fit_cjk">1200B UTF-8 budget (all CJK + rules fit)</button>
 <button type="button" data-h="tight_budget_cjk_safe" title="Preserves constraints and open_blockers ahead of noisy chat without splitting CJK chars">220B tight budget (CJK safe, chat dropped)</button>
@@ -92,7 +94,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
-<div class="gate-head"><h2 id="gate-5-title">Gate 5 · 5-State &amp; Token Fence</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="gate-head"><h2 id="gate-5-title">5 · Permission to act</h2><span class="badge" id="badge-5">PASS</span></div>
 <div class="toggle-group" id="action-group" role="group" aria-label="CUA actionability and permission fence mode">
 <button type="button" data-a="verified_standard">Standard reply (5 states verified)</button>
 <button type="button" data-a="high_impact_token_ok">external_publish + valid TOK-MINA-08</button>
@@ -121,8 +123,8 @@
 </figure>
 </div>
 <div class="trace-box">
-<h3>Gate summary &amp; technical inspection</h3>
-<p class="fine">Every toggle reflects live Python and WAL SQLite decisions generated offline by <code>cua_gate.py</code>.</p>
+<h3>Details of this run</h3>
+<p class="fine">These results come from a saved run of <code>cua_gate.py</code>.</p>
 <dl class="trace-summary">
 <div><dt>Viewport filter</dt><dd id="sum-view"></dd></div>
 <div><dt>Dispatch plan</dt><dd id="sum-disp"></dd></div>
@@ -139,17 +141,21 @@
 </section>
 
 <section class="explain">
-<h2>Five desktop CUA failure boundaries</h2>
-<p>Desktop UI automation fails silently when screen-reader coordinates, modal keystrokes, restart states, handoff prompts, and permission checks collapse into one unverified "clicked" flag. Case 06 separates five boundaries for synthetic desktop bridge <strong>DeskRelay</strong>:</p>
-<p><strong>1. Viewport clipping &amp; tail evidence:</strong> filtering by <code>y + min(h, 40) &lt; frame_y + 90</code> drops tall top-clipped bubbles such as <code>y=-120, h=420</code> even with 210px visible; checking <code>y + h &gt; frame_y + 90</code> and <code>y &lt;= input_y - 2</code> preserves them, supports <code>before_ids</code> deltas and <code>...More</code> prefixes, and returns <code>last[-300:]</code> on timeout instead of stale <code>last[:300]</code>. <strong>2. Window/modal &amp; operator fences:</strong> overlays clear via neutral titlebar clicks (rejecting <code>Escape</code> for <code>withdraw_to_tray_hazard</code>), while Mina's active session or draft pauses fail-closed without falling back to <code>ops-backup</code>. <strong>3. WAL outbox &amp; self-echo:</strong> SQLite WAL tracks <code>pending -&gt; sending -&gt; sent | unknown | paused | failed</code>, fences <code>unknown</code> across restarts, and hashes outbound payloads so <code>RelayBot</code> never loops on its own bubble. <strong>4. UTF-8 handoff budget:</strong> strict byte budgets preserve constraints and open blockers ahead of noisy chat without corrupting CJK multi-byte runes. <strong>5. 5-state actionability &amp; human tokens:</strong> separating window, focus, dispatch, receipt, and human confirmation blocks high-impact actions without valid tokens and caps runaway loops at <code>max_steps</code>.</p>
+<h2>The reply that scrolled behind the header</h2>
+<p>A click records an attempt. To find a reply, DeskRelay compares the visible messages before and after the click. The window also belongs to Mina, so the program has to stop when she takes control.</p>
+<p>The sample message starts at −120 and is 420 pixels tall. Its bottom edge sits at 300. The header ends at 90, leaving 210 pixels visible. On timeout, the program keeps the last 300 characters so the latest text remains available for review.</p>
+<p>In this window, Escape can hide the whole app. DeskRelay clicks the title bar to dismiss the overlay. If Mina is typing or has an unfinished draft, it pauses and leaves the backup channel alone.</p>
+<p>SQLite remembers which messages were still in flight at restart. DeskRelay holds uncertain sends for review and recognizes its own outgoing text when it appears in chat.</p>
+<p>When space runs short, the handoff keeps the operating rules and unresolved issues ahead of older chat. It measures the text in UTF-8 bytes so a cut cannot split a character.</p>
+<p>A visible window, keyboard focus, an attempted action, a receipt and human approval are separate observations. Sensitive actions require permission. A step limit also stops repeated attempts.</p>
 <h2>Reproduce offline</h2>
 <pre>python -B cua/build_cua.py
 python -B -m unittest discover -v -s cua</pre>
-<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests (36)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../index.html#chapters">All cases</a></p>
+<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests (36)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">DeskRelay, ops-desk, ops-backup, RelayBot, and Mina are synthetic teaching fixtures with zero external UI automation or network calls.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>
@@ -180,6 +186,7 @@ function syncPresetSelect() {
     p.action_mode === state.a
   );
   selectEl.value = match ? match.id : "custom";
+  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
 }
 
 function render() {
@@ -283,6 +290,7 @@ function render() {
 function applyPreset(id) {
   const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
   selectEl.value = p.id;
+  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
   state.v = p.viewport_mode;
   state.d = p.dispatch_mode;
   state.o = p.outbox_mode;

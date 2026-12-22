@@ -3,12 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Payment replay guide · Agent Delivery Handbook</title>
-<link rel="stylesheet" href="../handbook.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
-<main id="main" class="read"><div class="kicker">01 / Payments</div><h1>Delivery evidence · Engineering case notes</h1>
-<p>Open <a href="index.html">the interactive case</a> in a browser. It runs offline. For an annotated walkthrough in Chinese, see <a href="lesson.html">[ZH] the HTML lesson</a> and <a href="examples/delivery-ledger/README.md">implementation notes (raw Markdown)</a>.</p>
-<p>This standalone review edition uses synthetic events. The code has no message transport, remote account, production data, or model dependency. It requires Python 3.10 or newer and SQLite through the standard library. Run the commands below from the <code>payments</code> directory.</p>
+<title>Payment replay guide · Engineering notes</title>
+<link rel="stylesheet" href="../handbook.css"><link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
+<main id="main" class="read"><div class="kicker">01 / Payments</div><h1>How five orders became one payment to check</h1>
+<p>The five orders total 600. Remove the unpaid, cancelled, test and refunded purchases and just 120 remains. The payment provider still has to confirm what settled.</p>
+<p><a href="index.html">Open the simulated order journal</a> · <a href="lesson.html">中文周报分析</a> · <a href="examples/delivery-ledger/README.md">Implementation notes</a></p>
+<h2>Reproduce the report</h2>
+<p>Run these commands from <code>payments</code> with Python 3.10 or newer. They use synthetic records and the standard SQLite library.</p>
 <pre><code class="language-sh">python -B examples/delivery-ledger/accounting.py
 python -B examples/delivery-ledger/demo.py
 python -B examples/delivery-ledger/compare.py examples/delivery-ledger/windows.json
@@ -21,6 +24,6 @@ python -B -m unittest discover -v -s examples/delivery-ledger
 <p>The examples are independently reproducible. External sources are linked for background and are not bundled. Publication, attribution and license review are pending.</p>
 
 <div class="trail"><a class="press" href="index.html">Open the payment replay →</a>
-<a href="../index.html#chapters">All cases</a></div></main>
-<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
+<a href="../cases.html#chapters">All cases</a></div></main>
+<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span>
 <a href="../case-study.html">Case study overview ↗</a></footer></div></body></html>

@@ -3,34 +3,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>B2B Outreach &amp; RSI Deliverability Gate · Agent Delivery Handbook</title>
+<title>Was the email address wrong? · Engineering notes</title>
 <link rel="stylesheet" href="../paper.css">
 <link rel="stylesheet" href="../handbook.css">
 <link rel="stylesheet" href="outreach.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
-<div class="eyebrow">05 / B2B Outreach &amp; RSI Gate · Offline replay</div>
-<h1>Did the outreach <em>stay safe?</em></h1>
-<p>Fictional brass manifold manufacturer <strong>Northbay Valve Works</strong> (<code>sales@northbay-valves.example</code>) runs an outbound prospecting, inbound triage, and campaign-iteration (RSI) pipeline across synthetic OEM accounts. Toggle recipient hygiene, SMTP egress &amp; pacing fences, inbound triage, and 72h RSI cohort + signoff gates below.</p>
+<div class="eyebrow">05 / Sales email · Simulation</div>
+<h1>Was the email address <em>wrong?</em></h1>
+<p>A sales email stalls on its way out of Northbay Valve Works. Compare a 450 timeout with a 550 rejection to see when the system stops sending to that address.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">3/17 presets pass all release gates</span>
-<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual engineering guide →</a>
+<a href="guide.html" class="textlink">Case notes · 中文 →</a>
 </div>
 </section>
 
 <section class="workbench" aria-label="Interactive Northbay Valve Works outreach gates">
 <div class="controls">
-<label for="preset">Preset scenario</label>
-<select id="preset"></select>
+<label for="preset">Scenario</label>
+<div class="selector"><select id="preset"></select>
+<span id="selection-name" aria-hidden="true"></span></div>
 <button type="button" id="next-preset">Next scenario →</button>
 </div>
 
 <div class="gates">
 <article class="gate-card gate-top" aria-labelledby="gate-1-title">
-<div class="gate-head"><h2 id="gate-1-title">Gate 1 · Prospect &amp; MX</h2><span class="badge" id="badge-1">PASS</span></div>
+<div class="gate-head"><h2 id="gate-1-title">1 · Buyer address</h2><span class="badge" id="badge-1">PASS</span></div>
 <div class="toggle-group" id="prospect-group" role="group" aria-label="Prospect email and MX mode">
 <button type="button" data-p="valid_andina">procurement@andina-plumbing.example</button>
 <button type="button" data-p="asset_js">Scraper trap (asset@16.14.0.js)</button>
@@ -45,11 +47,11 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-2-title">
-<div class="gate-head"><h2 id="gate-2-title">Gate 2 · Egress &amp; Pacing</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="gate-head"><h2 id="gate-2-title">2 · Mail delivery</h2><span class="badge" id="badge-2">PASS</span></div>
 <div class="toggle-group" id="smtp-group" role="group" aria-label="SMTP egress and pacing mode">
 <button type="button" data-s="smtp_250">250 OK within hourly pacing</button>
-<button type="button" data-s="socks_450">450 socks-server(/192.0.2.10:1080) timeout</button>
-<button type="button" data-s="bounce_550">550 5.1.1 No Such User bounce</button>
+<button type="button" data-s="socks_450">450 · Sender’s proxy timed out</button>
+<button type="button" data-s="bounce_550">550 · No such user</button>
 <button type="button" data-s="throttle_451">451 MI:SFQ pre-acceptance throttle</button>
 <button type="button" data-s="pacing_cap">Hourly ceiling (SMTP_MAX_SENDS_PER_HOUR)</button>
 <button type="button" data-s="send_unknown">UNCERTAIN_RESULT (send_unknown fence)</button>
@@ -63,7 +65,7 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-3-title">
-<div class="gate-head"><h2 id="gate-3-title">Gate 3 · Hybrid Triage</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="gate-head"><h2 id="gate-3-title">3 · Incoming reply</h2><span class="badge" id="badge-3">PASS</span></div>
 <div class="toggle-group" id="reply-group" role="group" aria-label="Inbound reply triage mode">
 <button type="button" data-r="buyer_spec">CW511L &lt;0.25% Pb OEM spec inquiry</button>
 <button type="button" data-r="ndr_554">postmaster@ 554 5.4.14 NDR (quotes specs)</button>
@@ -78,7 +80,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
-<div class="gate-head"><h2 id="gate-4-title">Gate 4 · 72h Frozen RSI Cohort</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="gate-head"><h2 id="gate-4-title">4 · 72-hour sample</h2><span class="badge" id="badge-4">PASS</span></div>
 <div class="toggle-group" id="cohort-group" role="group" aria-label="RSI cohort snapshot mode">
 <button type="button" data-c="cohort_pass">72h frozen, n=42, bounce 2.4%, spec 9.5%</button>
 <button type="button" data-c="cohort_open_36h">Open 36h snapshot (not frozen)</button>
@@ -94,7 +96,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
-<div class="gate-head"><h2 id="gate-5-title">Gate 5 · Outbound Promise Signoff</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="gate-head"><h2 id="gate-5-title">5 · Approval to quote</h2><span class="badge" id="badge-5">PASS</span></div>
 <div class="toggle-group" id="signoff-group" role="group" aria-label="Outbound commitment human signoff mode">
 <button type="button" data-g="safe_followup">Pure intro follow-up (no quote/cert/spec)</button>
 <button type="button" data-g="unsigned_quote_spec">Draft quoting CW511L + USD FOB, unsigned</button>
@@ -121,8 +123,8 @@
 </figure>
 </div>
 <div class="trace-box">
-<h3>Live gate decision snapshot</h3>
-<p class="fine">Every toggle combination maps directly to offline Python and SQLite decisions produced by <code>outreach_gate.py</code>.</p>
+<h3>Details of this run</h3>
+<p class="fine">These results come from a saved run of <code>outreach_gate.py</code>.</p>
 <details open>
 <summary>Inspect JSON gate payloads</summary>
 <pre id="raw-json"></pre>
@@ -133,17 +135,20 @@
 </section>
 
 <section class="explain">
-<h2>Five isolated failure boundaries in B2B email agents</h2>
-<p>Case 02 established why outbound notices need a transactional outbox before external calls. Case 05 applies that discipline to an automated B2B outreach and reply-triage loop where transport errors, scraper pollution, misdirected bounces, rate throttles, and premature prompt tuning all masquerade as each other unless each boundary fails closed.</p>
-<p><strong>1. Egress vs. recipient fault isolation:</strong> a <code>450 4.0.0 ... socks-server(/192.0.2.10:1080) connection timed out</code> is an egress proxy failure, so it never writes to <code>suppressed_recipients</code> (unlike <code>550 5.1.1 No Such User</code>). <strong>2. Pre-send artifact hygiene:</strong> static-asset scraper tokens such as <code>asset@16.14.0.js</code> (<code>.js</code>/<code>.css</code>/<code>.svg</code>/<code>.png</code>) and missing MX domains fail before touching hourly quota. <strong>3. Hybrid reply triage:</strong> deterministic <code>postmaster@</code> <code>554 5.4.14</code> NDR checks and <code>no-reply@</code> helpdesk <code>ticket #4012</code> / CSAT rules run ahead of stripped-thread scoring so quoted outbound specs never hijack bounce handling, while real <code>CW511L &lt;0.25% Pb</code> OEM inquiries score <code>&gt;= 0.80</code>. <strong>4. Pacing &amp; unknown-result fences:</strong> SQLite pre-reserves <code>SMTP_MAX_SENDS_PER_HOUR</code> before network I/O, separates pre-acceptance <code>451 MI:SFQ</code> throttles from non-resendable <code>UNCERTAIN_RESULT</code> (<code>send_unknown</code>) timeouts. <strong>5. 72h frozen RSI &amp; human signoff:</strong> variant promotion requires a frozen 72h window, <code>n &gt;= 30</code> delivered denominator, zero breached stop rules, and verified human signoff before any quote, certification, or spec promise ships.</p>
+<h2>Two reasons an email never arrived</h2>
+<p>The address list records which buyers can receive mail. Delivery logs record what happened during each attempt. A timeout on the sender’s network belongs in the log. Adding it to the address list as a permanent rejection would lose a potential buyer.</p>
+<p>The address checker skips filenames such as <code>asset@16.14.0.js</code> and domains without a mail server record. Those entries consume none of the hourly allowance.</p>
+<p>Before connecting, the sender reserves one slot in SQLite. A 451 response before acceptance means the server asked it to slow down. If the connection drops after transmission, the sender records <code>send_unknown</code> and waits for confirmation before trying again.</p>
+<p>A delivery failure can quote the original offer word for word. The program checks for bounce notices and support tickets before looking for buying signals in new text.</p>
+<p>The team compares email drafts after 72 hours. It requires at least 30 deliveries and checks the bounce rate before adopting a draft. A person still has to approve any price, certification or material specification.</p>
 <h2>Reproduce offline</h2>
 <pre>python -B outreach/build_outreach.py
 python -B -m unittest discover -v -s outreach</pre>
-<p><a href="outreach_gate.py">Gate implementation (Python)</a> · <a href="test_outreach_gate.py">Unit tests (28+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../index.html#chapters">All cases</a></p>
+<p><a href="outreach_gate.py">Gate implementation (Python)</a> · <a href="test_outreach_gate.py">Unit tests (28+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">Northbay Valve Works, buyer domains (.example), alloy fixtures, and RFC 5737 proxy IP 192.0.2.10 are synthetic teaching records with zero external mail or CRM connectivity.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>
@@ -174,6 +179,7 @@ function syncPresetSelect() {
     p.signoff_mode === state.g
   );
   selectEl.value = match ? match.id : "custom";
+  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
 }
 
 function render() {
@@ -271,6 +277,7 @@ function render() {
 function applyPreset(id) {
   const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
   selectEl.value = p.id;
+  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
   state.p = p.prospect_mode;
   state.s = p.smtp_mode;
   state.r = p.reply_mode;

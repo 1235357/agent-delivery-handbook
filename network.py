@@ -136,6 +136,26 @@ def render():
     return 'window.bookGraph = '+json.dumps(ordered,ensure_ascii=False,indent=2)+'\n'
 
 
+def validate_drawings():
+    """The shapes must still be legible if a stylesheet fails to load."""
+    for chapter in ROOT.glob('*.html'):
+        raw = chapter.read_text(encoding='utf8')
+        for panel in re.findall(r'<svg\b.*?</svg>', raw, re.S):
+            if 'diagrams.css' not in raw or 'viewBox=' not in panel:
+                raise ValueError(f'{chapter.name} is missing responsive diagram styles or a viewBox')
+            for rect in re.findall(r'<rect\b[^>]*>', panel):
+                if not re.search(r'\bfill="[^"]+"', rect):
+                    raise ValueError(f'{chapter.name} would display a black box without CSS')
+        if 'diagram-scroll-frame' in raw and 'lens.js' not in raw:
+            raise ValueError(f'{chapter.name} has diagrams without a zoom control')
+        for name in re.findall(r'href="(figures/[\w.-]+\.excalidraw)"', raw):
+            drawing = json.loads((ROOT/name).read_text(encoding='utf8'))
+            items = drawing.get('elements', [])
+            if (drawing.get('type') != 'excalidraw' or not items or
+                    len({item['id'] for item in items}) != len(items)):
+                raise ValueError(f'Invalid diagram or duplicate object in {name}')
+
+
 def version_assets(check):
     # Keep old visits from mixing a cached outline with a newly published chapter.
     versions = {}
@@ -156,6 +176,7 @@ def version_assets(check):
 
 if __name__ == '__main__':
     target = ROOT/'network.js'
+    validate_drawings()
     content = render()
     if '--check' in sys.argv:
         if content != target.read_text(encoding='utf8'):

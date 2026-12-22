@@ -2,18 +2,23 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Different scores for the same clips · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=e8dde4eefdea" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"><script defer src="lens.js?v=352867e2fa61"></script><link rel="stylesheet" href="diagrams.css?v=f01e60e73e8c"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="45"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 45</small>
-<h1>Different scores for the same clips</h1><p id="thought">We scored the same clips twice. One method won when we rounded the timestamps. The other won when we kept the original times. The <a class="wiki" href="blog-osef-02-benchmark-audit.html">videos in the comparison</a> never changed.</p></header>
+<h1>Different scores for the same clips</h1><p id="thought">We asked two methods to locate the same steps in a <a class="wiki" href="blog-osef-02-benchmark-audit.html">set of videos</a>. One pooled votes for overlapping clips. The other picked the single most likely answer. Rounding the start and end times changed which method won.</p></header>
+<figure class="timing-comparison">
+<figcaption>Which method found more correct plans in the right video? The predicted and reference intervals had to overlap by at least half of their combined span.</figcaption>
+<div><span>Rounded to 16 bins</span><strong>Pooled votes</strong><small>+2.40 percentage points</small></div>
+<div><span>Original times</span><strong>Single best answer</strong><small>+3.10 percentage points</small></div>
+</figure>
 <div class="prose"><span id="osef-when-the-scoring-rule-changes-the-winner"></span>
 <p data-kind="e" data-topic="Halfway through a clip" data-for="Measuring time overlap">An action ends mid-clip. An annotator can mark that instant. A player selecting whole clips uses a boundary, changing how much the prediction overlaps the reference.</p>
 <p data-kind="c" data-topic="A controlled comparison">My co-authors and I tested 333 three-action NIV development examples with three random seeds. For each seed, we fixed both methods’ predictions and varied only how we scored the timestamps.</p>
 <h2 id="read-figure-s3-across-cutoffs-and-grids">Where the lead changes hands</h2>
 <p data-kind="d" data-topic="Measuring time overlap">Intersection over union (IoU) divides shared time by total time covered by either window. A ratio of 0.5 passes.</p>
-<p>Compatible-Mass (CM) decoding pools support for nearby windows with the same plan. Maximum a posteriori (MAP) decoding picks the most probable single answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
+<p>The votes are probabilities. Compatible-Mass (CM) adds up support for overlapping intervals with the same plan. Maximum a posteriori (MAP) picks the most probable single answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
 <p data-kind="t" data-topic="Two ways to mark time" data-for="Measuring time overlap">Figure S3’s upper-left panel plots CM’s lead in percentage points. At IoU 0.5, CM leads by 2.40 on the 16-bin grid. MAP leads by 3.10 with original timestamps. The horizontal axis varies the scoring threshold while the decoder’s cutoff stays at 0.5.</p>
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
@@ -87,4 +92,4 @@
 <h2 id="applied-in-osef">Choosing a rule before looking at the scores</h2>
 <p data-kind="c" data-topic="Choosing the comparison">In <a href="https://arxiv.org/abs/2607.29401v3">OSEF v3 (§6.5 &amp; Appendix C.3)</a>, we recommend fixing the time scale, boundary rule, pass threshold and examples before comparison. A grid suits whole-clip playback. Choosing a rule after seeing Figure S3 calls for fresh test cases.</p>
 <p>The <a href="blog-osef-video-evidence.html">pooling example</a>, <a href="blog-osef-02-benchmark-audit.html">review of the 11 video sources</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF case brief</a> explain these choices.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-02-benchmark-audit.html">Recounting the videos</a> <a href="blog-llava-gi.html">A familiar image in the test set</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-02-benchmark-audit.html">Recounting the videos</a> <a href="blog-llava-gi.html">A training image in the validation set</a> →</nav></article></main></body></html>

@@ -38,3 +38,11 @@ Write one glossary entry for each chapter in [concepts.json](notes/concepts.json
 2. Run `python -B network.py`, `python -B network.py --check` and `python -B check.py`. Check the portfolio snapshot when a title, lead, URL or chapter connection changes.
 3. Open a concept from another chapter. Follow an example back to its idea. Verify each occurrence of a repeated citation points to its own sentence. On a phone, check the list and the chapter outline independently.
 4. Hover, tab, dismiss with Escape and try enlarged text in both themes. Keep [hovered material reachable](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). Check motion and native controls against [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance).
+
+### Figures and reading order
+
+Put the reader’s observation before the explanation. Use an ordered list for steps whose order matters. Use bullets for parallel choices. Connect every example and comparison to the idea it illustrates. Keep the text label alongside the color.
+
+Use an explicit fill on every SVG rectangle. Include a viewBox and size panels by the width of the reading column. Put the editable source under Diagram files. Give a long interactive figure its own anchor and a short heading. Use data-outline when the heading includes a status or other controls.
+
+Before publishing, revisit the middle of the first chapter at #current-architecture. Check both themes on a narrow screen, then leave the desktop view open and make sure the toolbar height stays fixed. Open a diagram, enlarge it, close it and check the return point. Check the chapter title against its source data and refresh the portfolio index after any change to a title or opening.

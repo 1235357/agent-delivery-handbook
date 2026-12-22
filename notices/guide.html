@@ -3,14 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Two independent channels · Agent Delivery Handbook</title>
-<link rel="stylesheet" href="../handbook.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
-<main id="main" class="read"><div class="kicker">02 / Notifications</div><h1>Delivery evidence for two independent channels</h1>
-<p>A media draft enters review. Both an internal group and an email recipient need one notice. The worker stops after reserving the group action. Should the next worker send it again?</p>
-<p>This small reference implementation shows two histories with the same local state. In one history the provider never received a call. In the other it processed one call and the response vanished. The two histories require different recovery actions.</p>
-<p><strong>Open <a href="index.html">[ZH] index.html</a></strong> for a six-scenario Chinese interactive stepper. All numbers come from the runnable SQLite example. The page embeds <a href="traces.json">the recorded traces (JSON)</a> and works offline. <a href="engineering-note.html">[ZH] Chinese engineering notes (HTML)</a> connect the case to a production incident, event identity, the transactional outbox and provider readback.</p>
-<p><strong>English quick key for the Chinese stepper</strong>: in <a href="index.html">index.html</a>, the six left-hand buttons follow the table order below (01 <code>登记后停机</code> → 06 <code>仅记录进展</code>), and the bottom stepper controls are <code>上一步</code> (Previous step) and <code>下一步</code> (Next step).</p>
+<title>Two independent channels · Engineering notes</title>
+<link rel="stylesheet" href="../handbook.css"><link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
+<main id="main" class="read"><div class="kicker">02 / Notifications</div><h1>Should the worker send the notice again?</h1>
+<p>A video is ready for review. The team expects a chat message and the editor expects an email. After a crash, the chat record says <code>unknown</code>. The worker might have stopped before it sent the message, or the provider might have accepted the message just before the connection dropped.</p>
+<p>In the <a href="index.html">Chinese simulation</a>, compare 调用之前停机 (stopped before sending) and 回执丢失 (lost reply). Use 上一步 and 下一步 to move back and forward. The email can go out in either case.</p>
+<p><a href="traces.json">Six recorded runs</a> · <a href="engineering-note.html">中文工程记录</a></p>
 <h2>Reproduce</h2>
 <p>Use Python 3.10 or newer. No additional packages are needed. Run these commands from the <code>notices</code> directory.</p>
 <pre><code class="language-shell">python -B replay.py
@@ -79,6 +79,6 @@ python -B -m unittest discover -v
 <p>The companion <a href="engineering-note.html">Chinese engineering notes (HTML)</a> mirror <a href="engineering-note.md">the source Markdown note</a>. Use this standalone example as a design and review artifact.</p>
 
 <div class="trail"><a class="press" href="index.html">[ZH] Open the Chinese replay →</a>
-<a href="../index.html#chapters">All cases</a></div></main>
-<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
+<a href="../cases.html#chapters">All cases</a></div></main>
+<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span>
 <a href="../case-study.html">Case study overview ↗</a></footer></div></body></html>

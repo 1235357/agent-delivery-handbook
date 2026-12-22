@@ -2,34 +2,37 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering notes · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><link rel="stylesheet" href="map.css?v=e1596c80e865"><script src="network.js?v=70c2e43c1dbd" defer></script><script src="read.js?v=da892fd21c90" defer></script><script src="map.js?v=053364ef926a" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><link rel="stylesheet" href="map.css?v=e1596c80e865"><script src="network.js?v=1d4105db8168" defer></script><script src="read.js?v=da892fd21c90" defer></script><script src="map.js?v=053364ef926a" defer></script><link rel="stylesheet" href="edition.css?v=b4ce3d1649e7"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<nav aria-label="Main"><a href="#blog-directory">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><header class="cover">
-<small>ENGINEERING NOTES &nbsp; / &nbsp; ZHENTONG YE</small>
-<h1>What the numbers left out</h1>
-
+<div class="title-page">
+<small>Zhentong Ye</small>
+<h1>Field notes on <em>AI agents</em></h1>
+<p>A search finds the right number under the wrong year. A browser loses its connection mid-task. Here’s how I traced each problem.</p>
+<div class="jump"><a id="resume" hidden></a><a href="01-two-lifecycles.html" class="start">Start with the report →</a><a href="#blog-directory">Contents ↓</a></div>
+</div>
+<a class="plate" href="01-two-lifecycles.html" aria-label="Open the first chapter"><img src="bookplate.svg" width="494" height="302" alt=""></a>
 </header>
 <nav class="selected" aria-label="Selected notes">
 <a href="09-structured-data-rag.html">
 <span class="sample fraction"><span style="--length:83.69%">83.69%</span><span style="--length:75.84%">75.84%</span></span>
-<span><small>Reading a financial report</small><strong>Why did one division’s share shrink when its sales stayed the same?</strong></span></a>
+<span><small>Reading a financial report</small><strong>Sales held steady. Why did the share fall?</strong></span></a>
 <a href="blog-ac-03-l1-l6-recovery.html">
 <span class="sample status"><span>200<small>Running</small></span><span>403<small>Rejected</small></span></span>
-<span><small>Connecting a browser</small><strong>My app was running. Why couldn’t the browser get in?</strong></span></a>
+<span><small>Connecting a browser</small><strong>The app was running. Why was I locked out?</strong></span></a>
 <a href="blog-reviewreceipt-blind.html">
 <span class="sample votes"><span>A</span><b>B</b><b>A</b><span>B</span></span>
-<span><small>Comparing two drafts</small><strong>One reader picked B. The other picked A. They agreed.</strong></span></a>
+<span><small>Comparing two drafts</small><strong>Two readers picked different letters and the same draft.</strong></span></a>
 </nav>
-<div class="jump"><a id="resume" hidden></a><a href="#blog-directory">All chapters ↓</a>
-<a class="sky-entry" href="https://1235357.github.io/#sky">Explore the map ↗</a></div>
-<details class="atlas" hidden><summary>Follow a link between chapters</summary>
+<div class="map-jumps"><a class="sky-entry" href="https://1235357.github.io/#sky">Explore the orbit map ↗</a></div>
+<details class="atlas" hidden><summary>Connected chapters</summary>
 <section class="neighbourhood" hidden aria-label="Connected chapters">
 <div role="group" aria-label="Choose a subject"></div><div class="map" aria-live="polite"></div><p></p></section>
 </details>
 <section class="contents" id="blog-directory"><label for="q">Contents</label><input id="q" type="search" placeholder="Search chapters and concepts" hidden>
-<p id="count" role="status"></p><details id="part-1"><summary>Reading financial reports</summary><ol><li data-search="rag Index a report once. When someone asks about revenue, check the year and the source passage again. 01-two-lifecycles "><small>01</small><a href="01-two-lifecycles.html">Indexing a report once</a></li>
+<p id="count" role="status"></p><details id="part-1" open><summary>Reading financial reports</summary><ol><li data-search="rag Index a report once. When someone asks about revenue, check the year and the source passage again. 01-two-lifecycles "><small>01</small><a href="01-two-lifecycles.html">Indexing a report once</a></li>
 <li data-search="rag An empty screen could mean the service refused to answer or the reply got lost. Look up the request ID to tell which happened. 02-contracts-before-services "><small>02</small><a href="02-contracts-before-services.html">A refusal and a timeout</a></li>
 <li data-search="rag Keyword search and vector search put different passages first. Which passage actually answers the question? 03-ranking-is-not-confidence "><small>03</small><a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a></li>
 <li data-search="rag Follow a number back to its page, column heading and exact position in the PDF. 04-preserve-evidence-before-embedding "><small>04</small><a href="04-preserve-evidence-before-embedding.html">Keeping the column heading</a></li>
@@ -74,7 +77,7 @@
 </ol></details><details id="part-6" ><summary>Video, data and writing</summary><ol><li data-search="osef Several clips overlap. See how their scores combine when the model picks the part of the video that supports a step. blog-osef-video-evidence "><small>43</small><a href="blog-osef-video-evidence.html">Finding the clip behind a plan</a></li>
 <li data-search="osef Recount the source videos in CVSPP and see why the authors left GUIDE out of the comparison. blog-osef-02-benchmark-audit "><small>44</small><a href="blog-osef-02-benchmark-audit.html">Recounting the videos</a></li>
 <li data-search="osef Keep the predicted video clips fixed. How much does the score change under three ways of judging overlap? blog-osef-03-reference-sensitivity "><small>45</small><a href="blog-osef-03-reference-sensitivity.html">Different scores for the same clips</a></li>
-<li data-search="llava-gi If the same image appears in training and validation, how much of the test is new to the model? blog-llava-gi "><small>46</small><a href="blog-llava-gi.html">A familiar image in the test set</a></li>
+<li data-search="llava-gi If the same image appears in training and validation, how much of the test is new to the model? blog-llava-gi "><small>46</small><a href="blog-llava-gi.html">A training image in the validation set</a></li>
 <li data-search="llava-gi Check the image and the exact question the model received when it produced an unexpected answer. blog-llava-gi-02-question-through-inference "><small>47</small><a href="blog-llava-gi-02-question-through-inference.html">The question that reached the model</a></li>
 <li data-search="newspulse Train on earlier dates, then compare tomorrow’s prediction with a simple guess that the market always goes up. blog-newspulse-cs310 "><small>48</small><a href="blog-newspulse-cs310.html">The last headline before the cutoff</a></li>
 <li data-search="newspulse Change the date range and check whether a saved result still belongs to the current request. blog-newspulse-02-keep-the-run-together "><small>49</small><a href="blog-newspulse-02-keep-the-run-together.html">Keeping a backtest together</a></li>

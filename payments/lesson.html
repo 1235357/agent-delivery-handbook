@@ -3,16 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>从业务周报核对证据 · Agent Delivery Handbook</title>
-<link rel="stylesheet" href="../handbook.css"></head>
-<body><a class="skip" href="#main">跳到正文</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="主导航"><a href="../case-study.html">英文简例</a><a href="../index.html#chapters">工程案例</a><a href="../index.html#run">本地复核</a><a href="https://1235357.github.io/">个人主页 ↗</a></nav></div></header><div class="wrap">
-<main id="main" class="read"><div class="kicker">01 / Payments</div><h1>同一份周报，为什么销售、财务和工程师都要改</h1>
+<title>从业务周报核对证据 · Engineering notes</title>
+<link rel="stylesheet" href="../handbook.css"><link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">跳到正文</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header><div class="wrap">
+<main id="main" class="read"><div class="kicker">01 / 付款与周报</div><h1>同一份周报，为什么销售、财务和工程师都要改</h1>
 <p>周一，助手交出三行周报。</p>
 <blockquote>
 <p>新文案的询盘率翻倍。新渠道第一单贡献 35 元。两套调度策略都完成了 7 件工作，效果相同。</p>
 </blockquote>
-<p>这三行都能在下面的演示数据里找到依据。销售要据此增加发信量，财务准备给伙伴结算，工程师打算把后台任务排满。先把这三项决定按住。它们各自漏了一条会改变决定的记录。</p>
-<p>本章用一组虚构业务事件，串起程序重启、指标定义和交付验收。进入项目的 <code>payments</code> 目录，运行 <code>python -B examples/delivery-ledger/demo.py</code> 就能拿到完整输入所对应的结果。程序只在本机创建临时数据库，没有收件人、客户、真实付款或显卡。</p>
+<p>这三行都能在下面的演示数据里找到依据。销售要据此增加发信量，财务准备给伙伴结算，工程师打算把后台任务排满。每项决定都漏看了一条记录。</p>
+<p>这份模拟周报可以在本机复现。进入项目的 <code>payments</code> 目录，运行 <code>python -B examples/delivery-ledger/demo.py</code> 就能拿到完整输入所对应的结果。程序在本机创建临时数据库。</p>
 <h2>客户收到几封信，取决于谁记得上一次尝试</h2>
 <p>第一次发出请求，网络在服务端答复前断开。此时有两种可能。请求还没有到服务端，或者已经到达而答复丢失。从工作进程留下的超时日志看，两种情形一样。直接重发对第一种可能有帮助，对第二种却可能让客户收到两封信。</p>
 <p>在 <code>ledger.py</code> 里找到 <code>contact</code>。它把“这个项目第一次联系这家企业”作为一次业务动作。无论任务分给哪个工作进程，业务动作都保持原来的名字。再看 <code>_reserve</code>。它先把动作和这版内容的摘要记到磁盘，状态记为 <code>unknown</code>，表示外部结果待核。重复提交同一版内容取回原有决定。更换内容后再用同一个动作名会报告冲突。</p>
@@ -145,6 +146,6 @@
 <p>在 <code>payments</code> 目录运行 <code>python -B -m unittest discover -v -s examples/delivery-ledger</code> 可以复核本章的竞争、退款、分母和通报用例。</p>
 
 <div class="trail"><a class="press" href="index.html">Open the payment replay →</a>
-<a href="../index.html#chapters">All cases</a></div></main>
-<footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span>
+<a href="../cases.html#chapters">All cases</a></div></main>
+<footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span>
 <a href="../case-study.html">Case study overview ↗</a></footer></div></body></html>

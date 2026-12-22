@@ -20,7 +20,6 @@
   // Two or three observations are enough to illustrate the change at the start of a chapter.
   // Numbers here belong to the example printed immediately above each diagram.
   const contrasts = {
-    1: ['One filing', 'Reusable index', 'Many questions'],
     2: ['No support|Search finished', 'Timeout|Still unknown'],
     5: ['Three months|$16,599 M', 'Six months|$31,480 M'],
     6: ['48 checks passed', 'Right passage?', 'Right answer?'],
@@ -45,7 +44,6 @@
     39: ['Two clicks', 'One objection', 'No warning'],
     43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
     44: ['All recordings|25,750', 'With step labels|9,986'],
-    45: ['16 bins · IoU 0.5|CM leads by 2.40 points', 'Original times · IoU 0.5|MAP leads by 3.10 points'],
     46: ['Matched questions|322', 'Image also in training|16 of 322'],
     48: ['4 pm|Market closes', '5:30 pm|Earnings news'],
     50: ['Title|“novel” removed', 'Checker|Warning cleared']
@@ -237,6 +235,30 @@
     write('night',String(on))
   }
   setTheme(read('night')==='true')
+  const toggleFocus = () => {
+    const active = page.classList.toggle('focusing')
+    focusButton.setAttribute('aria-pressed', String(active))
+    focusButton.title = active ? 'Show navigation' : 'Hide navigation'
+    if (active && narrow.matches) list.open = nav.open = false
+  }
+  const focusButton=control(tools,'Focus mode','',toggleFocus)
+  focusButton.className='focus-reading'
+  focusButton.setAttribute('aria-pressed','false')
+  focusButton.innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.4" fill="none"><rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="M6 3v14M14 3v14"/></svg>'
+  const bar = document.querySelector('.paperbar')
+  const progress = $('div','',bar,'book-progress')
+  // The toolbar never uses the measured value to size itself. Its bottom
+  // border would otherwise add another pixel with each ResizeObserver cycle.
+  const measureBar = () => document.documentElement.style.setProperty('--bar', bar.offsetHeight+'px')
+  measureBar()
+  new ResizeObserver(measureBar).observe(bar)
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && page.classList.contains('focusing') &&
+        !document.querySelector('dialog[open]') && !source) toggleFocus()
+  })
+  const shortcuts=$('div','',right,'mobile-quick')
+  link(shortcuts,'../cases.html','Case lab')
+  link(shortcuts,'https://1235357.github.io/','Portfolio ↗')
   document.querySelector('.paperbar nav').prepend(tools)
 
   const modes=$('div','',left,'modes')
@@ -315,16 +337,28 @@
   }
   const active = left.querySelector('[aria-current]')
   function positionChapter(){
-    if(active && list.open && !chapters.hidden)
-      chapters.scrollTop=Math.max(0,active.getBoundingClientRect().top-chapters.getBoundingClientRect().top+chapters.scrollTop-chapters.clientHeight*.55)
+    if(!active || !list.open || chapters.hidden || !chapters.clientHeight) return
+    const top = el=>el.getBoundingClientRect().top-chapters.getBoundingClientRect().top+chapters.scrollTop
+    const room = chapters.clientHeight - 14
+    const bottom = top(active) + active.offsetHeight
+    // Leave the contents at the top when the current chapter is already visible.
+    // On short screens align to a whole heading or chapter, never half a row.
+    let start = 0
+    if(bottom > room) {
+      const candidates = [active.parentElement.querySelector('summary'),...active.parentElement.querySelectorAll('a')]
+      const first = candidates.find(el=>bottom - top(el) < room * .8) || active
+      start = top(first)-4
+    }
+    chapters.scrollTop = Math.max(0, start)
   }
   positionChapter()
+  document.fonts?.ready.then(positionChapter)
   list.addEventListener('toggle',positionChapter)
   $('h2','On this page',right)
-  const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id]')]
+  const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id], .architecture-figure[id], .kunling-figure[data-outline][id]')]
   const outline = headings.map(h=>{
-    const a=link(right,'#'+encodeURIComponent(h.id),h.textContent.trim())
-    if (h.tagName === 'H3') a.className = 'subheading'
+    const a=link(right,'#'+encodeURIComponent(h.id),h.dataset.outline || (h.querySelector('.figure-heading :is(h2,h3)')||h).textContent.trim().slice(0,110))
+    if (h.matches('h3,figure')) a.className = 'subheading'
     return a
   })
   const related = (label,items,back) => {
@@ -368,6 +402,7 @@
   }
   const restore = () => {
     const fragment = location.hash.slice(1)
+    if (fragment && document.getElementById(fragment)?.matches('figure')) {document.getElementById(fragment).scrollIntoView();return}
     if (fragment==='concept' || fragment.startsWith('point-')) {
       document.getElementById(fragment)?.scrollIntoView({block:'start'})
       return
@@ -385,6 +420,7 @@
   let queued=false
   const update = ()=>{
     queued=false
+    progress.style.transform='scaleX('+Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+')'
     let pos = headings.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.32)
     if (scrollY+innerHeight>=document.documentElement.scrollHeight-4) pos=headings.length-1
     let paragraph
@@ -454,6 +490,11 @@
         snippet.textContent=current.concept[1]
       }
       jump.textContent='Read this passage →'
+    }
+    if(a.dataset.hint){
+      title.textContent=a.dataset.gloss || entry.title
+      snippet.textContent=a.dataset.hint
+      jump.textContent='Read this section →'
     }
     jump.href=a.href
     a.setAttribute('aria-describedby',popup.id)

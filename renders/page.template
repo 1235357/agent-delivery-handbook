@@ -2,17 +2,18 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Which poster passed review? · Agent Delivery Handbook</title>
+<title>Which poster passed review? · Engineering notes</title>
 <link rel="stylesheet" href="../paper.css">
-<link rel="stylesheet" href="studio.css"></head><body>
-<a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="../case-paper.css"></head><body class="case-lab">
+<a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main" class="qmain">
-<section class="intro"><div class="eyebrow">03 / Media workflows · Offline replay</div>
+<section class="intro"><div class="eyebrow">03 / Poster review · Simulation</div>
 <h1>Which poster <em>passed review?</em></h1>
-<p>An editor approved a 12-minute timetable. A worker then reused the name <code>poster.svg</code> for an 18-minute service. Compare what the editor saw with what the agent would send.</p></section>
+<p>The editor approved a train every 12 minutes. The new poster says 18 minutes. Both files are called <code>poster.svg</code>. The two images show what changed after approval.</p></section>
 <section class="lab" aria-label="Inspect a synthetic poster handoff">
 <div class="controls"><label for="select">Change the handoff</label><select id="select"></select>
-<button id="next" type="button">Next case →</button><span class="verdict-pill" id="verdict-pill" aria-live="polite">1/12 · Verdict</span><a href="#cn" lang="zh-CN">中文精读 ↓</a></div>
+<button id="next" type="button">Next case →</button><span class="verdict-pill" id="verdict-pill" aria-live="polite">1/12 · Verdict</span><a href="#cn" lang="zh-CN">中文说明 ↓</a></div>
 <div class="pair">
 <figure><figcaption>Approved <code>poster.svg</code></figcaption>
 <img src="line-12.svg" alt="Approved Blue Line poster with a 12-minute interval">
@@ -38,7 +39,7 @@
 <p><a href="https://docs.comfy.org/development/comfyui-server/comms_messages">ComfyUI’s event reference</a> distinguishes an <code>executed</code> UI update from <code>execution_success</code> for the job. A cached node can also contribute output. The <a href="https://docs.comfy.org/development/comfyui-server/comms_routes">history route</a> lets a client look for the saved result of that job. This replay simplifies those events into a local record.</p>
 <p>Delivery is a separate step. The example requires the submitted version, request, accepted post ID and observed version to agree. If a platform transcodes the file, equality of the delivered bytes may fail. A real adapter needs a documented mapping between the reviewed source, the platform’s media ID and the published derivative. The lookup and approval checks in this demo use synthetic records.</p>
 <section id="cn" lang="zh-CN">
-<h2>读这一行代码时，先看它省掉了哪个字段</h2>
+<h2>文件名相同，审核记录还有效吗？</h2>
 <p>把选择框切到第一项。左边叫 <code>poster.svg</code>，右边叫 <code>exhibit.svg</code>，两个编号仍一致。打开 <a href="render.py">render.py</a> 的 <code>Render.key()</code>。比较的对象里有成品字节的摘要、配文、去向和工作流版本，文件名留给读者辨认。</p>
 <p>再换到第三项。两张海报都写着 12 分钟，右边的配文却说六分钟一班。如果系统只核图片，新文案就能带着旧审核出门。这里把读者将同时看到的图和文字放进同一份审核记录。换目的地时也要重审，因为权限可以随渠道变化。</p>
 <p>最后切到第九项。发出请求后没等到答复，马上重试可能重复发布。应先去原渠道核对这一次请求。第八项多出了一条与回执相符的可见记录。它只能证明某次观察时该版本可见。读者是否看过、是否采取了行动，还要找另一组证据。</p>
@@ -48,7 +49,7 @@
 <h2>Reproduce this example</h2>
 <pre>python -B renders/render.py
 python -B -m unittest discover -s renders</pre>
-<p><a href="render.py">Implementation</a> · <a href="test_render.py">Checks</a> · <a href="../index.html#chapters">All cases</a></p>
+<p><a href="render.py">Implementation</a> · <a href="test_render.py">Checks</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">Illustrative SVG artwork and simulated records. No account access, model execution, publishing or real transit data.</p>
 </section>
 </main>

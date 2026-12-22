@@ -1,0 +1,78 @@
+/* Local to the case lab. Keep controls and logs in the UI and code faces. */
+@font-face{font-family:Newsreader;src:url(assets/typography/newsreader-normal.woff2) format("woff2");font-display:swap;font-weight:200 800}
+@font-face{font-family:Newsreader;src:url(assets/typography/newsreader-italic.woff2) format("woff2");font-display:swap;font-weight:200 800;font-style:italic}
+@font-face{font-family:Serif4;src:url(assets/typography/source-serif-4-latin-wght-normal.woff2) format("woff2");font-display:swap;font-weight:200 900}
+@font-face{font-family:Serif4;src:url(assets/typography/source-serif-4-latin-wght-italic.woff2) format("woff2");font-display:swap;font-weight:200 900;font-style:italic}
+body.case-lab{
+ --ink:#17203a;--body:#283145;--muted:#555e70;--paper:#fffdf7;--canvas:#f8f6ee;--line:#dfdccd;
+ --ikb:#2445a5;--deep:#172e77;--tint:#e9edfa;--green:var(--ikb);--sea:var(--ikb);--mute:var(--muted);
+ --display:Newsreader,Georgia,serif;--book:Serif4,Georgia,serif;
+ background:var(--canvas);color:var(--ink)
+}
+.case-lab .paperbar{background:var(--canvas)}
+.case-lab .paperbar .qrow{max-width:100rem;padding:.52rem clamp(.9rem,2.4vw,3rem);min-height:3.9rem;gap:.6rem;flex-flow:row nowrap;align-items:center}
+.case-lab .qrow:before{display:none}
+.case-lab .qrow .identity{font:560 1.36rem/1.18 var(--display);letter-spacing:-.035em;text-transform:none;gap:.6rem;text-decoration:none}
+.case-lab .four{display:block;width:1.8rem;height:1.8rem;flex-basis:1.8rem;background:var(--ikb);mask:url(notes/notebook.svg) no-repeat center/contain}
+.case-lab .qrow nav{gap:clamp(.76rem,2vw,2.2rem);flex-wrap:nowrap}
+.case-lab .qrow nav a{font:530 .94rem/1.25 var(--ui);color:var(--muted)}
+.case-lab .qrow nav a:first-child{color:var(--ikb)}
+.case-lab main :is(.kicker,.eyebrow,.caption,.number){font:650 .84rem/1.4 var(--ui);letter-spacing:.035em;text-transform:none}
+.case-lab main :is(.kicker,.eyebrow,.index .number){color:var(--ikb)}
+.case-lab main h1,.case-lab main h2,.case-lab main h3{font-family:var(--display);font-weight:550;letter-spacing:-.03em}
+.case-lab main h1{line-height:1.06;margin-block:1.05rem .78rem}
+.case-lab main h1 em{font-weight:430;font-style:italic;color:var(--ikb)}
+.case-lab main :is(h1,h2,h3):lang(zh-CN){line-height:1.38;letter-spacing:0}
+.case-lab :is(.intro,.copy,.index,.story,.caseintro,.casebody,.proof,.explain) p,
+.case-lab :is(.read,.lede,.opening + .receipt,.proof b){font-family:var(--book)}
+.case-lab .read{max-width:43rem;margin-block:clamp(2rem,5vw,4rem);font-size:1.16rem;line-height:1.68}
+.case-lab .read :lang(zh-CN){line-height:1.9}
+.case-lab :is(.intro p,.lede,.caseintro p){font-size:clamp(1.1rem,1.4vw,1.25rem);max-width:65ch;color:var(--body)}
+.case-lab .read h1{max-width:24ch}
+.case-lab .index p,.case-lab .proof p{font-size:1.08rem;color:var(--body)}
+.case-lab .proof section,.case-lab .gate-card,.case-lab .trace-box,.case-lab .preview-box{background:var(--paper)}
+.case-lab .proof section:nth-child(n){border-top:0}
+.case-lab .press,.case-lab .controls button{background:var(--ikb);border-radius:.32rem}
+.case-lab .press:hover,.case-lab .controls button:hover{background:var(--deep)}
+.case-lab .opening + .receipt{background:var(--ink);border-radius:.4rem}
+.case-lab .receipt .pick button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.case-lab .receipt .slip dd{color:var(--paper)}
+.case-lab .receipt .slip dt,.case-lab .receipt .pick button,.case-lab .trail,.case-lab .read table{font-family:var(--ui)}
+.case-lab main .gate-head h2,.case-lab main .verdict h2,.case-lab .trace-box h3{font:650 1.04rem/1.32 var(--ui);letter-spacing:0}
+.case-lab .toggle-group{grid-template-columns:minmax(0,1fr)}
+.case-lab .toggle-group button{font-size:.9rem;min-height:44px;overflow-wrap:anywhere}
+.case-lab .controls select{font-size:1rem;text-overflow:ellipsis}
+.case-lab :is(.trace-summary dd,.gate-head h2,.verdict,.explain,.controls,.proof,.read,.story>*){min-width:0;overflow-wrap:anywhere}
+.case-lab .read .trail,.case-lab .read pre,.case-lab .read .wide{max-width:100%}
+.case-lab .read pre{white-space:pre-wrap}
+.case-lab .read pre code{overflow-wrap:anywhere}
+.case-lab .read blockquote{margin-inline:0;padding-inline:1.25em;border-left:3px solid var(--ikb)}
+@media(max-width:640px){
+ .case-lab .qrow nav .extra{display:none}
+ .case-lab .paperbar .qrow{min-height:3.5rem;padding-block:.35rem;flex-wrap:wrap;row-gap:0}
+ .case-lab .qrow .identity{font-size:1.16rem;gap:.32rem}
+ .case-lab .qrow .four{width:1.44rem;height:1.44rem;flex-basis:1.44rem}
+ .case-lab main .hero{gap:1.35rem;padding-block:1.5rem}
+ .case-lab main .hero h1,.case-lab main .intro h1,.case-lab main.read h1{font-size:clamp(2.1rem,9vw,2.85rem);max-width:none}
+ .case-lab main .hero h1 br{display:none}
+ .case-lab .copy .note{margin-top:.75rem}
+ .case-lab main .hero h1:lang(zh-CN),.case-lab main.read h1:lang(zh-CN){font-size:1.78rem}
+ .case-lab .read{font-size:1.09375rem}
+ .case-lab .read ul,.case-lab .read ol{padding-left:1.22rem}
+ .case-lab .read li{padding-left:.14rem}
+ .case-lab .read .wide{border-right:2px solid var(--line)}
+ .case-lab .controls{gap:.62rem}
+ .case-lab .controls select{width:100%;flex-basis:100%}
+ .case-lab .gates,.case-lab .inspect-row,.case-lab .verdict{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Mirror the selected label at narrow widths. The native select keeps its keyboard and touch behavior. */
+.selector{display:contents}
+#selection-name{display:none}
+@media(max-width:46rem){
+ .controls .selector:has(#selection-name:not(:empty)){display:block;position:relative;width:100%;min-width:0}
+ .controls .selector:has(#selection-name:not(:empty)) #preset{position:absolute;opacity:0;inset:0;z-index:1;min-width:0;width:100%;height:100%;margin:0;cursor:pointer}
+ #selection-name:not(:empty){display:block;width:100%;border:1px solid #8d96ab;background:#fff;color:#17203a;padding:.72rem 2.1rem .72rem .78rem;border-radius:.4rem;font:520 .96rem/1.42 var(--ui,system-ui);overflow-wrap:anywhere}
+ #selection-name:after{content:"⌄";position:absolute;right:.8rem;top:calc(50% - .8rem)}
+ .selector:focus-within #selection-name{outline:2px solid #2445a5;outline-offset:3px}
+}

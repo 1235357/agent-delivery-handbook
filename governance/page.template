@@ -3,34 +3,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Agent Governance &amp; Cost Guardrail Gate · Agent Delivery Handbook</title>
+<title>Who asked the agent to reply? · Engineering notes</title>
 <link rel="stylesheet" href="../paper.css">
 <link rel="stylesheet" href="../handbook.css">
 <link rel="stylesheet" href="governance.css">
-</head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="paperbar"><div class="qrow"><a href="../index.html" class="identity"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zhentong Ye <small>/ Agent Delivery Handbook</small></span></a><nav aria-label="Main navigation"><a href="../case-study.html">Case study</a><a href="../index.html#chapters">Chapters</a><a href="../index.html#run">Reproduce</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<link rel="stylesheet" href="../case-paper.css"></head>
+<body class="case-lab"><a class="skip" href="#main">Skip to content</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Engineering notes</a>
+<nav aria-label="Main"><a href="../cases.html#chapters">Case lab</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a class="extra" href="../cases.html#run">Run locally</a><a class="extra" href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
-<div class="eyebrow">07 / Agent Governance &amp; Cost Gate · Offline replay</div>
-<h1>Did the agent stay <em>governed?</em></h1>
-<p>Fictional ops assistant <strong>SignalDesk</strong> runs on <strong>CloudEdge Pro</strong> for owner <strong>Lin</strong> across <code>exec-room</code> (mixed external) and <code>dev-room</code> (internal dev). Toggle room autonomy, brief anti-entropy, write-tool receipts, delayed-metering spend caps, and replay-gated RSI updates below.</p>
+<div class="eyebrow">07 / Team chat · Simulation</div>
+<h1>Who asked the agent <em>to reply?</em></h1>
+<p>Clients and engineers share a chat with SignalDesk. Change the speaker or remove the mention to see when the assistant can answer without an invitation.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">3/22 presets pass all gates</span>
-<a href="guide.html" class="textlink">[EN / 中文] Read the bilingual engineering guide →</a>
+<a href="guide.html" class="textlink">Case notes · 中文 →</a>
 </div>
 </section>
 
 <section class="workbench" aria-label="Interactive SignalDesk governance five-gate workbench">
 <div class="controls">
-<label for="preset">Preset scenario</label>
-<select id="preset"></select>
+<label for="preset">Scenario</label>
+<div class="selector"><select id="preset"></select>
+<span id="selection-name" aria-hidden="true"></span></div>
 <button type="button" id="next-preset">Next scenario →</button>
 </div>
 
 <div class="gates">
 <article class="gate-card gate-top" aria-labelledby="gate-1-title">
-<div class="gate-head"><h2 id="gate-1-title">Gate 1 · Room Autonomy</h2><span class="badge" id="badge-1">PASS</span></div>
+<div class="gate-head"><h2 id="gate-1-title">1 · Who can ask</h2><span class="badge" id="badge-1">PASS</span></div>
 <div class="toggle-group" id="autonomy-group" role="group" aria-label="Room autonomy trigger mode">
 <button type="button" data-a="owner_explicit_mention">exec-room @SignalDesk (Lin)</button>
 <button type="button" data-a="unknown_mention_caution" title="Unknown speaker role in mixed_external forces read_only_safe_reply">exec-room @SignalDesk (unknown role)</button>
@@ -48,7 +50,7 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-2-title">
-<div class="gate-head"><h2 id="gate-2-title">Gate 2 · Brief Anti-Entropy</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="gate-head"><h2 id="gate-2-title">2 · Status updates</h2><span class="badge" id="badge-2">PASS</span></div>
 <div class="toggle-group" id="brief-group" role="group" aria-label="Proactive brief suppression mode">
 <button type="button" data-b="concise_decision_ask">[Decision Needed] 380 chars · 1 chunk</button>
 <button type="button" data-b="boilerplate_heartbeat">[Heartbeat] boilerplate tag</button>
@@ -64,7 +66,7 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-3-title">
-<div class="gate-head"><h2 id="gate-3-title">Gate 3 · Tool &amp; Receipt</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="gate-head"><h2 id="gate-3-title">3 · Changes and receipts</h2><span class="badge" id="badge-3">PASS</span></div>
 <div class="toggle-group" id="tool-group" role="group" aria-label="Read-only vs write receipt mode">
 <button type="button" data-t="read_only_inspect">inspect_cloud_usage (read-only OK)</button>
 <button type="button" data-t="write_receipt_verified">update_routing_rule + receipt</button>
@@ -79,7 +81,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
-<div class="gate-head"><h2 id="gate-4-title">Gate 4 · Cloud Spend &amp; Lag</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="gate-head"><h2 id="gate-4-title">4 · Delayed billing</h2><span class="badge" id="badge-4">PASS</span></div>
 <div class="toggle-group" id="spend-group" role="group" aria-label="CloudEdge Pro spend and metering lag mode">
 <button type="button" data-s="healthy_active_headroom">$75 soft / $100 hard · $18.50 metered</button>
 <button type="button" data-s="healthy_idle_seat_only" title="last_agent_job_age_hours=96 keeps agent_attributed=False">Idle 96h · $20 seat / $0 metered</button>
@@ -96,7 +98,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
-<div class="gate-head"><h2 id="gate-5-title">Gate 5 · Replay-Gated RSI</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="gate-head"><h2 id="gate-5-title">5 · Policy changes</h2><span class="badge" id="badge-5">PASS</span></div>
 <div class="toggle-group" id="policy-group" role="group" aria-label="Replay-gated RSI policy promotion mode">
 <button type="button" data-p="policy_promoted">n=40 · 0 missed · 2.5% · SIG-LIN-07</button>
 <button type="button" data-p="hold_small_replay">Small replay window (n=12 &lt; 20)</button>
@@ -126,8 +128,8 @@
 </figure>
 </div>
 <div class="trace-box">
-<h3>Gate summary &amp; technical inspection</h3>
-<p class="fine">Every toggle reflects live deterministic Python decisions generated offline by <code>governance_gate.py</code>.</p>
+<h3>Details of this run</h3>
+<p class="fine">These results come from a saved run of <code>governance_gate.py</code>.</p>
 <dl class="trace-summary">
 <div><dt>Autonomy</dt><dd id="sum-auto"></dd></div>
 <div><dt>Brief / Tool</dt><dd id="sum-tool"></dd></div>
@@ -144,17 +146,21 @@
 </section>
 
 <section class="explain">
-<h2>Five operational governance boundaries</h2>
-<p>Production assistants fail silently when room autonomy, proactive reporting, tool permissions, delayed cloud billing, and prompt updates lack explicit fail-closed boundaries. Case 07 separates five deterministic gates for synthetic assistant <strong>SignalDesk</strong>:</p>
-<p><strong>1. Role-aware conservative autonomy:</strong> in <code>mixed_external</code> (<code>exec-room</code>), unmentioned <code>aggressive</code> replies are rejected, <code>conservative</code> suppresses chatter, <code>balanced</code> only permits <code>owner</code>/<code>engineer</code> tool-key hits, and an <code>unknown</code> speaker with an <code>@SignalDesk</code> mention is forced into <code>read_only_safe_reply</code> with <code>role_unknown_caution</code>. <strong>2. Report anti-entropy &amp; burst suppression:</strong> boilerplate tags (<code>[Event Notice]</code>, <code>[Routine Status]</code>, <code>[Heartbeat]</code>), briefs missing <code>needs_owner_action</code> or <code>has_who_what_ask</code>, reports over 900 chars or 2 chunks, and rapid burst sends are suppressed or deferred. <strong>3. Read-only vs. write receipt contract:</strong> ungranted write calls return <code>blocked_read_only_role</code> without fake retries, while unreceipted write attempts mark <code>retry_safe=False</code> until target state is inspected. <strong>4. Delayed-metering spend fence:</strong> <code>soft_cap_usd</code> must leave at least 20% lag headroom under <code>hard_cap_usd</code>, paused projects require <code>manual_resume_confirmed</code> even after raising caps, and <code>fixed_seat_usd</code> is separated from <code>metered_usage_usd</code> with <code>agent_attributed=(last_agent_job_age_hours &lt;= 24)</code>. <strong>5. Replay-gated RSI update:</strong> policy promotion requires <code>replay_messages_n &gt;= 20</code> (handling <code>&lt;= 0</code> with no division error), zero missed direct mentions, false interrupts <code>&lt;= 5%</code>, and verified operator signoff.</p>
+<h2>Who can ask the assistant to act?</h2>
+<p>Replying in a shared room, changing a setting and spending money each require a separate decision. Lin can allow a reply while keeping the assistant’s tools read-only. A delayed bill also means that today’s displayed balance can overstate the remaining budget.</p>
+<p>In a client room, an unidentified speaker who mentions SignalDesk gets a read-only reply. Without a mention, the balanced setting permits only an owner or engineer asking about a recognized tool.</p>
+<p>Routine updates stay quiet. The assistant looks for a decision Lin needs to make and defers reports that would arrive too close together. A brief can span up to two parts and 900 characters.</p>
+<p>A read-only assistant can inspect a setting. To report a change it needs both the right to edit and a receipt. If a write loses its reply, the assistant checks the setting before trying again.</p>
+<p>Lin leaves at least 20% of the spending limit for late charges. Fixed seat fees appear separately from usage. After a pause, raising the limit still leaves Lin in charge of restarting the service.</p>
+<p>The team replays at least 20 messages before adopting a new policy. The assistant must catch every direct mention and interrupt unnecessarily at most 5% of the time. Lin reviews the result before approval.</p>
 <h2>Reproduce offline</h2>
 <pre>python -B governance/build_governance.py
 python -B -m unittest discover -v -s governance</pre>
-<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests (40)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../index.html#chapters">All cases</a></p>
+<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests (40)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Bilingual engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">SignalDesk, CloudEdge Pro, Lin, exec-room, and dev-room are synthetic teaching fixtures with zero live messaging, cloud billing, or model endpoints.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>AI-assisted learning project · Synthetic data · Local demonstration</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Made with AI assistance</span><a href="guide.html">Bilingual engineering guide →</a></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>
@@ -185,6 +191,7 @@ function syncPresetSelect() {
     item.policy_mode === state.p
   );
   selectEl.value = match ? match.id : "custom";
+  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
 }
 
 function render() {
@@ -281,6 +288,7 @@ function render() {
 function applyPreset(id) {
   const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
   selectEl.value = p.id;
+  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
   state.a = p.autonomy_mode;
   state.b = p.brief_mode;
   state.t = p.tool_mode;

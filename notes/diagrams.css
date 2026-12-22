@@ -1,0 +1,220 @@
+/* Technical figures. Keep this after the reader styles in every chapter.
+   Their coordinate systems refer to individual panels, never the page. */
+.prose :is(.architecture-figure,.kunling-figure,.generation-trace,.hchart) {
+  --sheet: var(--paper,#fcfaf4);
+  --letter: var(--ink,#2c2822);
+  --caption: var(--muted,#635e53);
+  --rule: var(--line,#c9c1b4);
+  --pen: #195c60;
+  --thread: #995029;
+  --wash: color-mix(in srgb,var(--pen) 7%,var(--sheet));
+  --tint-warm: color-mix(in srgb,var(--thread) 8%,var(--sheet));
+  color: var(--letter);
+  background: var(--sheet);
+  border: 0;
+  border-block: 1px solid var(--rule);
+  margin-block: 2rem;
+  padding: 1.1rem 0;
+  container: plate / inline-size;
+  break-inside: auto;
+}
+body.night .prose :is(.architecture-figure,.kunling-figure,.generation-trace,.hchart) {
+  --pen: #88d8ca;
+  --thread: #efb589;
+  --ikb: var(--pen);
+  --deep: var(--letter);
+  --caption: color-mix(in srgb,var(--letter) 79%,var(--sheet));
+  color: var(--letter);
+}
+body .prose :is(.architecture-figure,.kunling-figure,.generation-trace) :is(.figure-heading,figcaption) {
+  color: var(--caption);
+  line-height: 1.52;
+  margin-block: .65rem 0;
+  text-wrap: pretty;
+}
+.prose .figure-heading :is(h2,h3) {
+  color: var(--letter);
+  margin: .25rem 0;
+}
+.prose .figure-status {color: var(--pen);font: .78rem/1.45 var(--mono,monospace)}
+.prose .figure-status.planned {color: var(--thread)}
+.prose :is(.visual-flow,.visual-sequence,.owned-panels) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,19.75rem),1fr));
+  gap: 1rem;
+  align-items: start;
+  padding-block: .7rem;
+}
+.prose :is(.flow-panel,.owned-panel) {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  min-inline-size: 0;
+  margin-inline: auto;
+  block-size: auto;
+  color: var(--letter);
+  background: var(--sheet);
+  break-inside: avoid;
+}
+.prose :is(.flow-panel,.owned-panel) text {
+  text-anchor: middle;
+  fill: var(--letter);
+  font: 17px Arial,Helvetica,sans-serif;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.prose :is(.flow-panel,.owned-panel) :is(.vf-title,.v-node-title,.v-panel-title,.sq-title) {
+  font-size: 19px;
+  font-weight: 700;
+}
+.prose :is(.flow-panel,.owned-panel) > text:first-of-type {fill: var(--pen)}
+.prose :is(.flow-panel,.owned-panel) :is(.vf-tag,.v-badge-text) {font-size: 16px;fill: var(--pen)}
+.prose :is(.vf-node,.v-node) {fill: var(--wash);stroke: var(--pen);stroke-width: 1.6}
+.prose :is(.vf-port,.v-port) {fill: var(--tint-warm);stroke: var(--thread);stroke-width: 1.45}
+.prose :is(.flow-panel,.owned-panel) [data-node] circle {fill: var(--tint-warm);stroke: var(--thread);stroke-width: 1.5}
+.prose :is(.flow-panel,.owned-panel) [data-node] circle + text {fill: var(--thread);font-weight: 700}
+.prose :is(.flow-panel,.owned-panel) [data-edge] text {
+  paint-order: stroke;
+  stroke: var(--sheet);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+.prose :is(.vf-edge,.v-edge,.sq-line) {stroke: var(--pen);stroke-width: 2;fill: none}
+.prose :is(.flow-panel,.owned-panel) marker path {fill: var(--pen)}
+.prose .v-boundary {stroke: var(--caption);stroke-width: 1.5;stroke-dasharray: 6 4;fill: none}
+.prose .owned-assets .v-node {stroke: var(--thread);fill: var(--tint-warm)}
+.prose .owned-lookup .v-node {stroke-dasharray: 5 4}
+.prose :is(.visual-legend,.owned-key,.owned-boundary-label,.visual-export-links) {
+  grid-column: 1/-1;
+  font: .94rem/1.5 var(--ui,sans-serif);
+  margin: .6rem 0;
+  color: var(--caption);
+}
+@container plate (min-width:40.5rem) {
+  .owned-panels .owned-draft {grid-row: span 2}
+}
+/* SVG sequence diagrams also contain export-specific presentation styles. */
+.prose .sq-panel > rect {fill: var(--sheet);stroke: var(--rule)}
+.prose .sq-panel [data-participant] rect {fill: var(--wash)}
+.prose .sq-panel [data-participant] .sq-role {font: 15px Arial,Helvetica,sans-serif;fill: var(--letter)}
+.prose .sq-panel .sq-message {font-size: 18px;fill: var(--letter)}
+.prose .sq-panel .sq-note {font-size: 17px;fill: var(--caption)}
+.prose .sq-panel [data-message] rect {fill: var(--sheet)}
+.prose .sq-panel [data-message] circle {fill: var(--pen)}
+.prose .sq-panel .sq-life {stroke: var(--rule);stroke-width: 1.5;stroke-dasharray: 4 6}
+.prose .sq-panel .sq-return {stroke-dasharray: 6 4}
+.prose .sq-panel .sq-security {stroke: var(--thread)}
+.prose .sq-panel [data-variant=security] :is(marker path,circle) {fill: var(--thread)}
+/* The relationship lists are also the reflowable text version at high zoom. */
+.prose .architecture-overview {border-block-start: 1px solid var(--rule);color: var(--letter)}
+.prose .architecture-overview summary {padding: .7rem 0;font-size: .96rem}
+.prose .relationship-map {
+  display: grid;
+  gap: .9rem;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+}
+.prose .relationship-node,.prose .relationship-sequence {
+  font: 1rem/1.48 var(--ui,sans-serif);
+  min-width: 0;
+}
+.prose .relationship-node {padding: .75rem;background: var(--wash);scroll-margin: 1.5rem}
+.prose .relationship-node:target,.prose .trace-source:target {outline: 2px solid var(--thread);outline-offset: 2px}
+.prose .relationship-node h4,.prose .relationship-node p {margin: .3rem 0}
+.prose .relationship-node ul {padding: 0;margin: .5rem 0 0;list-style: none}
+.prose .relationship-node li {display: flex;flex-wrap: wrap;gap: .35rem;align-items: baseline}
+.prose .relationship-node .relationship-tag,.prose .relationship-terminal {color: var(--caption);font-size: .88rem}
+.prose .relationship-sequence {padding-inline-start: 2rem}
+.prose .relationship-sequence li {padding-block: .4rem}
+.prose .relationship-sequence strong,.prose .relationship-sequence span {display: block}
+.prose .relationship-sequence .relationship-segment {list-style: none;color: var(--pen);margin: 1rem 0 .2rem -2rem;border-bottom: 1px solid var(--rule)}
+/* Counts are source data, so preserve the exact widths on both sides. */
+.prose .hchart {font: 1rem/1.45 var(--ui,sans-serif)}
+.prose .hchart-title {margin: 0 0 .7rem;font-weight: 650}
+.prose .hchart-row {display: grid;align-items: center;grid-template-columns: minmax(0,1fr) auto;gap: .25rem .8rem}
+.prose .hchart-row + .hchart-row {margin-top: .5rem}
+.prose .hchart-label {grid-column: 1/-1}
+.prose .hchart-track {height: .7rem;background: var(--wash)}
+.prose .hchart-fill {display: block;inline-size: var(--w);block-size: 100%;background: var(--thread)}
+.prose .is-hi .hchart-fill {background: var(--pen)}
+.prose .hchart-val {font-variant-numeric: tabular-nums;min-inline-size: 7.5rem;text-align: end}
+/* The text view uses the same nodes and edge endpoints as the drawing. */
+body .prose .diagram-reading {
+  margin-top: .65rem;
+  color: var(--letter);
+  font: 1rem/1.45 var(--ui,sans-serif);
+}
+.prose .diagram-reading summary {
+  color: var(--pen);
+  font-size: .94rem;
+  padding: .4rem 0;
+}
+.prose .figure-transcript {padding: 0 .75rem .75rem;border-inline-start: 2px solid var(--pen)}
+.prose .figure-annotation {margin-block: .45rem;font-size: .94rem;color: var(--caption)}
+.prose .figure-annotation:first-child {font-weight: 650;color: var(--letter)}
+.prose .figure-label {padding: .55rem 0;display: grid;gap: .15rem .7rem;border-top: 1px solid var(--rule)}
+.prose .figure-label b {font-weight: 600}
+.prose .figure-label span {display: block}
+.prose .figure-path {color: var(--pen)}
+.prose .diagram-scroll-frame > a:has(img) {display: block;background: #fafaf8}
+.prose .diagram-scroll-frame img {inline-size: 100%;block-size: auto;max-inline-size: 100%;display: block}
+@container plate (min-width: 32rem) {
+  .figure-transcript .figure-label {grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr)}
+  .figure-transcript .figure-label span {grid-column: 2}
+}
+/* Chapter 5 distinguishes recorded steps from the check still to be done. */
+.prose .generation-trace {font: 1rem/1.55 var(--ui,sans-serif)}
+.prose .trace-layout,.prose .trace-verdict {display: grid;gap: 1rem}
+.prose .trace-verdict {margin-block: .9rem;gap: .45rem}
+.prose .trace-verdict > b {place-self: center;font-size: 1.45rem}
+.prose .trace-verdict > div {display: grid;gap: .25rem;padding: .75rem;background: var(--wash);border-top: 2px solid var(--pen)}
+.prose .trace-verdict > div:last-child,.prose .trace-result {background: var(--tint-warm);border-color: var(--thread)}
+.prose .trace-verdict > div > span {font-size: 1.2rem;font-weight: 650}
+.prose .trace-question,.prose .trace-source-line {background: var(--wash);border-inline-start: 2px solid var(--pen);padding: .7rem}
+.prose .trace-execution ol {list-style: none;margin: 0;padding: 0}
+.prose .trace-execution li {break-inside: avoid}
+.prose .trace-node,.prose .trace-source,.prose .trace-result,.prose .trace-review {border: 1px solid var(--rule);padding: .75rem}
+.prose .trace-review {border: 2px dashed var(--thread)}
+.prose .generation-trace :is(.trace-node,.trace-source,.trace-result,.trace-review) p {margin: .35rem 0}
+.prose :is(.trace-transfer,.trace-open-link) {position: relative;display: grid;justify-items: center;padding: 1.1rem 0;text-align: center;font-size: .93rem}
+.prose :is(.trace-transfer,.trace-open-link)::before {content: "";position: absolute;inset: 0 auto .2rem 50%;border-inline-start: 2px solid var(--pen)}
+.prose .trace-transfer::after {content: "";position: absolute;bottom: 0;border-inline: .32rem solid transparent;border-top: .45rem solid var(--pen)}
+.prose .trace-open-link::before {border-inline-start: 2px dashed var(--thread)}
+.prose :is(.trace-transfer,.trace-open-link) > span {position: relative;background: var(--sheet);padding: 0 .4rem}
+body .prose .generation-trace :is(.trace-prompt,.trace-explanation) {color: var(--letter);background: var(--sheet);min-width: 0;position: static}
+.prose .generation-trace .trace-source-line {display: grid;gap: .25rem;margin-block: .5rem}
+.prose .generation-trace :is(.trace-review,.trace-result,.trace-source) {scroll-margin: 1.5rem}
+.prose .trace-response > span {display: flex;flex-wrap: wrap;gap: .4rem;justify-content: space-between}
+.prose .trace-legend > span {display: block;font-size: .9rem}
+.prose .trace-solid-key,.prose .trace-dashed-key {display: inline-block;inline-size: 1.6rem;vertical-align: middle;margin-right: .5rem;border-top: 2px solid var(--pen)}
+.prose .trace-dashed-key {border-top: 2px dashed var(--thread)}
+@container plate (min-width: 35rem) {
+  .generation-trace .trace-layout {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .generation-trace .trace-verdict {grid-template-columns: minmax(0,1fr) auto minmax(0,1fr)}
+  .generation-trace .trace-explanation {padding-top: 3rem}
+}
+.prose :is(.flow-panel,.owned-panel) .outline {stroke: var(--pen);fill: none;stroke-width: 1.65;stroke-linecap: round;stroke-linejoin: round}
+.prose :is(.flow-panel,.owned-panel) [data-reference] .outline,
+.prose .owned-assets [data-node] .outline {stroke: var(--thread)}
+.prose :is(.flow-panel,.owned-panel) .outline + .sketch,
+.prose :is(.flow-panel,.owned-panel) rect.sketch {stroke: none}
+.prose .owned-lookup .outline {stroke-dasharray: 5 4}
+.prose .sq-panel [data-message] .sq-note {fill: var(--pen);font-size: 16px;font-weight: 700}
+@media (forced-colors:active) {
+  .prose :is(.flow-panel,.owned-panel) text {fill: CanvasText;stroke: none}
+  .prose :is(.flow-panel,.owned-panel) :is(.outline,.v-edge,.vf-edge,.sq-life,.sq-line) {stroke: CanvasText}
+  .prose :is(.flow-panel,.owned-panel) :is(rect,circle) {fill: Canvas}
+  .prose :is(.flow-panel,.owned-panel) marker path {fill: CanvasText}
+  .prose .hchart-fill {background: CanvasText}
+}
+@media print {
+  .prose :is(.flow-panel,.owned-panel) {max-inline-size: 22rem;max-height: 90vh}
+  .prose .diagram-reading:not([open]),.prose .figure-download {display: none}
+}
+
+.prose .download-links{font:500 .87rem/1.4 var(--ui);color:var(--muted);margin-top:.45rem}
+.prose .download-links summary{padding-block:.55rem;cursor:pointer}
+.prose .download-links div{display:flex;gap:.45rem 1.3rem;flex-wrap:wrap}
+.prose .download-links a{font:inherit;color:var(--ikb);margin:0;padding-block:.55rem}
+.diagram-scroll-frame a[aria-haspopup="dialog"]::after{content:"⤢";position:absolute;inset:.35rem .35rem auto auto;font:600 1.3rem/1.45 var(--ui);background:#fffc;color:#2445a5;border:1px solid #d3dbee;width:1.95rem;text-align:center;border-radius:.4rem}
+.diagram-scroll-frame a[aria-haspopup="dialog"]{position:relative}
+@media print{.prose .download-links,.diagram-scroll-frame a[aria-haspopup="dialog"]::after{display:none}}
