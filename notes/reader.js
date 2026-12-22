@@ -223,11 +223,13 @@
   const title = $('strong','',popup)
   const snippet = $('p','',popup)
   const jump = link(popup,'','Open note →')
-  let source, timer, touch=false
+  let source, timer, revealTimer, touch=false, corridor
   const dismiss=()=>{
+    clearTimeout(revealTimer)
     clearTimeout(timer)
     source?.removeAttribute('aria-describedby')
     source=null
+    corridor=null
     popup.hidden=true
   }
   const later=()=>{ clearTimeout(timer);timer=setTimeout(dismiss,240) }
@@ -256,8 +258,23 @@
     const rail=!narrow.matches && a.closest('.rail')
     const bounds=rail && rail.getBoundingClientRect()
     const edge=document.documentElement.clientWidth
-    popup.style.width=rail ? Math.min(344,bounds.width-12)+'px' : ''
+    const text=main.querySelector('article').getBoundingClientRect()
+    const gutter=Math.min(text.left,edge-text.right)
+    const margin=!narrow.matches && !rail && gutter>=245
+    const onLeft=r.left+r.width/2<edge/2
+    popup.style.width=rail ? Math.min(344,bounds.width-12)+'px' :
+      margin ? Math.min(350,gutter-16)+'px' : ''
     popup.style.maxHeight=''
+    // A definition lives in the nearest margin, level with the phrase.
+    // The text and the figure below it remain in view.
+    if (margin) {
+      const left=onLeft ? text.left-popup.offsetWidth-10 : text.right+10
+      const top=Math.max(8,Math.min(r.top-24,innerHeight-popup.offsetHeight-8))
+      popup.style.left=left+'px'
+      popup.style.top=top+'px'
+      corridor={r,card:popup.getBoundingClientRect(),onLeft}
+      return
+    }
     const w=popup.offsetWidth
     const below=innerHeight-r.bottom-14
     const above=r.top-14
@@ -269,6 +286,30 @@
     popup.style.left=Math.max(6,Math.min(edge-w-6,x))+'px'
     popup.style.top=Math.max(6,down ? r.bottom : r.top-popup.offsetHeight)+'px'
   }
+  // Keep the floating card reachable even when crossing the gutter slowly.
+  document.addEventListener('pointermove',e=>{
+    if (!corridor || e.pointerType!=='mouse') return
+    const {r,card,onLeft}=corridor
+    const x=e.clientX, y=e.clientY
+    if (popup.contains(e.target) || source?.contains(e.target) || e.target.closest?.('a.wiki')) {
+      clearTimeout(timer)
+      return
+    }
+    const start=onLeft ? r.right : r.left
+    const end=onLeft ? card.right : card.left
+    const t=(x-start)/(end-start)
+    const within=t>=0 && t<=1 &&
+      y>=r.top+(card.top-r.top)*t-10 &&
+      y<=r.bottom+(card.bottom-r.bottom)*t+10
+    if (within) {
+      clearTimeout(timer)
+      timer=setTimeout(dismiss,900)
+    } else if (!popup.contains(document.activeElement) && source!==document.activeElement) {
+      // Don't keep resetting the normal hide timer when moving away.
+      corridor=null
+      later()
+    }
+  },{passive:true})
   document.addEventListener('pointerdown',e=>{
     touch=e.pointerType==='touch'||e.pointerType==='pen'
     if(!popup.contains(e.target) && !source?.contains(e.target)) dismiss()
@@ -278,9 +319,13 @@
     a.addEventListener('pointerenter',e=>{
       if(e.pointerType!=='mouse')return
       clearTimeout(timer)
-      timer=setTimeout(()=>show(a),235)
+      clearTimeout(revealTimer)
+      revealTimer=setTimeout(()=>show(a),235)
     })
-    a.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later()})
+    a.addEventListener('pointerleave',e=>{
+      clearTimeout(revealTimer)
+      if(e.pointerType==='mouse') later()
+    })
     a.addEventListener('focus',()=>{if(!touch)show(a)})
     a.addEventListener('blur',later)
     a.addEventListener('click',e=>{
