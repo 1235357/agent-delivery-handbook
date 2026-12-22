@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The three words the checker skipped · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -31,8 +31,8 @@ Transfer was weak.
 
 </code></pre>
 <h2 id="count-the-words-in-the-last-line">Why the last sentence disappeared</h2>
-<p>“Transfer was weak” reports a finding in three words. The earlier script split each sentence at spaces and kept it only if it found at least four words. The later script lowered the minimum to one.</p>
-<p>I saved the paragraph as <code>example.tex</code> and ran the same command in each revision of the writing guide.</p>
+<p data-kind="d" data-topic="Which sentences count">A sentence counter first decides what qualifies as a sentence. The earlier script split each sentence at spaces and required at least four words. “Transfer was weak” has only three, so the script dropped the finding. The later version lowered the minimum to one.</p>
+<p data-kind="e" data-topic="One unchanged paragraph" data-for="Which sentences count">I saved the paragraph as <code>example.tex</code> and ran the same command in each revision of the writing guide.</p>
 <pre><code class="language-sh">python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex
 
 </code></pre>
@@ -62,8 +62,9 @@ Transfer was weak.
 </tr>
 </tbody>
 </table></div>
-<p>The first five sentences range from five to seven words. Including the three-word finding lowers the average and increases the spread. The coefficient of variation (CV) measures that spread by dividing the population standard deviation by the mean. Here it rises from 0.129 to 0.234 without a single edit.</p>
+<p data-kind="t" data-topic="Five sentences or six" data-for="Which sentences count">The first five sentences contain 29 words, an average of 5.8. Including the final three words gives 32 words across six sentences, or about 5.3 per sentence.</p>
+<p>The short sentence also increases the spread of sentence lengths. The coefficient of variation (CV) measures that spread relative to the mean. Dividing the population standard deviation by the mean gives 0.129 for the first five sentences and 0.234 for all six.</p>
 <h2 id="applied-in-academic-writing-guide-skill">How I’d compare two drafts</h2>
-<p>I’d run both drafts through the same version of the script and compare the sentences it kept. In this example, holding the paragraph fixed let me see exactly which sentence the tool had dropped.</p>
-<p>The setting to compare in the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117">earlier sentence filter</a> and the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118">later splitter</a> is <code>min_words</code>. Even a correct count leaves a separate question for the author, <a href="blog-academic-writing-skill.html">whether the evidence supports the finding</a>.</p>
+<p data-kind="d" data-topic="Holding the tool fixed">To compare drafts, I would run both through the same script revision and inspect the sentences it kept. To compare scripts, I held the paragraph fixed. That made the missing sentence easy to identify.</p>
+<p data-kind="c" data-topic="The setting to inspect">The <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117">earlier sentence filter</a> and the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118">later splitter</a> call the threshold <code>min_words</code>. Counting “Transfer was weak” still leaves the author to check <a href="blog-academic-writing-skill.html">whether the evidence supports the finding</a>.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a> </nav></article></main></body></html>

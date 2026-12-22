@@ -43,7 +43,6 @@
     34: ['On the screen|Destination', 'In the manual|Source file'],
     37: ['Caller knows|15.0', 'Guide requires|15.0.90'],
     39: ['Two clicks', 'One objection', 'No warning'],
-    41: ['Reader 1|B · January', 'Reader 2|A · January'],
     43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
     44: ['All recordings|25,750', 'With step labels|9,986'],
     45: ['16 bins · IoU 0.5|CM leads by 2.40 points', 'Original times · IoU 0.5|MAP leads by 3.10 points'],
@@ -90,6 +89,11 @@
         demo.style.setProperty('--other', (2190 * 100 / total) + '%')
         display.textContent = '$11,240 ÷ $'+total.toLocaleString('en-US')+' = '+fraction.toFixed(2)+'%'
       } else {
+        if (current.n===41) {
+          const left = demo.querySelector('.tickets>div:first-child span')
+          left.classList.toggle('chosen',i===1)
+          left.nextElementSibling.classList.toggle('chosen',i===0)
+        }
         display.textContent=buttons[i].dataset.caption
       }
     }
@@ -124,10 +128,180 @@
     })
   }
   const two = n => String(n).padStart(2,'0')
+  // Keep the manuscript in source order. A line can span several paragraphs
+  // and a list. A relationship exists only if the author named its target.
+  const prose = main.querySelector('.prose')
+  const kinds = {d:'Idea', e:'Example', t:'Comparison', c:'Note'}
+  const passages = new Map()
+  let group
+  for (const node of [...prose.children]) {
+    const {kind,topic} = node.dataset
+    if (kind && topic) {
+      group = $('div','',null,'passage')
+      group.dataset.role=kind
+      group.id=topic===current.concept?.[2] ? 'concept' :
+        'point-'+topic.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+      group.tabIndex=-1
+      node.before(group)
+      const bar=$('div','',group,'tagline')
+      $('span',kinds[kind],bar,'tag')
+      link(bar,'#'+group.id,topic).className='subject'
+      passages.set(topic,{group,bar,topic,kind,to:node.dataset.for})
+    } else if (!node.matches('p,ul,ol,blockquote,span:empty')) group=null
+    if(group) group.append(node)
+  }
+  function connect(from,to,caption) {
+    const a=link(from.bar,'#'+to.group.id,caption)
+    a.className='relation'
+    a.dataset.preview=to.topic
+    a.setAttribute('aria-label','Go to '+kinds[to.kind].toLowerCase()+' · '+to.topic)
+  }
+  for(const entry of passages.values()){
+    const idea=passages.get(entry.to)
+    if(!idea || idea.kind!=='d')continue
+    connect(entry,idea,'→ '+idea.topic)
+    connect(idea,entry,'↳ '+entry.topic)
+  }
+  for(const idea of passages.values()) {
+    if(idea.kind!=='d')continue
+    const family=idea.bar.querySelectorAll('.relation')
+    if(family.length>1){
+      const group=$('details','',idea.bar,'family')
+      $('summary',family.length+' related passages',group)
+      group.append(...family)
+    }
+    if(idea.group.id==='concept') {
+      const term=idea.bar.querySelector('.subject')
+      term.dataset.definition='true'
+      term.dataset.preview=idea.topic
+    }
+  }
+  // A definition belongs to this chapter. Match only the exact authored term
+  // in running text, once. Keep existing links and code unchanged.
+  if(current.concept) {
+    const [name,,subject]=current.concept
+    const nodes=document.createTreeWalker(prose,NodeFilter.SHOW_TEXT)
+    while(nodes.nextNode()){
+      const node=nodes.currentNode
+      if(!node.parentElement.closest('.passage p, .passage li') ||
+         node.parentElement.closest('a,code,pre,button,svg,summary,.tagline'))continue
+      const offset=node.data.toLowerCase().indexOf(name.toLowerCase())
+      if(offset<0 || /[a-z0-9]/i.test((node.data[offset-1]||'')+(node.data[offset+name.length]||'')))continue
+      const token=node.splitText(offset)
+      token.splitText(name.length)
+      const term=link(null,'#concept',token.data)
+      term.dataset.definition='true'
+      term.dataset.preview=subject
+      term.className='wiki term'
+      token.replaceWith(term)
+      break
+    }
+  }
+  // Leave small snippets inline. Longer listings open in place, including for
+  // find-in-page. The text, syntax highlighting and copy targets stay intact.
+  for (const pre of prose.querySelectorAll(':scope > pre')) {
+    if(pre.textContent.trim().length<300)continue
+    const drawer=$('details','',null,'listing')
+    $('summary','View code',drawer)
+    pre.before(drawer)
+    drawer.append(pre)
+  }
+  const tools=$('div','',null,'type-tools')
+  const setting='engineering-notes:'
+  function read(name) {try{return localStorage.getItem(setting+name)}catch{return null}}
+  function write(name,v) {try{localStorage.setItem(setting+name,v)}catch{}}
+  const control=(el,title,caption,action)=>{
+    const b=$('button',caption,el)
+    b.type='button'
+    b.setAttribute('aria-label',title)
+    b.title=title
+    b.addEventListener('click',action)
+    return b
+  }
+  let size=Number(read('size'))||18
+  const smaller=control(tools,'Smaller text','A−',()=>setSize(size-2))
+  const larger=control(tools,'Larger text','A+',()=>setSize(size+2))
+  function setSize(n){
+    size=Math.min(26,Math.max(16,n))
+    smaller.disabled=size<=16
+    larger.disabled=size>=26
+    main.style.setProperty('--reading-size',size+'px')
+    write('size',size)
+  }
+  setSize(size)
+  const dark=control(tools,'Night mode','☾',()=>setTheme(!document.body.classList.contains('night')))
+  function setTheme(on){
+    dark.setAttribute('aria-pressed',String(on))
+    dark.textContent=on?'☀':'☾'
+    document.body.classList.toggle('night',on)
+    write('night',String(on))
+  }
+  setTheme(read('night')==='true')
+  document.querySelector('.paperbar nav').prepend(tools)
+
+  const modes=$('div','',left,'modes')
+  modes.setAttribute('role','group')
+  modes.setAttribute('aria-label','Browse the book')
+  const chapters=$('div','',left,'chapter-list')
+  const trail=$('div','',left,'trail')
+  const terms=$('div','',left,'terms')
+  const panels=[chapters,trail,terms]
+  const choices=['Chapters','Passages','Concepts'].map((name,i)=>
+    control(modes,name,name,()=>selectPanel(i)))
+  function selectPanel(i) {
+    panels.forEach((p,j)=>{
+      p.hidden=j!==i
+      choices[j].setAttribute('aria-pressed',String(j===i))
+    })
+  }
+  selectPanel(0)
+  const filter=$('div','',trail,'filters')
+  const selected=new Set()
+  for (const [key,name] of Object.entries(kinds)){
+    const b=control(filter,name,name,()=>{
+      if(selected.has(key))selected.delete(key)
+      else selected.add(key)
+      b.setAttribute('aria-pressed',String(selected.has(key)))
+      for(const p of passages.values()){
+        p.item.hidden=selected.size>0 && !selected.has(p.kind)
+        p.group.classList.toggle('lit',selected.has(p.kind))
+      }
+    })
+    b.setAttribute('aria-pressed','false')
+    b.dataset.role=key
+    if(![...passages.values()].some(p=>p.kind===key)) b.hidden=true
+  }
+  for(const p of passages.values()){
+    p.item=link(trail,'#'+p.group.id,p.topic)
+    p.item.dataset.role=p.kind
+    p.item.setAttribute('aria-label',kinds[p.kind]+' · '+p.topic)
+    p.item.classList.toggle('nested',!!p.to)
+  }
+  const search=$('input','',terms)
+  search.type='search'
+  search.placeholder='Find a concept'
+  search.setAttribute('aria-label','Search terms and definitions')
+  const definitions=$('div','',terms)
+  const none=$('p','No matching concepts.',terms)
+  none.hidden=true
+  for (const [url,entry] of Object.entries(graph).filter(([,v])=>v.concept)
+       .sort((a,b)=>a[1].concept[0].localeCompare(b[1].concept[0],'en'))){
+    const [name,definition]=entry.concept
+    const a=link(definitions,url+'#concept','')
+    $('strong',name,a)
+    $('span',definition,a)
+    $('small',two(entry.n)+' · '+entry.title,a)
+    if(entry===current)a.setAttribute('aria-current','page')
+  }
+  search.addEventListener('input',()=>{
+    const query=search.value.trim().toLowerCase()
+    for(const a of definitions.children)a.hidden=!a.textContent.toLowerCase().includes(query)
+    none.hidden=!!definitions.querySelector('a:not([hidden])')
+  })
   const sections = new Map()
   for (const [url,entry] of Object.entries(graph)) {
     if (!sections.has(entry.part)) {
-      const group = $('details','',left)
+      const group = $('details','',chapters)
       $('summary',entry.part,group)
       group.open = entry.part === current.part
       sections.set(entry.part,group)
@@ -140,7 +314,12 @@
     if (file === url) item.setAttribute('aria-current','page')
   }
   const active = left.querySelector('[aria-current]')
-  if (active) left.scrollTop = Math.max(0,active.getBoundingClientRect().top-left.getBoundingClientRect().top-left.clientHeight*.44)
+  function positionChapter(){
+    if(active && list.open && !chapters.hidden)
+      chapters.scrollTop=Math.max(0,active.getBoundingClientRect().top-chapters.getBoundingClientRect().top+chapters.scrollTop-chapters.clientHeight*.55)
+  }
+  positionChapter()
+  list.addEventListener('toggle',positionChapter)
   $('h2','On this page',right)
   const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id]')]
   const outline = headings.map(h=>{
@@ -189,6 +368,10 @@
   }
   const restore = () => {
     const fragment = location.hash.slice(1)
+    if (fragment==='concept' || fragment.startsWith('point-')) {
+      document.getElementById(fragment)?.scrollIntoView({block:'start'})
+      return
+    }
     if (!/^ref-\d+(?:-\d+)?$/.test(fragment)) return
     const mark = document.getElementById(fragment)
     if(!mark) return
@@ -204,6 +387,12 @@
     queued=false
     let pos = headings.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.32)
     if (scrollY+innerHeight>=document.documentElement.scrollHeight-4) pos=headings.length-1
+    let paragraph
+    for (const item of passages.values()){
+      if(item.group.getBoundingClientRect().top<=innerHeight*.45)paragraph=item
+      if(item.item.hasAttribute('aria-current'))item.item.removeAttribute('aria-current')
+    }
+    paragraph?.item.setAttribute('aria-current','location')
     outline.forEach((a,i)=>{
       if(i===Math.max(0,pos)) a.setAttribute('aria-current','location')
       else a.removeAttribute('aria-current')
@@ -235,7 +424,8 @@
   const later=()=>{ clearTimeout(timer);timer=setTimeout(dismiss,240) }
   const show=a=>{
     const entry=resolve(a)
-    if(!entry || entry===current) return
+    const preview=passages.get(a.dataset.preview)
+    if(!entry || (entry===current && !preview))return
     dismiss()
     source=a
     label.textContent=two(entry.n)+' / '+entry.part
@@ -251,6 +441,20 @@
       }
     }
     jump.textContent=a.dataset.quote ? 'Read this passage →' : 'Open note →'
+    if(preview){
+      label.textContent=kinds[preview.kind]+' · This chapter'
+      title.textContent=preview.topic
+      const excerpt=preview.group.querySelector('p:not(:has(>a:only-child:empty)),li')?.textContent?.trim()||''
+      const end=excerpt.slice(0,225).match(/^.*[.?!](?=\s)/)
+      snippet.textContent=excerpt.length<=235 ? excerpt :
+        (end?.[0] || excerpt.slice(0,225).replace(/\s+\S*$/,'')+'…')
+      if(a.dataset.definition){
+        label.textContent='Concept · '+two(current.n)
+        title.textContent=current.concept[0]
+        snippet.textContent=current.concept[1]
+      }
+      jump.textContent='Read this passage →'
+    }
     jump.href=a.href
     a.setAttribute('aria-describedby',popup.id)
     popup.hidden=false
@@ -291,7 +495,7 @@
     if (!corridor || e.pointerType!=='mouse') return
     const {r,card,onLeft}=corridor
     const x=e.clientX, y=e.clientY
-    if (popup.contains(e.target) || source?.contains(e.target) || e.target.closest?.('a.wiki')) {
+    if (popup.contains(e.target) || source?.contains(e.target) || e.target.closest?.('a.wiki,.relation,[data-definition]')) {
       clearTimeout(timer)
       return
     }
@@ -315,7 +519,7 @@
     if(!popup.contains(e.target) && !source?.contains(e.target)) dismiss()
   },true)
   for (const a of page.querySelectorAll('a[href]')) {
-    if (!resolve(a) || resolve(a)===current) continue
+    if (!resolve(a) || (resolve(a)===current && !a.dataset.preview) || a.closest('.terms')) continue
     a.addEventListener('pointerenter',e=>{
       if(e.pointerType!=='mouse')return
       clearTimeout(timer)
@@ -329,7 +533,7 @@
     a.addEventListener('focus',()=>{if(!touch)show(a)})
     a.addEventListener('blur',later)
     a.addEventListener('click',e=>{
-      if(touch && source!==a && (a.classList.contains('wiki') || a.closest('.refs'))){
+      if(touch && source!==a && (a.matches('.wiki,.relation,[data-definition]') || a.closest('.refs'))){
         e.preventDefault()
         show(a)
       }

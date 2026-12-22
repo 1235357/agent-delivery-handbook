@@ -2,17 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where a score hides a mistake · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="6"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 06</small>
 <h1>Where a score hides a mistake</h1><p id="thought">After reranking, all 48 examples passed. I looked at <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html">the individual results</a> to see what counted as a pass. A search could find the right filing while the test left the quoted column unchecked.</p></header>
 <div class="prose"><span id="labels-before-scores"></span>
-<p>Suppose a question asks for a 2023 figure. The search finds the 2023 filing, but the draft uses a 2025 table. If the answer key checks only that the 2023 filing reached the prompt, the test passes.</p>
-<p>To catch that mistake, I need to write down what counts as an answer before I run the search. That includes whether the filing can answer the question at all, which documents are required and which period, row and column contain the figure.</p>
+<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">Suppose a reader asks for a 2023 figure. The search finds the 2023 filing, but the draft quotes a 2025 table. A test that checks only whether the 2023 filing reached the prompt gives that answer a pass.</p>
+<p data-kind="d" data-topic="Defining a correct answer">Before I run a search, I record what the test should expect. This <strong>evaluation label</strong> says whether the filing can answer the question, which documents the answer requires and which period, row and column contain the figure.</p>
 
-<p>The upper path in Figure 1 follows those details to a cell or explains why the system withheld an answer. The lower path records which passages the vector search found. I can compare the two when a highly ranked passage contains the wrong figure.</p>
+<p data-kind="t" data-topic="Cell and passage checks" data-for="Defining a correct answer">The upper path in Figure 1 locates a cell or explains why the system withheld an answer. The lower path records the passages returned by vector search. Comparing them shows when the search ranked the wrong figure highly.</p>
 
 <figure aria-label="Source-only quarterly income-statement index and literal query selection" class="architecture-figure" id="quarterly-source-selection">
 <div class="figure-heading"><span class="figure-status">PYTHON SOURCE SELECTION</span><h3>A figure needs a row and a column</h3><p>The lookup matches the details in the question to one cell or records why it stopped.</p></div>
@@ -20,9 +20,9 @@
 <figcaption>Figure 1 · The two paths let a reviewer check the selected cell independently of the search score. <a href="https://1235357.github.io/figures/structured-income-selection.archify.html?theme=light">Open full size →</a> · <a href="https://1235357.github.io/figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
-<p>If the 2023 filing never reached the model, rewriting the prompt would leave the missing document out of reach.</p>
+<p data-kind="e" data-topic="A missing filing" data-for="Defining a correct answer">If the 2023 filing never reached the model, rewriting the instructions alone would still leave it without the source.</p>
 <h2 id="separate-the-failure-buckets-before-tuning">Where the answer went wrong</h2>
-<p>I start with the search. Did the required document go missing (A), or did the wrong year rank first (B)? Then I check the answer for a broken table or an incorrect number (C) and for cases where the system should have answered or held back (D). Figure 2 follows those four cases through the evaluation (<a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>).</p>
+<p data-kind="d" data-topic="Locating an error">I first check whether a required document went missing (A) or the wrong year ranked first (B). Then I look for a broken table or incorrect number (C). Finally, I compare the decision to answer or refuse with the expected outcome (D). Figure 2 traces these four cases through the evaluation (<a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>).</p>
 
 <figure class="kunling-figure" id="evaluation-taxonomy-figure">
 <div class="diagram-scroll-frame">
@@ -33,7 +33,8 @@
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="failure-taxonomy-48-case-comparison">Two searches across 48 fictional cases</h3>
-<p>The notebook has 48 synthetic questions, 44 with answers and 28 with a target table. I compared vector search alone with a combined keyword and vector search followed by reranking. Both used the same table-aware split (<code>360/64</code>), five results and a 1,200-token budget. Recall measures how many required documents arrived. Precision measures how many places they occupied. Mean reciprocal rank (MRR) rewards an early first match.</p>
+<p data-kind="e" data-topic="Comparing search methods" data-for="Locating an error">Of the notebook’s 48 synthetic questions, 44 have answers and 28 specify a target table. I compared vector search alone with keyword and vector search followed by reranking. Both used the same table-aware split (<code>360/64</code>), five results and room for 1,200 tokens.</p>
+<p>Recall measures the fraction of required documents that reached the prompt. Precision measures the fraction of result positions they occupied. Mean reciprocal rank (MRR) rewards an early first match. After reranking, all 48 cases passed the checks in the table. A case without a target table could still miss a column error.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -95,22 +96,22 @@
 </tbody>
 </table></div>
 <h2 id="work-a-retrieval-metric-by-hand">How one question earned three scores</h2>
-<p>For <code>eval-03</code>, the question asks about FY2025 cash and long-term debt. The answer key names one document, <code>fin-fy2025-10k</code>. Vector search filled the five places with the FY2024 annual report, the FY2025 10-K, a capital spending note, the same 10-K again and a working capital note.</p>
+<p data-kind="e" data-topic="One filing twice" data-for="Locating an error">Question <code>eval-03</code> asks about FY2025 cash and long-term debt. Its answer key names one document, <code>fin-fy2025-10k</code>. Vector search returned the FY2024 annual report, the FY2025 10-K, a capital spending note, the same 10-K again and a working capital note, in that order.</p>
 <ul>
-<li><strong>Precision@5</strong> was <code>2 / 5 = 0.40</code>. The 10-K took places 2 and 4.</li>
-<li><strong>Recall@5</strong> was <code>1 / 1 = 1.00</code>. The single required document appeared twice and counted once.</li>
+<li><strong>Precision@5</strong> was <code>2 / 5 = 0.40</code>. Two of the five passages came from the 10-K, at positions 2 and 4.</li>
+<li><strong>Recall@5</strong> was <code>1 / 1 = 1.00</code>. The one required document counted once, even though it appeared twice.</li>
 <li><strong>Reciprocal rank</strong> was <code>1 / 2 = 0.50</code>. The first match was second. MRR averages this value across questions.</li>
 <li><strong>Period error (B)</strong> still applied because FY2024 came first. The combined search with reranking put FY2025 first.</li>
 </ul>
-<p>The denominator matters for mean average precision (MAP) too. Suppose three documents are relevant and the search finds two at ranks 2 and 4. Dividing by all three gives an average precision of <code>(1/2 + 2/4) / 3 = 0.333</code>. Some implementations count just the two hits in the shortlist, which gives 0.50 for the same ranking (<a href="https://docs.anyscale.com/rag/evaluation#retrieval-metrics">Anyscale retrieval metrics</a>).</p>
+<p data-kind="t" data-topic="Changing the denominator" data-for="Locating an error">Mean average precision (MAP) averages each question’s average precision. To see why the denominator matters, consider one question. Suppose three documents are relevant and two appear at ranks 2 and 4. Dividing by all three gives an average precision of <code>(1/2 + 2/4) / 3 = 0.333</code> for this question. Counting only the two hits on the shortlist gives 0.50 for the same ranking (<a href="https://docs.anyscale.com/rag/evaluation#retrieval-metrics">Anyscale retrieval metrics</a>).</p>
 <h2 id="a-financial-rubric-that-a-reviewer-can-actually-use">Checking the draft against the passage</h2>
-<p>Once the filing reaches the prompt, three comparisons help locate a problem in the answer. Together they form the <strong>RAG triad</strong> in Figure 3. I also check the answer directly against the filing (<a href="https://docs.anyscale.com/rag/evaluation#generation-metrics">Anyscale generation metrics</a>).</p>
+<p data-kind="d" data-topic="Three checks on drafts">After the filing reaches the prompt, I compare the question, the passages and the draft in pairs. Figure 3 calls these checks the <strong>RAG triad</strong>. I also compare the answer directly with the filing (<a href="https://docs.anyscale.com/rag/evaluation#generation-metrics">Anyscale generation metrics</a>).</p>
 <ul>
-<li><strong>Context relevance.</strong> The passages contain the facts the question calls for.</li>
-<li><strong>Faithfulness.</strong> The passages support each material claim and number in the draft.</li>
-<li><strong>Answer relevance.</strong> The answer addresses the question the reader asked.</li>
+<li><strong>Context relevance.</strong> Do the passages contain the facts the question calls for?</li>
+<li><strong>Faithfulness.</strong> Do the passages support each material claim and number in the draft?</li>
+<li><strong>Answer relevance.</strong> Does the answer address the reader’s question?</li>
 </ul>
-<p>A draft might quote the correct number from memory even when none of the supplied passages contains it. Checking the filing would confirm the figure. Checking the prompt would reveal the gap.</p>
+<p data-kind="e" data-topic="An unsupported correct number" data-for="Three checks on drafts">A model might supply a correct number from memory. The filing would confirm it, yet a check of the prompt could show that none of the passages supported it.</p>
 
 <figure class="kunling-figure" id="rag-triad-metrics-figure">
 <div class="diagram-scroll-frame">
@@ -119,9 +120,9 @@
 <figcaption>Figure 3 · Each side compares two things a reviewer can read, the question, the source passages or the draft. <a href="figures/06c-rag-triad-metrics.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/06c-rag-triad-metrics.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>A model that grades answers can have preferences of its own. I would first compare its decisions with human judgments, then add harmless filler or reverse the order of two answers. A score that changes in either test would need investigation before it could guide a release.</p>
+<p data-kind="c" data-topic="Testing the grader">Before relying on a model to grade answers, I would compare its decisions with human judgments. I would then add harmless filler or reverse the order of two answers. A score that changed under either condition would warrant investigation before a release.</p>
 <h2 id="offline-batch-evaluation-with-ray-data">Keeping the score with the question</h2>
-<p>The Ray Data design in Figure 4 runs the evaluation separately so readers needn’t wait for a judge model. It reads a fixed CSV of questions, runs the search and generation settings under test, then grades the drafts in batches. Each row keeps <code>(query_id, config_hash, evidence_ids, draft, judge_score)</code> so a reviewer can trace a change in the average to specific questions (<a href="https://docs.anyscale.com/rag/quickstart#use-the-anyscale-template">Anyscale batch evaluation</a>).</p>
+<p data-kind="d" data-topic="Tracing a score">The Ray Data design in Figure 4 grades answers separately, so readers can get replies without waiting for a score. It reads a fixed file of questions, runs the chosen search and generation settings, then grades the drafts in batches. Each row keeps <code>(query_id, config_hash, evidence_ids, draft, judge_score)</code>. A reviewer can trace a change in the average back to individual questions (<a href="https://docs.anyscale.com/rag/quickstart#use-the-anyscale-template">Anyscale batch evaluation</a>).</p>
 
 <figure class="kunling-figure" id="eval-online-vs-batch-ray-figure">
 <div class="diagram-scroll-frame">
@@ -131,9 +132,9 @@
 </figure>
 
 <h2 id="keep-the-row-and-its-column-together">The label for one net income figure</h2>
-<p>In <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s July 28, 2024 Form 10-Q</a> (<a href="05-generation-is-not-verification.html">Chapter 05</a>), two columns end on the same date. Net income was <strong>$16,599 million</strong> for three months and <strong>$31,480 million</strong> for six months. A label tied to the page alone accepts either number. A label that records <code>(metric, duration, end_date, unit, value)</code> can distinguish them.</p>
+<p data-kind="e" data-topic="One date, two durations" data-for="Defining a correct answer">In <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s July 28, 2024 Form 10-Q</a> (<a href="05-generation-is-not-verification.html">Chapter 05</a>), two columns end on the same date. Net income was $16,599 million for three months and $31,480 million for six. A page number alone would let either answer pass. Recording <code>(metric, duration, end_date, unit, value)</code> makes the duration part of the test.</p>
 <h2 id="applied-in-my-project">What the 8,531 checks covered</h2>
-<p>In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, my Python audit ran <strong>8,531 checks</strong> on 35 fixed questions across four quarterly SEC filings. The checks covered decimal values, reporting periods, table rows and exact text ranges. The count gives no accuracy percentage. Six annual layouts remained unsupported (<code>ANNUAL_LAYOUT_NOT_IMPLEMENTED</code>).</p>
-<p><a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> uses the separate set of 48 fictional Horizon Photonics cases. Its groundedness score averages table matching and refusal when evidence is missing. <a href="blog-reviewreceipt-blind.html">ReviewReceipt</a> uses paired judgments with the answer order reversed, and <a href="blog-zebra-techdocs.html">Forge × Zebra</a> tracks changes in individual rankings. The metric definitions draw on <a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>.</p>
+<p data-kind="e" data-topic="The quarterly audit" data-for="Defining a correct answer">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, my Python audit ran <strong>8,531 checks</strong> on 35 fixed questions across four quarterly SEC filings. They covered decimal values, reporting periods, table rows and exact text ranges. That count measures coverage. It gives no accuracy percentage. Six annual layouts remained unsupported (<code>ANNUAL_LAYOUT_NOT_IMPLEMENTED</code>).</p>
+<p data-kind="t" data-topic="The fictional test set" data-for="Defining a correct answer"><a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> uses 48 fictional Horizon Photonics cases. Its groundedness score averages the results of table matching and refusal when evidence is missing. <a href="blog-reviewreceipt-blind.html">ReviewReceipt</a> compares paired judgments after reversing answer order. <a href="blog-zebra-techdocs.html">Forge × Zebra</a> tracks changes in individual rankings. The metric definitions draw on <a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="05-generation-is-not-verification.html">When the citation changes the answer</a> <a href="07-operational-receipts.html">Cancelling a browser request</a> →</nav></article></main></body></html>

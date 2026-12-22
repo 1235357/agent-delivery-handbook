@@ -2,30 +2,31 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Different scores for the same clips · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="45"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 45</small>
 <h1>Different scores for the same clips</h1><p id="thought">We scored the same clips twice. One method won when we rounded the timestamps. The other won when we kept the original times. The <a class="wiki" href="blog-osef-02-benchmark-audit.html">videos in the comparison</a> never changed.</p></header>
 <div class="prose"><span id="osef-when-the-scoring-rule-changes-the-winner"></span>
-<p>Suppose an action ends halfway through a clip. An annotator can mark that instant, while a player that selects whole clips has to choose a boundary. Moving the endpoint changes how much of the reference the prediction covers.</p>
-<p>My co-authors and I tested 333 three-action examples from the NIV development set using three random seeds. For each seed, we kept both methods’ predictions fixed and changed only how the scorer read the annotated times.</p>
+<p data-kind="e" data-topic="Halfway through a clip" data-for="Measuring time overlap">An action ends halfway through a clip. An annotator can mark the exact instant. A player that selects whole clips must use a clip boundary. Those two endpoints give the same prediction different amounts of overlap with the reference.</p>
+<p data-kind="c" data-topic="A controlled comparison">My co-authors and I tested 333 three-action examples from the NIV development set with three random seeds. For each seed, we kept both methods’ predictions fixed and changed only how the scorer read the annotated times.</p>
 <h2 id="read-figure-s3-across-cutoffs-and-grids">Where the lead changes hands</h2>
-<p>We measured overlap as the time shared by the two windows divided by the total time either covers. At an intersection over union (IoU) of 0.5, a prediction passes the timing check. Compatible-Mass (CM) decoding pools support for nearby windows with the same plan. Maximum a posteriori (MAP) decoding picks the single most probable answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
-<p>In the upper-left panel of Figure S3, the vertical axis shows CM’s lead over MAP in percentage points. At 0.5 on the horizontal axis, the 16-bin grid gives CM a lead of 2.40 points. With the original timestamps, MAP leads by 3.10. Moving along the horizontal axis changes the scorer’s threshold. The decoder’s own cutoff stays at 0.5.</p>
+<p data-kind="d" data-topic="Measuring time overlap">We divide the time shared by two windows by the total time either covers. The prediction passes the timing check when this ratio, called intersection over union (IoU), reaches 0.5.</p>
+<p>We compared two ways of choosing a prediction. Compatible-Mass (CM) decoding pools support for nearby windows with the same plan. Maximum a posteriori (MAP) decoding selects the single most probable answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
+<p data-kind="t" data-topic="Two ways to mark time" data-for="Measuring time overlap">The upper-left panel of Figure S3 plots CM’s lead over MAP in percentage points. At 0.5 on the horizontal axis, the 16-bin grid puts CM ahead by 2.40 points. The original timestamps put MAP ahead by 3.10. Moving along the horizontal axis changes the scorer’s threshold while the decoder’s cutoff stays at 0.5.</p>
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img alt="OSEF Figure S3: Paired CM minus MAP deltas across evaluation IoU cutoffs for three reference conventions." decoding="async" height="1057" loading="eager" src="figures/osef-paper-fig-s3-reference-sensitivity.png" width="1700"/></a></div>
 <figcaption><strong>Supplementary Figure S3 — The same predictions scored three ways.</strong> For three-action NIV at 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original times. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-<p>On the grid, CM scored <strong>29.33%</strong> and MAP scored <strong>26.93%</strong>. At the original times, CM scored <strong>16.32%</strong> and MAP scored <strong>19.42%</strong>.</p>
-<p>For four-action examples in the upper-right panel, all three curves stay above zero. CM keeps its lead. Individual cases can still change because one gain and one loss cancel in the average.</p>
+<p data-kind="c" data-topic="Reading the percentages">On the grid, CM scored 29.33% and MAP scored 26.93%. With the original times, CM scored 16.32% and MAP scored 19.42%.</p>
+<p>In the upper-right panel, all three curves for four-action examples stay above zero. CM keeps its lead, although individual cases can still switch outcomes. One gain and one loss cancel in the average.</p>
 <h2 id="recompute-the-reversal-by-hand">How half a clip can change the outcome</h2>
-<p>We divide the recording into 16 equal bins. Bin <code>m</code> spans <code>[m/16, (m+1)/16)</code> of the recording. The three rules below describe how we represent a reference interval <code>[s, e)</code> for scoring (<a href="https://arxiv.org/pdf/2607.29401v3#page=48">Appendix C.3</a>).</p>
+<p data-kind="d" data-topic="Representing a reference">We divide each recording into 16 equal time bins. Bin <code>m</code> covers <code>[m/16, (m+1)/16)</code> of the recording, including its start and excluding its end. The formula compares prediction P with reference R. For a reference interval <code>[s, e)</code>, s and e are fractions of the recording. Rule A rounds to inclusive grid indices, B keeps the exact times and D uses the smallest set of whole bins that covers the reference (<a href="https://arxiv.org/pdf/2607.29401v3#page=48">Appendix C.3</a>).</p>
 <div class="math-formula"><code>IoU(P, R) = |P ∩ R| / |P ∪ R|  |  A: [floor(15s), ceil(15e)]  |  B: exact [s, e)  |  D: outward cover</code></div>
-<p>Take a reference that starts at 4.5 and ends at 6.5 in bin units. Both methods find the right video and plan. MAP picks <code>[5, 6)</code> and CM picks <code>[6, 8)</code>. On the original grid, CM covers two of four bins. With the exact times, MAP covers one of two. Each clears the 0.5 threshold under a different rule.</p>
+<p data-kind="e" data-topic="A two-bin reference" data-for="Representing a reference">Suppose the action runs from 4.5 to 6.5 in bin units. Both methods find the right video and plan. MAP picks <code>[5, 6)</code> and CM picks <code>[6, 8)</code>. Rule A gives CM two of four bins, just enough to pass. Rule B gives MAP one of two. Under rule D, neither reaches half.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -60,7 +61,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>For the exact reference, CM shares half a bin with the reference and together they span 3.5 bins. That gives <code>0.5 / 3.5 = 1/7</code>. This function uses the same calculation for every row.</p>
+<p data-kind="e" data-topic="Half a shared bin" data-for="Measuring time overlap">Under rule B, CM and the reference share only half a bin, from 6 to 6.5. Together they span 3.5 bins, from 4.5 to 8. Their IoU is <code>0.5 / 3.5 = 1/7</code>. The function below applies that calculation to each row.</p>
 <pre><code class="language-python">def iou(p: tuple[float, float], r: tuple[float, float]) -&gt; float:
 
     inter = max(0.0, min(p[1], r[1]) - max(p[0], r[0]))
@@ -70,7 +71,7 @@
 # Convention A [4,8): CM=0.5, MAP=0.25; Convention B [4.5,6.5): MAP=0.5, CM=0.143
 
 </code></pre>
-<p>The scorer and decoder both use overlap thresholds, but changing them answers different questions.</p>
+<p data-kind="d" data-topic="Two different thresholds">The scorer’s threshold decides which saved predictions earn credit. The decoder’s threshold decides which intervals contribute to a prediction. Changing the second can change the clip a viewer sees.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-badge">Figure S3</p>
@@ -84,5 +85,6 @@
 </div>
 </div>
 <h2 id="applied-in-osef">Choosing a rule before looking at the scores</h2>
-<p>In <a href="https://arxiv.org/abs/2607.29401v3">OSEF v3 (§6.5 &amp; Appendix C.3)</a>, we describe the choices to fix in advance, including the time scale, how to place boundaries, the pass threshold and the examples to score. A grid makes sense as the primary measure when the player selects whole bins. A rule chosen after seeing Figure S3 needs a fresh test on unused cases. The <a href="blog-osef-video-evidence.html">pooling example</a>, <a href="blog-osef-02-benchmark-audit.html">review of the 11 video sources</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF case brief</a> give the background to that decision.</p>
+<p data-kind="c" data-topic="Choosing the comparison">In <a href="https://arxiv.org/abs/2607.29401v3">OSEF v3 (§6.5 &amp; Appendix C.3)</a>, we specify the choices to fix before comparing methods. They include the time scale, boundary rule, pass threshold and set of examples. A grid suits a player that selects whole bins. A rule chosen after seeing Figure S3 needs a fresh test on unused cases.</p>
+<p>The <a href="blog-osef-video-evidence.html">pooling example</a>, <a href="blog-osef-02-benchmark-audit.html">review of the 11 video sources</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF case brief</a> explain the decisions behind the comparison.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-02-benchmark-audit.html">Recounting the videos</a> <a href="blog-llava-gi.html">A familiar image in the test set</a> →</nav></article></main></body></html>

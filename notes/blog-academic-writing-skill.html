@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A shorter title, a harder choice · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,17 +10,17 @@
 <h1>A shorter title, a harder choice</h1><p id="thought">I cut “novel” from a paper title and the warning disappeared. The checker could tell me I’d removed a word. Like <a class="wiki" href="blog-academic-writing-02-sentence-count.html">a sentence counter</a>, it had no way to tell whether the paper’s claim held up.</p></header>
 <div class="prose"><p><a id="research-english-academic-paper-writing-skill-v475-zero-dependency-python-diagnostics-evidence-bound-revision"></a></p>
 <span id="what-can-a-paper-title-check-actually-tell-you"></span>
-<p>I used a made-up title, <em>A Novel Framework for Visual Question Answering</em>. The checker flagged one of its seven words.</p>
+<p data-kind="e" data-topic="A seven-word title" data-for="What the checker reads">I gave the checker an invented title, <em>A Novel Framework for Visual Question Answering</em>. It flagged one of the seven words.</p>
 
 <p><a id="1-architecture-four-zero-dependency-diagnostic-passes-before-revision"></a>
 <a id="2-worked-diagnostic-pass-from-draft-paragraph-to-evidence-bound-fix"></a></p>
 <h2 id="change-one-word">What changed in the second run</h2>
-<p>The Python script <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/check_title.py">check_title.py</a> takes a title as its input and needs no external packages.</p>
+<p data-kind="d" data-topic="What the checker reads">The Python script <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/check_title.py">check_title.py</a> reads a single line of text and checks it against wording rules. It needs no external packages or access to the paper.</p>
 <pre><code class="language-console">python skills/research-english-academic-paper-writing-guide/scripts/check_title.py "A Novel Framework for Visual Question Answering"
 
 </code></pre>
-<p>Without <code>novel</code>, the script counts six words and gives no warning. It never opens the paper.</p>
-<p>For me, that warning is a reason to look for a more informative title. I want the reader to know what the method lets someone do and under which conditions.</p>
+<p data-kind="e" data-topic="Removing one word" data-for="What the checker reads">After I removed <code>novel</code>, the count fell to six and the warning disappeared. A reader still had no way to tell what the framework did differently.</p>
+<p data-kind="d" data-topic="Conditions behind a claim">A useful title tells readers what the method lets them do and under which conditions. To decide which conditions belong in the title, I look for a change in the experiment that would change the conclusion.</p>
 
 <figure class="kunling-figure" id="academic-writing-skill-diagnostics-figure">
 <div class="diagram-scroll-frame"><a href="figures/academic-writing-skill-diagnostics.svg"><img alt="Title checker runs text rules on one string; author separately audits manuscript claims." decoding="async" loading="eager" src="figures/academic-writing-skill-diagnostics.svg"/></a></div>
@@ -28,8 +28,8 @@
 </figure>
 
 <h2 id="can-i-say-the-method-wins">A result I’d hesitate to put in a title</h2>
-<p>In our OSEF project, a model picks a video, finds a time interval and predicts the actions shown there. We compared two ways to choose an answer. One combines support for nearby clips with the same plan. The other picks the single most likely answer.</p>
-<p>My co-authors and I scored the same three-action NIV predictions twice. We required the predicted and reference intervals to overlap by at least half their combined span. First we placed the reference endpoints on a 16-box grid. Then we used the original timestamps.</p>
+<p data-kind="e" data-topic="Selecting a video" data-for="Conditions behind a claim">In our OSEF project, a model chooses a recording, finds a time interval and predicts the actions in it. We compared two ways to select the answer. One pools support for nearby clips showing the same plan. The other picks the single most probable answer.</p>
+<p>My co-authors and I scored the same three-action NIV predictions twice. The video and every step had to match one reference. The predicted and reference intervals also had to share at least half the time covered by either. We first placed the reference endpoints on a 16-bin grid, then kept the original timestamps.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -48,7 +48,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>I’d write, “Pooling led on the grid and fell behind with continuous timestamps.” The <a href="blog-osef-03-reference-sensitivity.html">original figure and scoring example</a> show how moving a boundary changes which prediction passes.</p>
+<p data-kind="t" data-topic="A reversal in ranking" data-for="Conditions behind a claim">On the grid, pooling led by 2.40 percentage points. With the original timestamps, it fell behind by 3.10 points. A title claiming that pooling improves planning would hide this reversal. The <a href="blog-osef-03-reference-sensitivity.html">original figure and scoring example</a> show how moving one boundary changes which prediction passes.</p>
 
 <figure class="kunling-figure" id="academic-skill-diagnostic-pass-figure">
 <div class="diagram-scroll-frame"><a href="figures/academic-skill-diagnostic-pass.svg"><img alt="Author compares overbroad draft claim against evaluated split and sensitivity reversal before editing." decoding="async" loading="eager" src="figures/academic-skill-diagnostic-pass.svg"/></a></div>
@@ -86,6 +86,6 @@
 </table></div>
 <p><a id="4-honest-operational-boundaries-limits"></a></p>
 <h2 id="applied-in-academic-writing-guide-skill">The scripts and the paper</h2>
-<p>The <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/README.md">writing guide</a> includes these Python tools alongside material based on Yu Jing’s academic writing course. The numbers above come from <a href="https://arxiv.org/abs/2607.29401v3">OSEF v3</a>. The <a href="blog-osef-video-evidence.html">video examples</a> show how we scored each plan. Even a simple count can change when <a href="blog-academic-writing-02-sentence-count.html">two versions of a script read the same paragraph</a>.</p>
+<p data-kind="c" data-topic="Sources for the checks">The <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/README.md">writing guide</a> includes the Python tools and material based on Yu Jing’s academic writing course. The comparison comes from <a href="https://arxiv.org/abs/2607.29401v3">OSEF v3</a>. The <a href="blog-osef-video-evidence.html">video examples</a> show how we scored each plan. Even the sentence count can change when <a href="blog-academic-writing-02-sentence-count.html">two versions of a script read the same paragraph</a>.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-newspulse-02-keep-the-run-together.html">Keeping a backtest together</a> <a href="blog-academic-writing-02-sentence-count.html">The three words the checker skipped</a> →</nav></article></main></body></html>

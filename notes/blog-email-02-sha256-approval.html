@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One word after approval · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,13 +10,13 @@
 <h1>One word after approval</h1><p id="thought">You approve an email that says “Rehearsal at noon.” A teammate changes “noon” to “one” in <a class="wiki" href="blog-weflow-06-durable-draft.html">the same saved draft</a>. If the assistant sends it now, everyone gets a time you never reviewed.</p></header>
 <div class="prose"><p><a id="universal-email-mcp-ch-02-3-gate-out-of-band-approval-sha-256-single-use-draft-binding"></a></p>
 <span id="universal-email-mcp-02-what-a-draft-approval-authorizes"></span>
-<p>The subject hasn’t changed. The draft still has the same ID, <code>d_42</code>. Neither one tells the assistant that the message has changed.</p>
-<p>Software engineers call this gap between checking something and acting on it a <strong>time-of-check to time-of-use</strong> (TOCTOU) problem.</p>
-<p>Universal Email MCP needs to match the current draft to the version you approved. It also needs to know whether another worker has already used that approval.</p>
+<p data-kind="e" data-topic="The unchanged draft number" data-for="One approval per version">The subject still looks familiar. The draft still carries the identifier <code>d_42</code>. Anyone checking just those two fields would miss the new rehearsal time.</p>
+<p data-kind="d" data-topic="A change after review">Engineers call this a <strong>time-of-check to time-of-use</strong> (TOCTOU) problem. The message can change between the moment you check it and the moment the assistant acts.</p>
+<p data-kind="d" data-topic="One approval per version">Universal Email MCP must check that the current draft matches the version you approved and that no other worker has claimed the approval.</p>
 <p><a id="1-the-3-gate-fail-closed-send-fence"></a></p>
 <h2 id="how-the-worker-checks-your-approval">How the worker checks your approval</h2>
-<p>The server puts the account, recipients, subject, message bodies, threading headers and attachment details in a fixed order. It computes a SHA-256 fingerprint of that record. You approve that version through a channel separate from the assistant’s Model Context Protocol (MCP) tools.</p>
-<p>Suppose two workers pick up the same job. Both could see an unused approval if each checked on its own. A lock gives the first worker time to check the approval and mark it used before the second worker can read it.</p>
+<p data-kind="c" data-topic="The reviewed contents">The server puts the account, recipients, subject, message bodies, threading headers and attachment details in a fixed order. It uses SHA-256 to compute a fingerprint of that record. You approve that version through a channel separate from the assistant’s Model Context Protocol (MCP) tools.</p>
+<p data-kind="e" data-topic="Two workers arrive" data-for="One approval per version">Suppose two workers pick up the same job. Each could see an unused approval before either has time to mark it used. A lock lets one worker check and claim the approval before the other can read it.</p>
 
 <figure class="kunling-figure" id="email-mcp-sha256-fence-figure">
 <div class="diagram-scroll-frame"><a href="figures/email-mcp-sha256-tamper-fence.svg"><img alt="A local draft receives a content hash and an operator approval. The send handler checks policy and recipients, then consumes the matching token before invoking the provider." decoding="async" loading="eager" src="figures/email-mcp-sha256-tamper-fence.svg"/></a></div>
@@ -51,7 +51,7 @@
 </table></div>
 <p><a id="2-worked-tamper-replay-matrix"></a></p>
 <h2 id="which-edits-need-another-review">How one edit changes the result</h2>
-<p>Each row in this simulation changes one detail. The project treats uppercase and lowercase versions of an address alike. A change to the rehearsal time has a different effect.</p>
+<p data-kind="t" data-topic="Capitalization and timing" data-for="One approval per version">This simulation changes one detail at a time. The project treats upper- and lowercase versions of an address alike. Changing the time in the body changes what the recipient will read.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -112,10 +112,11 @@ print(fingerprint("alice@example.org", "noon") == approved)
 print(fingerprint("alice@example.org", "one") == approved)
 
 </code></pre>
-<p>The first comparison prints <code>True</code> because this example follows the project’s rule of lowercasing addresses. The second prints <code>False</code> because “one” changes the message. Sending to Bob instead of Alice would change the recipient field, so even restoring “noon” would still require another approval.</p>
+<p data-kind="e" data-topic="Moving rehearsal" data-for="One approval per version">The first comparison prints <code>True</code> because the example converts both addresses to lowercase. The second prints <code>False</code> because “one” changes the message. Switching the recipient from Alice to Bob would also require fresh approval, even if the rehearsal moved back to noon.</p>
 <h2 id="applied-in-my-project-universal-email-mcp">What the timestamp tells me</h2>
-<p>The original developer built the core Universal Email MCP server. I worked on workflow integration and reviewed offline records of the steps between approval and sending. After a timeout I’d check <code>used_at</code> first. It tells me when a worker claimed the approval. To confirm the mail server accepted the message, I’d still need its receipt.</p>
-<p>The <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a> lets you edit a draft. The repository’s <code>npm test -- test/unit/approval.test.ts</code> uses local records to show what happens on a repeat attempt without sending anyone an email.</p>
+<p data-kind="d" data-topic="Claiming and sending">The original developer built the core Universal Email MCP server. I worked on workflow integration and reviewed offline records of the steps between approval and sending.</p>
+<p>After a timeout, <code>used_at</code> tells me when a worker claimed the approval. I still need the outgoing server’s receipt to confirm it accepted the message.</p>
+<p data-kind="c" data-topic="Local approval tests">In <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a>, readers can edit a draft. The repository test <code>npm test -- test/unit/approval.test.ts</code> uses local records to simulate a second attempt without sending mail.</p>
 
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-universal-email-mcp.html">A draft and a missing reply</a> <a href="blog-email-03-oauth-cloud-deploy.html">A preview that writes to the wrong database</a> →</nav></article></main></body></html>

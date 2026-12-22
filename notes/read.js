@@ -4,6 +4,10 @@ const note = document.querySelector('[data-note]')
 const key = 'field-notes:reading'
 if (input) {
   const rows = [...document.querySelectorAll('[data-search]')]
+  for(const row of rows){
+    const entry=window.bookGraph?.[row.querySelector('a').getAttribute('href')]
+    if(entry)row.dataset.search+=' '+[entry.intro,...(entry.concept||[])].join(' ')
+  }
   const parts = [...document.querySelectorAll('.contents details')]
   const openPart = () => {
     const target = document.getElementById(location.hash.slice(1))
@@ -19,6 +23,7 @@ if (input) {
     const found = rows.map(row => row.querySelector('a')).find(a => a.getAttribute('href') === last)
     if(found) {
       const resume = document.querySelector('#resume')
+      resume.hidden=false
       resume.href = last + '?resume=1'
       resume.textContent = 'Continue · ' + found.textContent
     }
@@ -29,7 +34,7 @@ if (input) {
     for (const row of rows) row.hidden = !(row.textContent+' '+row.dataset.search).toLowerCase().includes(search)
     for(const part of parts) {
       part.hidden = !part.querySelector('li:not([hidden])')
-      part.open = !!search || part === parts[0]
+      part.open = !!search
     }
     const n = rows.filter(row=>!row.hidden).length
     document.getElementById('count').textContent = search ? n ? n + ' matching chapters' : 'No match. Try another phrase.' : ''

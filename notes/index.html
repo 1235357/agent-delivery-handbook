@@ -2,19 +2,34 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering notes · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="map.css?v=3732c59aede8"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="map.js?v=d7742f366825" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><link rel="stylesheet" href="map.css?v=e1596c80e865"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><script src="map.js?v=053364ef926a" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
-<main id="main"><section class="cover"><small>FIELD NOTES &nbsp; / &nbsp; ZHENTONG YE</small>
-<h1>How I trace an AI mistake</h1>
-<p>The search found the right table. My answer came from the wrong year. That was the first clue.</p>
-<div class="jump"><a id="resume" href="03-ranking-is-not-confidence.html">Follow the wrong number →</a>
-<a class="sky-entry" href="https://1235357.github.io/#sky">Explore the map ↗</a></div></section>
+<main id="main"><header class="cover">
+<small>ENGINEERING NOTES &nbsp; / &nbsp; ZHENTONG YE</small>
+<h1>What the numbers left out</h1>
+
+</header>
+<nav class="selected" aria-label="Selected notes">
+<a href="09-structured-data-rag.html">
+<span class="sample fraction"><span style="--length:83.69%">83.69%</span><span style="--length:75.84%">75.84%</span></span>
+<span><small>Reading a financial report</small><strong>Why did one division’s share shrink when its sales stayed the same?</strong></span></a>
+<a href="blog-ac-03-l1-l6-recovery.html">
+<span class="sample status"><span>200<small>Running</small></span><span>403<small>Rejected</small></span></span>
+<span><small>Connecting a browser</small><strong>My app was running. Why couldn’t the browser get in?</strong></span></a>
+<a href="blog-reviewreceipt-blind.html">
+<span class="sample votes"><span>A</span><b>B</b><b>A</b><span>B</span></span>
+<span><small>Comparing two drafts</small><strong>One reader picked B. The other picked A. They agreed.</strong></span></a>
+</nav>
+<div class="jump"><a id="resume" hidden></a><a href="#blog-directory">All chapters ↓</a>
+<a class="sky-entry" href="https://1235357.github.io/#sky">Explore the map ↗</a></div>
+<details class="atlas" hidden><summary>Follow a link between chapters</summary>
 <section class="neighbourhood" hidden aria-label="Connected chapters">
 <div role="group" aria-label="Choose a subject"></div><div class="map" aria-live="polite"></div><p></p></section>
-<section class="contents" id="blog-directory"><label for="q">Contents</label><input id="q" type="search" placeholder="Find a chapter" hidden>
-<p id="count" role="status"></p><details id="part-1" open><summary>Reading financial reports</summary><ol><li data-search="rag Index a report once. When someone asks about revenue, check the year and the source passage again. 01-two-lifecycles "><small>01</small><a href="01-two-lifecycles.html">Indexing a report once</a></li>
+</details>
+<section class="contents" id="blog-directory"><label for="q">Contents</label><input id="q" type="search" placeholder="Search chapters and concepts" hidden>
+<p id="count" role="status"></p><details id="part-1"><summary>Reading financial reports</summary><ol><li data-search="rag Index a report once. When someone asks about revenue, check the year and the source passage again. 01-two-lifecycles "><small>01</small><a href="01-two-lifecycles.html">Indexing a report once</a></li>
 <li data-search="rag An empty screen could mean the service refused to answer or the reply got lost. Look up the request ID to tell which happened. 02-contracts-before-services "><small>02</small><a href="02-contracts-before-services.html">A refusal and a timeout</a></li>
 <li data-search="rag Keyword search and vector search put different passages first. Which passage actually answers the question? 03-ranking-is-not-confidence "><small>03</small><a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a></li>
 <li data-search="rag Follow a number back to its page, column heading and exact position in the PDF. 04-preserve-evidence-before-embedding "><small>04</small><a href="04-preserve-evidence-before-embedding.html">Keeping the column heading</a></li>

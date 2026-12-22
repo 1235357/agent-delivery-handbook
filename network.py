@@ -22,8 +22,12 @@ class Passages(HTMLParser):
         self.units = [[]]
         self.links = []
         self.label = None
+        self.segments = []
 
     def handle_starttag(self, tag, attrs):
+        data = dict(attrs)
+        if 'data-kind' in data:
+            self.segments.append((data['data-kind'], data.get('data-topic'), data.get('data-for')))
         if tag in {'p', 'li', 'blockquote', 'tr', 'figcaption', 'h2', 'h3', 'div'}:
             self.units.append([])
         if tag == 'a' and (url := dict(attrs).get('href')):
@@ -60,7 +64,28 @@ class Passages(HTMLParser):
             }
 
 
+def validate_segments(path, segments, concept):
+    if len(concept) != 3 or not all(isinstance(s,str) and s.strip() for s in concept):
+        raise ValueError(f'Incomplete glossary entry in {path}')
+    targets = {topic for kind,topic,_ in segments if kind == 'd'}
+    if concept[2] not in targets:
+        raise ValueError(f'Unknown definition target in {path}: {concept[2]}')
+    ids = set()
+    for kind,topic,target in segments:
+        if not topic or kind not in {'d','e','t','c'}:
+            raise ValueError(f'Missing or invalid passage label in {path}')
+        slug = re.sub(r'[^a-z0-9]+','-', topic.lower()).strip('-')
+        if not slug or slug in ids:
+            raise ValueError(f'Duplicate or unusable passage name in {path}: {topic}')
+        ids.add(slug)
+        if kind in {'e','t'} and not target:
+            raise ValueError(f'Link the example or comparison to its idea in {path}: {topic}')
+        if target and (kind not in {'e','t'} or target not in targets):
+            raise ValueError(f'Unresolved relationship in {path}: {topic} to {target}')
+
+
 def render():
+    concepts = json.loads((ROOT/'concepts.json').read_text(encoding='utf8'))
     notes = {}
     citations = []
     for path in ROOT.glob('*.html'):
@@ -81,6 +106,7 @@ def render():
         context = {}
         passages = Passages()
         passages.feed(body)
+        validate_segments(path.name, passages.segments, concepts[str(n)])
         for url, quote in passages.excerpts():
             ref = urlsplit(url)
             dest = ref.path.removeprefix('./')
@@ -92,8 +118,10 @@ def render():
                 context.setdefault(dest, []).append(quote)
         if not targets or 'class="wiki"' not in body:
             raise ValueError(f'Add a meaningful inline link in {path.name}')
-        notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[], context=context)
+        notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[], context=context, concept=concepts[str(n)])
     ordered = dict(sorted(notes.items(),key=lambda pair:pair[1]['n']))
+    if {str(p['n']) for p in notes.values()} != set(concepts):
+        raise ValueError('Each concept needs an existing chapter')
     for source, target, number in citations:
         if ordered[target]['n'] != number:
             raise ValueError(f'{source} refers to {target} as Chapter {number}')
@@ -133,5 +161,5 @@ if __name__ == '__main__':
         if content != target.read_text(encoding='utf8'):
             raise SystemExit('Regenerate chapter navigation with python network.py')
     else:
-        target.write_text(content,encoding='utf8')
+        target.write_text(content,encoding='utf8',newline='\n')
     version_assets('--check' in sys.argv)

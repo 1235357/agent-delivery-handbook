@@ -2,17 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing delivery confirmation · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="15"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 15</small>
 <h1>The missing delivery confirmation</h1><p id="thought">The screen said “Request timed out” after I sent a correction to the daily report. Before sending it again, I’d check <a class="wiki" href="blog-weflow-10-window-identity.html">the team’s chat room</a> for a copy. <a class="wiki" href="blog-universal-email-mcp.html">An email draft</a> can raise the same question after a lost reply.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Team report</li><li>Send requested</li><li>Receipt missing</li></ol><div class="prose"><span id="when-can-a-delivery-count-as-complete"></span>
-<p>A teammate asks for another copy. The warning tells us the sender stopped waiting, but it leaves a crucial detail open.</p>
-<p>If the chat server saved the correction just before the connection dropped, sending it again would create a duplicate. If the connection dropped a second earlier, the team might still be waiting. The same warning fits both cases.</p>
+<p data-kind="e" data-topic="A request to resend" data-for="Matching a delivery">A teammate asks for another copy. The timeout tells us the sender stopped waiting. Did the correction reach the team?</p>
+<p>If the chat server saved the correction just before the connection dropped, sending it again would create a duplicate. If the connection dropped a second earlier, the team might still be waiting. Both events produce the same warning.</p>
 <h2 id="look-in-the-room-where-the-report-should-appear">Finding the correction in the right room</h2>
-<p>Before sending, the worker records the project, room, operation key and a SHA-256 fingerprint of the message’s UTF-8 bytes. The correction gets its own key so the worker can tell it apart from an earlier post.</p>
+<p data-kind="d" data-topic="Matching a delivery">To check an uncertain delivery, the worker needs a record of what it meant to send. Before sending, it saves the project, destination room, operation key and a SHA-256 fingerprint of the message’s UTF-8 bytes. A separate key distinguishes the correction from the earlier post.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -39,9 +39,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>The text alone could match a copy in another room. The right room might contain an earlier draft. Once all four details match, the worker counts distinct event IDs.</p>
+<p data-kind="d" data-topic="Counting distinct events">The same text could appear in another room. The right room could contain an earlier draft. The worker first checks all four details, then counts distinct event IDs among the matches.</p>
 <h2 id="two-rows-can-describe-one-post">Two rows can describe one post</h2>
-<p>If the room returns <code>event-17</code> twice, both rows point to the same post. If it returns <code>event-17</code> and <code>event-18</code>, the matching text may have appeared twice.</p>
+<p data-kind="t" data-topic="Repeated and distinct IDs" data-for="Counting distinct events">If the room returns <code>event-17</code> twice, both rows refer to a single post. If it returns <code>event-17</code> and <code>event-18</code>, two different posts may contain the same text.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -74,7 +74,7 @@
 </tbody>
 </table></div>
 <h2 id="try-the-four-cases-in-python">How the local example counts posts</h2>
-<p>The Python example simulates four replies from a room. An empty reply, a match in another room and two different event IDs all leave the send open for review. Two rows with the same ID count as one post. An earlier send with <code>operation="original"</code> would fail the operation check even with identical text.</p>
+<p data-kind="e" data-topic="Four simulated replies" data-for="Counting distinct events">In this Python example, three outcomes leave the send open for review. The room returns nothing, the text matches in the wrong room, or two distinct event IDs match. Two rows with the same matching ID count as one post. A previous send with <code>operation="original"</code> would fail the operation check even if its text matched.</p>
 <pre><code class="language-python">from hashlib import sha256
 
 
@@ -109,9 +109,9 @@ print(classify([post, post]))
 
 </code></pre>
 <h2 id="applied-in-my-project-weflow-harness">What the delivery record establishes</h2>
-<p>The original developers built WeFlow’s distribution registry (<code>6a967e3</code>). Its <code>reconcile_ambiguous_timeout()</code> function can mark a send <code>PUBLISHED</code> or leave it open for review. I built local harness tests with simulated timeouts and checked the changes in SQLite. <a href="blog-weflow-04-production-ops.html">Chapter 14</a> covers the earlier decision about which worker may report a result.</p>
-<p>Here <code>PUBLISHED</code> means the query found one distinct matching event. A partial query could miss a second copy. A teammate’s read receipt would answer the separate question of whether they saw the correction.</p>
+<p data-kind="c" data-topic="Local timeout tests">The original developers built WeFlow’s distribution registry (<code>6a967e3</code>). Its <code>reconcile_ambiguous_timeout()</code> function can mark a send <code>PUBLISHED</code> or leave it open for review. I simulated timeouts in local harness tests and checked how the records changed in SQLite. <a href="blog-weflow-04-production-ops.html">Chapter 14</a> explains which worker can report a result.</p>
+<p data-kind="c" data-topic="What publication means">Here <code>PUBLISHED</code> means the query found one distinct matching event. A partial query could miss another copy. A teammate’s read receipt could help establish whether that person saw the correction.</p>
 <ul>
-<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> gives an overview. The timeout logic is in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289"><code>growth_registry.py</code></a>, and the local test is in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115"><code>test_v630_context_ledger_and_growth_engine.py</code></a>.</li>
+<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describes the harness. The timeout logic is in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289"><code>growth_registry.py</code></a>, and the local test is in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115"><code>test_v630_context_ledger_and_growth_engine.py</code></a>.</li>
 </ul>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-04-production-ops.html">Two workers, one job</a> <a href="blog-weflow-06-durable-draft.html">A draft survives a restart</a> →</nav></article></main></body></html>

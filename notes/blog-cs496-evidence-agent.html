@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The right fix for a different device · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -11,16 +11,14 @@
 <div class="prose"><p><a id="cs-496-evidence-oriented-documentation-agent-deterministic-version-hardware-preconditions-before-llm-inference"></a></p>
 <span id="cs-496-evidence-agent-when-do-the-instructions-apply"></span>
 
-<p>Suppose one caller reads out <code>15.0.9</code> and another says <code>15.0.90</code>. Compare the numbers on either side of each dot. The first two numbers match, but 9 falls short of 90. Only the second scanner meets the release requirement.</p>
-<p>In retrieval-augmented generation (RAG), a search finds passages for a language model to use in its reply. I put a Python check between those steps. If a requirement fails or the caller leaves out a detail the program needs, drafting stops. Engineers call this a <em>fail-closed</em> design.</p>
+<p data-kind="e" data-topic="Nine or ninety" data-for="When drafting stops">One caller reads out <code>15.0.9</code>. Another says <code>15.0.90</code>. Both have release 15.0, but the instructions require a final number of at least 90. Nine falls short. Only the second scanner qualifies.</p>
+<p data-kind="d" data-topic="When drafting stops">In retrieval-augmented generation (RAG), a search supplies passages for a language model to use in a reply. I added a Python check between search and drafting. If a requirement fails or a necessary detail is missing, the check stops the draft. Engineers call this a <em>fail-closed</em> design.</p>
 <p><a id="1-architecture-precondition-gate-before-retrieval-and-generation"></a></p>
 <h2 id="review-the-passage-before-checking-the-device">How a line in the manual becomes a rule</h2>
-<p>Before anyone calls, a reviewer uses two commands in my offline tool to turn a sentence in the manual into a rule.</p>
-<ol>
-<li><strong>Inspect</strong> searches the relevant product and edition for passages about the requested operation.</li>
-<li><strong>Review</strong> repeats the search and saves the rule with its product, edition, operation and source URL. A SHA-256 hash acts as a fingerprint for the exact excerpt.</li>
-</ol>
-<p>The reviewer also decides how to compare each value. A release has several numbers to check in order. A platform minimum takes one number. An imager label has to match exactly.</p>
+<p data-kind="d" data-topic="Recording a requirement">Before a call, a reviewer turns a sentence from the manual into a rule. My offline tool keeps the rule with its source so another reviewer can check the wording later.</p>
+<ol><li><strong>Inspect</strong> searches the chosen product manual and edition for passages about the requested operation.</li>
+<li><strong>Review</strong> repeats the search and saves the rule, product, edition, operation and source URL. A SHA-256 hash serves as a fingerprint of the excerpt.</li></ol>
+<p data-kind="c" data-topic="Comparing device details">The reviewer specifies how each comparison works. A release has several numbers to compare in order, a platform minimum takes a single number, and an imager label must match exactly.</p>
 
 <figure class="kunling-figure" id="cs496-version-precondition-gate-figure">
 <div class="diagram-scroll-frame"><a href="figures/cs496-version-precondition-gate.svg"><img alt="Offline workbench reviews scope and excerpts, then checks typed prerequisites before optional drafting." decoding="async" loading="eager" src="figures/cs496-version-precondition-gate.svg"/></a></div>
@@ -29,7 +27,7 @@
 
 <p><a id="2-worked-execution-trace-three-inputs-three-distinct-gate-decisions"></a></p>
 <h2 id="three-valued-gate-unknown-unmet-and-met">Three callers, three decisions</h2>
-<p>In this example, the instructions require release <code>15.0.90</code> or later, platform <code>15</code> or later and imager <code>X</code>. Hold the platform and imager constant at those values and change just the release.</p>
+<p data-kind="e" data-topic="Three release reports" data-for="When drafting stops">Suppose a procedure requires release <code>15.0.90</code> or later, platform <code>15</code> or later and imager <code>X</code>. Each caller reports platform 15 and imager X. Their release numbers determine which of three decisions the program returns.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -56,9 +54,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>Now leave out the imager label. On a scanner running <code>15.0.9</code>, the release already rules out the procedure. A known failure (<code>UNMET</code>) takes priority over a missing detail (<code>UNKNOWN</code>).</p>
-<p>Even when the caller’s answers meet every requirement (<code>MET</code>), someone still has to verify the device and review the reply. Both <code>device_observation_verified</code> and <code>answer_approved</code> stay <code>false</code>.</p>
-<p>This Python 3.10 example compares the three release numbers in order. An incomplete or malformed release returns <code>UNKNOWN</code>.</p>
+<p data-kind="d" data-topic="Known failures take precedence">A failed requirement settles the decision even when another detail is missing. If the caller omits the imager label, release <code>15.0.9</code> still rules out the procedure. The program gives <code>UNMET</code> priority over <code>UNKNOWN</code>.</p>
+<p data-kind="c" data-topic="A candidate for review">A result of <code>MET</code> means the reported details satisfy the rule. A person still has to verify the device and review the reply. Both <code>device_observation_verified</code> and <code>answer_approved</code> remain <code>false</code>.</p>
+<p data-kind="e" data-topic="Reading version numbers" data-for="When drafting stops">The Python 3.10 example below compares release numbers from left to right. It returns <code>UNKNOWN</code> for an incomplete release such as 15.0 or a malformed one such as 15.x.0.90.</p>
 <pre><code class="language-python">def check_min_version(reported: str | None, floor: tuple[int, int, int] = (15, 0, 90)) -&gt; str:
 
     if not reported:
@@ -80,7 +78,7 @@ for release in ("15.0", "15.0.9", "15.0.90", "15.x.0.90"):
 # UNKNOWN, UNMET, MET, UNKNOWN
 
 </code></pre>
-<p>Suppose the computer shuts down just after the check returns <code>MET</code>. The next reviewer might open a folder with half the files missing.</p>
+<p data-kind="e" data-topic="A sudden shutdown" data-for="Detecting incomplete saves">Suppose the computer shuts down just after the check returns <code>MET</code>. The next reviewer opens a folder with only half the files. The release verdict gives no clue that the save failed.</p>
 
 <figure class="kunling-figure" id="cs496-precondition-decision-tree-figure">
 <div class="diagram-scroll-frame"><a href="figures/cs496-precondition-decision-tree.svg"><img alt="Top: three-valued version check against 15.0.90. Bottom: exclusive writes sealed by COMPLETE.json." decoding="async" loading="eager" src="figures/cs496-precondition-decision-tree.svg"/></a></div>
@@ -89,15 +87,15 @@ for release in ("15.0", "15.0.9", "15.0.90", "15.x.0.90"):
 
 <p><a id="3-why-mkdirexist_okfalse-completejson-matters-for-workbench-reliability"></a></p>
 <h2 id="how-can-a-reviewer-spot-an-interrupted-write">How a reviewer can spot an interrupted save</h2>
-<p>The <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/case_workbench.py#L41-L57">case workbench writer</a> creates a fresh folder for each run. Python’s <code>exist_ok=False</code> prevents it from mixing in older files. The last thing it saves is <code>COMPLETE.json</code>, a list of each file’s size in bytes and a fingerprint of its contents.</p>
-<p>If that list is missing or a file doesn’t match, the reviewer should set the folder aside. A complete offline run still leaves <code>network_called</code>, <code>answer_approved</code> and <code>publication_approved</code> set to <code>false</code>.</p>
+<p data-kind="d" data-topic="Detecting incomplete saves">The <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/case_workbench.py#L41-L57">case workbench writer</a> creates a new folder for each run. Python’s <code>exist_ok=False</code> prevents reuse of an older folder. The writer saves <code>COMPLETE.json</code> last, listing each file’s size in bytes and a fingerprint of its contents.</p>
+<p>If the list is missing or a file differs, the reviewer should set the folder aside. Even a complete offline run leaves <code>network_called</code>, <code>answer_approved</code> and <code>publication_approved</code> set to <code>false</code>.</p>
 <p><a id="4-worked-corpus-admission-trace-why-high-cosine-fails-without-metadata-bounds"></a>
 <a id="what-happens-when-met-still-yields-zero-admitted-chunks"></a></p>
-<p>An intact folder can still point to the wrong edition. For example, a newer manual might match the caller’s wording more closely. Before reusing a rule, the program checks the product, edition and fingerprint of the excerpt. If no passage qualifies, it searches again.</p>
+<p data-kind="e" data-topic="The wrong edition" data-for="Recording a requirement">A newer manual may echo the caller’s wording more closely than the correct edition. Before reusing a rule, the program checks the product, edition and excerpt fingerprint. If no passage qualifies, it searches again.</p>
 <p><a id="5-honest-operational-boundaries-scope-limits"></a></p>
 <h2 id="applied-in-my-cs-496-evidence-agent">What I tested in CS 496</h2>
-<p>I built <a href="https://github.com/1235357/cs496-evidence-agent/tree/1d1479b95f28fdc1db6be34d74118c67f960fff5">the prototype</a> for my individual CS 496 project at Northwestern. I worked on the <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a> as part of a separate team project.</p>
-<p><a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/typed_precondition.py#L15-L53">typed_precondition.py</a> compares the individual values. <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/precondition_policy.py#L22-L61">precondition_policy.py</a> combines those results to decide whether drafting can proceed.</p>
-<p>My <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/test_typed_precondition.py#L1-L41">local tests</a> cover rule selection, all three decisions and interrupted saves. Measuring accuracy on real tickets would take observations from actual devices. A separate problem arises when <a href="blog-cs496-02-audit-the-receipt.html">the files all match but the reply recommends the wrong connection</a>.</p>
+<p data-kind="c" data-topic="Individual project scope">I built <a href="https://github.com/1235357/cs496-evidence-agent/tree/1d1479b95f28fdc1db6be34d74118c67f960fff5">the prototype</a> for my individual CS 496 project at Northwestern. My work on the <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a> was a separate team project.</p>
+<p><a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/typed_precondition.py#L15-L53">typed_precondition.py</a> checks one reported value at a time. <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/precondition_policy.py#L22-L61">precondition_policy.py</a> combines the results to decide whether drafting can proceed.</p>
+<p>My <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/test_typed_precondition.py#L1-L41">local tests</a> cover rule selection, all three decisions and interrupted saves. Measuring accuracy on support tickets would require observations from actual devices. A reviewer can still catch an error when <a href="blog-cs496-02-audit-the-receipt.html">the files match but the reply recommends the wrong connection</a>.</p>
 <p><a id="6-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-zebra-03-rank-the-right-faq.html">An unchanged total hid a regression</a> <a href="blog-cs496-02-audit-the-receipt.html">Following a sentence back to its source</a> →</nav></article></main></body></html>

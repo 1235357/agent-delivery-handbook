@@ -1,0 +1,257 @@
+{
+  "1": [
+    "Index snapshot",
+    "A saved version of searchable passages and the information needed to trace them to their source.",
+    "A reusable snapshot"
+  ],
+  "2": [
+    "Response contract",
+    "The response contract specifies which status and fields a caller receives for each outcome.",
+    "Reading response fields"
+  ],
+  "3": [
+    "Reciprocal rank fusion",
+    "This method combines search results by giving a passage credit for its position in each list.",
+    "Combining ranked lists"
+  ],
+  "4": [
+    "Parent-child retrieval",
+    "A search matches a short passage and follows its link to the larger section that supplies the context.",
+    "Restoring the enclosing table"
+  ],
+  "5": [
+    "Claim verification",
+    "A reviewer checks whether the cited passage supports the exact statement and any calculation behind it.",
+    "Checking the claim"
+  ],
+  "6": [
+    "Evaluation label",
+    "A label states what evidence and outcome a test expects for a particular question.",
+    "Defining a correct answer"
+  ],
+  "7": [
+    "Document epoch",
+    "A counter changes whenever the reader replaces or clears the document so the browser can reject late results.",
+    "Recognizing stale results"
+  ],
+  "8": [
+    "Source manifest",
+    "A manifest records the expected file fingerprints and passage counts for a particular index build.",
+    "Files in a build"
+  ],
+  "9": [
+    "Denominator",
+    "The denominator is the number you divide by. Here it’s the company’s total revenue.",
+    "Choosing the denominator"
+  ],
+  "10": [
+    "Time to first token",
+    "This measures how long a reader waits from sending a request until the first piece of the reply arrives.",
+    "Measuring the wait"
+  ],
+  "11": [
+    "Role-based access control",
+    "A role determines which documents or tools a caller may use.",
+    "Eligibility before ranking"
+  ],
+  "12": [
+    "Pre-filtering",
+    "Pre-filtering restricts the eligible records before a search limits how many matches it returns.",
+    "Applying a result limit"
+  ],
+  "13": [
+    "Tool allowlist",
+    "An allowlist names the tools a session has permission to use.",
+    "Filtering the menu"
+  ],
+  "14": [
+    "Job lease",
+    "A lease grants one worker the right to finish a job for a limited time.",
+    "Temporary job ownership"
+  ],
+  "15": [
+    "Delivery reconciliation",
+    "A sender compares an intended message with records from the destination to determine what happened after a timeout.",
+    "Matching a delivery"
+  ],
+  "16": [
+    "Idempotency key",
+    "An idempotency key lets an application recognize a repeated request and return the existing record.",
+    "Identity of a draft"
+  ],
+  "17": [
+    "Room scope",
+    "Room scope determines which project records an assistant may use in a reply to a particular group.",
+    "Access follows the room"
+  ],
+  "18": [
+    "Selective retry",
+    "A selective retry repeats only the requests that still lack a valid result.",
+    "Missing scores"
+  ],
+  "19": [
+    "Access filtering",
+    "An access filter removes records the reader lacks permission to see before search ranks the remaining matches.",
+    "Room permissions"
+  ],
+  "20": [
+    "Window identity",
+    "Window identity tells a desktop assistant which conversation a window currently displays.",
+    "Checking the destination"
+  ],
+  "21": [
+    "Bridge diagnostics",
+    "Bridge diagnostics identify where a request stops on its way from the browser to a tool.",
+    "Six separate checks"
+  ],
+  "22": [
+    "Per-call authorization",
+    "Per-call authorization checks the current permissions each time a client asks a tool to act.",
+    "Permission at execution"
+  ],
+  "23": [
+    "Browser pairing",
+    "Pairing gives the browser a key that the local bridge checks before trusting its requests.",
+    "Reading a refusal"
+  ],
+  "24": [
+    "Rollback target",
+    "A rollback target is the saved release the launcher should restore if the operator requests a rollback.",
+    "Saving both references"
+  ],
+  "25": [
+    "Unknown send outcome",
+    "A send outcome is unknown when the saved record cannot establish whether the mail provider accepted the message.",
+    "Interrupted sends"
+  ],
+  "26": [
+    "Single-use approval",
+    "A single-use approval lets one worker claim permission to send one reviewed version of a draft.",
+    "One approval per version"
+  ],
+  "27": [
+    "Preview isolation",
+    "Preview isolation keeps test writes in a separate database so they cannot alter live records.",
+    "The storage connection"
+  ],
+  "28": [
+    "GPU memory budget",
+    "A GPU memory budget counts everything the graphics card must hold at the same time.",
+    "Two memory budgets"
+  ],
+  "29": [
+    "Prefix reuse",
+    "Prefix reuse lets a server use saved work for the unchanged beginning of a new request.",
+    "Reusing the opening tokens"
+  ],
+  "30": [
+    "Queue delay",
+    "Queue delay is the time between a request arriving and a worker starting to process it.",
+    "Three parts of latency"
+  ],
+  "31": [
+    "Admission time",
+    "Admission time is the moment a worker takes a waiting request into an execution slot.",
+    "Waiting for a slot"
+  ],
+  "32": [
+    "Passage selection",
+    "Passage selection determines which search results the assistant includes in the prompt the model reads.",
+    "Search and selection"
+  ],
+  "33": [
+    "Usage attribution",
+    "Usage attribution assigns a reported token count to the server that returned it for a particular attempt.",
+    "Credit for a reply"
+  ],
+  "34": [
+    "Version-specific evidence",
+    "Version-specific evidence ties a reported problem to the exact edition in which someone can check it.",
+    "Matching the edition"
+  ],
+  "35": [
+    "Build number",
+    "A build number identifies the specific software release installed on a device.",
+    "Checking installed support"
+  ],
+  "36": [
+    "Mean reciprocal rank",
+    "Across questions, this score averages one divided by the first correct answer’s rank, with zero for a miss.",
+    "Credit by position"
+  ],
+  "37": [
+    "Fail-closed check",
+    "A fail-closed check stops a proposed action when a required condition fails or cannot be verified.",
+    "When drafting stops"
+  ],
+  "38": [
+    "Entailment",
+    "A passage entails a claim when the claim follows from what the passage says.",
+    "Three checks in order"
+  ],
+  "39": [
+    "Race condition",
+    "A race condition occurs when the order or timing of overlapping operations can change their result.",
+    "A gap between operations"
+  ],
+  "40": [
+    "Quorum",
+    "A quorum is the minimum number of qualifying responses a process needs to continue.",
+    "Counting qualifying calls"
+  ],
+  "41": [
+    "Order masking",
+    "Order masking changes where each draft appears so a screen position does not always identify the same draft.",
+    "Matching clicks to drafts"
+  ],
+  "42": [
+    "Abstention",
+    "An abstention records that a reviewer declined to choose either draft.",
+    "Matching abstentions"
+  ],
+  "43": [
+    "Joint success",
+    "The recording, time window and ordered steps must all meet the scoring rules for a single reference.",
+    "Three conditions for credit"
+  ],
+  "44": [
+    "Validation set",
+    "A validation set is the selected group of examples used to compare how well different models perform.",
+    "The scoring denominator"
+  ],
+  "45": [
+    "Intersection over union",
+    "Intersection over union measures the time shared by two windows as a fraction of the time covered by either window.",
+    "Measuring time overlap"
+  ],
+  "46": [
+    "Image overlap",
+    "Image overlap occurs when the same image appears in both the training and evaluation sets.",
+    "Checking image overlap"
+  ],
+  "47": [
+    "Standard input",
+    "Standard input is the stream a program reads when it expects text from a keyboard or another process.",
+    "Following the input stream"
+  ],
+  "48": [
+    "Look-ahead bias",
+    "Look-ahead bias occurs when a simulation uses information that became available only after the decision it models.",
+    "Information available at decision time"
+  ],
+  "49": [
+    "Data revision",
+    "A data revision identifies the version of the records a calculation used.",
+    "Matching data revisions"
+  ],
+  "50": [
+    "Claim scope",
+    "The scope of a claim is the set of conditions under which the evidence supports it.",
+    "Conditions behind a claim"
+  ],
+  "51": [
+    "Sentence filter",
+    "A sentence filter decides which sentences a writing tool includes in its measurements.",
+    "Which sentences count"
+  ]
+}

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping a backtest together · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,9 +10,9 @@
 <h1>Keeping a backtest together</h1><p id="thought">In the NewsPulse demo, switching from 90 days of AAPL headlines to 30 changes <a class="wiki" href="blog-newspulse-cs310.html">which stories belong in the backtest</a>. The console stops before it can compare prices over the wrong dates.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Analyze 90 days</li><li>Switch to 30 days</li><li>Reset or restore 90</li></ol><div class="prose"><span id="when-does-one-newspulse-run-end"></span>
 
-<p>The sentiment score on screen still includes 60 days of news that the new price comparison would leave out. Both charts could say AAPL and each could be accurate on its own. Together they’d tell a misleading story.</p>
+<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">The sentiment chart still includes 60 days of news that the shorter price comparison leaves out. Both charts could say AAPL and be accurate on their own. Read together, they suggest that the two calculations covered the same dates.</p>
 <h2 id="pin-normalized-inputs-across-stages">What the console remembers</h2>
-<p>When someone clicks Analyze, the console saves the ticker, number of days, choice of sample or live data and server address. Before the next call, it compares all four values.</p>
+<p data-kind="d" data-topic="Comparing the run settings">When someone clicks Analyze, the console saves four settings. Before the next call, it compares the ticker, number of days, choice of sample or live data and server address with the saved values.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">Comparing the ticker alone</p>
@@ -25,7 +25,7 @@
 <p>Reset to start a 30-day run or restore 90 days to continue.</p>
 </div>
 </div>
-<p>This Node.js example trims spaces and capitalizes the ticker before comparing the settings. A change in the date range or server still counts.</p>
+<p data-kind="e" data-topic="Three edits to a request" data-for="Comparing the run settings">The Node.js example below trims spaces and converts the ticker to uppercase. That lets a reader type “ aapl ” and keep the original run. A different date range or server changes the comparison.</p>
 <pre><code class="language-js">const key = r =&gt; JSON.stringify([
 
   r.ticker.trim().toUpperCase(), r.days, r.mode, r.endpoint
@@ -43,7 +43,7 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 }
 
 </code></pre>
-<p>The first edit prints <strong>Continue</strong>. The next two print <strong>Reset first</strong>. In the console, restoring the 90-day window keeps the original analysis. Resetting discards it.</p>
+<p data-kind="e" data-topic="Which edits trigger resets" data-for="Comparing the run settings">The first edit prints <strong>Continue</strong>. The other two print <strong>Reset first</strong>. Restoring the 90-day window keeps the original analysis. Resetting discards it.</p>
 <h2 id="replay-import-provenance">What changes when someone pastes a result</h2>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -67,15 +67,15 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 </tr>
 </tbody>
 </table></div>
-<p>A pasted file skips those checks. In this example, both <code>days</code> values are positive integers, yet one says 30 and the other says 90.</p>
+<p data-kind="t" data-topic="A pasted result" data-for="Comparing the run settings">A pasted response skips the comparison. Both <code>days</code> values below are valid positive integers. Read together, they show a 30-day news analysis paired with a 90-day price comparison.</p>
 <pre><code class="language-json">{"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
 
 </code></pre>
 <h2 id="applied-in-newspulse-cs-310">Matching dates can still hide a change</h2>
-<p>The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response — not independently verified</strong>. Even if both windows say 90, the server could have fetched fresh articles between calls.</p>
-<p>I’d want each response to identify the revision of the data the server actually read. A shared request label helps only if the data stay fixed through <a href="blog-newspulse-cs310.html">all three calls</a>. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where each call runs.</p>
+<p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response — not independently verified</strong>. Even two 90-day windows could contain different articles if the server fetched an update between calls.</p>
+<p data-kind="d" data-topic="Matching data revisions">I would want each response to identify the version of the records the server actually read. A shared request label helps only if the data stay fixed through <a href="blog-newspulse-cs310.html">all three calls</a>. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where each call runs.</p>
 <h2 id="try-it-on-two-monthly-reports">Three employees, four rows on the dashboard</h2>
-<p>The same problem turns up in a pair of fictional March reports. Payroll and a dashboard both show three active employees. Comparing their IDs tells a different story.</p>
+<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">The same problem can arise in payroll. In this fictional example, payroll and a dashboard both report three active employees in March. Comparing the employee identifiers reveals who appears on only one list.</p>
 <pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
 
 const dashboard = {revision: 7, ids: ["A", "B", "C"]};
@@ -93,9 +93,9 @@ console.log(JSON.stringify(compare(payroll, dashboard)));
 console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
 
 </code></pre>
-<p>The first line prints <code>[false,["D"],["C"]]</code>. D appears only in payroll and C only on the dashboard. That gives us two records to inspect before drawing a conclusion about who joined or left.</p>
-<p>Changing just the revision label makes the first value <code>true</code>. Both differences remain. I’d agree on the definition of “active” and the March cutoff, rebuild both lists from the same source revision and compare them again.</p>
-<p>Now suppose the names match. Each employee gets one $100 allowance for March. A and B each belong to one team. D belongs to two. Adding a team name to each payment creates an extra row for D.</p>
+<p data-kind="e" data-topic="Two missing names" data-for="Matching data revisions">The first line prints <code>[false,["D"],["C"]]</code>. D appears only in payroll and C only on the dashboard. Those two records need checking before anyone can say who joined or left.</p>
+<p>Changing just the revision label makes the first value <code>true</code>. Both differences remain. I would agree on what “active” means and when March ends, rebuild both lists from the same source revision and compare them again.</p>
+<p data-kind="e" data-topic="Two teams for D" data-for="Counting each payment once">Suppose the names now match. Each employee gets one $100 allowance for March. A and B each belong to one team. D belongs to two. Adding a team name to each payment creates a second row for D.</p>
 <pre><code class="language-js">const payments = [["A", 100], ["B", 100], ["D", 100]];
 
 const teams = {A: ["Sales"], B: ["Support"], D: ["Sales", "Support"]};
@@ -115,6 +115,6 @@ for (const report of [payments, rows]) {
 }
 
 </code></pre>
-<p>The output changes from <code>3 300</code> to <code>3 400</code>. D’s payment appears under both Sales and Support. Counting distinct people hides the extra $100.</p>
-<p>For the company total, I’d sum the original payments. For a team breakdown, I’d first find out who pays D’s allowance. Splitting it equally gives Sales and Support $150 each. If D’s allowance rises to $120, the teams report $160 each and the total still matches payroll at $320.</p>
+<p data-kind="e" data-topic="An extra hundred dollars" data-for="Counting each payment once">The output changes from <code>3 300</code> to <code>3 400</code>. D’s payment appears under both Sales and Support. Counting distinct people hides the extra $100.</p>
+<p data-kind="d" data-topic="Counting each payment once">For the company total, I would sum the original payments. For a team breakdown, I would first establish who pays D’s allowance. Splitting it equally gives Sales and Support $150 each. If D’s allowance rises to $120, each team reports $160 and the total still matches payroll at $320.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-newspulse-cs310.html">The last headline before the cutoff</a> <a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a> →</nav></article></main></body></html>

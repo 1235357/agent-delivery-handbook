@@ -2,25 +2,34 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The same answers in reverse order · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="41"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 41</small>
 <h1>The same answers in reverse order</h1><p id="thought">One reader clicked B and the other clicked A. Both chose the internship summary that mentioned January. To make sense of <a class="wiki" href="blog-reviewreceipt-02-no-winner.html">their votes</a>, I had to see where each draft appeared on each screen.</p></header>
+<figure class="experiment ballot" aria-label="Two readers see the drafts in opposite orders">
+<figcaption>The readers looked for the required start date.</figcaption>
+<div class="switch" role="group" aria-label="Compare two voting patterns" hidden>
+<button type="button" data-caption="Both chose the January draft.">B and A</button>
+<button type="button" data-caption="The votes split. Each reader chose the draft on the left.">Both chose A</button>
+</div>
+<div class="tickets">
+<div><small>Reader 1</small><span><b>A</b>Summer</span><span class="chosen"><b>B</b>January</span></div>
+<div><small>Reader 2</small><span class="chosen"><b>A</b>January</span><span><b>B</b>Summer</span></div>
+</div>
+<output>Both chose the January draft.</output></figure>
 <div class="prose"><p><a id="reviewreceipt-deepspace-order-masked-blind-evaluation-and-tamper-evident-human-adjudication-ballots"></a></p>
 <span id="reviewreceipt-what-does-a-two-person-preference-tell-you"></span>
-<p>Imagine you can start work in June. A job listing says, “Start in January. You can stay through the summer.” Here are two ways to summarize it.</p>
-<ol>
-<li><strong>Summer internship available.</strong></li>
-<li><strong>January start required. Summer extension optional.</strong></li>
-</ol>
-<p>The first summary might send me straight to the application. The second saves me the trouble. I’d already be five months late.</p>
+<p data-kind="e" data-topic="A June start" data-for="A shared decision rule">Imagine you can start work in June. The listing says, “Start in January. You can stay through the summer.” Here are the two summaries a reader might see.</p>
+<ul><li><strong>Summer.</strong> “Summer internship available.”</li>
+<li><strong>January.</strong> “January start required. Summer extension optional.”</li></ul>
+<p>The first makes the job sound like a fit. The second tells you June is five months too late.</p>
 
 <p><a id="1-architecture-server-sealed-identities-complementary-order-masking"></a></p>
 <h2 id="give-both-readers-the-same-question">A rule both readers can use</h2>
-<p>In ReviewReceipt, I can set a rule before either person votes. Here I’d write, “Keep the required start date distinct from any optional extension.” Even a reader who likes short summaries has a reason to choose the longer one.</p>
-<p>The server picks an order for the first reader and reverses it for the second. It hides the authors’ names and each reader’s vote. In the middle panels of Figure 1, the same draft changes places.</p>
+<p data-kind="d" data-topic="A shared decision rule">ReviewReceipt lets me set a rule before anyone votes. For this listing, I would write, “Keep the required start date distinct from any optional extension.” That gives even a reader who prefers short summaries a reason to choose the longer one.</p>
+<p data-kind="d" data-topic="Matching clicks to drafts">The server picks an order for the first reader and reverses it for the second. It hides the authors’ names and keeps votes private until both are final. As the middle panels of Figure 1 show, a letter identifies a position on one reader’s screen.</p>
 
 <figure class="kunling-figure" id="reviewreceipt-blind-ballot-flow-figure">
 <div class="diagram-scroll-frame"><a href="figures/reviewreceipt-blind-ballot-flow.svg"><img alt="Two reviewers see opposite orders; server unmasks candidate identities only after both ballots lock." decoding="async" loading="eager" src="figures/reviewreceipt-blind-ballot-flow.svg"/></a></div>
@@ -29,7 +38,7 @@
 
 <p><a id="2-worked-permutation-trace-why-order1-order2-cancels-column-bias"></a></p>
 <h2 id="track-the-january-requirement-across-both-screens">Where the January date appears</h2>
-<p>Candidate 2 mentions January. The first reviewer sees it under B, the second under A.</p>
+<p data-kind="e" data-topic="The January draft" data-for="Matching clicks to drafts">Candidate 2 includes the January requirement. To choose it, the first reader clicks B and the second clicks A.</p>
 
 <figure class="kunling-figure" id="reviewreceipt-permutation-unmask-figure">
 <div class="diagram-scroll-frame"><a href="figures/reviewreceipt-permutation-unmask.svg"><img alt="Candidate 2 appears in slot B for Order 1 and slot A for Order 2; votes B and A both map to Candidate 2." decoding="async" loading="eager" src="figures/reviewreceipt-permutation-unmask.svg"/></a></div>
@@ -63,7 +72,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>This JavaScript example translates each click into a draft number using the two orders above. The server records an abstention as lowercase <code>tie</code>.</p>
+<p data-kind="c" data-topic="Decoding the letters">The JavaScript function looks up each letter in that reader’s order and returns the draft number. The server records an abstention as lowercase <code>tie</code>, which the function translates to <code>null</code>.</p>
 <pre><code class="language-js">function answer(order, vote) {
 
   if (vote === 'tie') return null;
@@ -88,13 +97,16 @@ for (const [first, second] of [['B', 'A'], ['A', 'A'], ['B', 'tie']]) {
 2 null
 
 </code></pre>
-<p>The first pair agrees on the January summary. In the second pair, both people click the first column and choose different summaries. The third pair has just one vote for a draft. Two clicks tell us what each person picked, but we’d need more observations to tell whether either reader usually favors the first column.</p>
+<ul data-kind="t" data-topic="Reading the three pairs" data-for="Matching clicks to drafts"><li><strong>B and A.</strong> Both readers chose the January summary.</li>
+<li><strong>A and A.</strong> Each selected the first column, so the drafts split the votes.</li>
+<li><strong>B and tie.</strong> One reader chose the January summary and the other abstained.</li></ul>
 <p><a id="3-concrete-server-to-client-payload-boundary-srcactionsblindts"></a></p>
 <h2 id="what-can-the-second-reviewer-see">What stays private after the first vote</h2>
-<p>The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44">room handler</a> returns the question, the rule, the vote count and whether the person asking has voted. A reviewer also gets the drafts in their assigned order. The owner can see progress while the choices stay private.</p>
-<p>Once both votes are in, the room shows the drafts’ identities, each vote, its corresponding draft number and the reasons people gave. I’d read the reasons first. If both readers liked Candidate 2 because it sounded more formal, I’d still check the original start date.</p>
+<p data-kind="d" data-topic="Private votes">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L17-L44">room handler</a> sends the question, the rule, the vote count and whether the person asking has voted. Each reviewer also gets the drafts in their assigned order. The owner can follow progress while the choices stay private.</p>
+<p>After both votes arrive, the room reveals the drafts’ identities, each vote, its corresponding draft number and the reasons readers gave. If both readers chose Candidate 2 because it sounded more formal, I would still check the original start date. One pair of votes also tells us little about either reader’s usual preference for the first column.</p>
 <p><a id="4-honest-operational-boundaries-statistical-limits"></a></p>
 <h2 id="applied-in-reviewreceipt">What the demo lets you see</h2>
-<p>I built ReviewReceipt with React and Hono. Its <a href="https://scopecheck-zye.app.space/">public demo</a> compares two sample edits to Zebra’s <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/">Soft Scan Trigger</a> page using two local voting slots. Authenticated rooms require distinct registered members. My local tests in <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32">blind.test.ts</a> cover the two orders, locked votes and what the server reveals at each step. One pair of votes deserves a closer look because <a href="blog-reviewreceipt-02-no-winner.html">both people can agree without choosing a draft</a>.</p>
+<p data-kind="c" data-topic="Local and registered voters">I built ReviewReceipt with React and Hono. Its <a href="https://scopecheck-zye.app.space/">public demo</a> gives two local voting slots to compare sample edits to Zebra’s <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/">Soft Scan Trigger</a> page. Authenticated rooms require distinct registered members.</p>
+<p>My local tests in <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.test.ts#L24-L32">blind.test.ts</a> cover both orders, the point at which votes lock and what the server reveals at each step. One result needs care because <a href="blog-reviewreceipt-02-no-winner.html">both people can agree without choosing a draft</a>.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-debate-engine-02-quorum-and-partial-review.html">When a reviewer drops out</a> <a href="blog-reviewreceipt-02-no-winner.html">Agreement without a winner</a> →</nav></article></main></body></html>

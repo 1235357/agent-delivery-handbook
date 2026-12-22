@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A refusal and a timeout · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="2"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 02</small>
 <h1>A refusal and a timeout</h1><p id="thought">Imagine a dashboard that shows a blank answer twice. One search found no support. The other call timed out. A reader also needs to know when the blank means <a class="wiki" href="blog-strata-04-request-admission.html">a request still waiting</a> in the queue.</p></header>
 <div class="prose"><span id="contracts-before-services"></span>
-<p>For a reader, those blank spaces mean different things. If a search came up empty, narrowing the year might help. If the model timed out <em>after</em> the search found the table, the dashboard can still show the table.</p>
-<p>I use the HTTP status to see whether the request succeeded. The <code>error_code</code> tells me what failed, and <code>evidence</code> holds any passages that already passed the checks. Together those fields tell the dashboard what it can show.</p>
+<p data-kind="e" data-topic="Two blank answers" data-for="Reading response fields">If a search finds no useful passage, the reader might try a more specific year. If the model times out <em>after</em> the search finds the table, the dashboard can still show it. A blank answer alone gives the reader no way to choose.</p>
+<p data-kind="d" data-topic="Reading response fields">The dashboard relies on a <strong>response contract</strong>. The HTTP status tells the dashboard whether the request succeeded. The <code>error_code</code> field identifies a failure, and <code>evidence</code> holds any passages that passed the checks.</p>
 
 <h2 id="follow-one-http-request">Three ways a search can end</h2>
-<p>In the first row of Figure 1, the dashboard asks for 20 passages by sending <code>top_k</code>. This endpoint accepts a question alone. It rejects the extra field with <code>422</code> before it calls the search service.</p>
-<p>Ignoring that field would leave the reader wondering where the other 15 passages went. In the next two rows the request is valid. A search that finds nothing useful returns <code>200</code> with <code>error_code=null</code>. A service exception returns <code>503</code> with <code>query_service_unavailable</code>.</p>
+<p data-kind="e" data-topic="An extra field" data-for="Reading response fields">In Figure 1, the dashboard requests 20 passages with <code>top_k</code>. This endpoint accepts only a question, so it returns <code>422</code> before it calls the search service. If it silently ignored the extra field and returned five passages, the reader would wonder where the other 15 went.</p>
+<p data-kind="t" data-topic="Empty and unavailable" data-for="Reading response fields">The other two requests are valid. A completed search that finds no useful evidence returns <code>200</code> with <code>error_code=null</code>. A failure in the search service returns <code>503</code> with <code>query_service_unavailable</code>.</p>
 
 <figure class="kunling-figure" id="contract-api-flow-figure">
 <div class="diagram-scroll-frame">
@@ -25,16 +25,16 @@
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="what-the-handler-checks">What the handler checks</h3>
-<ol class="process">
-<li><strong>Check the caller</strong><span>The caller sends a bearer token in the <code>Authorization</code> header. A missing or invalid token returns <code>401</code>.</span></li>
+<ol class="process" data-kind="d" data-topic="Request checks in order">
+<li><strong>Authenticate the caller</strong><span>The caller sends a bearer token in the <code>Authorization</code> header. A missing or invalid token returns <code>401</code>.</span></li>
 <li><strong>Check the question</strong><span>Accept one nonblank <code>question</code> of up to 500 characters. Extra fields such as <code>top_k</code> return <code>422</code>.</span></li>
 <li><strong>Keep the request ID</strong><span>Copy <code>X-Request-ID</code> into the response header and body so the dashboard and logs refer to the same request.</span></li>
 <li><strong>Run the search</strong><span>The query service retrieves and checks the passages. The HTTP handler keeps no state between requests.</span></li>
-<li><strong>Keep the passages</strong><span>If a later step fails, return <code>503</code> for an unavailable service or <code>504</code> for a timeout. Include the passages that passed.</span></li>
+<li><strong>Preserve earlier evidence</strong><span>If a later step fails, return <code>503</code> for an unavailable service or <code>504</code> for a timeout. Include any passages that already passed the checks.</span></li>
 <li><strong>Return the result</strong><span>The caller can read <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code> and <code>evidence</code> separately.</span></li>
 </ol>
 <h2 id="failure-is-part-of-the-interface">What the dashboard should show</h2>
-<p>A successful request can still leave the answer blank. When the status is <code>200</code>, <code>evidence_passed</code> tells the dashboard whether it has anything useful to show.</p>
+<p data-kind="d" data-topic="Displaying partial results">A successful request can still leave the answer blank. After a <code>200</code> response, the dashboard reads <code>evidence_passed</code> to decide whether it can show supporting passages.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -77,7 +77,7 @@
 </tbody>
 </table></div>
 <h3 id="minimal-contract-test-trace">Reproducing the three responses locally</h3>
-<p>FastAPI’s <code>TestClient</code> sends three requests to an app built with <code>create_app</code>. The test uses a stand-in for the search service, so it runs without a GPU or a live database. The call counter stays at zero for the extra field and reaches one in each valid case.</p>
+<p data-kind="e" data-topic="Three local requests" data-for="Reading response fields">In this test, FastAPI’s <code>TestClient</code> sends three requests to an application built with <code>create_app</code>. A stand-in counts calls to the search service, so the test needs neither a graphics processor nor a live database. The extra field prevents the call. Each valid request makes one call.</p>
 <pre><code class="language-python">from secrets import token_urlsafe
 
 from fastapi.testclient import TestClient
@@ -132,8 +132,8 @@ no evidence   200 (None, False, True)               1
 service fault 503 ('query_service_unavailable', False, True) 1
 
 </code></pre>
-<p>Both valid calls leave <code>evidence_passed=False</code> and <code>answer==""</code>. The successful search returns <code>200 / None</code>. The failed search returns <code>503 / query_service_unavailable</code>.</p>
-<p>Figure 2 locates the checks in the code. Pydantic validates the request before the search runs. Later, the index version and text offsets let the service check each passage against the expected source.</p>
+<p data-kind="t" data-topic="Matching empty fields" data-for="Reading response fields">Both valid requests produce <code>evidence_passed=False</code> and <code>answer==""</code>. The status and error fields distinguish a completed search (<code>200 / None</code>) from a failed one (<code>503 / query_service_unavailable</code>).</p>
+<p data-kind="c" data-topic="Where validation happens">Figure 2 shows two checks at different stages. Pydantic checks the request before the search runs. Once passages come back, the service uses the index version and text positions to check them against the expected source.</p>
 
 <figure class="kunling-figure" id="contract-failure-modes-figure">
 <div class="diagram-scroll-frame"><a href="figures/02b-contract-failure-modes.svg"><img alt="Design sketch contrasting a validation rejection before the query service with separate evidence provenance and index version checkpoints." decoding="async" loading="eager" src="figures/02b-contract-failure-modes.svg"/></a></div>
@@ -141,8 +141,8 @@ service fault 503 ('query_service_unavailable', False, True) 1
 </figure>
 
 <h3 id="browser-work-has-a-commit-boundary-too">When a search finishes after the reader changes files</h3>
-<p>Suppose you start a search in PDF A and open PDF B before the result arrives. The browser increments a counter called <code>documentEpoch</code> when you change files. The result for A still carries the old number, so the browser discards it and keeps B’s citations intact (<a href="07-operational-receipts.html">Chapter 07</a>).</p>
-<p>Figure 3 shows the full check. The runtime, document and operation must all match the current request before a worker can change the screen.</p>
+<p data-kind="e" data-topic="A late result" data-for="Matching the active request">You search PDF A, then open PDF B before the result arrives. Changing files increments a counter called <code>documentEpoch</code>. The result for A still carries the old number, so the browser discards it. B keeps its own citations (<a href="07-operational-receipts.html">Chapter 07</a>).</p>
+<p data-kind="d" data-topic="Matching the active request">Figure 3 shows the rule for updating the screen. A worker’s message must match the current runtime, document and operation.</p>
 
 <figure aria-label="Pure operation lifecycle contract, not an executed browser RAG pipeline" class="architecture-figure" id="browser-operation-contract">
 <div class="figure-heading"><span class="figure-status">CONTROLLER CONTRACT</span><h3>Which result belongs on the screen?</h3><p>The browser tracks one active operation per document version. Cancelling it prevents later updates.</p></div>
@@ -151,7 +151,7 @@ service fault 503 ('query_service_unavailable', False, True) 1
 </figure>
 
 <h2 id="applied-in-my-project">Tracing a failed query</h2>
-<p>In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, the handler for <code>POST /v1/query</code> in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278">api.py</a> copies the request ID into the response and logs. I can use that ID to find the failed step and see whether the search had already returned evidence. The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser RAG Inspector</a> checks worker messages in <code>browser-rag/protocol.mjs</code>.</p>
-<p>At commit <code>b94c92f</code>, <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py">test_generation_failure_contract.py</a> uses simulated failures to check the status codes and response fields. Network recovery time and the accuracy of financial answers need separate tests.</p>
+<p data-kind="e" data-topic="Following one request" data-for="Request checks in order">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, the handler for <code>POST /v1/query</code> in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278">api.py</a> copies the request ID into the response and logs. I use that ID to find the failed step and check whether the search had already returned evidence. The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser RAG Inspector</a> checks worker messages in <code>browser-rag/protocol.mjs</code>.</p>
+<p data-kind="c" data-topic="Test coverage">At commit <code>b94c92f</code>, <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py">test_generation_failure_contract.py</a> simulates failures to check the returned status and fields. Measuring network recovery time or financial accuracy would require separate tests.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="01-two-lifecycles.html">Indexing a report once</a> <a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a> →</nav></article></main></body></html>

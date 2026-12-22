@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A familiar filename, a different report · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,10 +10,11 @@
 <h1>A familiar filename, a different report</h1><p id="thought">Suppose a new quarterly report replaces yesterday’s PDF under the same filename. <a class="wiki" href="01-two-lifecycles.html">The index</a> still points to yesterday’s pages. I want the service to catch the change before anyone follows a citation.</p></header>
 <div class="prose"><span id="from-installation-to-a-source-bound-service"></span>
 
-<p>The service checks the actual bytes of each file against a saved fingerprint called a SHA-256 digest. It also checks that the files refer to the same documents and pages. If a check fails, the server stops before it takes a question.</p>
+<p data-kind="d" data-topic="Checking a saved build">Before taking a question, the service compares each file’s bytes with a saved fingerprint called a SHA-256 digest. It also checks whether the files agree on the documents and page numbers. A mismatch stops the server before a reader can open an outdated citation.</p>
 
 <h2 id="decide-what-the-service-will-serve">Which files belong together?</h2>
-<p>The <code>source_registry</code> lists the documents the service can use. The <code>manifest.json</code> file records the expected fingerprints and passage counts. The passages live in <code>chunks.jsonl</code>, alongside a record of the build. A passage can have a valid fingerprint and still point to page 12 of a ten-page report. The loader checks both.</p>
+<p data-kind="d" data-topic="Files in a build">The <code>source_registry</code> lists the documents the service can use. The manifest, <code>manifest.json</code>, records expected fingerprints and passage counts. The service stores passages in <code>chunks.jsonl</code> alongside a record of the build.</p>
+<p>Even a passage with the expected fingerprint could refer to page 12 of a ten-page report. The loader checks that each page exists.</p>
 
 <figure class="kunling-figure" id="source-bound-startup-figure">
 <div class="diagram-scroll-frame">
@@ -24,16 +25,16 @@
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="startup-verification-sequence">How the service starts</h3>
-<ol class="process">
+<ol class="process" data-kind="d" data-topic="Startup checks in order">
 <li><strong>Read the settings</strong><span>Load the API bearer token and check that the two optional statement paths are supplied together.</span></li>
 <li><strong>Check for an unfinished build</strong><span>Stop if the directory still carries a work-in-progress marker. Record the fingerprints of the four files.</span></li>
-<li><strong>Build the keyword index</strong><span>First check the fingerprints, passage counts, document IDs and page numbers.</span></li>
+<li><strong>Build the keyword index</strong><span>Verify fingerprints, passage counts, document IDs and page numbers before indexing.</span></li>
 <li><strong>Match any statement PDFs</strong><span>Compare the local files with the reviewed declarations of fiscal year and quarter.</span></li>
-<li><strong>Read the inputs again</strong><span>If a file changed between the first check and its use, stop. This timing problem is known as a time-of-check to time-of-use race (TOCTOU).</span></li>
+<li><strong>Recheck the inputs</strong><span>If a file changed between the first check and its use, stop. This timing problem is known as a time-of-check to time-of-use race (TOCTOU).</span></li>
 <li><strong>Start serving questions</strong><span>The HTTP server uses a fixed copy in memory. An authenticated request to <code>/readyz</code> reports when that copy is ready.</span></li>
 </ol>
 <h2 id="leaving-a-feature-off-differs-from-configuring-it-incorrectly">What an empty setting means</h2>
-<p>An operator who supplies <code>statement_source_dir</code> has asked the service to search statement PDFs. Without <code>statement_fiscal_declarations</code>, the service cannot tell which periods those files cover. It stops before opening a socket.</p>
+<p data-kind="e" data-topic="One missing path" data-for="Startup checks in order">An operator who supplies <code>statement_source_dir</code> asks the service to search statement PDFs. Without <code>statement_fiscal_declarations</code>, it cannot tell which periods those files cover. Startup stops before the server opens a network connection.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -65,7 +66,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Leaving both paths empty deliberately starts keyword search on its own. In that mode a reader can search passages while the statement endpoint explains that its index is unavailable.</p>
+<p data-kind="t" data-topic="Both paths empty" data-for="Startup checks in order">Leaving both paths empty starts keyword search alone. Readers can still search passages. The statement endpoint explains that its index is unavailable.</p>
 
 <figure aria-label="Installed corpus API startup and optional statement snapshot" class="architecture-figure">
 <div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP</span><p>The solid line shows the required keyword search. The dashed line shows where the optional statements would enter.</p></div>
@@ -74,7 +75,7 @@
 </figure>
 
 <h3 id="minimal-fail-fast-startup-trace">Three startup cases in a local test</h3>
-<p>The script below calls <code>create_corpus_app</code> with a complete keyword index, then with one statement path and finally with a one-byte edit to the saved passages.</p>
+<p data-kind="e" data-topic="Local startup test" data-for="Checking a saved build">The script calls <code>create_corpus_app</code> three times. It starts with a complete keyword index, tries supplying only one statement path, then tests a one-byte change to the saved passages. Only the first configuration starts.</p>
 <pre><code class="language-python">from pathlib import Path
 
 from secrets import token_urlsafe
@@ -142,7 +143,7 @@ one path: statement_source_dir and statement_fiscal_declarations must be supplie
 
 </code></pre>
 <h2 id="multi-hop-decomposition-readiness-probes-over-pinned-snapshots">Keeping two lookups on the same version</h2>
-<p>Comparing last year’s operating margin with this year’s target takes two lookups. A refresh between them could combine figures from different revisions. The design in Figure 3 keeps both searches on one snapshot and reports the missing fact if either lookup falls short.</p>
+<p data-kind="e" data-topic="A comparison across years" data-for="Checking a saved build">Comparing last year’s operating margin with this year’s target takes two lookups. An update between them could mix different revisions. The design in Figure 3 keeps both searches on one saved version and reports which fact is missing if either lookup fails.</p>
 
 <figure class="kunling-figure" id="multihop-decomposition-loop-figure">
 <div class="diagram-scroll-frame">
@@ -151,7 +152,7 @@ one path: statement_source_dir and statement_fiscal_declarations must be supplie
 <figcaption>Figure 3 · Each lookup checks its source and period before the comparison runs. <a href="figures/08b-multihop-decomposition-loop.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/08b-multihop-decomposition-loop.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>A service that searches vectors would need two more checks. The stored vectors should have the dimensions the encoder expects, and a familiar test question should find its expected passage. Figure 4 shows where those checks could go before <code>/readyz</code> reports success.</p>
+<p data-kind="c" data-topic="Proposed vector checks">For vector search, Figure 4 proposes two more checks before <code>/readyz</code> reports success. The stored vectors must have the dimensions the encoder expects. A test question must also retrieve a known passage.</p>
 
 <figure class="kunling-figure" id="startup-readiness-probe-figure">
 <div class="diagram-scroll-frame"><a href="figures/08c-startup-readiness-probe.svg"><img alt="Schematic of a vector service design with checksum checks, dimension checks, a canary query and a readiness route." decoding="async" loading="eager" src="figures/08c-startup-readiness-probe.svg"/></a></div>
@@ -159,7 +160,7 @@ one path: statement_source_dir and statement_fiscal_declarations must be supplie
 </figure>
 
 <h2 id="applied-in-my-project">What the current service checks</h2>
-<p>In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> at commit <code>b94c92f</code>, <code>/v1/query</code> uses keyword search. The loader checks the files twice before serving requests. The recorded acceptance reference is <code>9687491</code>. <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">Notebook In [1]</a> shows the saved source records in a browser. The two-step comparison and vector checks above are proposed extensions.</p>
-<p>The startup code is in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus.py</a>. The tests and run record are in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">test_serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">acceptance #38428973799</a>.</p>
+<p data-kind="e" data-topic="Keyword search today" data-for="Checking a saved build">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> at commit <code>b94c92f</code>, <code>/v1/query</code> uses keyword search. The loader checks the files twice before serving requests. The recorded acceptance reference is <code>9687491</code>. <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">Notebook In [1]</a> shows the saved source records in a browser. The two-step comparison and vector checks remain proposals.</p>
+<p data-kind="c" data-topic="Code and test record"><a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus.py</a> implement startup. <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">test_serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">acceptance #38428973799</a> contain the tests and the run record.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="07-operational-receipts.html">Cancelling a browser request</a> <a href="09-structured-data-rag.html">Arithmetic on the wrong rows</a> →</nav></article></main></body></html>

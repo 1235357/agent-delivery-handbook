@@ -2,18 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The cost of asking twice · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="10"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 10</small>
 <h1>The cost of asking twice</h1><p id="thought">The model list loaded in about 35 milliseconds. A short chat request timed out on the same server. One slot was busy reading <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">a prompt of 236,798 tokens</a> before it could write a reply.</p></header>
 <div class="prose"><span id="scaling-rag-for-production"></span>
-<p>In a November 8, 2026 trace, a model was reading 236,798 tokens before it could write its first reply. That initial reading step is called <strong>prefill</strong>. The server could list the models while short questions waited for a chance to run.</p>
-<p>I use two clocks to describe this kind of work. While building the index, I count passages processed per second. While serving questions, I measure how long the reader waits for the first token (<strong>TTFT</strong>) and count requests that time out before any answer arrives.</p>
+<p data-kind="e" data-topic="A busy model slot" data-for="Measuring the wait">On November 8, 2026, the server recorded a model reading 236,798 tokens before writing its first reply. During this initial reading step, called <strong>prefill</strong>, the server could still list models while short questions waited in the queue.</p>
+<p data-kind="d" data-topic="Measuring the wait">I measure indexing speed in passages processed per second. For a reader, the wait starts when a question goes out and ends when the first piece of the reply arrives. I measure this <strong>time to first token</strong> (TTFT) and count requests that time out before the first token appears.</p>
 <h2 id="heterogeneous-cpu-gpu-ingestion-pipelines">Why a faster GPU can sit idle</h2>
-<p>Suppose CPUs extract 120 passages a second, the GPU can encode 200 and the database can store 160. The whole system handles <code>min(120, 200, 160) = 120</code> passages per second, leaving 40% of the GPU’s capacity unused. Two GPUs would still have just 120 passages a second to share. Raising CPU throughput to 180 would bring the database to its limit of 160.</p>
-<p>Now suppose a database write fails halfway through ten million passages. Saving the vectors first in Parquet, a compact columnar file format, lets the database retry the write without asking the GPU to encode those passages again.</p>
+<p data-kind="e" data-topic="Finding the slowest stage" data-for="Stages of indexing">Suppose the processors extracting text supply 120 passages per second. The graphics processor (GPU) can encode 200 and the database can store 160. The slowest stage limits the system to <code>min(120, 200, 160) = 120</code> passages per second.</p>
+<p>That leaves 40% of the GPU’s capacity unused. Two GPUs would still share just 120 passages per second. Speeding extraction up to 180 would shift the limit to the database at 160.</p>
+<p data-kind="e" data-topic="A failed database write" data-for="Stages of indexing">Suppose a write fails halfway through ten million passages. If the workers first save the vectors in Parquet, a compact column-based file format, the database can retry the write without asking the GPU to encode them again.</p>
 
 <figure class="kunling-figure" id="heterogeneous-ingestion-ray-figure">
 <div class="diagram-scroll-frame">
@@ -22,14 +23,15 @@
 <figcaption>Figure 1 · In this Ray Data design, the CPU workers, GPU workers and database can each run at their own pace. <a href="figures/10a-heterogeneous-ingestion-ray.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10a-heterogeneous-ingestion-ray.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<ul>
-<li><strong>Extract the pages.</strong> CPU workers split the PDF into passages and record where each one came from.</li>
-<li><strong>Encode batches.</strong> Ray Data’s <code>map_batches</code> with <code>ActorPoolStrategy</code> keeps the same workers alive between batches so the model stays in GPU memory (<a href="https://github.com/ray-project/ray/blob/master/doc/source/data/transforming-data.md#statefulclass-based-transforms">Ray Data stateful transforms</a>).</li>
-<li><strong>Save the vectors.</strong> Each Parquet record keeps <code>(chunk_id, metadata, vector, encoder_rev)</code> together before the database write.</li>
+<ul data-kind="d" data-topic="Stages of indexing">
+<li><strong>Page extraction.</strong> CPU workers split the PDF into passages and record where each one came from.</li>
+<li><strong>Batch encoding.</strong> Ray Data’s <code>map_batches</code> with <code>ActorPoolStrategy</code> keeps the same workers alive between batches so the model stays in GPU memory (<a href="https://github.com/ray-project/ray/blob/master/doc/source/data/transforming-data.md#statefulclass-based-transforms">Ray Data stateful transforms</a>).</li>
+<li><strong>Vector storage.</strong> Each Parquet record keeps <code>(chunk_id, metadata, vector, encoder_rev)</code> together before the database write.</li>
 </ul>
 <h2 id="prefix-caching-and-multi-level-cache-design">What a second question can reuse</h2>
-<p>The first cache in Figure 2 saves the vector for an exact normalized question. The second saves a whole answer for a particular question, source version and reader’s permissions. The third keeps the model’s attention state for the shared opening of a prompt. Those key and value (KV) blocks let the model skip work it has already done (<a href="https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md">vLLM Automatic Prefix Caching</a>).</p>
-<p>Putting shared instructions and filing text first gives two prompts a chance to start with the same tokens. The reader’s own question can follow that common opening.</p>
+<p data-kind="d" data-topic="Reusing earlier work">Figure 2 shows three caches. The first stores a vector for an exact match after the question text is normalized. The second stores an answer for a particular question, source version and set of reader permissions.</p>
+<p>The third cache saves the model’s attention state for the opening of the prompt. These key and value (KV) blocks let the model skip reading a matching opening again (<a href="https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md">vLLM Automatic Prefix Caching</a>).</p>
+<p data-kind="e" data-topic="Shared opening text" data-for="Reusing earlier work">Two readers asking different questions about the same filing can share an opening. Put the instructions and filing text first and each reader’s question after them.</p>
 
 <figure class="kunling-figure" id="serving-prefix-multilevel-cache-figure">
 <div class="diagram-scroll-frame">
@@ -64,7 +66,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>In this example, changing FY2025 to FY2024 leaves the two questions with a similarity score above 0.97. Returning last year’s cached answer would still give the reader the wrong figure.</p>
+<p data-kind="e" data-topic="A one-year difference" data-for="Reusing earlier work">Changing FY2025 to FY2024 leaves the questions with a similarity score above 0.97 in this example. Reusing the cached answer would still give the reader a figure for the wrong year.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-badge">The same question twice</p>
@@ -78,7 +80,8 @@
 </div>
 </div>
 <h3 id="modeled-ttft-math-notebook-cell-8">How the notebook estimates waiting time</h3>
-<p>The formula in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> starts at 680 ms. It assumes a 1.3× speedup from 8-bit floating point (FP8) and a 20% semantic cache hit rate, giving a factor of <code>1 − 0.35 × 0.20 = 0.93</code>. A second factor, <code>1 − 0.66 × hit_rate</code>, models prefix reuse. With no reuse the estimate is <strong>486 ms</strong>. With 75% reuse it falls to <strong>246 ms</strong>, or <code>round(680 × 0.505 / 1.3 × 0.93)</code>.</p>
+<p data-kind="e" data-topic="Estimated waiting times" data-for="Measuring the wait">The formula in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> starts at 680 ms. It assumes a 1.3× speedup from 8-bit floating point (FP8). A 20% hit rate for the semantic cache gives a factor of <code>1 − 0.35 × 0.20 = 0.93</code>. A second factor, <code>1 − 0.66 × hit_rate</code>, accounts for the fraction of requests that reuse the prompt opening.</p>
+<p>With no prefix reuse, the estimate is <strong>486 ms</strong>. At 75% reuse it falls to <strong>246 ms</strong>, calculated as <code>round(680 × 0.505 / 1.3 × 0.93)</code>.</p>
 <pre><code class="language-js">import assert from 'node:assert/strict';
 
 import { estimateProductionScaling } from './browser-rag/notebook-engine.mjs';
@@ -97,8 +100,8 @@ assert.deepEqual(ttftMs, [486, 246]);
 
 </code></pre>
 <h2 id="speculative-decoding-vector-store-selection-canary-gates">From reading the question to writing the reply</h2>
-<p>An answer often repeats a table heading or a date from the prompt. With <strong>n-gram speculative decoding</strong>, a matcher proposes several of those words at once. The model checks the proposed tokens in a single pass, which can speed up writing the reply (<a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md">llama.cpp speculative docs</a>).</p>
-<p>The lower panel of Figure 3 moves back to the search index. To compare databases, measure how often the right passages appear and how long the search takes with the actual filters, updates and deletions in place.</p>
+<p data-kind="d" data-topic="Predicting repeated phrases">Answers often repeat a heading or a date from the prompt. With <strong>n-gram speculative decoding</strong>, a matcher proposes several pieces of that phrase at once. The model checks the proposed tokens in one pass, which can shorten the time it takes to write the reply (<a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md">llama.cpp speculative docs</a>).</p>
+<p data-kind="c" data-topic="Comparing search databases">The lower panel of Figure 3 compares databases for the search index. A useful comparison measures how often the right passages appear and how long retrieval takes under the same filters, updates and deletions readers will encounter.</p>
 
 <figure class="kunling-figure" id="ngram-speculative-vectordb-figure">
 <div class="diagram-scroll-frame">
@@ -107,7 +110,7 @@ assert.deepEqual(ttftMs, [486, 246]);
 <figcaption>Figure 3 · The upper example reuses phrases while writing. The lower panel compares storage options for the indexed passages. <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10c-ngram-speculative-and-vectordb-matrix.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>A small trial can catch a regression in a new encoder, passage split or prompt. Figure 4 sends a fraction of requests to the candidate system. The proposed rollout checks both retrieval recall and support for the answer in the passages, then rolls back if either falls below the required level.</p>
+<p data-kind="d" data-topic="Testing a small rollout">A trial with a small share of traffic can reveal a problem in a new encoder, passage split or prompt. The rollout proposed in Figure 4 checks how many required sources the search finds and whether those sources support the answer. It restores the previous version if either measure falls below its required level.</p>
 
 <figure class="kunling-figure" id="canary-eval-observability-figure">
 <div class="diagram-scroll-frame"><a href="figures/10d-canary-eval-and-observability.svg"><img alt="A sample canary plan sends a portion of traffic to a candidate and uses separate retrieval and answer evaluations before promotion." decoding="async" loading="eager" src="figures/10d-canary-eval-and-observability.svg"/></a></div>
@@ -115,7 +118,8 @@ assert.deepEqual(ttftMs, [486, 246]);
 </figure>
 
 <h2 id="applied-in-my-project">Back to the 35-millisecond reply</h2>
-<p>In the single-node <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Heterogeneous Systems</a> trace (<a href="blog-strata-04-request-admission.html">Strata request admission</a>, November 8, 2026), the long prefill finished successfully on a partially offloaded slot. The fast response came from <code>/v1/models</code>. That endpoint could list the models while short chats waited in the queue and timed out.</p>
-<p>The 486 ms and 246 ms values in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> are estimates. The trace records one long request on a single slot. To measure the delay it caused, I would repeat the same short query with that slot idle and busy. <a href="blog-strata-02-kv-mtp-262k.html">Strata KV memory math</a> covers the memory cost, and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> gives the filing example. The designs here draw on Ray Data, vLLM and llama.cpp.</p>
+<p data-kind="e" data-topic="A fast model list" data-for="Measuring the wait">In the single-node <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Heterogeneous Systems</a> trace (<a href="blog-strata-04-request-admission.html">Strata request admission</a>, November 8, 2026), the long prefill completed on a slot with part of its work offloaded. The fast reply came from <code>/v1/models</code>. That endpoint listed the models while short chats queued and timed out.</p>
+<p data-kind="t" data-topic="Estimates and observations" data-for="Measuring the wait">The 486 ms and 246 ms values in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> are estimates. The trace records one long request on a single slot. To isolate its effect on waiting time, I would repeat the same short question with that slot idle and busy.</p>
+<p><a href="blog-strata-02-kv-mtp-262k.html">Strata KV memory math</a> explains the memory cost. <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> supplies the filing example. The designs here draw on Ray Data, vLLM and llama.cpp.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="09-structured-data-rag.html">Arithmetic on the wrong rows</a> <a href="blog-weflow-harness.html">A missing public answer</a> →</nav></article></main></body></html>

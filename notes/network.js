@@ -75,7 +75,12 @@ window.bookGraph = {
           "label": "Ch. 09"
         }
       ]
-    }
+    },
+    "concept": [
+      "Index snapshot",
+      "A saved version of searchable passages and the information needed to trace them to their source.",
+      "A reusable snapshot"
+    ]
   },
   "02-contracts-before-services.html": {
     "n": 2,
@@ -98,11 +103,16 @@ window.bookGraph = {
       ],
       "07-operational-receipts.html": [
         {
-          "quote": "…change files. The result for A still carries the old number, so the browser discards it and keeps B’s citations intact (Chapter 07).",
+          "quote": "You search PDF A, then open PDF B before the result arrives. Changing files increments a counter called documentEpoch. The result for A still carries the old number, so the browser discards it. B keeps its own citations (Chapter 07).",
           "label": "Chapter 07"
         }
       ]
-    }
+    },
+    "concept": [
+      "Response contract",
+      "The response contract specifies which status and fields a caller receives for each outcome.",
+      "Reading response fields"
+    ]
   },
   "03-ranking-is-not-confidence.html": {
     "n": 3,
@@ -126,7 +136,7 @@ window.bookGraph = {
       ],
       "blog-weflow-02-rbac-ledger.html": [
         {
-          "quote": "…Inspector let you inspect a different calculation on a local PDF, a dot product between 384-dimensional MiniLM vectors. WeFlow-Harness Ch. 02 and NVIDIA Financial RAG also restrict eligible sources before ranking.",
+          "quote": "For a local PDF, the WebGPU option and the Browser Inspector show a different calculation, a dot product between 384-dimensional MiniLM vectors. WeFlow-Harness Ch. 02 and NVIDIA Financial RAG also limit eligible sources before ranking.",
           "label": "WeFlow-Harness Ch. 02"
         }
       ],
@@ -136,7 +146,12 @@ window.bookGraph = {
           "label": "Execution contracts →"
         }
       ]
-    }
+    },
+    "concept": [
+      "Reciprocal rank fusion",
+      "This method combines search results by giving a passage credit for its position in each list.",
+      "Combining ranked lists"
+    ]
   },
   "04-preserve-evidence-before-embedding.html": {
     "n": 4,
@@ -159,11 +174,16 @@ window.bookGraph = {
       ],
       "09-structured-data-rag.html": [
         {
-          "quote": "I can find the missing words because each passage records where it came from. The harder part is keeping the relationship between a number and its column when the table becomes a string of text.",
+          "quote": "Each passage records its location, so I can recover the missing words. The harder problem is keeping the relationship between a number and its column when the parser turns the table into a string of text.",
           "label": "keeping the relationship between a number and its column"
         }
       ]
-    }
+    },
+    "concept": [
+      "Parent-child retrieval",
+      "A search matches a short passage and follows its link to the larger section that supplies the context.",
+      "Restoring the enclosing table"
+    ]
   },
   "05-generation-is-not-verification.html": {
     "n": 5,
@@ -194,7 +214,12 @@ window.bookGraph = {
           "label": "the passage the model saw"
         }
       ]
-    }
+    },
+    "concept": [
+      "Claim verification",
+      "A reviewer checks whether the cited passage supports the exact statement and any calculation behind it.",
+      "Checking the claim"
+    ]
   },
   "06-evaluation-labels-before-scores.html": {
     "n": 6,
@@ -219,23 +244,28 @@ window.bookGraph = {
       ],
       "05-generation-is-not-verification.html": [
         {
-          "quote": "In NVIDIA’s July 28, 2024 Form 10-Q (Chapter 05), two columns end on the same date. Net income was $16,599 million for three months and $31,480 million for six months. A label tied to the page alone accepts either number. A label that records (metric,…",
+          "quote": "In NVIDIA’s July 28, 2024 Form 10-Q (Chapter 05), two columns end on the same date. Net income was $16,599 million for three months and $31,480 million for six. A page number alone would let either answer pass. Recording (metric, duration, end_date,…",
           "label": "Chapter 05"
         }
       ],
       "blog-reviewreceipt-blind.html": [
         {
-          "quote": "…fictional Horizon Photonics cases. Its groundedness score averages table matching and refusal when evidence is missing. ReviewReceipt uses paired judgments with the answer order reversed, and Forge × Zebra tracks changes in individual rankings. The…",
+          "quote": "…Photonics cases. Its groundedness score averages the results of table matching and refusal when evidence is missing. ReviewReceipt compares paired judgments after reversing answer order. Forge × Zebra tracks changes in individual rankings. The metric…",
           "label": "ReviewReceipt"
         }
       ],
       "blog-zebra-techdocs.html": [
         {
-          "quote": "…matching and refusal when evidence is missing. ReviewReceipt uses paired judgments with the answer order reversed, and Forge × Zebra tracks changes in individual rankings. The metric definitions draw on Anyscale RAG Evaluation.",
+          "quote": "…matching and refusal when evidence is missing. ReviewReceipt compares paired judgments after reversing answer order. Forge × Zebra tracks changes in individual rankings. The metric definitions draw on Anyscale RAG Evaluation.",
           "label": "Forge × Zebra"
         }
       ]
-    }
+    },
+    "concept": [
+      "Evaluation label",
+      "A label states what evidence and outcome a test expects for a particular question.",
+      "Defining a correct answer"
+    ]
   },
   "07-operational-receipts.html": {
     "n": 7,
@@ -262,17 +292,22 @@ window.bookGraph = {
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "…itself, whether the job finished, failed or was cancelled. A server can similarly use X-Request-ID to trace a timeout (Strata request admission).",
+          "quote": "…itself records whether the job finished, failed or was cancelled. A server can use X-Request-ID to trace a timeout (Strata request admission).",
           "label": "Strata request admission"
         }
       ],
       "05-generation-is-not-verification.html": [
         {
-          "quote": "Archived run d75 preserves the prompt, token counts, output and inspection result. From that record I can tell the model finished and cited a passage it received. I still need the original table to check which column the figure belongs to.",
+          "quote": "Archived run d75 preserves the prompt, token counts, output and inspection result. The record tells me that the model finished and cited a passage it received. To check which column the figure came from, I still need the table.",
           "label": "Archived run d75"
         }
       ]
-    }
+    },
+    "concept": [
+      "Document epoch",
+      "A counter changes whenever the reader replaces or clears the document so the browser can reject late results.",
+      "Recognizing stale results"
+    ]
   },
   "08-source-bound-startup.html": {
     "n": 8,
@@ -293,7 +328,12 @@ window.bookGraph = {
           "label": "The index"
         }
       ]
-    }
+    },
+    "concept": [
+      "Source manifest",
+      "A manifest records the expected file fingerprints and passage counts for a particular index build.",
+      "Files in a build"
+    ]
   },
   "09-structured-data-rag.html": {
     "n": 9,
@@ -317,11 +357,16 @@ window.bookGraph = {
       ],
       "08-source-bound-startup.html": [
         {
-          "quote": "For SEC filings, NVIDIA Financial RAG checks the declared periods at startup (Chapter 08). The Browser Inspector keeps a direct cell lookup separate from a generated draft. Anyscale Structured Data describes the broader design.",
+          "quote": "For SEC filings, NVIDIA Financial RAG checks declared periods at startup (Chapter 08). The Browser Inspector separates direct cell lookup from drafting an answer. Anyscale Structured Data explains the design.",
           "label": "Chapter 08"
         }
       ]
-    }
+    },
+    "concept": [
+      "Denominator",
+      "The denominator is the number you divide by. Here it’s the company’s total revenue.",
+      "Choosing the denominator"
+    ]
   },
   "10-production-scalability.html": {
     "n": 10,
@@ -342,17 +387,22 @@ window.bookGraph = {
           "label": "a prompt of 236,798 tokens"
         },
         {
-          "quote": "…on a single slot. To measure the delay it caused, I would repeat the same short query with that slot idle and busy. Strata KV memory math covers the memory cost, and NVIDIA Financial RAG gives the filing example. The designs here draw on Ray Data, vLLM…",
+          "quote": "Strata KV memory math explains the memory cost. NVIDIA Financial RAG supplies the filing example. The designs here draw on Ray Data, vLLM and llama.cpp.",
           "label": "Strata KV memory math"
         }
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "In the single-node Heterogeneous Systems trace (Strata request admission, November 8, 2026), the long prefill finished successfully on a partially offloaded slot. The fast response came from /v1/models. That endpoint could list the models while short…",
+          "quote": "In the single-node Heterogeneous Systems trace (Strata request admission, November 8, 2026), the long prefill completed on a slot with part of its work offloaded. The fast reply came from /v1/models. That endpoint listed the models while short chats…",
           "label": "Strata request admission"
         }
       ]
-    }
+    },
+    "concept": [
+      "Time to first token",
+      "This measures how long a reader waits from sending a request until the first piece of the reply arrives.",
+      "Measuring the wait"
+    ]
   },
   "blog-weflow-harness.html": {
     "n": 11,
@@ -376,11 +426,16 @@ window.bookGraph = {
       ],
       "blog-weflow-03-mcp-pruner-ast.html": [
         {
-          "quote": "Changing code. One developer changes a function signature while another updates a caller in a separate Git worktree. The AST check compares calls across Python files after the rebase without asking a model.",
+          "quote": "Conflicting edits. One developer changes a function signature while another updates a caller in a separate Git worktree. The AST check compares calls across Python files after the rebase without asking a model.",
           "label": "AST check"
         }
       ]
-    }
+    },
+    "concept": [
+      "Role-based access control",
+      "A role determines which documents or tools a caller may use.",
+      "Eligibility before ranking"
+    ]
   },
   "blog-weflow-02-rbac-ledger.html": {
     "n": 12,
@@ -402,7 +457,12 @@ window.bookGraph = {
           "label": "the public help page"
         }
       ]
-    }
+    },
+    "concept": [
+      "Pre-filtering",
+      "Pre-filtering restricts the eligible records before a search limits how many matches it returns.",
+      "Applying a result limit"
+    ]
   },
   "blog-weflow-03-mcp-pruner-ast.html": {
     "n": 13,
@@ -423,11 +483,16 @@ window.bookGraph = {
           "label": "the permission check"
         },
         {
-          "quote": "A client that remembers a hidden tool’s name can still try to call it. The computer that receives the request needs to check whether it can run the tool. Agent Continue follows a saved request to that computer.",
+          "quote": "A client that remembers a hidden tool’s name can still try to call it. The receiving computer must check permission before running the tool. Agent Continue follows a saved request to that computer.",
           "label": "Agent Continue"
         }
       ]
-    }
+    },
+    "concept": [
+      "Tool allowlist",
+      "An allowlist names the tools a session has permission to use.",
+      "Filtering the menu"
+    ]
   },
   "blog-weflow-04-production-ops.html": {
     "n": 14,
@@ -454,7 +519,7 @@ window.bookGraph = {
       ],
       "blog-weflow-05-evidence-and-completion.html": [
         {
-          "quote": "A queue can reject an old worker’s database update. It can’t take back an email that worker already sent. Chapter 15 follows a message whose delivery confirmation went missing.",
+          "quote": "The queue can reject an old worker’s database update. It cannot recall an email the worker already sent. Chapter 15 follows a message whose delivery confirmation went missing.",
           "label": "Chapter 15"
         }
       ],
@@ -470,7 +535,12 @@ window.bookGraph = {
           "label": "Serving Cutover"
         }
       ]
-    }
+    },
+    "concept": [
+      "Job lease",
+      "A lease grants one worker the right to finish a job for a limited time.",
+      "Temporary job ownership"
+    ]
   },
   "blog-weflow-05-evidence-and-completion.html": {
     "n": 15,
@@ -503,11 +573,16 @@ window.bookGraph = {
       ],
       "blog-weflow-04-production-ops.html": [
         {
-          "quote": "…or leave it open for review. I built local harness tests with simulated timeouts and checked the changes in SQLite. Chapter 14 covers the earlier decision about which worker may report a result.",
+          "quote": "…leave it open for review. I simulated timeouts in local harness tests and checked how the records changed in SQLite. Chapter 14 explains which worker can report a result.",
           "label": "Chapter 14"
         }
       ]
-    }
+    },
+    "concept": [
+      "Delivery reconciliation",
+      "A sender compares an intended message with records from the destination to determine what happened after a timeout.",
+      "Matching a delivery"
+    ]
   },
   "blog-weflow-06-durable-draft.html": {
     "n": 16,
@@ -532,11 +607,16 @@ window.bookGraph = {
       ],
       "blog-weflow-05-evidence-and-completion.html": [
         {
-          "quote": "Chapter 15 follows a draft after it leaves the queue and a send times out. The WeFlow-Harness brief covers the rest of the system.",
+          "quote": "Chapter 15 follows a draft after it leaves the queue and a send times out. The WeFlow-Harness brief describes the rest of the system.",
           "label": "Chapter 15"
         }
       ]
-    }
+    },
+    "concept": [
+      "Idempotency key",
+      "An idempotency key lets an application recognize a repeated request and return the existing record.",
+      "Identity of a draft"
+    ]
   },
   "blog-weflow-07-context-in-a-real-workflow.html": {
     "n": 17,
@@ -558,17 +638,22 @@ window.bookGraph = {
           "label": "the room that supplied the answer"
         },
         {
-          "quote": "…workflow with examples. The Systems Lab RBAC cell shows what changes when access checks run before or after ranking. Chapter 19 looks at a project name that suggests where to search without granting access to the room.",
+          "quote": "The Packaging and sales stories illustrate the workflow. The Systems Lab RBAC cell compares access checks before and after ranking. Chapter 19 explains how a project name can suggest where to search without granting access to the room.",
           "label": "Chapter 19"
         }
       ],
       "blog-weflow-05-evidence-and-completion.html": [
         {
-          "quote": "…database and have an email waiting for review. To answer “Did we email them?” the assistant needs the send result. Chapter 15 covers what happens when that result goes missing.",
+          "quote": "A company can qualify as a lead, appear in the customer database and have an email waiting for review. To answer “Did we email them?” the assistant still needs the send result. Chapter 15 explains what happens when that result goes missing.",
           "label": "Chapter 15"
         }
       ]
-    }
+    },
+    "concept": [
+      "Room scope",
+      "Room scope determines which project records an assistant may use in a reply to a particular group.",
+      "Access follows the room"
+    ]
   },
   "blog-weflow-08-qualify-one-record.html": {
     "n": 18,
@@ -592,17 +677,22 @@ window.bookGraph = {
       ],
       "blog-strata-05-context-to-generation.html": [
         {
-          "quote": "Sometimes the reply goes missing after the model receives its source material. And before anyone shares a sales report in a team conversation, the system needs to check who can read it.",
+          "quote": "A reply can also go missing after the model receives its source material. Once a report is ready, Forge needs to check who can read it before sharing it in a team conversation.",
           "label": "after the model receives its source material"
         }
       ],
       "blog-weflow-07-context-in-a-real-workflow.html": [
         {
-          "quote": "Sometimes the reply goes missing after the model receives its source material. And before anyone shares a sales report in a team conversation, the system needs to check who can read it.",
+          "quote": "A reply can also go missing after the model receives its source material. Once a report is ready, Forge needs to check who can read it before sharing it in a team conversation.",
           "label": "a team conversation"
         }
       ]
-    }
+    },
+    "concept": [
+      "Selective retry",
+      "A selective retry repeats only the requests that still lack a valid result.",
+      "Missing scores"
+    ]
   },
   "blog-weflow-09-project-hint-and-scope.html": {
     "n": 19,
@@ -622,7 +712,12 @@ window.bookGraph = {
           "label": "read only the Packaging chat"
         }
       ]
-    }
+    },
+    "concept": [
+      "Access filtering",
+      "An access filter removes records the reader lacks permission to see before search ranks the remaining matches.",
+      "Room permissions"
+    ]
   },
   "blog-weflow-10-window-identity.html": {
     "n": 20,
@@ -642,7 +737,12 @@ window.bookGraph = {
           "label": "two servers sharing a model name"
         }
       ]
-    }
+    },
+    "concept": [
+      "Window identity",
+      "Window identity tells a desktop assistant which conversation a window currently displays.",
+      "Checking the destination"
+    ]
   },
   "agent-continue-blog.html": {
     "n": 21,
@@ -670,17 +770,22 @@ window.bookGraph = {
           "label": "accepted the browser’s key"
         },
         {
-          "quote": "The tests on one computer covered local HTTP permissions and tool execution. A hosted relay needs its own live check. The next two chapters follow a click requested after permission changed and a key rejected after a restart.",
+          "quote": "Tests on one computer covered local HTTP permissions and tool execution. A hosted relay needs a separate live test. The next chapters trace a click requested after permission changed and a key rejected after a restart.",
           "label": "a key rejected after a restart"
         }
       ],
       "blog-ac-02-security-relay.html": [
         {
-          "quote": "The tests on one computer covered local HTTP permissions and tool execution. A hosted relay needs its own live check. The next two chapters follow a click requested after permission changed and a key rejected after a restart.",
+          "quote": "Tests on one computer covered local HTTP permissions and tool execution. A hosted relay needs a separate live test. The next chapters trace a click requested after permission changed and a key rejected after a restart.",
           "label": "a click requested after permission changed"
         }
       ]
-    }
+    },
+    "concept": [
+      "Bridge diagnostics",
+      "Bridge diagnostics identify where a request stops on its way from the browser to a tool.",
+      "Six separate checks"
+    ]
   },
   "blog-ac-02-security-relay.html": {
     "n": 22,
@@ -704,11 +809,16 @@ window.bookGraph = {
       ],
       "blog-ac-03-l1-l6-recovery.html": [
         {
-          "quote": "The Systems Lab lets you change the permission. When a command fails even with permission enabled, the bridge’s reply can distinguish a pairing problem from a deliberate pause.",
+          "quote": "In Systems Lab, changing the permission changes what the assistant can do. If a command still fails with permission enabled, the bridge’s reply can distinguish a pairing problem from a deliberate pause.",
           "label": "the bridge’s reply"
         }
       ]
-    }
+    },
+    "concept": [
+      "Per-call authorization",
+      "Per-call authorization checks the current permissions each time a client asks a tool to act.",
+      "Permission at execution"
+    ]
   },
   "blog-ac-03-l1-l6-recovery.html": {
     "n": 23,
@@ -739,11 +849,16 @@ window.bookGraph = {
       ],
       "blog-ac-04-rollback-evidence.html": [
         {
-          "quote": "The five-second budget applies to tests on one computer. A remote user also waits for the relay. And when Windows starts a bridge during an update, two small files decide which version answers.",
+          "quote": "The five-second budget covers checks on one computer. A remote user also waits for the relay. During an update, two small files decide which version answers when Windows starts the bridge.",
           "label": "two small files decide which version answers"
         }
       ]
-    }
+    },
+    "concept": [
+      "Browser pairing",
+      "Pairing gives the browser a key that the local bridge checks before trusting its requests.",
+      "Reading a refusal"
+    ]
   },
   "blog-ac-04-rollback-evidence.html": {
     "n": 24,
@@ -764,7 +879,12 @@ window.bookGraph = {
           "label": "the next restart"
         }
       ]
-    }
+    },
+    "concept": [
+      "Rollback target",
+      "A rollback target is the saved release the launcher should restore if the operator requests a rollback.",
+      "Saving both references"
+    ]
   },
   "blog-universal-email-mcp.html": {
     "n": 25,
@@ -788,17 +908,22 @@ window.bookGraph = {
       ],
       "blog-email-02-sha256-approval.html": [
         {
-          "quote": "The Systems Lab shows how a draft stays locked to an approval. The next two examples follow a one-word edit after approval and a cloud sign-in that succeeds against the wrong setup.",
+          "quote": "The Systems Lab shows how approval stays tied to a draft. Two further examples cover a one-word edit after approval and a cloud sign-in that succeeds against the wrong setup.",
           "label": "a one-word edit after approval"
         }
       ],
       "blog-email-03-oauth-cloud-deploy.html": [
         {
-          "quote": "The Systems Lab shows how a draft stays locked to an approval. The next two examples follow a one-word edit after approval and a cloud sign-in that succeeds against the wrong setup.",
+          "quote": "The Systems Lab shows how approval stays tied to a draft. Two further examples cover a one-word edit after approval and a cloud sign-in that succeeds against the wrong setup.",
           "label": "a cloud sign-in that succeeds against the wrong setup"
         }
       ]
-    }
+    },
+    "concept": [
+      "Unknown send outcome",
+      "A send outcome is unknown when the saved record cannot establish whether the mail provider accepted the message.",
+      "Interrupted sends"
+    ]
   },
   "blog-email-02-sha256-approval.html": {
     "n": 26,
@@ -819,7 +944,12 @@ window.bookGraph = {
           "label": "the same saved draft"
         }
       ]
-    }
+    },
+    "concept": [
+      "Single-use approval",
+      "A single-use approval lets one worker claim permission to send one reviewed version of a draft.",
+      "One approval per version"
+    ]
   },
   "blog-email-03-oauth-cloud-deploy.html": {
     "n": 27,
@@ -839,7 +969,12 @@ window.bookGraph = {
           "label": "saving a draft"
         }
       ]
-    }
+    },
+    "concept": [
+      "Preview isolation",
+      "Preview isolation keeps test writes in a separate database so they cannot alter live records.",
+      "The storage connection"
+    ]
   },
   "blog-strata-01-moe-offload.html": {
     "n": 28,
@@ -860,11 +995,16 @@ window.bookGraph = {
           "label": "the conversation as it grew"
         },
         {
-          "quote": "The simulator moves in steps of 16 slots. At 240 it uses 24,548 MiB, leaving just 16 MiB. Even slot 241 would put it 46 MiB over budget. The limit changes again when the conversation needs more memory.",
+          "quote": "The simulator moves in steps of 16 slots. At 240 slots it uses 24,548 MiB, leaving 16 MiB free. Even a hypothetical 241st slot would exceed the budget by 46 MiB. The limit shifts again when the conversation needs more memory.",
           "label": "the conversation needs more memory"
         }
       ]
-    }
+    },
+    "concept": [
+      "GPU memory budget",
+      "A GPU memory budget counts everything the graphics card must hold at the same time.",
+      "Two memory budgets"
+    ]
   },
   "blog-strata-02-kv-mtp-262k.html": {
     "n": 29,
@@ -887,17 +1027,22 @@ window.bookGraph = {
           "label": "how much memory the weights leave free"
         },
         {
-          "quote": "On the workstation I’d check how much cache the server actually allocated and whether the request finished. The configured limit tells me neither. Both where the weights sit and which worker gets the next turn can change the wait.",
+          "quote": "On the workstation I would check how much cache the server allocated and whether the request finished. A configured limit tells me neither. Both where the weights sit and which worker gets the next turn can change the wait.",
           "label": "where the weights sit"
         }
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "On the workstation I’d check how much cache the server actually allocated and whether the request finished. The configured limit tells me neither. Both where the weights sit and which worker gets the next turn can change the wait.",
+          "quote": "On the workstation I would check how much cache the server allocated and whether the request finished. A configured limit tells me neither. Both where the weights sit and which worker gets the next turn can change the wait.",
           "label": "which worker gets the next turn"
         }
       ]
-    }
+    },
+    "concept": [
+      "Prefix reuse",
+      "Prefix reuse lets a server use saved work for the unchanged beginning of a new request.",
+      "Reusing the opening tokens"
+    ]
   },
   "qwen-serving-cutover.html": {
     "n": 30,
@@ -926,23 +1071,28 @@ window.bookGraph = {
       ],
       "blog-strata-01-moe-offload.html": [
         {
-          "quote": "The serving chapters cover where the weights fit, how much memory a long prompt needs and what happens when the only slot is busy. The two project briefs are Heterogeneous Systems and Qwen Tool-Call Controller.",
+          "quote": "The serving chapters explain where the weights fit, how much memory a long prompt needs and what happens when the only slot is busy. The project briefs cover Heterogeneous Systems and Qwen Tool-Call Controller.",
           "label": "where the weights fit"
         }
       ],
       "blog-strata-02-kv-mtp-262k.html": [
         {
-          "quote": "The serving chapters cover where the weights fit, how much memory a long prompt needs and what happens when the only slot is busy. The two project briefs are Heterogeneous Systems and Qwen Tool-Call Controller.",
+          "quote": "The serving chapters explain where the weights fit, how much memory a long prompt needs and what happens when the only slot is busy. The project briefs cover Heterogeneous Systems and Qwen Tool-Call Controller.",
           "label": "how much memory a long prompt needs"
         }
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "The serving chapters cover where the weights fit, how much memory a long prompt needs and what happens when the only slot is busy. The two project briefs are Heterogeneous Systems and Qwen Tool-Call Controller.",
+          "quote": "The serving chapters explain where the weights fit, how much memory a long prompt needs and what happens when the only slot is busy. The project briefs cover Heterogeneous Systems and Qwen Tool-Call Controller.",
           "label": "what happens when the only slot is busy"
         }
       ]
-    }
+    },
+    "concept": [
+      "Queue delay",
+      "Queue delay is the time between a request arriving and a worker starting to process it.",
+      "Three parts of latency"
+    ]
   },
   "blog-strata-04-request-admission.html": {
     "n": 31,
@@ -972,17 +1122,22 @@ window.bookGraph = {
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "A request ID can lead back to the worker that answered. The systems brief shows where the standby sits. Once a worker takes the request, the next thing I’d check is which passages it received.",
+          "quote": "A request ID can lead back to the worker that answered. The systems brief shows where the standby sits. Once the worker starts, I would check which passages it received.",
           "label": "request ID can lead back to the worker that answered"
         }
       ],
       "blog-strata-05-context-to-generation.html": [
         {
-          "quote": "A request ID can lead back to the worker that answered. The systems brief shows where the standby sits. Once a worker takes the request, the next thing I’d check is which passages it received.",
+          "quote": "A request ID can lead back to the worker that answered. The systems brief shows where the standby sits. Once the worker starts, I would check which passages it received.",
           "label": "which passages it received"
         }
       ]
-    }
+    },
+    "concept": [
+      "Admission time",
+      "Admission time is the moment a worker takes a waiting request into an execution slot.",
+      "Waiting for a slot"
+    ]
   },
   "blog-strata-05-context-to-generation.html": {
     "n": 32,
@@ -1009,23 +1164,28 @@ window.bookGraph = {
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "I’d then check which worker got the prompt and whether it got a slot in time. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. That dated record tells us what the host reported at that moment.",
+          "quote": "I would then check which worker got the prompt and whether it got a slot in time. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. Linking that dated record to a particular answer requires a record of the…",
           "label": "which worker got the prompt"
         }
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "I’d then check which worker got the prompt and whether it got a slot in time. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. That dated record tells us what the host reported at that moment.",
+          "quote": "I would then check which worker got the prompt and whether it got a slot in time. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. Linking that dated record to a particular answer requires a record of the…",
           "label": "whether it got a slot in time"
         }
       ],
       "blog-strata-06-serving-identity.html": [
         {
-          "quote": "I’d then check which worker got the prompt and whether it got a slot in time. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. That dated record tells us what the host reported at that moment.",
+          "quote": "I would then check which worker got the prompt and whether it got a slot in time. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. Linking that dated record to a particular answer requires a record of the…",
           "label": "dated record"
         }
       ]
-    }
+    },
+    "concept": [
+      "Passage selection",
+      "Passage selection determines which search results the assistant includes in the prompt the model reads.",
+      "Search and selection"
+    ]
   },
   "blog-strata-06-serving-identity.html": {
     "n": 33,
@@ -1057,11 +1217,16 @@ window.bookGraph = {
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "The second report accounts for all the work we can confirm. Before scheduling the next job we still need to check which slots are free.",
+          "quote": "Both replies came from the local machine, so it accounts for all 270 confirmed tokens. The other server may have kept working after the caller stopped waiting. Before scheduling another job, we need to check which slots are free.",
           "label": "which slots are free"
         }
       ]
-    }
+    },
+    "concept": [
+      "Usage attribution",
+      "Usage attribution assigns a reported token count to the server that returned it for a particular attempt.",
+      "Credit for a reply"
+    ]
   },
   "blog-zebra-techdocs.html": {
     "n": 34,
@@ -1087,11 +1252,16 @@ window.bookGraph = {
       ],
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "The team’s examples appear in the December 8 decision brief and the interactive practicum showcase. In my individual CS 496 project, I explored when a tool drafting a support reply should ask for the device version before suggesting a fix.",
+          "quote": "The team documented its examples in the December 8 decision brief and the interactive practicum showcase. In my individual CS 496 project, I explored when a tool drafting a support reply should ask for the device version before suggesting a fix.",
           "label": "individual CS 496 project"
         }
       ]
-    }
+    },
+    "concept": [
+      "Version-specific evidence",
+      "Version-specific evidence ties a reported problem to the exact edition in which someone can check it.",
+      "Matching the edition"
+    ]
   },
   "blog-zebra-02-versioned-triage.html": {
     "n": 35,
@@ -1115,11 +1285,16 @@ window.bookGraph = {
       ],
       "blog-zebra-techdocs.html": [
         {
-          "quote": "In our Forge × Zebra practicum, we wrote separately for developers and documentation writers. Here’s how I’d split this follow-up.",
+          "quote": "In our Forge × Zebra practicum, we wrote for both developers and documentation writers. They need different information to resolve this ticket.",
           "label": "Forge × Zebra practicum"
         }
       ]
-    }
+    },
+    "concept": [
+      "Build number",
+      "A build number identifies the specific software release installed on a device.",
+      "Checking installed support"
+    ]
   },
   "blog-zebra-03-rank-the-right-faq.html": {
     "n": 36,
@@ -1143,17 +1318,22 @@ window.bookGraph = {
       ],
       "blog-zebra-02-versioned-triage.html": [
         {
-          "quote": "A support engineer still needs to check for the wrong manual or a passage that doesn’t support the advice.",
+          "quote": "Even a top result can point to the wrong manual or a passage that gives no support for the advice.",
           "label": "the wrong manual"
         }
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "A support engineer still needs to check for the wrong manual or a passage that doesn’t support the advice.",
-          "label": "a passage that doesn’t support the advice"
+          "quote": "Even a top result can point to the wrong manual or a passage that gives no support for the advice.",
+          "label": "a passage that gives no support for the advice"
         }
       ]
-    }
+    },
+    "concept": [
+      "Mean reciprocal rank",
+      "Across questions, this score averages one divided by the first correct answer’s rank, with zero for a miss.",
+      "Credit by position"
+    ]
   },
   "blog-cs496-evidence-agent.html": {
     "n": 37,
@@ -1177,17 +1357,22 @@ window.bookGraph = {
           "label": "scanner instructions"
         },
         {
-          "quote": "I built the prototype for my individual CS 496 project at Northwestern. I worked on the Forge × Zebra practicum as part of a separate team project.",
+          "quote": "I built the prototype for my individual CS 496 project at Northwestern. My work on the Forge × Zebra practicum was a separate team project.",
           "label": "Forge × Zebra practicum"
         }
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "My local tests cover rule selection, all three decisions and interrupted saves. Measuring accuracy on real tickets would take observations from actual devices. A separate problem arises when the files all match but the reply recommends the wrong connection…",
-          "label": "the files all match but the reply recommends the wrong connection"
+          "quote": "…accuracy on support tickets would require observations from actual devices. A reviewer can still catch an error when the files match but the reply recommends the wrong connection.",
+          "label": "the files match but the reply recommends the wrong connection"
         }
       ]
-    }
+    },
+    "concept": [
+      "Fail-closed check",
+      "A fail-closed check stops a proposed action when a required condition fails or cannot be verified.",
+      "When drafting stops"
+    ]
   },
   "blog-cs496-02-audit-the-receipt.html": {
     "n": 38,
@@ -1213,11 +1398,16 @@ window.bookGraph = {
       ],
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "Before the handoff, the program checks whether the instructions apply to the caller’s device. The CS 496 project brief describes the full procedure.",
+          "quote": "Earlier in the process, the program checks whether the instructions apply to the caller’s device. The CS 496 project brief describes the full procedure.",
           "label": "checks whether the instructions apply to the caller’s device"
         }
       ]
-    }
+    },
+    "concept": [
+      "Entailment",
+      "A passage entails a claim when the claim follows from what the passage says.",
+      "Three checks in order"
+    ]
   },
   "blog-debate-engine.html": {
     "n": 39,
@@ -1245,17 +1435,22 @@ window.bookGraph = {
           "label": "the reviewer’s comment"
         },
         {
-          "quote": "If a reviewer times out, the objection may never reach the judge at all.",
+          "quote": "If a reviewer times out, the objection may never reach the judge.",
           "label": "a reviewer times out"
         }
       ],
       "blog-reviewreceipt-blind.html": [
         {
-          "quote": "On the left of Figure 1, the judge combines the reviews. The human ballots on the right belong to a separate project.",
+          "quote": "On the left of Figure 1, a model called the judge combines the reviews. The human ballots on the right come from a separate project.",
           "label": "human ballots on the right"
         }
       ]
-    }
+    },
+    "concept": [
+      "Race condition",
+      "A race condition occurs when the order or timing of overlapping operations can change their result.",
+      "A gap between operations"
+    ]
   },
   "blog-debate-engine-02-quorum-and-partial-review.html": {
     "n": 40,
@@ -1277,8 +1472,8 @@ window.bookGraph = {
           "label": "automated reviews"
         },
         {
-          "quote": "A comment can also disappear on its way from a completed review to a GitHub alert.",
-          "label": "disappear on its way from a completed review to a GitHub alert"
+          "quote": "A comment that survives review can still disappear on its way to a GitHub alert.",
+          "label": "disappear on its way to a GitHub alert"
         }
       ],
       "blog-weflow-08-qualify-one-record.html": [
@@ -1287,7 +1482,12 @@ window.bookGraph = {
           "label": "check for missing hours"
         }
       ]
-    }
+    },
+    "concept": [
+      "Quorum",
+      "A quorum is the minimum number of qualifying responses a process needs to continue.",
+      "Counting qualifying calls"
+    ]
   },
   "blog-reviewreceipt-blind.html": {
     "n": 41,
@@ -1309,11 +1509,16 @@ window.bookGraph = {
           "label": "their votes"
         },
         {
-          "quote": "…two orders, locked votes and what the server reveals at each step. One pair of votes deserves a closer look because both people can agree without choosing a draft.",
+          "quote": "My local tests in blind.test.ts cover both orders, the point at which votes lock and what the server reveals at each step. One result needs care because both people can agree without choosing a draft.",
           "label": "both people can agree without choosing a draft"
         }
       ]
-    }
+    },
+    "concept": [
+      "Order masking",
+      "Order masking changes where each draft appears so a screen position does not always identify the same draft.",
+      "Matching clicks to drafts"
+    ]
   },
   "blog-reviewreceipt-02-no-winner.html": {
     "n": 42,
@@ -1333,11 +1538,16 @@ window.bookGraph = {
           "label": "what each person clicked"
         },
         {
-          "quote": "The reviewers see the same drafts in opposite orders. Update appears under A for the first reader and B for the second.",
+          "quote": "The reviewers see the same drafts in opposite orders. To recommend Update, the first reader clicks A and the second clicks B.",
           "label": "the same drafts in opposite orders"
         }
       ]
-    }
+    },
+    "concept": [
+      "Abstention",
+      "An abstention records that a reviewer declined to choose either draft.",
+      "Matching abstentions"
+    ]
   },
   "blog-osef-video-evidence.html": {
     "n": 43,
@@ -1360,17 +1570,22 @@ window.bookGraph = {
           "label": "time bin 7"
         },
         {
-          "quote": "…NIV predictions at IoU 0.5, CM led MAP by 2.40 percentage points on the 16-bin grid (29.33% versus 26.93%). With the original timestamps, CM trailed by 3.10 points (16.32% versus 19.42%). Even a pass can miss both ends of a demonstration. The middle…",
+          "quote": "At IoU 0.5, the same three-action NIV predictions gave opposite rankings. On a 16-bin grid, CM led MAP by 2.40 percentage points (29.33% versus 26.93%). With the original timestamps, CM trailed by 3.10 points (16.32% versus 19.42%).",
           "label": "original timestamps"
         }
       ],
       "blog-osef-02-benchmark-audit.html": [
         {
-          "quote": "…left GUIDE out of the ranking because 72.3% of its validation questions and plans appeared together in training. The breakdown by source and §3 show how we chose the evaluation sets.",
+          "quote": "We excluded GUIDE from the rankings because 72.3% of its validation questions and plans had appeared together in training. The breakdown by source and §3 explain how we selected the evaluation sets.",
           "label": "breakdown by source"
         }
       ]
-    }
+    },
+    "concept": [
+      "Joint success",
+      "The recording, time window and ordered steps must all meet the scoring rules for a single reference.",
+      "Three conditions for credit"
+    ]
   },
   "blog-osef-02-benchmark-audit.html": {
     "n": 44,
@@ -1392,17 +1607,22 @@ window.bookGraph = {
           "label": "the steps shown on screen"
         },
         {
-          "quote": "In OSEF v3 (§3), we ranked models on NIV, COIN and CrossTask. We used the other sources to diagnose failures. The comparison of planning methods and the OSEF brief describe those results. Even with the same recordings and predictions, changing how the…",
+          "quote": "…ranked planners on NIV, COIN and CrossTask in OSEF v3 (§3) and used the other sources to investigate failures. The comparison of planning methods and OSEF brief describe the results. Even with the recordings and predictions fixed, changing how the scorer…",
           "label": "comparison of planning methods"
         }
       ],
       "blog-osef-03-reference-sensitivity.html": [
         {
-          "quote": "…comparison of planning methods and the OSEF brief describe those results. Even with the same recordings and predictions, changing how the scorer rounds timestamps can reverse a ranking.",
+          "quote": "…comparison of planning methods and OSEF brief describe the results. Even with the recordings and predictions fixed, changing how the scorer rounds timestamps can reverse a ranking.",
           "label": "changing how the scorer rounds timestamps"
         }
       ]
-    }
+    },
+    "concept": [
+      "Validation set",
+      "A validation set is the selected group of examples used to compare how well different models perform.",
+      "The scoring denominator"
+    ]
   },
   "blog-osef-03-reference-sensitivity.html": {
     "n": 45,
@@ -1425,17 +1645,22 @@ window.bookGraph = {
           "label": "videos in the comparison"
         },
         {
-          "quote": "…player selects whole bins. A rule chosen after seeing Figure S3 needs a fresh test on unused cases. The pooling example, review of the 11 video sources and OSEF case brief give the background to that decision.",
+          "quote": "The pooling example, review of the 11 video sources and OSEF case brief explain the decisions behind the comparison.",
           "label": "review of the 11 video sources"
         }
       ],
       "blog-osef-video-evidence.html": [
         {
-          "quote": "…measure when the player selects whole bins. A rule chosen after seeing Figure S3 needs a fresh test on unused cases. The pooling example, review of the 11 video sources and OSEF case brief give the background to that decision.",
+          "quote": "The pooling example, review of the 11 video sources and OSEF case brief explain the decisions behind the comparison.",
           "label": "pooling example"
         }
       ]
-    }
+    },
+    "concept": [
+      "Intersection over union",
+      "Intersection over union measures the time shared by two windows as a fraction of the time covered by either window.",
+      "Measuring time overlap"
+    ]
   },
   "blog-llava-gi.html": {
     "n": 46,
@@ -1455,11 +1680,16 @@ window.bookGraph = {
           "label": "the same picture"
         },
         {
-          "quote": "The project files include the training settings. A separate look at the model call follows a question from a saved row into the program. The project overview describes the wider effort.",
+          "quote": "The project files include the training settings. A separate look at the model call traces a saved question through the program. The project overview describes the broader team effort.",
           "label": "look at the model call"
         }
       ]
-    }
+    },
+    "concept": [
+      "Image overlap",
+      "Image overlap occurs when the same image appears in both the training and evaluation sets.",
+      "Checking image overlap"
+    ]
   },
   "blog-llava-gi-02-question-through-inference.html": {
     "n": 47,
@@ -1479,11 +1709,16 @@ window.bookGraph = {
           "label": "the same image"
         },
         {
-          "quote": "Reading the code tells me what to check on the next run. It can’t tell me which script produced an existing spreadsheet. The saved files do let me check whether a training image appeared in validation.",
+          "quote": "Reading the code tells me where to inspect the next run. The origin of an existing spreadsheet remains open. The saved files do let me check whether a training image appeared in validation.",
           "label": "whether a training image appeared in validation"
         }
       ]
-    }
+    },
+    "concept": [
+      "Standard input",
+      "Standard input is the stream a program reads when it expects text from a keyboard or another process.",
+      "Following the input stream"
+    ]
   },
   "blog-newspulse-cs310.html": {
     "n": 48,
@@ -1503,11 +1738,16 @@ window.bookGraph = {
           "label": "A backtest using both"
         },
         {
-          "quote": "The date range example shows what happens when the inputs change between calls. The project brief describes where each call runs.",
+          "quote": "The date range example follows a change in inputs between calls. The project brief describes where each call runs.",
           "label": "date range example"
         }
       ]
-    }
+    },
+    "concept": [
+      "Look-ahead bias",
+      "Look-ahead bias occurs when a simulation uses information that became available only after the decision it models.",
+      "Information available at decision time"
+    ]
   },
   "blog-newspulse-02-keep-the-run-together.html": {
     "n": 49,
@@ -1527,11 +1767,16 @@ window.bookGraph = {
           "label": "which stories belong in the backtest"
         },
         {
-          "quote": "I’d want each response to identify the revision of the data the server actually read. A shared request label helps only if the data stay fixed through all three calls. The project brief shows where each call runs.",
+          "quote": "I would want each response to identify the version of the records the server actually read. A shared request label helps only if the data stay fixed through all three calls. The project brief shows where each call runs.",
           "label": "all three calls"
         }
       ]
-    }
+    },
+    "concept": [
+      "Data revision",
+      "A data revision identifies the version of the records a calculation used.",
+      "Matching data revisions"
+    ]
   },
   "blog-academic-writing-skill.html": {
     "n": 50,
@@ -1553,23 +1798,28 @@ window.bookGraph = {
           "label": "a sentence counter"
         },
         {
-          "quote": "…numbers above come from OSEF v3. The video examples show how we scored each plan. Even a simple count can change when two versions of a script read the same paragraph.",
+          "quote": "…comparison comes from OSEF v3. The video examples show how we scored each plan. Even the sentence count can change when two versions of a script read the same paragraph.",
           "label": "two versions of a script read the same paragraph"
         }
       ],
       "blog-osef-03-reference-sensitivity.html": [
         {
-          "quote": "I’d write, “Pooling led on the grid and fell behind with continuous timestamps.” The original figure and scoring example show how moving a boundary changes which prediction passes.",
+          "quote": "…timestamps, it fell behind by 3.10 points. A title claiming that pooling improves planning would hide this reversal. The original figure and scoring example show how moving one boundary changes which prediction passes.",
           "label": "original figure and scoring example"
         }
       ],
       "blog-osef-video-evidence.html": [
         {
-          "quote": "…Python tools alongside material based on Yu Jing’s academic writing course. The numbers above come from OSEF v3. The video examples show how we scored each plan. Even a simple count can change when two versions of a script read the same paragraph.",
+          "quote": "…includes the Python tools and material based on Yu Jing’s academic writing course. The comparison comes from OSEF v3. The video examples show how we scored each plan. Even the sentence count can change when two versions of a script read the same…",
           "label": "video examples"
         }
       ]
-    }
+    },
+    "concept": [
+      "Claim scope",
+      "The scope of a claim is the set of conditions under which the evidence supports it.",
+      "Conditions behind a claim"
+    ]
   },
   "blog-academic-writing-02-sentence-count.html": {
     "n": 51,
@@ -1589,10 +1839,15 @@ window.bookGraph = {
           "label": "writing checker"
         },
         {
-          "quote": "The setting to compare in the earlier sentence filter and the later splitter is min_words. Even a correct count leaves a separate question for the author, whether the evidence supports the finding.",
+          "quote": "The earlier sentence filter and the later splitter call the threshold min_words. Counting “Transfer was weak” still leaves the author to check whether the evidence supports the finding.",
           "label": "whether the evidence supports the finding"
         }
       ]
-    }
+    },
+    "concept": [
+      "Sentence filter",
+      "A sentence filter decides which sentences a writing tool includes in its measurements.",
+      "Which sentences count"
+    ]
   }
 }

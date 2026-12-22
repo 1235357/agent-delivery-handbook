@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where the model weights live · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,12 +10,12 @@
 <h1>Where the model weights live</h1><p id="thought">The model file was 163.3 GB. The graphics card had 24 GiB of memory. Even if I could fit the busiest parts of the model on the card, I still had to leave room for <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">the conversation as it grew</a>.</p></header>
 <div class="prose"><p><a id="heterogeneous-local-llm-ch-01-strata-moe-offload-on-24-gb-vram-250-gib-ddr5"></a></p>
 <span id="strata-offload-where-should-the-model-weights-live"></span>
-<p>I started with a smaller workstation on paper, pairing the card with 128 GiB of system memory. I wanted to know whether the machine could keep all the model’s weights in memory once it finished loading.</p>
-<p>A mixture-of-experts (MoE) model uses only a few groups of weights, called experts, to process each token. The next token might need a different group. Counting just the experts in use now leaves out the space needed to keep the others close by.</p>
-<p>I worked out two budgets. The first covers all the weights across the machine. The second covers everything the GPU needs at the same time.</p>
+<p data-kind="e" data-topic="A smaller workstation" data-for="Two memory budgets">I first sketched a machine with that graphics card and 128 GiB of system memory. Could it keep all the model’s weights in memory once loading finished?</p>
+<p data-kind="d" data-topic="Experts and tokens">A mixture-of-experts (MoE) model uses a few groups of weights, called experts, to process each piece of text, or token. The next token may need different experts. Keeping those other groups ready also takes space.</p>
+<p data-kind="d" data-topic="Two memory budgets">I counted memory twice. The first calculation asks whether the whole machine can hold the weights. The second checks what the graphics processing unit (GPU) must hold at once.</p>
 <p><a id="1-the-physics-of-moe-memory-why-only-active-hot-experts-need-vram"></a></p>
 <h2 id="1-visual-walkthrough-three-memory-tiers">Following one expert from disk to the GPU</h2>
-<p>An expert starts in a file on the SSD. The server can keep it in system memory or give it a slot on the graphics card if the model uses it often. Every slot takes up space the card could use to remember earlier tokens in the key-value (KV) cache.</p>
+<p data-kind="c" data-topic="Where experts compete">The server reads an expert from a file on a solid-state drive. It can keep the expert in system memory or reserve a slot on the graphics card for frequent use. Each slot leaves less space for the key-value (KV) cache that stores information about earlier tokens.</p>
 
 <figure class="kunling-figure" id="strata-moe-offload-figure">
 <div class="diagram-scroll-frame"><a href="figures/strata-moe-vram-ddr5-offload.svg"><img alt="Illustrative offload layout with frequently used experts in GPU memory, other weights in host memory, and original model files on disk." decoding="async" loading="eager" src="figures/strata-moe-vram-ddr5-offload.svg"/></a></div>
@@ -24,9 +24,9 @@
 
 <p><a id="exact-production-strata-flags-observed-on-node-b-a5000-standby"></a></p>
 <h2 id="2-capacity-math-bottleneck-table">How much memory the weights need</h2>
-<p>The file size uses decimal gigabytes (GB). The memory figures use binary gibibytes (GiB). For this estimate I assumed that the weights take up the same number of bytes in memory as on disk.</p>
+<p data-kind="c" data-topic="Converting the file size">The file size uses decimal gigabytes (GB). Memory uses binary gibibytes (GiB). I assumed the weights occupy as many bytes in memory as they do on disk.</p>
 <div class="math-formula"><code>163.3 GB × 10⁹ ÷ 2³⁰ ≈ 152.085 GiB</code></div>
-<p>The smaller machine has 152 GiB across the two pools, about 87 MiB less than the weights alone need. I then set aside another 16 GiB for the operating system, runtime and cache and compared the result with a machine that has 250 GiB of system memory.</p>
+<p data-kind="e" data-topic="A shortfall before startup" data-for="Two memory budgets">Together, the 128 GiB of system memory and the 24 GiB card offer 152 GiB. The weights alone need about 87 MiB more. I reserved another 16 GiB for the operating system, runtime and cache, then repeated the estimate with 250 GiB of system memory.</p>
 <pre><code class="language-python">weights = 163.3 * 10**9 / 2**30
 
 for host in (128, 250):
@@ -36,9 +36,9 @@ for host in (128, 250):
     print(host, round(free, 2))
 
 </code></pre>
-<p>The smaller machine falls 16.08 GiB short. The larger one has 105.92 GiB left. That’s an optimistic estimate because free space in system memory can’t always satisfy a request for space on the GPU.</p>
+<p data-kind="t" data-topic="Two workstation sizes" data-for="Two memory budgets">The smaller machine falls 16.08 GiB short. The larger one has 105.92 GiB left on paper. A request for memory on the card can still fail while system memory sits free.</p>
 <h2 id="can-we-afford-another-64-experts-on-the-gpu">The cost of 64 more expert slots</h2>
-<p>The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a> uses a separate budget. With a 262K context and an INT8 cache, the simulator keeps the first 32K on the card. The rest takes 16.62 GiB of system memory, already more than my earlier 16 GiB allowance. Each expert slot on the card costs 62 MiB.</p>
+<p data-kind="e" data-topic="The simulated card" data-for="Two memory budgets">The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a> models the card separately. For a 262K-token conversation with an eight-bit integer (INT8) cache, it keeps the first 32K tokens on the card. The rest costs 16.62 GiB of system memory, already more than my earlier 16 GiB allowance. Each expert slot on the card takes 62 MiB.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -75,10 +75,10 @@ for host in (128, 250):
 </tr>
 </tbody>
 </table></div>
-<p>The simulated GPU has 24,564 MiB. At 192 slots it has 2,992 MiB left. Adding 64 slots costs 3,968 MiB, leaving a shortfall of 976 MiB even with the larger host.</p>
+<p data-kind="t" data-topic="The extra slots" data-for="Two memory budgets">The simulated card has 24,564 MiB. With 192 slots it has 2,992 MiB free. Another 64 slots would cost 3,968 MiB, putting the card <strong>976 MiB over budget</strong> even on the larger machine.</p>
 <p><a id="2-measured-throughput-comparison-hchart-exact-trade-offs"></a></p>
 <h2 id="what-would-i-check-on-a-slow-machine">Where a slow reply spends its time</h2>
-<p>A memory budget can tell me whether the weights fit. To find out what’s slowing a reply down, I’d run the same prompt twice and time the first token separately from the gaps between later tokens. During those gaps I’d check which resources the server uses.</p>
+<p data-kind="d" data-topic="Timing a reply">A memory estimate answers whether the weights might fit. To locate a delay, I would run the same prompt twice and measure the wait for the first token separately from the gaps between later tokens. Resource use during those gaps can point to the bottleneck.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -106,7 +106,7 @@ for host in (128, 250):
 </tbody>
 </table></div>
 <h2 id="3-applied-in-my-project">Where Strata stores the weights</h2>
-<p>My collaborator and I worked on <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata’s two-node setup</a>. Its standby machine paired a 24 GiB RTX A5000 with 250 GiB of DDR5 system memory. That pairing informed my first estimate. The expert slots and cache costs in the second estimate come from the browser simulator.</p>
-<p>The simulator moves in steps of 16 slots. At 240 it uses 24,548 MiB, leaving just 16 MiB. Even slot 241 would put it 46 MiB over budget. The limit changes again when <a href="blog-strata-02-kv-mtp-262k.html">the conversation needs more memory</a>.</p>
+<p data-kind="c" data-topic="The actual workstation">My collaborator and I worked on <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata’s two-node setup</a>. The standby machine paired a 24 GiB RTX A5000 with 250 GiB of DDR5 system memory. That pairing informed the first estimate. The second uses slot and cache costs from the browser simulator.</p>
+<p data-kind="e" data-topic="The last spare slot" data-for="Two memory budgets">The simulator moves in steps of 16 slots. At 240 slots it uses 24,548 MiB, leaving 16 MiB free. Even a hypothetical 241st slot would exceed the budget by 46 MiB. The limit shifts again when <a href="blog-strata-02-kv-mtp-262k.html">the conversation needs more memory</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-email-03-oauth-cloud-deploy.html">A preview that writes to the wrong database</a> <a href="blog-strata-02-kv-mtp-262k.html">The cost of a longer conversation</a> →</nav></article></main></body></html>

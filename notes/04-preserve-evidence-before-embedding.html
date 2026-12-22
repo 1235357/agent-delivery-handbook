@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping the column heading · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -15,12 +15,12 @@
 <div><span>Net income</span><span>$5,310</span><span>$3,020</span></div></div>
 <output>Both amounts are in millions.</output></figure>
 <div class="prose"><span id="preserve-evidence-before-embedding"></span>
-<p>On page 1 of the sample report, the table says <strong>In millions</strong>. The second passage begins halfway through that line, with <code>millions)</code>. Both year headings survived the cut, along with the row label and the two amounts. The full title stayed behind in passage 1.</p>
-<p>I can find the missing words because each passage records where it came from. The harder part is <a class="wiki" href="09-structured-data-rag.html">keeping the relationship between a number and its column</a> when the table becomes a string of text.</p>
+<p data-kind="e" data-topic="A title cut short" data-for="Preserving table context">On page 1 of the sample report, the table says <strong>In millions</strong>. Passage 2 starts halfway through that line with <code>millions)</code>. It still contains both year headings, the row label and the amounts. Only passage 1 has the complete title.</p>
+<p>Each passage records its location, so I can recover the missing words. The harder problem is <a class="wiki" href="09-structured-data-rag.html">keeping the relationship between a number and its column</a> when the parser turns the table into a string of text.</p>
 <p><a id="trace-one-document-through-the-actual-code"></a></p>
 <h2 id="visual-walkthrough-spans-strategies-and-dual-stores">Keeping a way back to the page</h2>
-<p>The first step is to save the position of each passage. The next is to keep the title, headings and rows together. For a complex filing, it can also help to store the table separately and link short passages back to the section they came from.</p>
-<p>The parser in Figure 1 numbers positions in the units JavaScript uses for strings, <strong>UTF-16 code units</strong>. Some characters occupy two units, called a surrogate pair. If a cut falls between them, the parser moves it back. The saved range <code>[start, end)</code> includes the first position and stops just before the last.</p>
+<p data-kind="d" data-topic="Preserving table context">Save each passage’s position and keep its title, headings and rows together. If a large table needs its own storage, link short passages to the full table so a reader can recover the context.</p>
+<p data-kind="c" data-topic="Counting text positions">The parser in Figure 1 counts positions in <strong>UTF-16 code units</strong>, the units JavaScript uses for strings. Some characters occupy two units that form a surrogate pair. If a cut falls between them, the parser moves it back. In <code>[start, end)</code>, the first position belongs to the passage and the end marks the first position outside it.</p>
 
 <figure class="kunling-figure" id="utf16-span-chunking-figure">
 <div class="diagram-scroll-frame">
@@ -31,7 +31,7 @@
 
 <p><a id="the-browser-variant-uses-a-different-explicit-chunking-contract"></a></p>
 <h3 id="three-offset-spaces-on-one-real-cut">One line, three ways to locate it</h3>
-<p>PDF.js returns separate pieces of text, which the Browser Inspector joins with newlines. It takes 512 units at a time and repeats the last 64 in the next passage. In the Horizon Photonics sample, passage 2 covers <code>[448, 960)</code> on the joined page. The table below follows the same text from a PDF.js item to a position on the page and then to a position in the passage.</p>
+<p data-kind="e" data-topic="From item to passage" data-for="Preserving table context">PDF.js returns separate pieces of text. The Browser Inspector joins them with newlines, takes 512 units at a time and repeats the last 64 in the next passage. In the Horizon Photonics sample, passage 2 spans <code>[448, 960)</code> on the joined page. The table traces one line through its positions in the original item, the joined page and the passage.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -68,7 +68,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>A 64-unit overlap repeats the end of a passage. A title that began 80 units before the cut would still lose its first 16. A sentence break works well in a paragraph, yet a table can run for many rows without a sentence break. In the last example in Figure 2, the whole table stays together.</p>
+<p data-kind="t" data-topic="Overlap and structure" data-for="Preserving table context">A 64-unit overlap loses the first 16 units of a title that begins 80 units before the cut. Cutting at sentence breaks helps with prose, but a table can run for many rows without one. The last method in Figure 2 keeps the whole table together.</p>
 
 <figure class="kunling-figure" id="chunking-strategies-comparison-figure">
 <div class="diagram-scroll-frame">
@@ -79,8 +79,8 @@
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="keep-tables-intact-dual-stores-and-parent-child-links">Searching a row and reading the whole table</h3>
-<p>Optical character recognition (OCR) can read words and numbers from a scan while losing the columns that connect them. One approach keeps the prose and the checked rows in separate indexes (<a href="https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies">Anyscale ingestion</a>).</p>
-<p>In Figure 3 the prose goes into a passage index. A separate store keeps each checked table row with its column headings so a lookup can name the year and metric.</p>
+<p data-kind="d" data-topic="Separate row storage">Optical character recognition (OCR) can recover every word and number from a scan while losing the columns that connect them. One way to preserve those connections is to index the prose and the checked rows separately (<a href="https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies">Anyscale ingestion</a>).</p>
+<p data-kind="e" data-topic="A lookup by year" data-for="Separate row storage">In Figure 3, the passage index holds the prose. A separate store pairs each checked row with its headings, so a lookup can specify both the year and the metric.</p>
 
 <figure class="kunling-figure" id="ocr-table-dual-index-figure">
 <div class="diagram-scroll-frame">
@@ -90,7 +90,7 @@
 </figure>
 
 <p><a id="small-to-big-parent-child-retrieval"></a></p>
-<p>A search for “net income” may find a short row more readily than a full page. The row alone may leave out the dates or currency. With <strong>parent-child retrieval</strong>, a link from the short match to the enclosing table brings those details back.</p>
+<p data-kind="d" data-topic="Restoring the enclosing table">A short row may be easier to find than a full page. With <strong>parent-child retrieval</strong>, the search matches that row, the child, and follows a link to its parent table. A match for “net income” can then bring back the dates and currency printed above it.</p>
 
 <figure class="kunling-figure" id="metadata-enrichment-parent-child-figure">
 <div class="diagram-scroll-frame">
@@ -100,7 +100,7 @@
 </figure>
 
 <h2 id="walk-one-chunk-back-to-the-source">Checking the two amounts on page 1</h2>
-<p>Before using either amount, a reviewer needs to see whether $5,310 falls under FY2025 and $3,020 under FY2024, both in the Net income row and both in millions. The offsets tell the reviewer where to look. The page layout settles which column each amount belongs to.</p>
+<p data-kind="e" data-topic="Two net income figures" data-for="Restoring the enclosing table">On page 1, the saved positions lead to the Net income row. The layout places $5,310 under FY2025 and $3,020 under FY2024. The title supplies the missing scale. Both amounts are in millions.</p>
 
 <figure class="kunling-figure">
 <div class="diagram-scroll-frame">
@@ -110,7 +110,7 @@
 </figure>
 
 <h2 id="applied-in-my-project">Finding the cut in the sample PDF</h2>
-<p>The <a href="https://1235357.github.io/browser-rag/inspector.html">PDF Inspector</a> offers <strong>Try sample financial PDF</strong> and <strong>Build source-linked chunks</strong>. Selecting <code>#2 · p1 · [448, 960)</code> traces the opening fragment to item 8 at <code>[63, 73)</code>. In <a href="https://1235357.github.io/browser-rag/notebook.html#cell-chunking">Notebook In [2]</a>, the Fixed, Sentence and Section / Table-Aware options show what happens to the title when the cut moves. Contextual Headers can carry it into later passages.</p>
-<p>The Inspector uses 512-unit windows with a 64-unit overlap on PDFs with selectable text. OCR and separate table storage are possible extensions for scanned or multi-column reports. See <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> and <a href="https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies">Anyscale Ingestion Strategies</a>.</p>
+<p data-kind="e" data-topic="Locating the split" data-for="Preserving table context">In the <a href="https://1235357.github.io/browser-rag/inspector.html">PDF Inspector</a>, <strong>Try sample financial PDF</strong> and <strong>Build source-linked chunks</strong> expose passage <code>#2 · p1 · [448, 960)</code>. Its opening fragment comes from item 8 at <code>[63, 73)</code>. The Fixed, Sentence and Section / Table-Aware options in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-chunking">Notebook In [2]</a> move the cut. Contextual Headers can carry the title into later passages.</p>
+<p data-kind="c" data-topic="Current browser support">The Inspector uses 512-unit windows with a 64-unit overlap for PDFs with selectable text. Scans and multi-column reports could benefit from adding OCR and separate table storage. See <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> and <a href="https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies">Anyscale Ingestion Strategies</a>.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a> <a href="05-generation-is-not-verification.html">When the citation changes the answer</a> →</nav></article></main></body></html>

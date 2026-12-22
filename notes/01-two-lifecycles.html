@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indexing a report once · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="1"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 01</small>
 <h1>Indexing a report once</h1><p id="thought">I indexed NVIDIA’s annual report once so I could <a class="wiki" href="10-production-scalability.html">reuse the same passages</a> when readers asked about different years. When a <a class="wiki" href="08-source-bound-startup.html">revised report</a> arrives, I rebuild the index so each citation leads back to the copy I searched.</p></header>
 <div class="prose"><span id="one-financial-question-two-software-lifecycles"></span>
-<p>Suppose a reader asks for NVIDIA’s revenue in fiscal year 2025. The search brings back the right table, a footnote and a nearly identical table from the year before. The draft quotes the older figure.</p>
-<p>I start with the saved passage. A missing year points back to <strong>offline document preparation</strong>, when the software split the filing into pieces. If both tables kept their headings, I look at <strong>online query serving</strong> to see which table the search sent to the model.</p>
+<p data-kind="e" data-topic="The older revenue figure" data-for="Two places to look">A reader asks for NVIDIA’s revenue in fiscal year 2025. Suppose the search returns the right table, a footnote and a nearly identical table from the previous year. The draft quotes last year’s figure. Where did the mix-up happen?</p>
+<p data-kind="d" data-topic="Two places to look">I start with the saved passage. If the year is missing, I check how the software split the filing during <strong>offline document preparation</strong>. If both tables kept their headings, I check <strong>online query serving</strong>, the steps that selected passages for this question and sent them to the model.</p>
 
 <h2 id="choosing-rag-vs-fine-tuning-vs-long-context">What changes when a new filing arrives?</h2>
-<p><strong>Retrieval-augmented generation (RAG)</strong> gives a model selected passages to read before it writes an answer. When a new filing arrives, the search index can change without retraining the model (<a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a>).</p>
-<p>The choice depends on what needs to change. For a consistent writing style or specialized vocabulary, <strong>fine-tuning</strong> adjusts the model’s weights. One way to do that is <strong>LoRA</strong> (low-rank adaptation). For a single short report, <strong>long-context prompting</strong> can be simpler. The whole report goes into the prompt, even if the answer takes one line.</p>
+<p data-kind="d" data-topic="Updating searchable facts">With <strong>retrieval-augmented generation (RAG)</strong>, a search selects passages for the model to read before it answers. I can make a new filing available by updating the search index. The model itself stays the same (<a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a>).</p>
+<p data-kind="t" data-topic="Style and context" data-for="Updating searchable facts">For a consistent writing style or specialized vocabulary, the model itself may need to adapt. <strong>Fine-tuning</strong> adjusts model weights. Low-rank adaptation (LoRA) is one way to do that. For a single short report, <strong>long-context prompting</strong> may be simpler. It puts the whole report in the prompt, even for a one-line answer.</p>
 
 <figure class="kunling-figure" id="rag-vs-finetuning-figure">
 <div class="diagram-scroll-frame">
@@ -53,16 +53,17 @@
 </tr>
 </tbody>
 </table></div>
-<p>Every prompt starts with <strong>prefill</strong>, the work the model does to read the input before it writes its first token. A token is a piece of text, often a word or part of one.</p>
+<p data-kind="d" data-topic="Reading the prompt">The model processes its input before it writes the first piece of its reply. This work is called <strong>prefill</strong>. The input is measured in tokens, small pieces of text that can be whole words or parts of words.</p>
 <div aria-label="Illustrative prompt of 500 tokens with two passages, or 2,640 tokens with the whole source" class="hchart" role="img">
 <p class="hchart-title">How much of the report to send</p>
 <div class="hchart-row is-hi"><span class="hchart-label">Two 180-token passages</span><div class="hchart-track"><span class="hchart-fill" style="--w:18.94%"></span></div><strong class="hchart-val">500 tokens</strong></div>
 <div class="hchart-row"><span class="hchart-label">Full 2,500-token filing</span><div class="hchart-track"><span class="hchart-fill" style="--w:100%"></span></div><strong class="hchart-val">2,640 tokens</strong></div>
 </div>
-<p>In this example, the question takes 140 tokens. Two passages of 180 tokens each bring the total to <code>500</code>. Sending the entire <code>2,500</code>-token filing takes 2,640 tokens in all, about 5.3 times as many. The shorter prompt works if the <strong>top-k</strong> passages, the highest-ranked k results, contain the answer. A summary of the whole report may need every page.</p>
+<p data-kind="e" data-topic="Two passages or everything" data-for="Reading the prompt">A 140-token question plus two 180-token passages takes <code>500</code> tokens. With the entire <code>2,500</code>-token filing, the same question takes 2,640 tokens, about 5.3 times as many.</p>
+<p>The shorter prompt works only if the highest-ranked passages contain the answer. Search systems call the first k results the <strong>top k</strong>. For a summary of the filing, the model may need every page.</p>
 <h2 id="offline-work-creates-a-reusable-representation">What the index keeps</h2>
-<p>The index is the point where the two paths in Figure 2 meet. It holds the passages and the information needed to find them again.</p>
-<p>When a filing arrives, an <strong>embedding model</strong> turns each passage into a list of numbers called a vector. The <strong>vector store</strong> saves those lists. At question time, the same model turns the question into a vector so the search can find nearby passages. A score threshold determines which candidates go forward.</p>
+<p data-kind="d" data-topic="A reusable snapshot">The two paths in Figure 2 meet at the index. One path saves a version of the passages and their source locations, called an <strong>index snapshot</strong>. The other searches those passages each time a reader asks a question.</p>
+<p>An <strong>embedding model</strong> represents each passage as a list of numbers called a vector. A vector store saves these lists. At search time, the same model represents the question as a vector. The search looks for nearby passage vectors and keeps matches that score high enough.</p>
 
 <figure class="kunling-figure" id="rag-anyscale-architecture-figure">
 <div class="diagram-scroll-frame">
@@ -72,15 +73,15 @@
 </figure>
 
 <h3 id="system-functional-decomposition-diagram-nodes-1-6">From the PDF to a draft in six steps</h3>
-<ol class="process">
-<li><strong>Parse sources</strong><span>Keep the page numbers and table layout. In JavaScript, text positions count <strong>UTF-16</strong> code units, so a single character can take two positions.</span></li>
-<li><strong>Save passage boundaries</strong><span>Keep table rows intact and record each passage’s range on the page. In <code>[start, end)</code>, the end points just past the last character.</span></li>
-<li><strong>Save a snapshot</strong><span>Record the encoder version and a <strong>SHA-256</strong> digest, a fingerprint of the indexed content.</span></li>
+<ol class="process" data-kind="d" data-topic="Building and searching">
+<li><strong>Parse sources</strong><span>Preserve page numbers and table layout. In JavaScript, text positions count <strong>UTF-16</strong> code units, so a single character can take two positions.</span></li>
+<li><strong>Save passage boundaries</strong><span>Keep table rows intact and record each passage’s range on the page. In <code>[start, end)</code>, the end marks the position immediately after the last character.</span></li>
+<li><strong>Save a snapshot</strong><span>Record the version of the embedding model (the encoder) and a <strong>SHA-256</strong> digest, a fingerprint of the indexed content.</span></li>
 <li><strong>Encode the question</strong><span>Use the same encoder that produced the passage vectors.</span></li>
 <li><strong>Rank the passages</strong><span>Keep each passage with its source as a <code>(text, source)</code> pair. If none clears the threshold, return <code>REFUSE</code>.</span></li>
 <li><strong>Draft a reply (optional)</strong><span>Give the model the qualifying passages and ask it to cite their identifiers.</span></li>
 </ol>
-<p>A parser update can move a table heading from one passage to the next. If the service reads the PDF afresh for every question, two identical requests can see different passages. Saving a version of the index lets a reviewer trace each citation back to the text the search actually used.</p>
+<p data-kind="e" data-topic="A heading moves" data-for="A reusable snapshot">A parser update can shift a table heading into the next passage. If the service reads the PDF again for every question, two identical requests could then see different text. With a saved snapshot, a reviewer can inspect the exact passages behind each citation.</p>
 
 <figure class="kunling-figure" id="online-vs-offline-lifecycles-figure">
 <div class="diagram-scroll-frame">
@@ -89,7 +90,7 @@
 <figcaption>Figure 3 · A new build produces a new snapshot. Queries read a saved snapshot and skip the work of parsing the PDF. <a href="figures/01b-online-vs-offline-lifecycles.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/01b-online-vs-offline-lifecycles.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>In this Python example, <code>build_offline_snapshot</code> saves each nonempty page with a shortened digest of the combined text and an <code>encoder_name</code>. Given a nonempty index, <code>query_online</code> returns <code>EVIDENCE_ONLY</code> if a passage qualifies. On <code>REFUSE</code>, it keeps the closest match for inspection. Both paths leave <code>answer: None</code>.</p>
+<p data-kind="e" data-topic="The Python snapshot" data-for="A reusable snapshot">In this Python example, <code>build_offline_snapshot</code> keeps each nonempty page, a shortened fingerprint of the combined text and an <code>encoder_name</code>. With a nonempty index, <code>query_online</code> returns <code>EVIDENCE_ONLY</code> when a passage qualifies. If it returns <code>REFUSE</code>, it saves the closest match for inspection. In both cases the answer field stays empty (<code>answer: None</code>).</p>
 <pre><code class="language-python">import hashlib
 
 from dataclasses import dataclass
@@ -136,7 +137,7 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 
 </code></pre>
 <h2 id="the-actual-request-contract">What a reader gets back</h2>
-<p>Figure 4 separates finding a passage from writing a reply. The first three steps return <code>(text, source)</code> pairs, so a reviewer can check the year even with generation off. Steps four and five format the prompt and send it to a <strong>large language model</strong> (LLM).</p>
+<p data-kind="d" data-topic="Evidence before writing">By step three in Figure 4, a reviewer can already check the year in each <code>(text, source)</code> pair. Only steps four and five assemble the prompt and send it to a large language model (LLM) to draft a reply.</p>
 
 <figure class="kunling-figure" id="anyscale-quickstart-e2e-figure">
 <div class="diagram-scroll-frame">
@@ -145,8 +146,8 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 <figcaption>Figure 4 · The source of each passage is visible at step 3, before the model sees the prompt. <a href="figures/01c-anyscale-quickstart-e2e.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/01c-anyscale-quickstart-e2e.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>In my local setup, <code>/v1/query</code> returns passages by default. Generation is off. In the run I saved on October 4, 2026, the passages left the reporting period unclear, so the service returned <code>REFUSE</code> and withheld the answer. The <a href="#a-real-failure-at-the-generation-boundary">revenue example below</a> shows how easily the years can get mixed up.</p>
-<p>The Python service loads the saved index once. Two readers can search those same passages and get different rankings because the service encodes each question separately.</p>
+<p data-kind="e" data-topic="An unclear reporting period" data-for="Evidence before writing">My local <code>/v1/query</code> service returns passages by default and leaves generation off. In the run I saved on October 4, 2026, the passages left the reporting period unclear. The service returned <code>REFUSE</code> and withheld the answer. The <a href="#a-real-failure-at-the-generation-boundary">revenue example below</a> illustrates the risk of guessing.</p>
+<p data-kind="c" data-topic="One index across requests">The Python service loads the index once and encodes each question separately. Two readers can therefore get different rankings of the same passages.</p>
 
 <figure aria-label="Current Python-hosted retrieval architecture" class="architecture-figure" id="current-architecture">
 <div class="figure-heading"><span class="figure-status">01 / CURRENT IMPLEMENTATION</span><h3>One index can serve many questions</h3><p>The passage encoder builds the index in advance. At query time, the search ranks the passages and assembles the text the model will see.</p></div>
@@ -155,7 +156,7 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 </figure>
 
 <h2 id="a-real-failure-at-the-generation-boundary">A citation can lead to the wrong year</h2>
-<p>The FY2024 and FY2025 tables both contain the word “revenue.” If the older table ranks first, a model can copy the number exactly and cite the right page for it. The citation will still lead a reader to the wrong year.</p>
+<p data-kind="e" data-topic="A misleading citation" data-for="Two places to look">Both the FY2024 and FY2025 tables say “revenue.” If the older table ranks first, the model might copy its figure exactly and cite the page where it appears. A reader following that citation would find a real number for the wrong year.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-badge">With a saved index</p>
@@ -169,8 +170,9 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 </div>
 </div>
 <h2 id="applied-in-my-project">Why can I see the PDF but still get no search results?</h2>
-<p>In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, I checked the files against a manifest before building the index. The <code>/v1/query</code> endpoint searches that index. The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> and <a href="https://1235357.github.io/browser-rag/notebook.html">Notebook</a> make the intermediate steps visible. At <code>Extracted; not indexed</code>, the page text is readable. Search becomes available after the browser builds passages with UTF-16 offsets and prepares either <strong>BM25</strong> keyword search or vector search through <strong>WebGPU</strong>, the browser’s graphics interface.</p>
-<p>The October 7 design in Figure 6 proposed keeping clicks and drawing on the main thread. Two background workers would divide the rest of the work. One would read the PDF, and the other would split and encode its text.</p>
+<p data-kind="e" data-topic="Text awaiting indexing" data-for="A reusable snapshot">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, I checked the source files against a manifest before building the index that <code>/v1/query</code> searches. The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> and <a href="https://1235357.github.io/browser-rag/notebook.html">Notebook</a> show the steps in the browser.</p>
+<p>When the status reads <code>Extracted; not indexed</code>, the page is already readable. Search becomes available once the browser builds passages with UTF-16 positions and prepares a search method. It can match keywords with BM25 or compare vectors through WebGPU, the browser’s graphics interface.</p>
+<p data-kind="c" data-topic="Proposed browser workers">The October 7 design in Figure 6 keeps clicks and drawing on the main thread. It proposes two background workers, one to read the PDF and another to split and encode the text.</p>
 
 <figure aria-label="October 9 planned browser-native topology, preserved history" class="architecture-figure" id="browser-architecture">
 <div class="figure-heading"><span class="figure-status planned">02 / BROWSER WORKER TOPOLOGY</span><h3>The browser does the work on the reader’s device</h3><p>The main thread handles clicks and drawing while workers parse and search the PDF. <a href="07-operational-receipts.html#the-readers-browser-owns-the-work">Chapter 07</a> explains how the browser handles a change of document.</p></div>
@@ -186,7 +188,7 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 <figcaption>The Inspector makes the stages visible. A page can be readable before the search index is ready. <a href="https://1235357.github.io/browser-rag/inspector.html">Open full-size →</a> · <a href="07-operational-receipts.html">Execution contracts →</a>.</figcaption>
 </figure>
 
-<p>The same choice comes up with other collections. SQLite can save earlier messages with write-ahead logging (WAL) and search them with FTS5. For a large batch of documents, Ray Data can spread preparation across workers. Each application still needs a rule for when a passage supports an answer.</p>
+<p data-kind="t" data-topic="Other document collections" data-for="A reusable snapshot">For earlier messages, SQLite can record changes in a write-ahead log (WAL) and search the text with FTS5. For a large document collection, Ray Data can divide preparation among workers. In either case the application still has to decide when a passage supports an answer.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -229,6 +231,6 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 </tr>
 </tbody>
 </table></div>
-<p><a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a> describes how to separate indexing from serving a question.</p>
+<p data-kind="c" data-topic="Further reading"><a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a> explains how to prepare an index separately from serving questions.</p>
 </div>
 <nav class="turn" aria-label="Next and previous"> <a href="02-contracts-before-services.html">A refusal and a timeout</a> →</nav></article></main></body></html>

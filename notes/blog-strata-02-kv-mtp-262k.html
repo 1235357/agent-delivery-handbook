@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The cost of a longer conversation · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,12 +10,12 @@
 <h1>The cost of a longer conversation</h1><p id="thought">You paste a long server log into a chat and ask which request failed. Then you ask for the line number. The second question is just a few words, yet the wait can be almost as long. Part of the explanation lies in <a class="wiki" href="blog-strata-01-moe-offload.html">how much memory the weights leave free</a>.</p></header>
 <div class="prose"><p><a id="heterogeneous-local-llm-ch-02-262k-context-budgeting-deltanet-int8-kv-4-token-mtp"></a></p>
 <span id="strata-context-how-much-memory-does-a-longer-prompt-need"></span>
-<p>The server has already read the log once. If it kept the results of that work, it can reuse them for the part of the new request that matches the old one from the beginning.</p>
-<p>Keeping those results takes memory. The amount depends on the kind of layer that read the log.</p>
+<p data-kind="d" data-topic="Reusing the opening tokens">The server has read the log once. It can reuse that work if it kept the results and the new request begins with the same sequence of tokens, the pieces of text the model reads.</p>
+<p>How much memory that takes depends on which layers of the model read the log.</p>
 <p><a id="1-hybrid-deltanet-two-tier-int8-kv-paging-4-token-mtp"></a></p>
 <h2 id="1-visual-walkthrough-hybrid-state-int8-kv-4-token-mtp">What the server keeps from the first question</h2>
-<p>For every token, a full-attention layer saves two arrays, a key and a value. Together they form the key-value (KV) cache. Later tokens use it to look back at the log. Twice as many tokens means twice as much raw cache for these layers.</p>
-<p>A recurrent layer such as DeltaNet updates a fixed amount of state as it reads. That’s why the top row of Figure 1 shows only part of the memory growing with the log.</p>
+<p data-kind="d" data-topic="The growing cache">For every token, a full-attention layer saves two arrays of numbers called a key and a value. Later tokens use these arrays to look back at the log. Doubling the log length doubles the raw storage these layers need for their key-value (KV) cache.</p>
+<p data-kind="t" data-topic="The fixed alternative" data-for="The growing cache">A recurrent layer such as DeltaNet updates a fixed amount of state as it reads. That is why only part of the memory in the top row of Figure 1 grows with the log.</p>
 
 <figure class="kunling-figure" id="strata-kv-mtp-figure">
 <div class="diagram-scroll-frame"><a href="figures/strata-deltanet-kv-mtp-262k.svg"><img alt="Illustrative design combining recurrent and attention state, two memory tiers, and candidate-token verification." decoding="async" loading="eager" src="figures/strata-deltanet-kv-mtp-262k.svg"/></a></div>
@@ -24,9 +24,9 @@
 
 <p><a id="exact-context-speculation-flags-on-node-b-a5000-standby"></a></p>
 <h2 id="2-kv-cache-math-knob-trade-offs">How much space a longer log takes</h2>
-<p>Suppose one request passes through 16 full-attention layers. Each has eight groups of keys and values (KV heads), each 128 numbers wide. Counting both arrays gives 16 × 8 × 128 × 2 = 32,768 numbers per token. At one byte per number that’s 32 KiB. At two bytes it’s 64 KiB.</p>
+<p data-kind="e" data-topic="Counting one token" data-for="The growing cache">Suppose a request passes through 16 full-attention layers. Each layer stores eight pairs of key and value arrays, called KV heads. Each array contains 128 numbers. A single token therefore needs 16 × 8 × 128 × 2 = 32,768 numbers. At one byte each, that takes 32 KiB. At two bytes each, it takes 64 KiB.</p>
 <div class="math-formula"><code>32,768 tokens × 32 KiB per token = 1 GiB</code></div>
-<p>The calculation below compares 32,768 and 262,144 tokens. The last line turns to the other half of the wait, when the model starts writing.</p>
+<p data-kind="c" data-topic="Two parts of the wait">The calculation compares logs of 32,768 and 262,144 tokens. The last line turns to the wait after the server finishes reading and starts writing.</p>
 <pre><code class="language-python">def kv_gib(tokens: int, bytes_per_elem: int, layers: int = 16, heads: int = 8, dim: int = 128) -&gt; float:
 
     return (layers * tokens * heads * dim * 2 * bytes_per_elem) / (1024 ** 3)
@@ -46,10 +46,11 @@ for n in (32_768, 262_144):
 print(accepted_prefix([True, True, False, True]))
 
 </code></pre>
-<p>At 32,768 tokens, the raw INT8 arrays take 1 GiB and the FP16 arrays take 2 GiB. At 262,144 tokens, they take 8 GiB and 16 GiB respectively. A running server also needs space for bookkeeping, quantization scales and temporary work.</p>
+<p data-kind="t" data-topic="Two storage formats" data-for="The growing cache">For 32,768 tokens, the raw arrays take 1 GiB with eight-bit integers (INT8) and 2 GiB with 16-bit floating-point numbers (FP16). At 262,144 tokens those figures rise to 8 GiB and 16 GiB. The server also needs memory for tracking allocations, scaling the stored numbers and doing temporary calculations.</p>
 <h2 id="why-the-fourth-guess-can-be-right-and-still-get-discarded">Why the fourth guess can be right and still get discarded</h2>
-<p>Imagine that a draft predicts four tokens, one per word in “request 42 failed yesterday.” The verifier accepts “request 42” but expects “succeeded” next. The last prediction, “yesterday,” depended on “failed.” Even if it fits the new sentence, it needs another check. The function prints 2 because it counts consecutive accepted tokens before the first mismatch. It leaves out the verifier’s correction.</p>
-<p>The log might explain a long wait for the first word. Draft verification affects how quickly the rest of the answer arrives. I’d measure those intervals separately.</p>
+<p data-kind="e" data-topic="A changed verb" data-for="Consecutive predictions">Suppose a draft predicts “request 42 failed yesterday,” one token per word in this example. The verifier accepts “request 42” but expects “succeeded” next. The draft predicted “yesterday” on the assumption that “failed” would precede it. The new sentence might still end in “yesterday,” but that prediction needs another check.</p>
+<p data-kind="d" data-topic="Consecutive predictions">Only the consecutive matches before the first disagreement count toward the accepted part of the draft. The function prints <strong>2</strong>. It leaves out the verifier’s correction.</p>
+<p>Reading the log can delay the first word. Checking predicted tokens affects the pace of the reply after that. I would time the two intervals separately.</p>
 <p><a id="2-worked-trade-off-table-where-each-knob-pays-off-and-where-it-hurts"></a></p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -83,8 +84,8 @@ print(accepted_prefix([True, True, False, True]))
 </tbody>
 </table></div>
 <h2 id="3-applied-in-my-project">How Strata budgets memory for longer prompts</h2>
-<p>My collaborator and I worked on a <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata setup</a> where the experts and the cache shared a 24 GiB GPU. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a> models that decision with different assumptions from the 16-layer calculation above.</p>
-<p>With 192 expert slots and INT8, the simulator assigns the first 32K to the GPU at 74 MiB per K. That keeps the GPU cache at 2,368 MiB even as the context grows to 262K. The remaining 230K costs 230 × 74 MiB, or 16.62 GiB of system memory.</p>
-<p>On the workstation I’d check how much cache the server actually allocated and whether the request finished. The configured limit tells me neither. Both <a href="blog-strata-01-moe-offload.html">where the weights sit</a> and <a href="qwen-serving-cutover.html">which worker gets the next turn</a> can change the wait.</p>
+<p data-kind="c" data-topic="Strata and the simulator">My collaborator and I worked on a <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata setup</a> with 24 GiB on the graphics processing unit (GPU). Groups of weights called experts shared that space with the cache. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a> models this tradeoff with a different memory cost from the 16-layer example.</p>
+<p data-kind="e" data-topic="A split cache" data-for="The growing cache">With 192 expert slots and INT8, the simulator keeps the first 32K tokens on the GPU at 74 MiB per K. The GPU cache stays at 2,368 MiB as the conversation grows to 262K. The other 230K tokens cost 230 × 74 MiB, or 16.62 GiB of system memory.</p>
+<p data-kind="c" data-topic="Checking the workstation">On the workstation I would check how much cache the server allocated and whether the request finished. A configured limit tells me neither. Both <a href="blog-strata-01-moe-offload.html">where the weights sit</a> and <a href="qwen-serving-cutover.html">which worker gets the next turn</a> can change the wait.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-01-moe-offload.html">Where the model weights live</a> <a href="qwen-serving-cutover.html">A fast reply from the standby model</a> →</nav></article></main></body></html>

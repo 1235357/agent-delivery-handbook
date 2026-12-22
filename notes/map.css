@@ -22,3 +22,37 @@
 .map .hub:before,.map .hub:after{content:"↓";left:47%;top:-1.55rem}
 .map .hub:after{top:calc(100% + .15rem)}
 }
+
+main:has(.selected){padding-block-start:clamp(1.5rem,4vw,3rem)}
+.cover{margin-bottom:0}
+.cover h1{margin-bottom:.65rem}
+.cover p{font-size:1.1rem}
+.selected>a{display:grid;grid-template-columns:9rem 1fr;gap:clamp(1rem,3vw,2.1rem);align-items:center;padding:1.2rem .25rem;border-bottom:1px solid #ced2d9;text-decoration:none;color:#151d29}
+.selected strong{display:block;font:670 clamp(1.18rem,1.8vw,1.42rem)/1.32 var(--display);letter-spacing:-.023em;text-wrap:pretty}
+.selected small{color:#4a5872;font:500 .9rem/1.35 var(--ui);display:block;margin-bottom:.32rem}
+.selected>a:hover strong,.selected>a:focus-visible strong{color:#002fa7;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.sample{font:600 .88rem/1.4 var(--mono);color:#16448c;display:grid;align-items:center}
+.fraction{gap:.25rem}
+.fraction span{background:linear-gradient(90deg,#234d9a var(--length),#e1e5ed 0);color:white;padding:.21rem .4rem}
+.fraction span+span{background:linear-gradient(90deg,#327054 var(--length),#e1e5ed 0)}
+.status{grid-template-columns:1fr 1fr;text-align:center;font-size:1.3rem}
+.status span{color:#246344}
+.status span+span{color:#a4391a;border-left:1px dashed #a3a39f}
+.status small{font-size:.81rem;color:inherit;margin:0}
+.votes{justify-content:center;grid-template-columns:repeat(2,2.4rem);gap:.27rem .75rem;text-align:center;font-size:1rem}
+.votes>*{border:2px solid transparent;color:#676d78}
+.votes b{color:#214c8f;border-color:#214c8f;background:#e2edff;border-radius:63% 51% 59% 48%;transform:rotate(-7deg)}
+.votes b+b{border-radius:50% 58% 53% 62%;transform:rotate(5deg)}
+.atlas{margin:1.6rem 0 2rem;font-size:1rem}
+.atlas summary{padding:.7rem 0;border-block:1px solid #c5c9c8}
+.jump #resume[hidden]{display:none}
+.jump>a{padding-block:.32rem}
+@media(max-width:34rem){
+.selected>a{grid-template-columns:5.6rem 1fr;gap:1rem;padding-block:.95rem}
+.selected strong{font-size:1.052rem}.selected small{font-size:.8rem}
+.status{display:flex;flex-direction:column;font-size:1rem;gap:.25rem}
+.status span+span{border:0}
+.status small{font-size:.78rem}
+.fraction{font-size:.77rem}
+.fraction span{padding-left:.25rem}
+}

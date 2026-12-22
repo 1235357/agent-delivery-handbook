@@ -4,9 +4,11 @@ I write about the moment a result stops making sense. In [chapter 9](notes/09-st
 
 In the reader, hover over a linked phrase or focus it with the keyboard. The right margin lists the chapter outline and both directions of each connection. Each backlink previews its own passage. On touchscreens, tap a linked phrase once for a preview. Use the link in the preview to read the full note.
 
+Open **Passages** to skim the argument or highlight a few kinds of material. **Concepts** searches the term, definition and chapter together. Choosing a result takes you to the passage that explains it. Font size and night mode stay on your device.
+
 The portfolio maps every published chapter to an asteroid. The [orbit link for chapter 23](https://1235357.github.io/#sky-23) opens its incoming and outgoing links. Keep note numbers and URLs stable. After changing the book, regenerate the graph and asset versions with `python network.py`, verify them with `python network.py --check`, then refresh the public map snapshot in the portfolio with `python refresh_sky.py PATH_TO_HANDBOOK`. The book still works when the portfolio is offline.
 
-[Read the six parts](notes/index.html) · [Case lab](cases.html) · [Portfolio](https://1235357.github.io/)
+[Read the three opening stories](notes/index.html) · [Editing the book](EDITING.md) · [Case lab](cases.html) · [Portfolio](https://1235357.github.io/)
 
 The reading edition has a separate release cycle from the portfolio. Its first edition draws on Zhentong Ye’s published engineering notes at [2306469](https://github.com/1235357/1235357.github.io/tree/2306469). The chapter HTML and figures in this repository are now the source. Keep the author’s observations, original illustrations, attribution and the distinction between a worked example and a measured result. Keep quizzes and required actions out of the reading path. The case lab is independent.
 

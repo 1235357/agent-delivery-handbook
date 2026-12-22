@@ -42,4 +42,5 @@ if (hub && graph) {
   }
   paint(menu.children[0].dataset.file)
   hub.hidden=false
+  hub.closest("details").hidden=false
 }

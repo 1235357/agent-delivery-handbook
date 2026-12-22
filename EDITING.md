@@ -1,0 +1,40 @@
+# Editing a chapter for a reader who just arrived
+
+The [cover](notes/index.html) offers three stories. A number changes when one row comes back, a working service refuses a browser and two apparently different votes agree. A new story belongs on the cover if its opening picture makes a different problem easier to understand. Keep earlier links working when replacing a selection.
+
+## Try the picture first
+
+In [the financial example](notes/09-structured-data-rag.html), switch between two and three rows. The sales number stays fixed. The bar shrinks because the company total grew. Give that observation a name only after the reader can see it. In this case the name is *denominator*.
+
+In [the voting example](notes/blog-reviewreceipt-blind.html), the letters represent positions on a screen. The first illustration used two colors for two readers. A new reader reasonably took those colors to mean different choices. Both screens now show both drafts, with one shared highlight for a selection. Toggle the clicks to see the votes split.
+
+## Mark one thought at a time
+
+The colored margins adapt the editorial practice in 于建国’s 《学习观》, especially the short names in chapter 34. The engineering examples and diagrams here come from the projects and notes. Keep a single line around the whole thought, even when it needs several paragraphs.
+
+| Attribute | Reader label | Job |
+| --- | --- | --- |
+| d | Idea, blue | State what holds across cases. |
+| e | Example, red | Let the reader see a particular event or number. |
+| t | Comparison, gold | Change one condition or carry the idea to a familiar situation. |
+| c | Note, gray | Add context, a transition, or a limit that changes the interpretation. |
+
+Start the group on the first direct paragraph or list in the prose. Use a short unique topic. Give an example or comparison the exact topic of its idea in the same chapter. The idea can come later. A block of code, table, figure or section heading ends the group.
+
+```html
+<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">…</p>
+<p data-kind="d" data-topic="Choosing the denominator">…</p>
+<ol>…</ol>
+<p>…</p>
+```
+
+Read the numbered argument aloud. Would changing the order break the reasoning? Keep the numbers if so. Use bullets when a reader could pick any item first. Keep a conclusion in the same group. See [Google’s guidance on lists](https://developers.google.com/style/lists).
+
+Write one glossary entry for each chapter in [concepts.json](notes/concepts.json). It contains the term, a short definition and an exact idea topic. The reader can jump from another chapter to the definition at `#concept`. Each occurrence of a chapter link also has its own citation anchor. Avoid inferring relationships from proximity or from a shared word.
+
+## Before publishing
+
+1. Read the opening and picture without the implementation details. Identify the action, its consequence and who did the work. Label proposed designs, examples and measurements where the distinction matters. The [writing guide](https://github.com/1235357/research-english-academic-paper-writing-guide/tree/00ff354) gives the same priority to figures and captions.
+2. Run `python -B network.py`, `python -B network.py --check` and `python -B check.py`. Check the portfolio snapshot when a title, lead, URL or chapter connection changes.
+3. Open a concept from another chapter. Follow an example back to its idea. Verify each occurrence of a repeated citation points to its own sentence. On a phone, check the list and the chapter outline independently.
+4. Hover, tab, dismiss with Escape and try enlarged text in both themes. Keep [hovered material reachable](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). Check motion and native controls against [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance).

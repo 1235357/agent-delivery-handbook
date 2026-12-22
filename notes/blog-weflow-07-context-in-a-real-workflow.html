@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A reply moves into a group chat · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=23e53c4dcf7d" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=649b05b831a8"><script src="reader.js?v=136b8a98700d" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a200f68c3f1b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=6c367732e738"><script src="reader.js?v=007617589c35" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="17"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 17</small>
 <h1>A reply moves into a group chat</h1><p id="thought">“Thursday approved” looked like the answer the Packaging team wanted. Then I checked <a class="wiki" href="blog-weflow-09-project-hint-and-scope.html">the room that supplied the answer</a>. The decision belonged to another project.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Direct chat</li><li>Switch rooms</li><li>Check access again</li></ol><div class="prose"><span id="from-project-evidence-to-a-chat-handoff"></span>
-<p>“Did we get approval for Thursday?”</p>
-<p>Imagine you’ve just joined Packaging and ask that question in the team chat. Three notes in this example mention a deadline or an approval.</p>
+<p data-kind="e" data-topic="Thursday in Packaging" data-for="Access follows the room">“Did we get approval for Thursday?”</p>
+<p>Imagine asking that question in the team chat on your first day in Packaging. Three notes mention a deadline or an approval.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -33,17 +33,17 @@
 </tr>
 </tbody>
 </table></div>
-<p>The private note matches the wording almost perfectly. Of the two notes Packaging can read, just one is current.</p>
+<p data-kind="e" data-topic="A tempting match" data-for="Access follows the room">The private note almost perfectly matches the question. Packaging can read only the other two notes, and just one of them is current.</p>
 <h2 id="first-decide-what-the-room-can-see">Which notes the group can read</h2>
-<p>The table shows all three notes to make the mistake visible. A reply in Packaging can draw on the first two. Even mentioning another group’s decision could reveal a private conversation.</p>
-<p>Forge keeps project notes, earlier versions and sources. Grass requests the notes available to the room where the question came from. A person who belongs to several groups can therefore receive a different reply in each one.</p>
+<p data-kind="c" data-topic="Why three notes appear">The table includes all three notes so we can see how the mistake happens. A reply in Packaging can use only the first two. Even mentioning the other group’s decision could reveal a private conversation.</p>
+<p data-kind="d" data-topic="Access follows the room">Forge keeps project notes, earlier versions and sources. Grass asks for the notes available to the room where the question originated. A person in several groups can therefore receive different replies to the same question in different rooms.</p>
 <h2 id="now-compare-the-two-drafts">What changed between drafts</h2>
-<p>The first draft explains why someone remembers Wednesday. The second moved the deadline to Thursday and left the approval pending.</p>
-<p>I’d keep the reply short and point the team to the revision that changed the date.</p>
+<p data-kind="e" data-topic="A revised deadline" data-for="Evidence of a decision">The first Packaging draft explains why someone remembers Wednesday. The second moves the deadline to Thursday. Approval is still pending.</p>
+<p>I would point the team to the revision that changed the date.</p>
 <blockquote>
 <p>We’re still waiting for approval. The deadline moved from Wednesday to Thursday, according to the second revision of the Packaging note.</p>
 </blockquote>
-<p>The same question in another room draws on a different set of records.</p>
+<p data-kind="t" data-topic="Different rooms, different sources" data-for="Access follows the room">Moving the same question to another room changes which records can support a reply.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -71,16 +71,16 @@
 </tbody>
 </table></div>
 <h2 id="what-would-change-the-answer">What would count as approval</h2>
-<p>A new deadline tells the team when a decision is due. A record from someone authorized to approve the work would settle the decision itself. If the second Packaging note recorded “Approved on Thursday,” the team’s answer would change while the other rooms kept the same access.</p>
-<p>The lookup starts with the room, restricts the search to its projects and selects the latest revision with a link to the source.</p>
+<p data-kind="d" data-topic="Evidence of a decision">A deadline tells the team when a decision is due. Approval requires a record from someone authorized to decide. If that person recorded “Approved on Thursday” in the second Packaging note, the answer would change even though every room kept the same permissions.</p>
+<p data-kind="d" data-topic="Selecting the latest revision">The lookup identifies the room, limits the search to its projects and selects the latest revision with a link to the source.</p>
 <pre><code class="language-text">Request(room) -&gt; ScopeFilter(allowed_scopes) -&gt; LatestRevision(artifact_id) -&gt; GroundedHandoff(rev, source_refs)
 
 </code></pre>
-<p>The distinction matters in sales too. A company can qualify as a lead, appear in the customer database and have an email waiting for review. To answer “Did we email them?” the assistant needs the send result. <a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a> covers what happens when that result goes missing.</p>
+<p data-kind="t" data-topic="An unsent sales email" data-for="Evidence of a decision">A company can qualify as a lead, appear in the customer database and have an email waiting for review. To answer “Did we email them?” the assistant still needs the send result. <a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a> explains what happens when that result goes missing.</p>
 <h2 id="applied-in-my-project-weflow-harness">How the example relates to WeFlow</h2>
-<p>The original developers built WeFlow’s PowerContext engine (<code>6a967e3</code>) to find allowed records and recover earlier versions. I built the test harness and documented how our Forge and Grass chat workflow checks the room and the latest project milestone.</p>
-<p>The Packaging and sales stories illustrate the workflow with examples. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a> shows what changes when access checks run before or after ranking. <a href="blog-weflow-09-project-hint-and-scope.html">Chapter 19</a> looks at a project name that suggests where to search without granting access to the room.</p>
+<p data-kind="c" data-topic="Project contributions">The original developers built WeFlow’s PowerContext engine (<code>6a967e3</code>) to find permitted records and recover earlier versions. I built the test harness and documented how our Forge and Grass chat workflow checks the room and the latest project milestone.</p>
+<p data-kind="c" data-topic="Related examples">The Packaging and sales stories illustrate the workflow. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a> compares access checks before and after ranking. <a href="blog-weflow-09-project-hint-and-scope.html">Chapter 19</a> explains how a project name can suggest where to search without granting access to the room.</p>
 <ul>
-<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> gives an overview. The lookup is in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/power_context/engine.py#L265-L527"><code>power_context/engine.py</code></a>, and the local tests are in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73"><code>test_v600_power_context.py</code></a>.</li>
+<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describes the harness. The lookup is in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/power_context/engine.py#L265-L527"><code>power_context/engine.py</code></a>, and the local tests are in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73"><code>test_v600_power_context.py</code></a>.</li>
 </ul>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-06-durable-draft.html">A draft survives a restart</a> <a href="blog-weflow-08-qualify-one-record.html">An empty score column</a> →</nav></article></main></body></html>
