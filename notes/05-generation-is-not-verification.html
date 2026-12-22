@@ -2,41 +2,41 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When the citation changes the answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="5"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 05</small>
-<h1>When the citation changes the answer</h1><p id="thought">The <a class="wiki" href="blog-cs496-02-audit-the-receipt.html">footnote</a> pointed to the right page. I went back to <a class="wiki" href="blog-strata-05-context-to-generation.html">the passage the model saw</a>.</p></header>
+<h1>When the citation changes the answer</h1><p id="thought">The <a class="wiki" href="blog-cs496-02-audit-the-receipt.html">footnote</a> took me to page 4 of NVIDIA’s quarterly report. Two columns ended on July 28, 2024. I checked <a class="wiki" href="blog-strata-05-context-to-generation.html">the passage the model saw</a> for the words “three months” beside the amount.</p></header>
 <div class="prose"><span id="generation-is-not-verification"></span>
-<p>Suppose you ask for NVIDIA’s three-month net income and a draft answers <strong>16,599 million dollars</strong>, citing printed page 4 of the quarterly report where <code>16,599</code> literally appears. Yet that same table lists both <strong>three-month</strong> (<code>16,599</code>) and <strong>six-month</strong> (<code>31,480</code>) totals under repeated July 28, 2024 column dates. A valid response format and a real page citation prove only that the model <em>copied from the prompt</em> — never that it read the right column.</p>
+<p>The draft gave net income as <strong>$16,599 million</strong>. That number appears on the page. So does <strong>$31,480 million</strong>. One covers three months and the other covers six. To check the draft, I needed the row and the heading above it.</p>
 
-<h2 id="read-the-prompt-as-a-contract-proposal">Read the prompt as a contract proposal</h2>
-<p>The notebook uses a fictional FY2024/FY2025 example to test prompt packing and claim checks, while the archived browser run below captures real WebGPU execution.</p>
-<p>Trace Figure 1 left-to-right from ranked chunks to final verdict. Retrieved passages enter a strict <strong>token budget</strong> (on-device Qwen allows at most <code>1,920</code> input tokens plus <code>128</code> reserved output tokens inside its <code>2,048</code>-token window). The model runs with <strong>greedy decoding</strong> (<code>do_sample: false</code> — always choosing the single highest-probability next token so outputs are repeatable) and returns structured JSON. Only <em>after</em> generation finishes do two separate checks run: a fast format check (confirming valid JSON, known citation IDs, and normal <strong>EOS</strong>, the model’s end-of-sequence stop signal) and an independent factual verification gate.</p>
+<h2 id="read-the-prompt-as-a-contract-proposal">What went into the prompt</h2>
+<p>The notebook uses a fictional FY2024/FY2025 example to test how text fits in a prompt. The archived WebGPU run below records what the browser actually did with NVIDIA’s filing.</p>
+<p>The on-device Qwen model has room for 2,048 tokens. Reserving 128 for the answer leaves 1,920 for the question, instructions and passages. With sampling off, the model chooses the most likely next token at each step. The browser then checks that it stopped normally, returned valid JSON and cited passages it received. The figures still need a separate check against the page.</p>
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/05-prompt-budget-verifier.svg"><img alt="Ranked passages enter a budgeted prompt. A proposed support check separates a cited final answer from an unverified draft that is held or refused." decoding="async" loading="eager" src="figures/05-prompt-budget-verifier.svg"/></a>
 </div>
-<figcaption>Figure 1 · Prompt-to-verdict boundary: top-k spans pack into a bounded prompt (up to 1,920 input and 128 output tokens on device), greedy JSON decoding emits a draft, and a separate verifier gates release versus refusal. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · A draft can pass every format check while the link between a number and a column remains unclear. <a href="figures/05-prompt-budget-verifier.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05-prompt-budget-verifier.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<h3 id="system-functional-decomposition-diagram-nodes-1-6">Six steps from ranked passages to a gated draft</h3>
+<h3 id="system-functional-decomposition-diagram-nodes-1-6">How the browser checks a draft</h3>
 <ol class="process">
-<li><strong>Bind passage IDs</strong><span>Tag every chunk with a stable citation ID plus page and UTF-16 offsets.</span></li>
-<li><strong>Isolate evidence</strong><span>Separate system instructions, question, and quoted passages inside one structured prompt.</span></li>
-<li><strong>Budget tokens</strong><span>Cap input (<code>≤ 1,920</code>) plus reserved output (<code>128</code>) inside the <code>2,048</code>-token device window.</span></li>
-<li><strong>Decode deterministically</strong><span>Disable sampling (<code>do_sample: false</code>) and require JSON keys <code>answer</code>, <code>citations</code>, and <code>insufficient_evidence</code>.</span></li>
-<li><strong>Validate shape &amp; IDs</strong><span>Confirm normal EOS termination, valid JSON schema, and that every citation ID exists in input context.</span></li>
-<li><strong>Verify claim separately</strong><span>Match row, column duration, date, and unit against the original filing before release.</span></li>
+<li><strong>Label the passages</strong><span>Keep a citation ID, page number and UTF-16 offsets for each one.</span></li>
+<li><strong>Mark the quotations</strong><span>Give instructions, the question and source text separate places in the prompt.</span></li>
+<li><strong>Leave room for the answer</strong><span>Allow up to 1,920 input tokens and reserve 128 for the reply.</span></li>
+<li><strong>Request a structured reply</strong><span>Turn sampling off (<code>do_sample: false</code>) and ask for <code>answer</code>, <code>citations</code> and <code>insufficient_evidence</code>.</span></li>
+<li><strong>Check the response</strong><span>Look for the end-of-sequence signal (EOS), valid JSON and citation IDs that occur in the prompt.</span></li>
+<li><strong>Return to the filing</strong><span>Check the row, duration, date and unit before using the figure.</span></li>
 </ol>
-<h2 id="recorded-run-d75-schema-passed-support-unestablished">Recorded run <code>d75</code>: schema passed, support unestablished</h2>
-<p>Archived WebGPU run <code>d75</code> consumed <strong>1,745 input IDs</strong> and generated <strong>33 output IDs</strong> to normal EOS, emitting valid <strong>JSON</strong> citing passage <code>E4</code>. Follow the left lane (what the browser actually executed) beside the right panel (what remains unresolved in <code>E4</code> even after schema and citation-ID checks pass):</p>
+<h2 id="recorded-run-d75-schema-passed-support-unestablished">What the browser recorded in run <code>d75</code></h2>
+<p>The model read <strong>1,745 input tokens</strong> and wrote <strong>33 output tokens</strong>. It stopped normally and cited <code>E4</code>, the first passage in the ranking. The trace on the left shows that sequence. The panel on the right shows why the citation still needed a reader.</p>
 <figure aria-labelledby="generation-trace-caption" class="generation-trace">
-<figcaption id="generation-trace-caption">Execution passed. The financial claim is still unverified.</figcaption>
+<figcaption id="generation-trace-caption">The browser accepted the format. The amount still needed checking.</figcaption>
 <div class="trace-verdict" id="trace-verdict"><div><strong>Execution / format</strong><span>Passed</span><small>The output has valid structure and names E4.</small></div><b aria-label="does not equal">≠</b><div><strong>Financial support</strong><span>Not established</span><small>The amount must match the right row, period and unit.</small></div></div>
-<p>Recorded browser run d75, not a new experiment or a screenshot.</p>
+<p>This diagram reconstructs the saved browser run d75.</p>
 <div class="trace-question" id="trace-question"><strong>Question, paraphrased:</strong> In NVIDIA’s fiscal 2025 second-quarter report, what was <mark>net income</mark> for the <mark>three months ended July 28, 2024</mark>, in <mark>millions of dollars</mark>?</div>
 <div class="trace-layout">
 <div class="trace-execution" id="trace-flow">
@@ -48,32 +48,32 @@
 <li><div class="trace-transfer" data-from="trace-generation" data-to="trace-inspection"><span>returned output</span></div><div class="trace-node" id="trace-inspection"><p class="trace-step-title"><strong>Inspect the output</strong></p><p>JSON shape accepted.<br/>Citation E4 belongs to the input.</p><p><strong>Execution / format: passed.</strong></p></div></li>
 </ol>
 <div class="trace-transfer" data-from="trace-inspection" data-to="trace-draft"><span>accepted as a draft</span></div>
-<div class="trace-result" id="trace-draft"><p><strong>UNVERIFIED draft</strong></p><div class="trace-response"><span><b>answer</b><strong>16,599</strong></span><span><b>citations</b><strong>["E4"]</strong></span><span><b>insufficient_evidence</b><strong>false</strong></span></div><p>Actual returned fields, visually rearranged; citations remains an array. The model’s “false” is a claim, not a source-review verdict.</p></div>
+<div class="trace-result" id="trace-draft"><p><strong>UNVERIFIED draft</strong></p><div class="trace-response"><span><b>answer</b><strong>16,599</strong></span><span><b>citations</b><strong>["E4"]</strong></span><span><b>insufficient_evidence</b><strong>false</strong></span></div><p>The display rearranges the returned fields and keeps citations as an array. The model set <code>insufficient_evidence</code> to false before anyone checked the column.</p></div>
 </div>
 <aside aria-label="E4 source relationship not yet established" class="trace-explanation">
-<p class="trace-lane-label">Expand the evidence, not the success claim</p>
-<div class="trace-source" id="trace-e4"><p><strong>E4 · rank 1 · PDF label 4</strong></p><p>Source statement: Condensed Consolidated Statements of Comprehensive Income.</p><p>The source contains <strong>16,599</strong>, but also two durations and repeated dates. A matching number alone does not identify the correct column.</p><details class="trace-audit"><summary>Inspect the four exact source excerpts</summary><p>Parser-order excerpts. Whitespace collapsed; no table columns reconstructed.</p><div class="trace-source-line" data-range="94:108"><small>Unit · E4 [94,108)</small><span>(In millions)</span></div><div class="trace-source-line" data-range="120:158"><small>Two durations · E4 [120,158)</small><span>Three Months Ended Six Months Ended</span></div><div class="trace-source-line" data-range="158:216"><small>Dates repeat · E4 [158,216)</small><span>Jul 28, 2024 Jul 30, 2023 Jul 28, 2024 Jul 30, 2023</span></div><div class="trace-source-line" data-range="216:277"><small>Net income, then four values · E4 [216,277)</small><span>Net income $ 16,599 $ 6,188 $ 31,480 $ 8,232</span></div><p>Ranges are UTF-16 offsets within E4.</p></details></div>
+<p class="trace-lane-label">What the cited passage contains</p>
+<div class="trace-source" id="trace-e4"><p><strong>E4 · rank 1 · PDF label 4</strong></p><p>The passage comes from the Condensed Consolidated Statements of Comprehensive Income.</p><p>The number <strong>16,599</strong> appears alongside two durations and repeated dates.</p><details class="trace-audit"><summary>Inspect the four exact source excerpts</summary><p>The excerpts follow the parser’s reading order. Extra spaces have been removed, leaving the original column layout unclear.</p><div class="trace-source-line" data-range="94:108"><small>Unit · E4 [94,108)</small><span>(In millions)</span></div><div class="trace-source-line" data-range="120:158"><small>Two durations · E4 [120,158)</small><span>Three Months Ended Six Months Ended</span></div><div class="trace-source-line" data-range="158:216"><small>Dates repeat · E4 [158,216)</small><span>Jul 28, 2024 Jul 30, 2023 Jul 28, 2024 Jul 30, 2023</span></div><div class="trace-source-line" data-range="216:277"><small>Net income, then four values · E4 [216,277)</small><span>Net income $ 16,599 $ 6,188 $ 31,480 $ 8,232</span></div><p>Ranges are UTF-16 offsets within E4.</p></details></div>
 <div class="trace-open-link"><span>Column-to-value relationship<br/><strong>not established here</strong></span></div>
-<div class="trace-review"><p><strong>Source review still needed</strong></p><p>Which July 28 column belongs to three months?<br/>Does 16,599 belong to that column, Net income row and unit?</p><p><strong>Financial support: unestablished.</strong></p><p>Next action: compare those locations on the original statement. This figure does not establish that match.</p><a class="trace-return" href="#trace-flow">Back to the processing flow ↑</a></div>
+<div class="trace-review"><p><strong>Source review still needed</strong></p><p>The reviewer needs to follow the three-month heading down to the Net income row and check the unit.</p><p><strong>The trace leaves that link unresolved.</strong></p><p>The original page preserves the alignment needed to check it.</p><a class="trace-return" href="#trace-flow">Back to the processing flow ↑</a></div>
 </aside>
 </div>
 <p class="trace-legend"><span><i aria-hidden="true" class="trace-solid-key"></i>Solid arrows: recorded processing</span><span><i aria-hidden="true" class="trace-dashed-key"></i>Dashed link: unresolved evidence relationship, not a running verifier</span></p>
-<p>Sources: <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a>; <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
+<p>The diagram draws on the <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a> and <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
-<p>Opening printed page 4 of <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s Form 10-Q on EDGAR</a> resolves the ambiguity: <code>16,599</code> million USD is the <strong>three-month</strong> Net income column, while <code>31,480</code> million USD is the <strong>six-month</strong> column. That column alignment lives in the filing itself, not in the JSON validator.</p>
-<h2 id="reordering-for-the-u-shaped-attention-curve">Reordering for the U-shaped attention curve</h2>
-<p>Even when the right chunks fit inside the token budget, <em>where</em> you place them matters. Long-context language models recall facts most reliably near the very beginning and very end of a prompt while missing details buried in the middle (<a href="https://aclanthology.org/2024.tacl-1.9/">Lost in the Middle</a>).</p>
-<p>Look at Figure 2: packing passages strictly in descending score order puts your second-best passage (<code>E2</code>) further from the end boundary. <strong>Edges-First</strong> packing moves the highest-ranked chunks to the two attention peaks — turning <code>[E1, E2, E3, E4, E5]</code> into <code>[E1, E3, E5, E4, E2]</code> at identical token cost (<code>478</code> tokens in Notebook Preset 1).</p>
+<p>Printed page 4 of <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s Form 10-Q on EDGAR</a> settles the question. Under <strong>three months</strong>, the Net income row shows $16,599 million. Under <strong>six months</strong>, the same row shows $31,480 million. The draft had the right amount. Reading across the page established why.</p>
+<h2 id="reordering-for-the-u-shaped-attention-curve">Moving a passage to the end of the prompt</h2>
+<p>In <a href="https://aclanthology.org/2024.tacl-1.9/">Lost in the Middle</a>, the models often used information more reliably near the start or end of a long prompt. That finding suggests a simple experiment with passage order.</p>
+<p>In Notebook Preset 1, the five passages take 478 tokens. In ranking order they appear as <code>[E1, E2, E3, E4, E5]</code>. Moving the second result to the end and alternating the rest gives <code>[E1, E3, E5, E4, E2]</code>. The two most highly ranked passages now sit at opposite ends.</p>
 
 <figure class="kunling-figure" id="lost-in-the-middle-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/05b-lost-in-the-middle-reordering.svg"><img alt="Illustrative U-shaped position curve and a four-passage example that places E1 first and E2 last." decoding="async" loading="eager" src="figures/05b-lost-in-the-middle-reordering.svg"/></a>
 </div>
-<figcaption>Figure 2 · Edges-first packing: place the highest-ranked passages (E1, E2) at the prompt start and end where recall peaks, pushing lower-ranked context (E3–E5) into the middle trough without adding tokens. <a href="figures/05b-lost-in-the-middle-reordering.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05b-lost-in-the-middle-reordering.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2 · Both arrangements use 478 tokens in this example. <a href="figures/05b-lost-in-the-middle-reordering.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05b-lost-in-the-middle-reordering.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<h2 id="understand-what-the-validator-actually-rejects">Understand what the validator actually rejects</h2>
-<p>Different layers catch completely different bugs. Treating a syntax validator as a fact verifier is one of the easiest ways to ship wrong numbers with green checkmarks:</p>
+<h2 id="understand-what-the-validator-actually-rejects">What a format check can catch</h2>
+<p>An invented citation such as <code>[E9]</code> is easy to reject when the prompt contains five passages. A genuine citation attached to the wrong year is harder to catch.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -100,27 +100,27 @@
 </tr>
 </tbody>
 </table></div>
-<p>Figure 3 shows why verification needs two distinct gates in sequence. Gate 1 checks syntax and citation IDs (catching malformed JSON or invented <code>[E9]</code> tags); Gate 2 checks whether every factual claim and calculation is actually backed by the cited span before releasing the answer.</p>
+<p>In Figure 3 the first check reads the JSON and looks up each citation ID. The proposed second check compares each claim with the cited text and repeats any calculation.</p>
 
 <figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/05c-grounding-citation-selfcheck.svg"><img alt="A draft can pass a schema check and still be held if an independent source or calculation check cannot support its claim." decoding="async" loading="eager" src="figures/05c-grounding-citation-selfcheck.svg"/></a>
 </div>
-<figcaption>Figure 3 · Two-gate verification: schema and citation-ID checks confirm structural validity, while an independent grounding and recomputation check decides whether claims are supported or held. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 3 · A citation ID identifies a passage. A reviewer still has to connect that passage to the claim. <a href="figures/05c-grounding-citation-selfcheck.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05c-grounding-citation-selfcheck.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>Two failures show up repeatedly once basic schema checks pass: conflicting documents and mental math. Figure 4 splits them cleanly — the top lane resolves conflicting passages using an explicit source-authority or effective-date rule (never letting the model guess which draft wins), while the bottom lane offloads arithmetic (<code>USD 1.5M / 10,000 orders = USD 150/order</code>) to deterministic code running on verified operands.</p>
+<p>When two filings disagree, a rule about source authority or effective date can decide which one applies. When the answer involves arithmetic, code can use the checked values. For example, $1.5 million divided by 10,000 orders gives $150 per order.</p>
 
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/05d-contradiction-and-math-tool-verification.svg"><img alt="One proposed path compares conflicting sources under an explicit policy. A second recomputes arithmetic using source-backed inputs." decoding="async" loading="eager" src="figures/05d-contradiction-and-math-tool-verification.svg"/></a>
 </div>
-<figcaption>Figure 4 · Contradiction and math offloading: resolve conflicting passages via explicit authority and date rules (top lane) and execute derived math externally on verified operands — e.g., USD 1.5M / 10,000 orders = USD 150/order (bottom lane). <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 4 · The upper path handles a conflict between sources. The lower path computes an amount per order. <a href="figures/05d-contradiction-and-math-tool-verification.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/05d-contradiction-and-math-tool-verification.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 <h2 id="applied-in-my-project">Right number, wrong year</h2>
-<p>An example is a request for FY2025 while limiting the search to FY2024. The number can match the source text verbatim and still answer the wrong question.</p>
-<p>In the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, native Qwen runs like <code>d75</code> enforce greedy decoding, EOS checks, and strict JSON/citation binding while still stamping accepted output as <strong>UNVERIFIED financial draft</strong>. In <a href="https://1235357.github.io/browser-rag/notebook.html#cell-generation">Notebook In [7]</a> — which runs deterministic extractive checks without loading a language model — forcing a <code>FY2024</code> filter on a <code>FY2025</code> question triggers <code>PARTIAL</code> (<code>Period OK: FAIL</code>, <code>Numeric OK: PASS</code>), while <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation">Preset 8</a> triggers <code>REFUSE</code> with <code>0</code> citations (<a href="https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330">engine test</a>).</p>
-<p>This complements the evidence-only API contract in <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>; the prompting and ordering ideas draw on <a href="https://docs.anyscale.com/rag/quality-improvement/generation-strategies">Anyscale Generation Strategies</a> and Liu et al. (TACL 2024).</p>
+<p>Imagine asking for FY2025 revenue while limiting the search to FY2024. Every digit could appear in the source and still belong to the wrong year.</p>
+<p>The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> labels accepted Qwen output <strong>UNVERIFIED financial draft</strong>. In <a href="https://1235357.github.io/browser-rag/notebook.html#cell-generation">Notebook In [7]</a>, a separate test uses no language model. With the wrong year selected, it returns <code>PARTIAL</code>. The number passes and the period fails. <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-unanswerable-refuse#cell-generation">Preset 8</a> returns <code>REFUSE</code> with zero citations (<a href="https://github.com/1235357/1235357.github.io/blob/cdcaf7645680859f6628f159b27905751f5bfd88/browser-rag/tests/notebook-engine.test.mjs#L308-L330">engine test</a>).</p>
+<p><a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> describes the option to return passages alone. <a href="https://docs.anyscale.com/rag/quality-improvement/generation-strategies">Anyscale Generation Strategies</a> and Liu et al. (TACL 2024) discuss prompting and passage order.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="04-preserve-evidence-before-embedding.html">Keeping the column heading</a> <a href="06-evaluation-labels-before-scores.html">Where a score hides a mistake</a> →</nav></article></main></body></html>

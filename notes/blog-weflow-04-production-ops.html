@@ -2,30 +2,30 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two workers, one job · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="14"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 14</small>
-<h1>Two workers, one job</h1><p id="thought">One worker went quiet, then returned after its replacement started. A late result could <a class="wiki" href="07-operational-receipts.html">overwrite newer work</a>.</p></header>
+<h1>Two workers, one job</h1><p id="thought">Worker A went quiet for 32 seconds. By the time it sent a result for job 42, worker B had taken over. Accepting A’s reply could <a class="wiki" href="07-operational-receipts.html">overwrite its replacement’s work</a>.</p></header>
 <div class="prose"><p><a id="weflow-harness-ch-04-production-ops-battles-wal-single-lease-zero-clobber-staging-swap-oom-guards"></a></p>
 <span id="when-a-worker-goes-quiet-who-owns-the-job"></span>
-<p>At 32 seconds, two workers think they own job 42. Worker A started it, went quiet and just came back with a result. Worker B took over a second ago. Whose result do you accept?</p>
-<p>Silence could mean a crash, a slow machine or a lost connection. The queue can’t tell which happened. It can keep a record of who last claimed the job.</p>
+<p>In this example A has a 30-second lease on the job. At 31 seconds B claims it. A finishes a second later, just ahead of B.</p>
+<p>The queue has no way to tell whether A crashed, lost its connection or simply took longer than expected. It can still tell which worker has the job now.</p>
 <p><a id="1-sqlite-begin-immediate-single-lease-zero-clobber-staging-swap"></a></p>
 <p><a id="atomic-lease-claim-begin-immediate-120s-stale-reclaim"></a></p>
-<h2 id="give-each-attempt-its-own-id">Give each attempt its own ID</h2>
-<p>A lease gives a worker a limited time to finish. Each time someone claims the job, the queue issues a fresh token. Job 42 keeps its number. The token changes. When a result arrives, the queue checks the worker and token against the current claim before saving it.</p>
-<p>What if two workers try to claim the same job together? In SQLite, <code>BEGIN IMMEDIATE</code> starts a write transaction before the queue selects and updates the job. That keeps a second writer from changing the claim in the middle of the handoff.</p>
-<p>Follow the top half of the diagram first. Watch the token change when B takes over. We’ll come back to the lower half when we look at the browser.</p>
+<h2 id="give-each-attempt-its-own-id">One job number and two attempts</h2>
+<p>The queue gives each attempt a new token. The job number stays at 42 when the lease changes hands, but the token changes from <code>tok_A</code> to <code>tok_B</code>. The queue checks both the worker and the token before saving a result.</p>
+<p>If two workers try to take the job at the same moment, SQLite’s <code>BEGIN IMMEDIATE</code> starts a write transaction before the queue selects the job. The second writer has to wait or try again.</p>
+<p>The upper half of the diagram follows job 42. The lower half shows how a browser console can switch from an old release to a new one.</p>
 
 <figure class="kunling-figure" id="weflow-wal-staging-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-wal-lease-and-staging-swap.svg"><img alt="Top row: worker A claims a task, worker B reclaims it, and the hub accepts only B's matching token. Bottom row: build a separate release, test its assets, then switch the active release if checks pass." decoding="async" loading="eager" src="figures/weflow-wal-lease-and-staging-swap.svg"/></a></div>
-<figcaption>Lease fencing and staged swaps: Worker B's reclaim rotates the lease token to reject Worker A's stale write (top), while new web assets stage and verify separately before switching the active release (bottom). <a href="figures/weflow-wal-lease-and-staging-swap.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-wal-lease-and-staging-swap.drawio">Draw.io →</a></figcaption>
+<figcaption>B gets a new token when it claims the job. In the lower example, the console switches releases once the new files pass their checks. <a href="figures/weflow-wal-lease-and-staging-swap.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-wal-lease-and-staging-swap.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<h2 id="who-can-finish-job-42">Who can finish job 42?</h2>
-<p>In this example the lease lasts 30 seconds. Cover the last column at 32 seconds. A finishes first. Does that matter?</p>
+<h2 id="who-can-finish-job-42">Why the second result wins</h2>
+<p>A’s result arrives first with the expired token. The queue rejects it. At 33 seconds B returns the current token and the queue saves B’s work.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -63,19 +63,19 @@
 </tbody>
 </table></div>
 <p><a id="2-host-oom-guard-high-water-mark-circuit-breaker-dual-timer-fence"></a></p>
-<h2 id="should-another-job-start">Should another job start?</h2>
-<p>Suppose the timer fires while the previous run is still processing a large file. Starting a second copy could exhaust the machine’s memory. The design below asks two questions. Does the earlier run still hold the lock? Is there enough free memory for another job? Even after the lock clears, memory pressure can still be a reason to wait.</p>
+<h2 id="should-another-job-start">When the next run has to wait</h2>
+<p>A timer can fire while the previous run is still reading a large file. A lock prevents another copy from starting. Even after the lock clears, the design can defer the next run if the machine is short of memory.</p>
 
 <figure class="kunling-figure" id="weflow-oom-timer-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-oom-and-dual-timer-guard.svg"><img alt="Design sketch showing that low memory and overlapping timer invocations are separate reasons to defer background work." decoding="async" loading="eager" src="figures/weflow-oom-and-dual-timer-guard.svg"/></a></div>
-<figcaption>Admission guards sketched before background execution: low host memory and an active timer lock each defer new background work independently. <a href="figures/weflow-oom-and-dual-timer-guard.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-oom-and-dual-timer-guard.drawio">Draw.io →</a></figcaption>
+<figcaption>Either an active lock or low memory can postpone the next run. <a href="figures/weflow-oom-and-dual-timer-guard.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-oom-and-dual-timer-guard.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <p><a id="show-a-successful-read-even-when-another-source-is-blocked"></a></p>
-<h2 id="why-did-the-notes-panel-stay-blank">Why did the notes panel stay blank?</h2>
-<p>The lower half of the first diagram shows how to update the console. Build and check the new files in a separate folder, then switch the active release pointer. Keep the old files available for tabs that still need them.</p>
-<p>Even with every file in place, the console can look frozen. I worked on a case where separate panels shared a single wait. This example runs in the browser console. The notes are ready immediately. The catalog finishes one step later. </p>
+<h2 id="why-did-the-notes-panel-stay-blank">Why the notes panel stayed blank</h2>
+<p>An open tab may still ask for files from the previous release. The design keeps those files available while a separate folder holds the new ones for testing. When the checks pass, a single pointer switches to the new release.</p>
+<p>I worked on another reason the console could look frozen. The notes were ready, yet their panel stayed blank while the catalog loaded. The short example below reproduces that delay.</p>
 <pre><code class="language-js">{
 
   const notes = Promise.resolve("notes");
@@ -101,9 +101,9 @@
 }
 
 </code></pre>
-<p>Look for <code>Separate: notes</code> before <code>Catalog finishes now</code>. Both views use the same requests. Changing when each panel renders lets someone read the notes while the catalog loads.</p>
-<h2 id="applied-in-my-project-weflow-harness">How WeFlow handles a silent worker</h2>
-<p>The original developers built WeFlow's federation hub, where <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224"><code>federation_client.py</code></a> tracks both <code>owner</code> and <code>lease_token</code> across reclaims. I built the verification harness and updated our operator console to split shared loading promises so completed reads render independently.</p>
-<p>The queue can reject a late database update. What happens if the worker already sent an email? The same issue appears in the missing reply in <a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a>.</p>
-<p>For the wider system, see <a href="blog-weflow-harness.html">Chapter 11</a> and the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>. <a href="qwen-serving-cutover.html">Serving Cutover</a> covers switching model services.</p>
+<p>Both versions make the same requests. In the version that renders each panel independently, the console prints <code>Separate: notes</code> before <code>Catalog finishes now</code>. Readers can start on the notes while the catalog is still loading.</p>
+<h2 id="applied-in-my-project-weflow-harness">What the job check can prevent</h2>
+<p>The original developers built WeFlow’s federation hub. Its <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/federation_client.py#L141-L224"><code>federation_client.py</code></a> checks both <code>owner</code> and <code>lease_token</code>. I built the test harness and changed the operator console so each panel could show its results as soon as they arrived.</p>
+<p>A queue can reject an old worker’s database update. It can’t take back an email that worker already sent. <a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a> follows a message whose delivery confirmation went missing.</p>
+<p><a href="blog-weflow-harness.html">Chapter 11</a> and the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describe the wider system. <a href="qwen-serving-cutover.html">Serving Cutover</a> follows a switch between model services.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-03-mcp-pruner-ast.html">The tools an assistant can see</a> <a href="blog-weflow-05-evidence-and-completion.html">The missing delivery confirmation</a> →</nav></article></main></body></html>

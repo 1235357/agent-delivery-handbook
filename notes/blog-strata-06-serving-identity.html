@@ -2,33 +2,33 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two servers sharing a model name · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="33"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 33</small>
-<h1>Two servers sharing a model name</h1><p id="thought">Both servers recognized the same name. The <a class="wiki" href="blog-cs496-02-audit-the-receipt.html">response</a> told me whether the request had reached <a class="wiki" href="qwen-serving-cutover.html">the standby model</a>.</p></header>
+<h1>Two servers sharing a model name</h1><p id="thought">Two reports agree that a document review used 270 tokens. One credits the local GPU with 200, the other with all 270. Both servers recognized the same model name. To find out whether <a class="wiki" href="qwen-serving-cutover.html">the standby model</a> did the work, I needed <a class="wiki" href="blog-cs496-02-audit-the-receipt.html">the record of each reply</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Model alias</li><li>Request route</li><li>Server reply</li></ol><div class="prose"><span id="which-model-service-actually-did-the-work"></span>
-<p>Two reports agree that a document review used 270 tokens. One says the local GPU handled 200. The other says it handled all 270. The difference matters when scheduling the next job.</p>
-<p> A local model spends 160 tokens reading a document and 40 writing a summary. The worker sends the summary to a second server for scoring. That request times out. The worker tries again locally and gets a score, along with a count of 60 input tokens and 10 output tokens.</p>
-<p>The tricky part is counting the calls. There were two tasks, three attempts and only two replies with usage figures.</p>
-<span id="follow-the-request-from-name-to-result"></span><h2 id="1-visual-contrast-planned-vs-receipt-bound-accounting">Planned route vs. responding receipt</h2>
+<p>In this example, a local model spends 160 tokens reading a document and 40 writing a summary. That accounts for the first 200 tokens.</p>
+<p>The worker sends the summary to a second server for scoring. When the request times out, the worker tries again locally. This time it gets a score and a count of 60 input tokens and 10 output tokens.</p>
+<p>There were two tasks, three attempts and just two replies with usage figures. The reports differ over where those last 70 tokens belong.</p>
+<span id="follow-the-request-from-name-to-result"></span><h2 id="1-visual-contrast-planned-vs-receipt-bound-accounting">Where the last 70 tokens went</h2>
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-badge">Where the worker sent each task first</p>
+<p class="compare-badge">First choice for each task</p>
 <p class="compare-title">Local 200 · Primary 70</p>
-<p>This report assigns the score to the first server the worker tried. Where did it get the number 70? From the local retry.</p>
+<p>The report assigns the score to the first server the worker tried, even though the 70 tokens came from the local retry.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-badge">Where the replies came from</p>
+<p class="compare-badge">Server that replied</p>
 <p class="compare-title">Local 270 · Primary unknown</p>
 <p>Both replies came from the local GPU. The primary server might have kept working after the client stopped waiting.</p>
 </div>
 </div>
-<p>The second report tells us where the confirmed work happened. To decide whether to admit another job, we still need to check <a href="blog-strata-04-request-admission.html">which slots are free</a>. Token counts alone cannot tell us that.</p>
+<p>The second report accounts for all the work we can confirm. Before scheduling the next job we still need to check <a href="blog-strata-04-request-admission.html">which slots are free</a>.</p>
 <p><a id="read-a-dated-engine-receipt"></a></p>
-<h2 id="2-read-a-dated-engine-receipt">Read a dated engine receipt</h2>
-<p>Could we look up the model name later? On December 11 I had two names for what looked like one service. Look for "Qwen" in this snapshot and compare the file the engine reported with the name a client could request.</p>
+<h2 id="2-read-a-dated-engine-receipt">What the engine reported on December 11</h2>
+<p>Looking up a model by name later can introduce another mistake. On December 11 the catalog offered a Qwen4 name, but the engine reported a Qwen3.8 Flash Next file.</p>
 <pre><code class="language-json">{
 
   "observed_at_utc": "2026-12-11T13:12:13Z",
@@ -50,10 +50,10 @@
 }
 
 </code></pre>
-<p>The catalog still offered a Qwen4 name. The engine reported a Qwen3.8 Flash Next file. The suffix <code>00001-of-00006</code> identifies the first of six pieces. A disk check found all six, totaling 158,286,406,650 bytes. That tells us what was present at the time of the check. To identify an earlier reply, we need a record from that call.</p>
-<p>The same distinction matters for speed. One earlier stream returned no text under a 16-token cap. Another, capped at 128, took 512 ms to show its first text. Without request IDs linking those streams to this snapshot, I can't assign either result to this build. The 262,144 figure describes the configured context limit. Neither short run tested that limit.</p>
-<h3 id="worked-fallback-ledger">Replay the three attempts</h3>
-<p>Here is the opening example in Python. Each row records an attempt, the service that replied and the token count it returned. Keep the timeout in the result so someone investigating the job can find it later.</p>
+<p>The suffix <code>00001-of-00006</code> marks the first of six pieces. A disk check found all six, totaling 158,286,406,650 bytes. That tells us what was on disk at the time. To identify an earlier reply we need a record tied to that call.</p>
+<p>One earlier stream returned no text under a 16-token cap. A second, capped at 128, took 512 ms to show its first text. Without request IDs linking those streams to this snapshot, I can’t assign either result to this build. Neither short run tested the configured limit of 262,144 tokens.</p>
+<h3 id="worked-fallback-ledger">Counting work across three attempts</h3>
+<p>In the example below, each row records the attempt, the service that replied and the token count it returned. The timeout stays on the list for investigation.</p>
 <pre><code class="language-python">def credit_usage(attempts):
 
     totals = {}
@@ -89,8 +89,8 @@ print(credit_usage(attempts))
 # ({'local': 270}, ['score on primary'])
 
 </code></pre>
-<p>Now replace the last row with <code>("retry locally", "local", None)</code>. The score arrived, but its usage field was missing. You should see 200 confirmed tokens and two attempts to investigate. If you see 270 again, check whether you accidentally reused the previous reply.</p>
-<h2 id="3-applied-in-my-project">How to identify the model that replied</h2>
-<p>In our work on Forge, the document-review worker had access to both the original plan and the <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110">reply from the router</a>. On December 11 we changed what the worker saved in SQLite. It now records the responding alias and usage from the router.</p>
-<p>Our regression test substitutes a router that returns a fallback reply. That lets us check the saved row without taking a server offline. The Python example above adds a separate list of unknown attempts so you can see what the successful reply leaves unanswered.</p>
+<p>If the local retry returned a score without a usage count, its row would read <code>("retry locally", "local", None)</code>. The confirmed total would fall to 200 and two attempts would need investigation. Reusing a count from the previous reply would hide the gap.</p>
+<h2 id="3-applied-in-my-project">What we changed in Forge</h2>
+<p>In Forge, the document-review worker could see both the original plan and the <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/forge_bridge/llm_failover.py#L87-L110">reply from the router</a>. On December 11 we changed the worker to save the responding alias and its usage figures in SQLite.</p>
+<p>Our regression test substitutes a router that returns a fallback reply. We can check the saved row without taking a server offline. The Python example adds a separate list of attempts with unknown usage to make the missing information visible.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-05-context-to-generation.html">The missing passage in a bad answer</a> <a href="blog-zebra-techdocs.html">From a forum report to a documentation change</a> →</nav></article></main></body></html>

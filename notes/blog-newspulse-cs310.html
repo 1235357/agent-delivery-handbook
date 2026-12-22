@@ -2,63 +2,63 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The last headline before the cutoff · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="48"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 48</small>
-<h1>The last headline before the cutoff</h1><p id="thought">A headline arrived after the market closed. Its timestamp decided whether it belonged in <a class="wiki" href="blog-newspulse-02-keep-the-run-together.html">the backtest</a>.</p></header>
+<h1>The last headline before the cutoff</h1><p id="thought">A company announces earnings at 5:30 p.m. in New York. Joining tables by date puts that headline beside the 4 p.m. closing price. <a class="wiki" href="blog-newspulse-02-keep-the-run-together.html">A backtest using both</a> could give a trader a 90-minute head start.</p></header>
 <div class="prose"><p><a id="newspulse-cs-310-pipeline-staged-aws-lambda-execution-walk-forward-backtests-and-honest-demo-boundaries"></a></p>
 <span id="when-newspulse-can-use-a-headline-in-its-backtest"></span>
-<p>Suppose a company announces earnings at 5:30 p.m. in New York on Monday. Could I have used that headline to trade at 4 p.m.? Of course not. But if I join two tables on Monday’s date, the headline and the closing price land on the same row.</p>
-<p>I wrote the signal and backtest handler and the Python command-line client for NewsPulse, our Northwestern CS 310 team project. The line I had to draw was between the day a headline belongs to and the moment a reader could act on it.</p>
-<p>NewsPulse groups headlines by UTC day. The announcement fits inside Monday’s UTC bucket, which closes hours after the New York market. I can use that completed bucket to study a later return. To simulate a 4 p.m. decision, I would need to check when each headline actually reached the system and cut the input off at 4 p.m.</p>
+
+<p>I wrote the signal and backtest handler and the Python command-line client for NewsPulse, our Northwestern CS 310 team project. I had to decide when a day’s news was complete enough to use.</p>
+<p>Suppose the announcement comes on Monday. NewsPulse groups headlines by day in Coordinated Universal Time (UTC), so the Monday group closes hours after the New York market. I can use that full day of news to study a later return. To simulate a decision at 4 p.m., I’d need the time each article reached the system and a cutoff at 4 p.m.</p>
 <p><a id="1-three-stage-serverless-architecture-op-1-op-3"></a></p>
-<h2 id="three-stage-serverless-pipeline">Three-stage serverless pipeline</h2>
-<p>I split the client’s work into three calls. Follow the top row of Figure 1 and ask what the next call needs. For example, if Correlation fails to save the prices, Signal has no complete price history to score against. The client stops there.</p>
+<h2 id="three-stage-serverless-pipeline">Why the client makes three calls in order</h2>
+<p>Analyze saves the news. Correlation adds prices. Signal needs both to score a prediction. If Correlation fails to save the prices, my client stops before it can ask Signal to use an incomplete history.</p>
 
 <figure class="kunling-figure" id="newspulse-serverless-pipeline-figure">
 <div class="diagram-scroll-frame"><a href="figures/newspulse-serverless-pipeline.svg"><img alt="Client calls Analyze, Correlation, and Signal sequentially over DynamoDB while separating prior-data signal fitting from demo modes." decoding="async" loading="eager" src="figures/newspulse-serverless-pipeline.svg"/></a></div>
-<figcaption><strong>Figure 1 — Three staged requests and two demo modes.</strong> Top lane traces sequential Lambda calls over DynamoDB; bottom lane separates chronological signal rules from live AWS versus synthetic demo modes. <a href="figures/newspulse-serverless-pipeline.svg">SVG →</a> · <a href="https://1235357.github.io/figures/newspulse-serverless-pipeline.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 1 — Three requests and two ways to run them.</strong> The top row follows the Lambda calls through DynamoDB. The bottom shows how the timing rules apply in the live AWS and synthetic demos. <a href="figures/newspulse-serverless-pipeline.svg">SVG →</a> · <a href="https://1235357.github.io/figures/newspulse-serverless-pipeline.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Operation</th>
-<th>DynamoDB state</th>
-<th>Client output</th>
+<th>What the call reads or saves in DynamoDB</th>
+<th>What the client shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Analyze</strong></td>
-<td>Fetches/scores headlines → stores articles &amp; daily UTC sentiment</td>
-<td>Article count &amp; sentiment summary</td>
+<td>Scores the headlines and saves articles and daily UTC sentiment</td>
+<td>Article count and sentiment summary</td>
 </tr>
 <tr>
 <td><strong>Correlation</strong></td>
-<td>Reads sentiment, fetches daily prices, caches price snapshot</td>
-<td>Descriptive window correlation (incl. lag 0)</td>
+<td>Reads sentiment, fetches daily prices and saves a copy</td>
+<td>Correlation over the date range, including the same day</td>
 </tr>
 <tr>
 <td><strong>Signal</strong></td>
-<td>Reads sentiment + snapshot; fits lags 1–3 on strictly prior days</td>
-<td>Latest signal + rule vs. always-up accuracy</td>
+<td>Reads the saved values and fits delays of 1–3 days using earlier data</td>
+<td>Latest signal and accuracy compared with always predicting an increase</td>
 </tr>
 </tbody>
 </table></div>
 <p><a id="2-worked-causal-boundary-walk-forward-window-at-day-t"></a></p>
-<h2 id="walk-forward-causal-window-at-day-t">Walk-forward causal window at day <code>t</code></h2>
-<p>Lookback spans 30 calendar days strictly prior to <code>t</code>; forecast lag spans 1–3 later trading days. Walk along the timeline in Figure 2 from left to right: the fitted mean and standard deviation (z-score baseline) close strictly before day <code>t</code>, day-<code>t</code> Coordinated Universal Time (UTC) sentiment feeds the feature, and scoring waits for a subsequent trading-day close.</p>
+<h2 id="walk-forward-causal-window-at-day-t">What Monday’s score can use</h2>
+<p>For each day <code>t</code>, the program uses the preceding 30 calendar days to fit the rule and calculate a mean and standard deviation. It uses those numbers to measure how unusual today’s sentiment is. To score the prediction, it waits for a closing price one to three trading days later.</p>
 
 <figure class="kunling-figure" id="newspulse-walkforward-window-figure">
 <div class="diagram-scroll-frame"><a href="figures/newspulse-walkforward-window.svg"><img alt="Timeline separating prior fit window, decision-date UTC sentiment feature, and later trading-day target return." decoding="async" loading="eager" src="figures/newspulse-walkforward-window.svg"/></a></div>
-<figcaption><strong>Figure 2 — Decision boundary versus future scoring target.</strong> Fit and z-score statistics stay strictly before day <code>t</code>; day-<code>t</code> UTC sentiment feeds the feature; a later trading-day return scores it. <a href="figures/newspulse-walkforward-window.svg">SVG →</a> · <a href="https://1235357.github.io/figures/newspulse-walkforward-window.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 2 — The order of events.</strong> Earlier days establish the baseline. The UTC headlines for day <code>t</code> supply the sentiment score. A later trading day supplies the return. <a href="figures/newspulse-walkforward-window.svg">SVG →</a> · <a href="https://1235357.github.io/figures/newspulse-walkforward-window.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <div class="math-formula"><code>Fit &amp; Z-score: [t - 30d, t)  |  Feature: UTC sentiment up to t  |  Score target: return(t + lag), lag in {1, 2, 3}</code></div>
-<p>On decision date <strong>Monday, July 20</strong> (with selected <code>lag = 1</code>):</p>
+<p>Here’s how the dates line up for <strong>Monday, July 20</strong> with a one-day delay (<code>lag = 1</code>).</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -68,24 +68,24 @@
 </thead>
 <tbody>
 <tr>
-<td>Prior 30-day sentiment &amp; returns (<code>&lt; Mon</code>)</td>
-<td>Fits lag (<code>1–3</code>) &amp; normalization baseline</td>
+<td>Sentiment and returns over the 30 days before Monday</td>
+<td>Set the delay (<code>1–3</code> days) and baseline</td>
 </tr>
 <tr>
-<td>Monday UTC sentiment bucket</td>
-<td>Current sentiment feature</td>
+<td>Monday’s UTC headlines</td>
+<td>Supply Monday’s sentiment score</td>
 </tr>
 <tr>
 <td>Monday closing return</td>
-<td><strong>Excluded</strong> from fit &amp; baseline</td>
+<td>Stays out of the fit and baseline</td>
 </tr>
 <tr>
 <td>Tuesday closing return</td>
-<td>Out-of-sample scoring target</td>
+<td>Scores Monday’s prediction</td>
 </tr>
 </tbody>
 </table></div>
-<p>One variation is changing Tuesday’s news. What should happen to Monday’s score? In this small example the two earlier observations are 1 and 3. Their mean is 2 and their standard deviation is 1. Monday’s 4 is two standard deviations above that mean.</p>
+<p>Changing Tuesday’s news should leave Monday’s score alone. In this small example, the two earlier values are 1 and 3. Their mean is 2 and their standard deviation is 1. Monday’s 4 falls two standard deviations above the mean.</p>
 <pre><code class="language-python">from statistics import mean, pstdev
 
 
@@ -115,23 +115,23 @@ print(before, after)
 assert before == after == 2.0
 
 </code></pre>
-<p>Both numbers print as <code>2.0</code>. Now replace the slice with <code>values[:]</code> and run it again. The assertion fails. Tuesday has changed the scale we used on Monday. This test catches that particular mistake. It cannot tell us when Monday’s headlines arrived.</p>
+<p>Both calls print <code>2.0</code>. Using <code>values[:]</code> would include Tuesday in the baseline and break the assertion. This test catches that particular error. It leaves the separate question of when Monday’s headlines arrived.</p>
 <p><a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
 <a id="4-concrete-stage-to-stage-json-contracts-op-1-op-2-op-3"></a></p>
-<h2 id="json-contract-and-denominator-guards">JSON contract and denominator guards</h2>
-<p>In the public console's fixed <strong>Synthetic example</strong> (<code>AAPL</code>, 90 days: <code>270</code> articles → <code>72</code> pairs → <code>20</code> predictions), Signal returns:</p>
+<h2 id="json-contract-and-denominator-guards">Why 270 articles produce 20 predictions</h2>
+<p>The public console’s fixed <strong>Synthetic example</strong> uses 90 days of sample AAPL data. From 270 articles it forms 72 pairs and scores 20 predictions. Signal returns this record.</p>
 <pre><code class="language-json">{"ticker":"AAPL","signal":"neutral","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}
 
 </code></pre>
-<p>In the example, the rule got 9 of 20 right. Always predicting an increase got 11 right. Why divide by 20 when we started with 270 articles? Several articles can contribute to one day. We also skip neutral calls, missing future returns and flat days for both methods.</p>
-<p>A separate weekday test uses deliberately chosen inputs and gives 11/14 for the rule and 5/14 for always predicting an increase. The winner flips. The useful check is whether both methods counted the same 14 cases.</p>
+<p>The rule got 9 of 20 right. Always predicting an increase got 11 right. Several articles can contribute to one day, and both methods skip neutral calls, missing future returns and days when the price stays flat.</p>
+<p>On a separate weekday test with deliberately chosen inputs, the rule got 11 of 14 right and the baseline got 5 of 14. The order flips. The check that matters in this test is whether both methods counted the same 14 cases.</p>
 <p><a id="failure-mode-guards-across-serverless-hops"></a></p>
-<h3 id="incomplete-window-guards">Incomplete-window guards</h3>
-<p>Signal rejects incomplete price snapshots (instructing the caller to rerun Correlation) and skips historical days with too few samples or zero-variance prior sentiment.</p>
+<h3 id="incomplete-window-guards">When the program skips a day</h3>
+<p>Signal asks the caller to rerun Correlation if the saved price history is incomplete. It skips a historical day when there are too few earlier observations or the earlier sentiment values have no variation.</p>
 <p><a id="5-honest-operational-boundaries-course-scope"></a></p>
-<h2 id="applied-in-newspulse-cs-310">How our CS 310 team structured NewsPulse</h2>
-<p>I worked with Hong-ming Tan and Jintao Wang. In the <a href="https://github.com/1235357/newspulse-cs310-demo">public console</a>, choose <strong>Synthetic example</strong> to reproduce the numbers above. You can also supply AWS endpoints or paste results from a previous run.</p>
-<p>One phrase in the <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html">console</a> about excluding same-day news can mislead you. Monday’s news goes into the signal. Monday’s return stays out of the fit. Tuesday supplies the answer for a one-day lag.</p>
-<p>What happens if you change the date range between calls? <a href="blog-newspulse-02-keep-the-run-together.html">The example appears in Chapter 49</a> or <a href="https://1235357.github.io/projects/newspulse-cs310.html">open the project brief</a>.</p>
+<h2 id="applied-in-newspulse-cs-310">Where to find the example</h2>
+<p>I worked with Hong-ming Tan and Jintao Wang. The <a href="https://github.com/1235357/newspulse-cs310-demo">public console</a> offers the <strong>Synthetic example</strong> above, accepts AWS endpoints and can display results pasted from a previous run.</p>
+<p>The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html">console</a> mentions excluding same-day news. The distinction matters here. Monday’s news goes into the signal, Monday’s return stays out of the fit and Tuesday supplies the answer for a one-day delay.</p>
+<p>The <a href="blog-newspulse-02-keep-the-run-together.html">date range example</a> shows what happens when the inputs change between calls. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> describes where each call runs.</p>
 <p><a id="6-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-llava-gi-02-question-through-inference.html">The question that reached the model</a> <a href="blog-newspulse-02-keep-the-run-together.html">Keeping a backtest together</a> →</nav></article></main></body></html>

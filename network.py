@@ -4,6 +4,7 @@ import hashlib
 import re
 import sys
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,6 +13,51 @@ ROOT = Path(__file__).resolve().parent / 'notes'
 
 def plain(s):
     return ' '.join(unescape(re.sub('<[^>]*>', '', s)).split())
+
+
+class Passages(HTMLParser):
+    """Keep each link together with the paragraph where the author used it."""
+    def __init__(self):
+        super().__init__()
+        self.units = [[]]
+        self.links = []
+        self.label = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {'p', 'li', 'blockquote', 'tr', 'figcaption', 'h2', 'h3', 'div'}:
+            self.units.append([])
+        if tag == 'a' and (url := dict(attrs).get('href')):
+            self.label = []
+            self.links.append((url, self.units[-1], len(''.join(self.units[-1])), self.label))
+
+    def handle_endtag(self, tag):
+        if tag == 'td':
+            self.units[-1].append('  ·  ')
+        if tag == 'a':
+            self.label = None
+        if tag in {'p', 'li', 'blockquote', 'tr', 'figcaption', 'h2', 'h3', 'div'} and len(self.units)>1:
+            self.units.pop()
+
+    def handle_data(self, data):
+        self.units[-1].append(data)
+        if self.label is not None:
+            self.label.append(data)
+
+    def excerpts(self):
+        for url, chunks, pos, label in self.links:
+            passage = ''.join(chunks).rstrip(' ·\r\n\t')
+            start = max(0, pos-115) if len(passage)>260 else 0
+            if start:
+                start = passage.rfind(' ', 0, start) + 1
+            last = pos + len(''.join(label))
+            end = max(last, start + 255)
+            if end < len(passage):
+                end = max(last, passage.rfind(' ', start, end))
+            quote = ' '.join(passage[start:end].split())
+            yield url, {
+                'quote': ('…' if start else '') + quote + ('…' if end<len(passage) else ''),
+                'label': ' '.join(''.join(label).split())
+            }
 
 
 def render():
@@ -32,16 +78,21 @@ def render():
             if printed and not ref.scheme and not ref.netloc and ref.path.endswith('.html'):
                 citations.append((path.name, ref.path.removeprefix('./'), int(printed[1])))
         targets = []
-        for url in re.findall(r'<a [^>]*href="([^"]+)"',body):
+        context = {}
+        passages = Passages()
+        passages.feed(body)
+        for url, quote in passages.excerpts():
             ref = urlsplit(url)
             dest = ref.path.removeprefix('./')
             if ref.scheme or ref.netloc or '/' in dest or dest in (path.name,'index.html'):
                 continue
-            if dest.endswith('.html') and dest not in targets:
-                targets.append(dest)
+            if dest.endswith('.html'):
+                if dest not in targets:
+                    targets.append(dest)
+                context.setdefault(dest, []).append(quote)
         if not targets or 'class="wiki"' not in body:
             raise ValueError(f'Add a meaningful inline link in {path.name}')
-        notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[])
+        notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[], context=context)
     ordered = dict(sorted(notes.items(),key=lambda pair:pair[1]['n']))
     for source, target, number in citations:
         if ordered[target]['n'] != number:

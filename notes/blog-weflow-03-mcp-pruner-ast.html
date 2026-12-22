@@ -2,20 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The tools an assistant can see · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="13"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 13</small>
-<h1>The tools an assistant can see</h1><p id="thought">A tool vanished from the menu. I traced the difference between hiding an option and <a class="wiki" href="blog-ac-02-security-relay.html">blocking the action</a>.</p></header>
+<h1>The tools an assistant can see</h1><p id="thought">A meeting reviewer needs to see the time and read a brief. A shortcut for short menus could also show “Send” if it ran before <a class="wiki" href="blog-ac-02-security-relay.html">the permission check</a>.</p></header>
 <div class="prose"><p><a id="weflow-harness-ch-03-3411-roletoolpruner-ast-merge-gates-0-token-sop-enforcement"></a></p>
 <span id="weflow-harness-which-tools-can-an-assistant-see"></span>
-<p>You ask an assistant to review a meeting plan. It can check the time, read a team brief, schedule a meeting and send a message. You set the session to read-only. Which tools should appear?</p>
-<p>You’d expect the first two. Here’s how all four could slip through. Imagine a function that shortens long tool lists. Its first line says, “If there are 20 tools or fewer, return the list.” With four tools, the function returns before it even looks at the reviewer’s permissions.</p>
+<p>For my test I put four tools on the same list. Two could read the clock and the team brief. The others could schedule a meeting and send a message.</p>
+<p>The list fit comfortably under the limit of 20. Returning it unchanged at that point would give a read-only assistant all four names.</p>
 <p><a id="1-roletoolpruner-34-11-prefix-cache-safe-tool-ordering"></a></p>
-<h2 id="which-check-has-to-run-first">Which check has to run first?</h2>
-<p>First, look up the tools the reviewer can use. Walk through the original list in order, keeping only the names on that list of approved tools. If the list of approvals is missing, return an empty list. Now it’s safe to check whether the remaining list needs shortening.</p>
-<p>Follow the top row of the diagram with your finger. The shortcut’s position matters. The bottom row shows a second example where an early success can hide a mistake.</p>
+<h2 id="which-check-has-to-run-first">Which check runs first</h2>
+<p>WeFlow first looks up the tools approved for the session. It keeps those names in their original order. If the approval list is missing, the menu stays empty. Once the access check has run, a short list can skip the size check.</p>
+<p>The top row follows the four tools through that decision. The lower row shows a second case where an early success could hide a problem, a clean Git merge that leaves a broken Python call.</p>
 
 <figure class="kunling-figure" id="weflow-tool-pruner-ast-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-tool-pruner-ast-gate.svg"><img alt="Two independent test cases. In the first, the read-only filter reduces a four-tool list to two entries before the size check. In the second, a Git integration checks a Python call against the updated function signature before merging." decoding="async" loading="eager" src="figures/weflow-tool-pruner-ast-gate.svg"/></a></div>
@@ -23,8 +23,8 @@
 </figure>
 
 <p><a id="why-read_only_tools_only-must-run-before-any-tool-count-early-exit"></a></p>
-<h2 id="try-the-same-four-tools-twice">Which tools appeared</h2>
-<p>In this example the four names are <code>get_current_time</code>, <code>forge_org_brief</code>, <code>schedule_create</code> and <code>weflow_wechat_send</code>. Keep the size limit at 20. Change just one thing between runs: whether the reviewer has a list of approved tools.</p>
+<h2 id="try-the-same-four-tools-twice">The same four tools with and without an approval list</h2>
+<p>I kept the limit at 20 and used <code>get_current_time</code>, <code>forge_org_brief</code>, <code>schedule_create</code> and <code>weflow_wechat_send</code> in both runs. With the approval list, the reviewer got two tools. Without it, the reviewer got none.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -47,8 +47,8 @@
 </tbody>
 </table></div>
 <p><a id="2-worked-example-catching-a-cross-file-breakage-at-zero-token-cost"></a></p>
-<h2 id="a-second-example-two-edits-that-break-each-other">A second example: two edits that break each other</h2>
-<p>Imagine two developers working in separate Git worktrees. One changes a price calculation to require a tax rate. The other adds a call to the old function in a different file. Git can combine both edits because they touch different lines. What will Python do with the result?</p>
+<h2 id="a-second-example-two-edits-that-break-each-other">Two edits that break each other</h2>
+<p>Two developers work in separate Git worktrees. One changes a price calculation to require a tax rate. The other calls the old function in a different file. Git combines the edits cleanly because the developers changed different lines.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -70,17 +70,17 @@
 </tr>
 </tbody>
 </table></div>
-<p>Read the merged code as Python would. The definition requires three arguments. The call supplies two. WeFlow checks this by parsing the code into an abstract syntax tree (AST), a representation that lets it find the definition and count the arguments in a direct call. You can spot this mistake before running the function. What if the arguments come from a list whose length changes at runtime?</p>
-<h2 id="applied-in-my-project-weflow-harness">How WeFlow chooses which tools to show</h2>
-<p>The original developers built the tool filter and Git coordinator. At commit <code>6a967e3</code>, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the local test fixtures and the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-pruner">interactive tool filter</a>. Toggle read-only mode there to see which names disappear. To check both examples from the WeFlow repository, run these tests:</p>
+<p>Python would now receive two arguments for a function that needs three. WeFlow reads the code as an abstract syntax tree (AST) and compares the direct call with the definition before the program runs. An argument list unpacked at runtime is harder to check because the code alone may leave its length unknown.</p>
+<h2 id="applied-in-my-project-weflow-harness">What the two local tests cover</h2>
+<p>The original developers built the tool filter and Git coordinator. At commit <code>6a967e3</code>, 11 of 34 Model Context Protocol (MCP) tools were read-only. I built the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-pruner">interactive tool filter</a> and the local tests for the short menu and the mismatched function call.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory
 
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
 
 </code></pre>
-<p>Removing a tool from the menu changes what the assistant sees. A client might still remember the tool’s name. <a href="blog-ac-02-security-relay.html">Agent Continue</a> follows a cached request to the point where the computer decides whether to run it.</p>
+<p>A client that remembers a hidden tool’s name can still try to call it. The computer that receives the request needs to check whether it can run the tool. <a href="blog-ac-02-security-relay.html">Agent Continue</a> follows a saved request to that computer.</p>
 <ul>
-<li>Overview and implementation: <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, pre-exit pruning in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139"><code>context_cache.py</code></a>, and the AST merge gate in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L109"><code>concurrent_coordinator.py</code></a>.</li>
+<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> describes the system. <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139"><code>context_cache.py</code></a> shows the order of the menu checks, and <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L109"><code>concurrent_coordinator.py</code></a> compares calls across files.</li>
 </ul>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-02-rbac-ledger.html">Permissions before ranking</a> <a href="blog-weflow-04-production-ops.html">Two workers, one job</a> →</nav></article></main></body></html>

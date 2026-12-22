@@ -2,55 +2,55 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One scanner, two manuals · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="35"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 35</small><a class="work" href="https://1235357.github.io/#forge-docs">View the project ↗</a>
-<h1>One scanner, two manuals</h1><p id="thought">One manual listed photo capture alone. A later edition listed text recognition too. That detail changed <a class="wiki" href="blog-cs496-evidence-agent.html">the support reply</a>.</p></header>
-<ol class="trace" aria-label="Sequence"><li>DataWedge 11.2</li><li>Photo listed</li><li>OCR absent from table</li></ol><div class="prose"><span id="which-edition-answers-the-ticket"></span>
-<p>A developer wants an app to read text through a Zebra scanner. The DataWedge 11.2 guide lists <code>free_form_capture</code>. Can the developer use that setting to get text back?</p>
-<p>Open the 15.0 guide and a second name appears beside it, <code>free_form_ocr</code>. OCR stands for optical character recognition, the step that turns an image of words into text. The two names are easy to confuse. The build number determines which instructions apply.</p>
-<p>I’d ask two questions first. Which DataWedge build is installed on the device? Should the scanner remember the setting when the user switches profiles? A profile stores the scanner settings for an app.</p>
-<h2 id="compare-the-same-field-across-editions">Compare the same field across editions</h2>
-<p>A missing line in the manual tells me little about what the scanner can do. Checking the build first changes the advice.</p>
+<h1>One scanner, two manuals</h1><p id="thought">A developer wants a scanner to read the words on a label. The manual explains how to take a picture. I’d check <a class="wiki" href="blog-cs496-evidence-agent.html">which build the scanner runs</a> before suggesting a setting.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Check the build</li><li>Find the text option</li><li>Choose how long it lasts</li></ol><div class="prose"><span id="which-edition-answers-the-ticket"></span>
+<p>The app needs optical character recognition (OCR) to turn the image into text. In the DataWedge 11.2 manual, the closest match looks like <code>free_form_capture</code>.</p>
+<p>Open the 15.0 manual and two choices appear side by side. The first captures an image. The second, <code>free_form_ocr</code>, reads the text. The older table alone can’t tell us whether the feature arrived later or the writer left it out.</p>
+
+<h2 id="compare-the-same-field-across-editions">What happens when the next person picks up the scanner?</h2>
+<p>Imagine the app reads the label perfectly during a demo. Then a coworker switches to another app’s scanner profile. When the first app opens again, the temporary setting is gone.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-title">A shortcut</p>
-<p>“The 11.2 table leaves out OCR. Try Switch Data Capture instead.”</p>
+<p class="compare-title">A reply that skips a step</p>
+<p>“I don’t see OCR in the 11.2 table. Try Switch Data Capture.”</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-title">A question that changes the answer</p>
-<p>“Do you need the setting to stick? Switch Data Capture lasts until the next profile switch. For a saved setting, send me the build number so I can check Set Config.”</p>
+<p class="compare-title">A reply that checks what the app needs</p>
+<p>“Should the scanner remember that choice next time? If so, send me the full build number and I’ll check whether you can save it with Set Config.”</p>
 </div>
 </div>
-<p>Start with the <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html">archived developer thread</a>. Find the setting the developer needs. Then search for <code>selected_workflow_name</code> in the <a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">DataWedge 11.2 Set Config table</a> and the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">DataWedge 15.0 Set Config table</a>:</p>
+<p>The <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html">archived developer thread</a> mentions manual 11.2 but leaves out the installed build. Here’s what the two editions list under <code>selected_workflow_name</code> in the <a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">11.2 Set Config table</a> and the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">15.0 table</a>.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Source</th>
-<th>What it establishes</th>
+<th>What the source tells us</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Archived post</td>
-<td>Needs programmatic OCR text; cites 11.2 but omits installed build</td>
+<td>The app needs to read text. The developer cites 11.2 but gives no build number.</td>
 </tr>
 <tr>
 <td>DataWedge 11.2 <code>Set Config</code></td>
-<td><code>selected_workflow_name</code> lists <code>free_form_capture</code>; omits <code>free_form_ocr</code></td>
+<td><code>selected_workflow_name</code> lists <code>free_form_capture</code> and omits <code>free_form_ocr</code>.</td>
 </tr>
 <tr>
 <td>DataWedge 15.0 <code>Set Config</code></td>
-<td>Lists <code>free_form_capture</code> and <code>free_form_ocr</code> separately; <a href="https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/">Workflow Input</a> defines OCR</td>
+<td>The table lists <code>free_form_capture</code> and <code>free_form_ocr</code> separately. <a href="https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/">Workflow Input</a> explains OCR.</td>
 </tr>
 </tbody>
 </table></div>
-<p>The 11.2 guide tells us what the writer listed. To find out what a particular scanner can do, we still need its build number. Even the right manual can cover several patches.</p>
-<p>The second link in the ticket introduces another wrinkle. <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/">Switch Data Capture</a> changes the active mode until the next profile switch. <code>Set Config</code> updates the saved profile. A temporary fix might work during a demo and disappear when the operator returns to the app.</p>
-<h2 id="try-routing-the-ticket">An example from a support queue</h2>
-<p>Here’s a small example for a support queue. Assume the developer wants a saved setting. Look up the field in the matching edition, then check whether that particular build includes the feature.</p>
+
+<p>For a single session, <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/">Switch Data Capture</a> lasts until someone changes profiles. To keep the choice, the app can update its saved profile with <code>Set Config</code> if the installed build supports that option.</p>
+<h2 id="try-routing-the-ticket">When to send the saved profile instructions</h2>
+<p>Here’s how I’d handle two example tickets from developers who want the setting to persist.</p>
 <pre><code class="language-python">def triage_ticket(build, field_listed, build_confirmed):
 
     if not build:
@@ -74,9 +74,9 @@ print(triage_ticket(None, False, False))
 print(triage_ticket("15.0.68", True, False))
 
 </code></pre>
-<p>The first call asks for the build. The second sends you to the release notes. One variation is changing only the last argument to <code>True</code>. What evidence would justify that change?</p>
-<h2 id="applied-in-zebra-versioned-triage">How our Zebra workflow handles missing rows</h2>
-<p>In our <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a>, we separated the support reply from the documentation review. Here’s how I’d apply that distinction to this ticket.</p>
-<p><strong>To the developer</strong> — “Which DataWedge build does your device show? If you’re using 15.0, the Set Config table lists <code>free_form_ocr</code> separately from <code>free_form_capture</code>.”</p>
-<p><strong>To the writer</strong> — “In the 11.2 Set Config table, the <code>selected_workflow_name</code> list omits <code>free_form_ocr</code>. Can engineering confirm which build first supported it?” The answer determines whether to add a missing row or explain when the option became available.</p>
+<p>The first developer needs to supply a build number. The second has already given one, <code>15.0.68</code>. Since the 15.0 manual covers several patches, I’d check the release notes before setting <code>build_confirmed</code> to <code>True</code>.</p>
+<h2 id="applied-in-zebra-versioned-triage">Who can settle the missing row?</h2>
+<p>In our <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a>, we wrote separately for developers and documentation writers. Here’s how I’d split this follow-up.</p>
+<p><strong>For the developer</strong> — “Which DataWedge build does the device show? The 15.0 guide lists <code>free_form_ocr</code> for text and <code>free_form_capture</code> for images.”</p>
+<p><strong>For the writer</strong> — “Could engineering confirm the first build that supported <code>free_form_ocr</code>?” That date tells the writer whether to restore a missing row in the 11.2 table or point readers to a later release.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-zebra-techdocs.html">From a forum report to a documentation change</a> <a href="blog-zebra-03-rank-the-right-faq.html">An unchanged total hid a regression</a> →</nav></article></main></body></html>

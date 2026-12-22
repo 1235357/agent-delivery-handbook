@@ -2,27 +2,27 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An empty score column · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="18"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 18</small>
-<h1>An empty score column</h1><p id="thought">A blank cell could mean nobody checked the company. A zero would mean <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html">a review took place</a>.</p></header>
-<ol class="trace" aria-label="Sequence"><li>No review</li><li>Blank cell</li><li>Score unknown</li></ol><div class="prose"><span id="what-to-do-when-a-lead-screening-batch-comes-back-empty"></span>
-<p>The sales team gave us ten companies to check. The results table was empty. Did every company fail the screening, or did the screening itself fail?</p>
-<p>I investigated this problem in Forge. Here’s a simplified example you can reproduce. Ask a model to return ten company scores in a single JSON array. Suppose it runs out of space halfway through the seventh company. You can still see six complete scores in the text. A standard JSON parser rejects the whole array because the closing bracket never arrived.</p>
-<h2 id="what-should-we-retry">What should we retry?</h2>
-<p>We can ask for one company per request and save each reply as it arrives. That costs more requests and repeats the instructions. In return, a broken reply for company seven leaves the other nine results alone.</p>
-<p>Each reply needs a numeric <code>fit_score</code> between 0 and 1, a buyer type and a reason. Check those fields before saving a score. If a reply is empty, record the error so you can find the company again. Giving it a zero would tell the sales team that someone checked the catalog and ruled it out.</p>
+<h1>An empty score column</h1><p id="thought">Imagine opening a sales report and finding ten blank scores. In the model’s reply you can still read the first six. A salesperson needs to know which companies got a zero and which ones need <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html">another review</a>.</p></header>
+<ol class="trace" aria-label="Sequence"><li>One reply</li><li>Ten blank cells</li><li>Retry missing scores</li></ol><div class="prose"><span id="what-to-do-when-a-lead-screening-batch-comes-back-empty"></span>
+<p>In Forge, I traced an empty list of leads back to the way the system read a single reply covering several companies.</p>
+<p>Suppose the model writes all ten scores in one JSON list and stops halfway through company seven. Without a closing bracket, the whole list fails to parse. The six scores you can read never reach the report.</p>
+<h2 id="what-should-we-retry">Saving each company’s score separately</h2>
+<p>Forge can ask about all ten companies at once by sending ten separate requests. That repeats the instructions ten times, but it lets Forge save each answer as it arrives. Even if company seven gets no answer, the other nine can go through.</p>
+<p>Each valid answer includes a <code>fit_score</code> between 0 and 1, a buyer type and a reason. An empty reply leaves the score blank and gives Forge an error to record against that company.</p>
 <h2 id="three-companies-three-different-decisions">Three companies, three different decisions</h2>
-<p>Imagine we’re looking for buyers of industrial valves. These three fictional examples use the same screening rules. Which company needs another request?</p>
+<p>In this fictional search for industrial valve buyers, C01 looks promising. C02 sells restaurant equipment and earns a zero. Only C03 needs another request.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Record</th>
-<th>Shared Batch</th>
-<th>Isolated Call</th>
-<th>Persisted Action</th>
+<th>One shared reply</th>
+<th>Separate replies</th>
+<th>What Forge saves</th>
 </tr>
 </thead>
 <tbody>
@@ -46,8 +46,8 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="the-one-line-bug-that-puts-a-company-back-in-the-queue">The one-line bug that puts a company back in the queue</h2>
-<p>This example runs in Python 3. The scores have already passed the format checks. Python uses <code>None</code> for a missing JSON value.</p>
+<h2 id="the-one-line-bug-that-puts-a-company-back-in-the-queue">How a zero slips back into the queue</h2>
+<p>The two scores have already passed validation. In Python 3, the missing score arrives as <code>None</code>, the equivalent of JSON’s <code>null</code>.</p>
 <pre><code class="language-python">scores = {"C01": 0.8, "C02": 0.0, "C03": None}
 
 print([key for key, score in scores.items() if not score])
@@ -55,16 +55,16 @@ print([key for key, score in scores.items() if not score])
 print([key for key, score in scores.items() if score is None])
 
 </code></pre>
-<p>The first line of output includes both C02 and C03. Python treats zero and <code>None</code> as false in a condition. The second check asks exactly what we need to know: which score is missing? Only C03 remains. Replace <code>None</code> in the dictionary with <code>0.0</code> and run it again. The second list should be empty.</p>
-<h2 id="what-should-the-sales-team-see">What should the sales team see?</h2>
-<p>Imagine opening the sales dashboard on Monday. Three companies came in. One looks promising, one sells the wrong equipment, and one still needs a second look. A dashboard that says "1 lead" hides the unfinished work.</p>
-<p>Show two counts side by side. The team can review <strong>1 candidate</strong> now. The system has scored <strong>2 of 3 companies</strong>. Click the unfinished count and you should see just <code>C03</code>.</p>
-<p>A handoff between two people raised another issue. Ask them to retry the missing score twice. If the first retry succeeds, what should the second click do?</p>
+<p>The first list includes C02 and C03 because Python treats both zero and <code>None</code> as false. Testing for <code>None</code> explicitly leaves just <code>C03</code> in the retry queue.</p>
+<h2 id="what-should-the-sales-team-see">What the sales team sees</h2>
+<p>A salesperson who sees “1 lead” might think the search is over.</p>
+<p>I’d show two counts side by side. There’s <strong>1 candidate</strong> ready for review, and the system has scored <strong>2 of 3 companies</strong>. That leaves C03 pending.</p>
+<p>If two colleagues open that list, the second may still see a retry button after the first has fixed the problem.</p>
 <details>
-<summary>Compare the two clicks</summary>
-<p>On the first click, save the result for C03. On the second, the retry queue should be empty. Check that C01 still appears only once and C02 still has its zero.</p>
+<summary>Two clicks on the same company</summary>
+<p>Once the first retry saves a valid score, the queue is empty. A second click should find no work to do. C01 keeps its single entry and C02 keeps its zero.</p>
 </details>
-<h2 id="applied-in-my-project-weflow-harness">Why a search can return no leads</h2>
-<p>The original developers built <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a>. I investigated empty results in the related Forge screening workflow and documented the change to concurrent requests, one per company. To debug a similar failure, compare what the model returned with what the table could display.</p>
-<p><a href="blog-strata-05-context-to-generation.html">Strata Chapter 32</a> explains why an answer can end mid-record. <a href="blog-weflow-07-context-in-a-real-workflow.html">WeFlow Chapter 17</a> follows a result into a team conversation.</p>
+<h2 id="applied-in-my-project-weflow-harness">What I documented in Forge</h2>
+<p>The original developers built <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a>. In the related Forge workflow, I documented the switch to concurrent requests, one per company. Comparing the raw reply with the saved rows helped me tell when a search had actually found no matches.</p>
+<p>Sometimes the reply goes missing <a href="blog-strata-05-context-to-generation.html">after the model receives its source material</a>. And before anyone shares a sales report in <a href="blog-weflow-07-context-in-a-real-workflow.html">a team conversation</a>, the system needs to check who can read it.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-07-context-in-a-real-workflow.html">A reply moves into a group chat</a> <a href="blog-weflow-09-project-hint-and-scope.html">Two teams, two release dates</a> →</nav></article></main></body></html>

@@ -2,18 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agreement without a winner · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="42"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 42</small>
-<h1>Agreement without a winner</h1><p id="thought">Both reviewers could decline to choose. I went back to <a class="wiki" href="blog-reviewreceipt-blind.html">the original choices</a> before counting a tie.</p></header>
+<h1>Agreement without a winner</h1><p id="thought">One draft tells a customer to install an update. The other says to keep the current version. Both reviewers decline to choose, yet the report says they agree. I checked <a class="wiki" href="blog-reviewreceipt-blind.html">what each person clicked</a> before deciding what to send.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Two drafts</li><li>Both abstain</li><li>No winner</li></ol><div class="prose"><span id="reviewreceipt-how-can-both-reviewers-agree-without-choosing-a-winner"></span>
-<p>Imagine a support team has two drafts of a reply. One tells the customer to install an update. The other says to keep the current version. The ticket leaves out the one detail both reviewers need. Which version is the customer running?</p>
-<p>Both reviewers choose <strong>Tie / cannot judge</strong>. You open the result and find <code>"agreement": true</code>. The replies differ in what they promise.</p>
-<p>I’d ask the customer for the version first. To see why the report says the reviewers agree, follow what happens to their votes.</p>
-<h2 id="what-did-each-person-actually-choose">What did each person actually choose?</h2>
-<p>In <a href="blog-reviewreceipt-blind.html">Chapter 41</a>, the two reviewers see the same drafts in opposite orders. For this example, the update instructions appear as A for one reader and B for the other.</p>
+<p>The ticket leaves out the customer’s software version. Without that detail, neither reviewer can tell whether the update applies.</p>
+<p>Both choose <strong>Tie / cannot judge</strong>. The report records <code>"agreement": true</code>.</p>
+<p>I’d ask the customer for the version and hold both drafts. The reason for the surprising result lies in how the server stores an abstention.</p>
+<h2 id="what-did-each-person-actually-choose">Two ways to agree</h2>
+<p>The reviewers see <a href="blog-reviewreceipt-blind.html">the same drafts in opposite orders</a>. Update appears under A for the first reader and B for the second.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -38,8 +38,8 @@
 </tr>
 </tbody>
 </table></div>
-<p>The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> translates each letter back to the original answer number, called <code>canonical</code>. Here A and B both map to answer 1. A tie maps to <code>null</code>, meaning the reviewer picked neither answer.</p>
-<p>The server compares the two numbers after that translation. In JavaScript, <code>null === null</code> is true too. That one comparison gives the same result for two very different conversations.</p>
+<p>The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> translates each click into the original answer number, stored in <code>canonical</code>. The two clicks for Update both map to 1. An abstention maps to <code>null</code>.</p>
+<p>The server then compares those values. In JavaScript, <code>null === null</code> is just as true as <code>1 === 1</code>. The two cases call for different replies.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-title">“We both picked Update.”</p>
@@ -50,9 +50,9 @@
 <p>Both votes map to <code>null</code>. Get the missing detail and review the drafts again.</p>
 </div>
 </div>
-<h2 id="applied-in-reviewreceipt-exports">How the two votes appear</h2>
-<p>The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25">receipt formatter</a> checks whether the votes have been revealed and whether two different people voted. Then it checks what they chose.</p>
-<p>Save the example as <code>votes.mjs</code> in the <a href="https://github.com/1235357/reviewreceipt-deepspace/tree/b123d672b911a29da43ff9708fbeec68d1a548b5">project root</a> and run <code>node votes.mjs</code> with Node.js 24. I used sample votes with the answer numbers already filled in. The function that decides the outcome comes directly from the project.</p>
+<h2 id="applied-in-reviewreceipt-exports">How the report distinguishes those votes</h2>
+<p>The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25">receipt formatter</a> first checks that the votes are public to the room and come from two different people. Then it looks at the choices.</p>
+<p>I used sample votes with the answer numbers filled in and called the project’s own decision function. To reproduce the output, save the example as <code>votes.mjs</code> in the <a href="https://github.com/1235357/reviewreceipt-deepspace/tree/b123d672b911a29da43ff9708fbeec68d1a548b5">project root</a> and run <code>node votes.mjs</code> with Node.js 24.</p>
 <pre><code class="language-js">import { reviewOutcome } from './src/scope/decision-receipt.ts';
 
 
@@ -74,7 +74,7 @@ for (const results of [[a, b], [tie(a), tie(b)], [a, tie(b)], [a, a]]) {
 }
 
 </code></pre>
-<p>Here’s what I got. Read the first column as “Are the two values equal?” and the second as “What can I conclude?”</p>
+<p>The first column says whether the values match. The second gives the outcome the room can report.</p>
 <pre><code class="language-text">true aligned
 
 true inconclusive
@@ -84,5 +84,5 @@ false disagreement
 true null
 
 </code></pre>
-<p>On the third line one person picked Update and the other abstained. The word <code>disagreement</code> can make it sound as though someone recommended Keep. Nobody did. I’d read the written reasons before asking the reviewers to resolve a dispute.</p>
+<p>On line three, one person picked Update and the other abstained. The word <code>disagreement</code> might suggest a vote for Keep, though nobody picked it. Line four repeats the same reviewer’s vote. Even two identical choices can’t produce a decision with just one reviewer.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-reviewreceipt-blind.html">The same answers in reverse order</a> <a href="blog-osef-video-evidence.html">Finding the clip behind a plan</a> →</nav></article></main></body></html>

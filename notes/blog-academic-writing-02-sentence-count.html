@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The punctuation that changed a score · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<title>The three words the checker skipped · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="51"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 51</small>
-<h1>The punctuation that changed a score</h1><p id="thought">One checker counted five sentences, another six. A punctuation rule had changed <a class="wiki" href="blog-academic-writing-skill.html">the writing score</a>.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Same paragraph</li><li>Two split rules</li><li>Five or six sentences</li></ol><div class="prose"><span id="why-did-the-sentence-count-change-when-the-draft-stayed-the-same"></span>
-<p>I ran two versions of a writing tool on the same six sentences. One counted five. The difference came down to one boundary between sentences.</p>
-<h2 id="read-the-draft">Read the draft</h2>
+<h1>The three words the checker skipped</h1><p id="thought">“Transfer was weak.” One version of my <a class="wiki" href="blog-academic-writing-skill.html">writing checker</a> skipped that sentence. The next counted it. The paragraph stayed exactly the same, but its average sentence length fell from 5.8 words to 5.3.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Six sentences</li><li>One three-word finding</li><li>Two different averages</li></ol><div class="prose"><span id="why-did-the-sentence-count-change-when-the-draft-stayed-the-same"></span>
+
+<h2 id="read-the-draft">The paragraph both versions read</h2>
 <pre><code class="language-tex">\begin{document}
 
 \section{Related Work}
@@ -30,9 +30,9 @@ Transfer was weak.
 \end{document}
 
 </code></pre>
-<h2 id="count-the-words-in-the-last-line">Count the words in the last line</h2>
-<p>“Transfer was weak.” has a subject, a verb and a finding. It has only three words. The earlier script kept a sentence if splitting it on whitespace produced at least four pieces. The later script lowered that minimum to one.</p>
-<p>I saved the example as <code>example.tex</code> and ran the same command in each revision of the writing guide.</p>
+<h2 id="count-the-words-in-the-last-line">Why the last sentence disappeared</h2>
+<p>“Transfer was weak” reports a finding in three words. The earlier script split each sentence at spaces and kept it only if it found at least four words. The later script lowered the minimum to one.</p>
+<p>I saved the paragraph as <code>example.tex</code> and ran the same command in each revision of the writing guide.</p>
 <pre><code class="language-sh">python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex
 
 </code></pre>
@@ -62,8 +62,8 @@ Transfer was weak.
 </tr>
 </tbody>
 </table></div>
-<p>The last line pulls the average down and puts one observation farther from the average. Both changes raise the coefficient of variation (CV), which divides the population standard deviation by the mean. A reader sees exactly the same paragraph in both runs.</p>
-<h2 id="applied-in-academic-writing-guide-skill">Which comparison would I trust?</h2>
-<p>To check whether an edit changed the rhythm of a paper, I would run both drafts through the same script and compare the sentences it kept. Here I did the reverse. I held the draft fixed to test the tool.</p>
-<p>Compare the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117">earlier sentence filter</a> against the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118">later splitter</a>. Search for <code>min_words</code> in each. <a href="blog-academic-writing-skill.html">Chapter 50</a> looks at a different question. What can a text check tell us about the evidence behind a claim?</p>
+<p>The first five sentences range from five to seven words. Including the three-word finding lowers the average and increases the spread. The coefficient of variation (CV) measures that spread by dividing the population standard deviation by the mean. Here it rises from 0.129 to 0.234 without a single edit.</p>
+<h2 id="applied-in-academic-writing-guide-skill">How I’d compare two drafts</h2>
+<p>I’d run both drafts through the same version of the script and compare the sentences it kept. In this example, holding the paragraph fixed let me see exactly which sentence the tool had dropped.</p>
+<p>The setting to compare in the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117">earlier sentence filter</a> and the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118">later splitter</a> is <code>min_words</code>. Even a correct count leaves a separate question for the author, <a href="blog-academic-writing-skill.html">whether the evidence supports the finding</a>.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a> </nav></article></main></body></html>

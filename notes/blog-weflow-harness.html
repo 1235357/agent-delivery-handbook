@@ -2,27 +2,27 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="11"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 11</small>
-<h1>A missing public answer</h1><p id="thought">The pricing note was public. It vanished when <a class="wiki" href="blog-weflow-02-rbac-ledger.html">a private hit took its place</a>.</p></header>
+<h1>A missing public answer</h1><p id="thought">“What does the starter plan cost?” In my test, the welcome bot had a public page with the price. It returned nothing because <a class="wiki" href="blog-weflow-02-rbac-ledger.html">three private memos outranked the public FAQ</a>.</p></header>
 <div class="prose"><span id="when-a-public-question-disappears-from-a-shared-search-index"></span>
 <p><span id="designing-weflow-harness-v650-fail-closed-sql-rbac-rag-lossless-context-ledgers-and-production-ops-hardening"></span></p>
-<p>"What does the starter plan cost?" A customer asks the welcome bot a question the public FAQ answers word for word. The bot finds nothing.</p>
-<p>This example uses four sample documents. Three private memos mention the starter plan often enough to outrank the FAQ. Search takes three results, then removes the memos because the customer cannot read them. How many slots are left for the FAQ?</p>
-<p>Follow the search path in the diagram. Find where WeFlow checks who is asking. Moving that check a few steps earlier lets the bot find the answer without showing a single private memo.</p>
+<p>I gave the bot four sample documents and space for three search results. All four mentioned the starter plan. The internal memos mentioned it more often than the public page did.</p>
+<p>The search filled all three places with memos. Then the bot checked what the customer could read and removed every result. The public page was fourth, just outside the list.</p>
+<p>Checking access before ranking gave the FAQ the first slot. The memos stayed private in both versions. What changed was whether the customer could find the price.</p>
 
 <figure class="kunling-figure" id="weflow-harness-architecture-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-harness-architecture.svg"><img alt="WeFlow connects message intake, scope checks, storage, retrieval and tool selection. A separate browser row offers examples of those decisions." decoding="async" loading="eager" src="figures/weflow-harness-architecture.svg"/></a></div>
-<figcaption>Follow a message from intake to storage and search. The bottom row shows which steps you can try in the browser. <a href="figures/weflow-harness-architecture.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-harness-architecture.drawio">Draw.io →</a></figcaption>
+<figcaption>WeFlow checks who can see a message as it stores and retrieves it. The bottom row shows the steps in the browser example. <a href="figures/weflow-harness-architecture.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-harness-architecture.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <p><a id="system-functional-decomposition"></a></p>
-<h2 id="where-does-weflow-check-permissions">Where does WeFlow check permissions?</h2>
+<h2 id="where-does-weflow-check-permissions">Where WeFlow checks access</h2>
 <p><a id="read-the-architecture-diagram-first-01-06"></a></p>
-<p>The pricing question takes us to the third row. The other rows show where the same idea applies to messages, tools and code changes. RBAC stands for role-based access control. An abstract syntax tree (AST) represents the structure of a program.</p>
+<p>The pricing example turns on the third row. Role-based access control (RBAC) decides which documents belong in the search. WeFlow also checks messages before storing them and filters tools before displaying them. Its code review uses an abstract syntax tree (AST) to compare a function call with its definition.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -60,8 +60,8 @@
 </tbody>
 </table></div>
 <p><a id="why-post-filtered-rag-and-flat-tool-schemas-leak-data"></a></p>
-<h2 id="how-three-private-memos-crowd-out-a-public-answer">How three private memos crowd out a public answer</h2>
-<p>In this example the bot has the role <code>welcoming</code>. It can read the FAQ. The scores below are illustrative. Trace the FAQ across the last two columns.</p>
+<h2 id="how-three-private-memos-crowd-out-a-public-answer">How the FAQ moved from fourth to first</h2>
+<p>The welcome bot has the <code>welcoming</code> role. It can read the FAQ. These illustrative scores show what happens when the access check moves while the four documents stay the same.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -89,8 +89,8 @@
 </tr>
 </tbody>
 </table></div>
-<p>The first search used up all three slots before it checked permissions. In the second search, SQLite applies the role’s allowed domains in <code>WHERE</code>. Only the FAQ qualifies, so it takes the first slot. Even <code>LIMIT 1</code> would work here.</p>
-<p>The second example uses the lower half of the diagram. A read-only assistant gets a list of four tools. One sends messages. If the code skips processing short lists, what happens to the send button?</p>
+<p>In SQLite, the <code>WHERE</code> clause can restrict the search to the collections this role may read. The FAQ is the single eligible document, so even <code>LIMIT 1</code> returns it.</p>
+<p>The order of checks matters for tools too. A read-only assistant might get a menu with four items, including one that sends messages. If a shortcut returns every short list unchanged, the assistant can still see the send option.</p>
 
 <figure class="kunling-figure" id="weflow-rbac-query-trace-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-rbac-query-trace.svg"><img alt="A lexical search applies the onboarding role's domain filter before limiting results. An independent tool-list example applies a read-only registry before checking list size." decoding="async" loading="eager" src="figures/weflow-rbac-query-trace.svg"/></a></div>
@@ -99,20 +99,20 @@
 
 <div class="compare-pair">
 <div class="compare-card is-positive">
-<p class="compare-badge">Safer design</p>
-<p class="compare-title">Check access before taking three results</p>
-<p>The FAQ takes the first slot. The customer gets a source for the price.</p>
+<p class="compare-badge">Access check first</p>
+<p class="compare-title">Search the documents the customer may read</p>
+<p>The FAQ takes the first slot, giving the bot a source for the price.</p>
 </div>
 <div class="compare-card is-negative">
-<p class="compare-badge">What breaks first</p>
-<p class="compare-title">Take three results before checking access</p>
-<p>Removing all three memos leaves an empty list. The search never goes back for the FAQ.</p>
+<p class="compare-badge">Result limit first</p>
+<p class="compare-title">Search all documents and take three</p>
+<p>Removing the three memos leaves an empty list. The search has already stopped.</p>
 </div>
 </div>
 <p><a id="four-deterministic-safety-mechanisms-under-the-hood"></a></p>
-<h2 id="what-changes-when-someone-from-sales-asks">What changes when someone from sales asks?</h2>
+<h2 id="what-changes-when-someone-from-sales-asks">When a sales rep asks about the price</h2>
 <p><a id="role-visibility-0-token-merge-gate-matrix"></a></p>
-<p>Give the same query to a sales rep. If the memos carry the <code>private_company</code> label, the rep can see them. Each row adds one collection to the role above it.</p>
+<p>A sales rep can also read memos marked <code>private_company</code>. In this table, each role gains one collection beyond those the previous role could read.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -140,22 +140,22 @@
 </tbody>
 </table></div>
 <ul>
-<li><strong>Conflicting prices.</strong> Suppose the customer confirms a price and a generated summary reports another. For the same fact key, WeFlow keeps the higher priority source (<code>user_fact &gt; verified_system &gt; ai_candidate</code>).</li>
+<li><strong>Conflicting prices.</strong> If a customer confirms one price and an automated summary gives another for the same fact, WeFlow keeps the customer’s version. The priority order is <code>user_fact &gt; verified_system &gt; ai_candidate</code>.</li>
 <li><strong>Changing code.</strong> One developer changes a function signature while another updates a caller in a separate Git worktree. The <a href="blog-weflow-03-mcp-pruner-ast.html">AST check</a> compares calls across Python files after the rebase without asking a model.</li>
 </ul>
 <p><a id="how-the-0-token-cross-file-ast-gate-catches-broken-multi-agent-merges"></a></p>
 <p><a id="production-operations-hardening-v650-lossless-context-ledger"></a></p>
 <ul>
-<li><strong>Long chats.</strong> WeFlow appends admitted turns to SQLite and daily JSONL logs. It selects eligible messages when building a shorter prompt.</li>
+<li><strong>Long chats.</strong> WeFlow saves each accepted message in SQLite and daily JSONL logs. When space runs short, it selects the messages the assistant can use in a shorter prompt.</li>
 </ul>
-<p>Follow a restricted turn through the diagram. Where does it stop?</p>
+<p>That lets the original message stay on disk even when the assistant has to leave it out of a reply.</p>
 
 <figure class="kunling-figure" id="weflow-harness-context-ledger-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-harness-context-ledger.svg"><img alt="The ledger classifies incoming turns, retains full turns and selects eligible records for a compacted view or for recurring-issue review." decoding="async" loading="eager" src="figures/weflow-harness-context-ledger.svg"/></a></div>
 <figcaption>The original turn stays on disk. Its privacy flag keeps it out of the prompt and recurring-issue reviews. <a href="figures/weflow-harness-context-ledger.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-harness-context-ledger.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p>A different problem arises when two workers claim the last available slot at once. SQLite’s <code>BEGIN IMMEDIATE</code> makes the workers take turns updating the quota. If a timeout leaves the outcome uncertain, the system records <code>AMBIGUOUS_MANUAL_CHECK</code> for a person to review.</p>
+<p>When two workers try to take the last available slot, SQLite’s <code>BEGIN IMMEDIATE</code> makes them take turns updating the quota. If a send times out and the outcome remains unclear, WeFlow records <code>AMBIGUOUS_MANUAL_CHECK</code> for review.</p>
 
 <figure class="kunling-figure" id="weflow-harness-v650-ops-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-harness-v650-ops.svg"><img alt="Two evidence paths cover browser fixtures, a Windows and Ubuntu CI configuration, and a local SQLite quota test whose timeout is marked for manual review." decoding="async" loading="eager" src="figures/weflow-harness-v650-ops.svg"/></a></div>
@@ -164,14 +164,14 @@
 
 <p><a id="runnable-python-reference-pre-scoring-sqlite-fts5-rbac-provenance-lock"></a></p>
 <h2 id="applied-in-my-project-weflow-harness">How I tested the search</h2>
-<p>The original developers built the core WeFlow architecture (<code>6a967e3</code>, package <code>6.3.0</code>). I built the verification harness, Windows and Ubuntu CI checks, architecture diagrams, and browser labs so every boundary can be tested without private servers.</p>
-<p>You can test role-scoped search directly in your browser using the <a href="https://1235357.github.io/weflow-harness/">Five-Stage Lab</a> or the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a>, or run the SQLite Full-Text Search (<strong>FTS5</strong>) and provenance-lock test locally:</p>
+<p>The original developers built WeFlow’s core system (version <code>6.3.0</code>, commit <code>6a967e3</code>). I built the test harness, diagrams and browser examples and automated the checks on Windows and Ubuntu. I could reproduce the pricing problem locally without a private server.</p>
+<p>The <a href="https://1235357.github.io/weflow-harness/">Five-Stage Lab</a> and <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a> show how the results change with the caller’s role. My local test checks SQLite full-text search (FTS5) and what happens when two sources give different values for the same fact.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_rbac_rag_4tier_and_provenance_lock
 
 </code></pre>
-<p>The command above checks search permissions and the priority of competing facts. Separate local tests cover storage, a 16-turn conversation with a four-turn recent history, and two reservations against a quota of five. Measuring live delivery time would require timestamps from the messaging platform.</p>
+<p>In other tests I checked storage, a 16-turn conversation reduced to four recent turns for the prompt and two reservations against a quota of five. To measure delivery time I would also need timestamps from the messaging platform.</p>
 <ul>
-<li>Overview and source: <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, FTS5 pre-filtering in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L139"><code>rbac_hybrid_rag.py</code></a>, and ledger compaction in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a>.</li>
+<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> gives an overview. <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L139"><code>rbac_hybrid_rag.py</code></a> shows how the search filters results, and <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a> shows how WeFlow shortens a conversation.</li>
 </ul>
 <p><a id="checkpoint-before-continuing"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="10-production-scalability.html">The cost of asking twice</a> <a href="blog-weflow-02-rbac-ledger.html">Permissions before ranking</a> →</nav></article></main></body></html>

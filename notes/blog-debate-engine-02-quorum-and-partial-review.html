@@ -2,58 +2,58 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When a reviewer drops out · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="40"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 40</small>
-<h1>When a reviewer drops out</h1><p id="thought">A deadline passed with only some <a class="wiki" href="blog-debate-engine.html">reviews</a> in. <a class="wiki" href="blog-weflow-08-qualify-one-record.html">An empty result</a> changed what I could count.</p></header>
+<h1>When a reviewer drops out</h1><p id="thought">A nurse works from 10 p.m. Tuesday to 6 a.m. Wednesday. Two <a class="wiki" href="blog-debate-engine.html">automated reviews</a> come back, but the reviewer checking midnight times out. I’d <a class="wiki" href="blog-weflow-08-qualify-one-record.html">check for missing hours</a> before approving the roster change.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Three reviewers</li><li>Two replies</li><li>One missing</li></ol><div class="prose"><span id="when-can-a-review-continue-after-a-critic-fails"></span>
-<p>Imagine a nurse working from 10 p.m. Tuesday to 6 a.m. Wednesday. You change Tuesday’s roster. Will the Wednesday morning shift still appear?</p>
-<p>Three automated reviewers look at your patch. One flags a confusing date label. Another asks whether the edit could erase Wednesday’s shift. The reviewer assigned to test midnight boundaries times out.</p>
-<p>I’d keep both comments. I’d also want to see that shift on Wednesday’s roster before approving the patch. DebateEngine makes the first decision for you. The second takes a test.</p>
-<h2 id="what-can-two-replies-tell-us">What can two replies tell us?</h2>
-<p>A <strong>quorum</strong> is the minimum number of replies needed to continue. In this example, two of the three calls must count. A separate model, the judge, then tries to combine the comments into one review.</p>
+
+<p>One reviewer flags a confusing date label. The other worries that editing Tuesday’s roster could erase Wednesday’s part of the shift.</p>
+<p>DebateEngine can combine those comments. To settle the second concern, I’d make the Tuesday edit and open Wednesday’s roster.</p>
+<h2 id="what-can-two-replies-tell-us">When two replies are enough to continue</h2>
+<p>A <strong>quorum</strong> is the minimum number of replies needed to continue. Here, two out of three calls must count before a separate model, the judge, tries to combine the comments.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-title">What a green status can hide</p>
-<p>Two reviewers replied. Neither ran the overnight shift test.</p>
+<p class="compare-title">What a completed review tells us</p>
+<p>Two reviewers replied and the judge combined their comments.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-title">What to check next</p>
-<p>Edit Tuesday’s shift. Open Wednesday’s roster and look for the hours from midnight to 6 a.m.</p>
+<p class="compare-title">What the roster still needs to show</p>
+<p>After the Tuesday edit, the nurse should still appear on Wednesday’s roster from midnight to 6 a.m.</p>
 </div>
 </div>
-<p>Here are three possible outcomes for this invented schedule. For now, assume every reply that arrives can be read.</p>
+<p>Here are three possible outcomes for this example, assuming the program can read every reply that arrives.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>3-critic panel outcome</th>
-<th>Engine branch</th>
-<th>Returned payload</th>
+<th>What the three reviewers returned</th>
+<th>What happens next</th>
+<th>What the engineer receives</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2 critiques, 1 timeout + valid judge</td>
-<td>Quorum met → synthesize</td>
-<td><code>COMPLETED</code> + synthesis &amp; both critiques</td>
+<td>2 comments and 1 timeout</td>
+<td>The judge combines the comments</td>
+<td><code>COMPLETED</code> with the summary and both comments</td>
 </tr>
 <tr>
-<td>1 critique, 2 timeouts</td>
-<td>Quorum missed → skip judge</td>
-<td><code>QUORUM_FAILED</code> + partial (1 critique)</td>
+<td>1 comment and 2 timeouts</td>
+<td>The program skips the judge</td>
+<td><code>QUORUM_FAILED</code> with 1 comment</td>
 </tr>
 <tr>
-<td>2 critiques, 1 timeout + judge error</td>
-<td>Quorum met → judge fails</td>
-<td><code>JUDGE_FAILED</code> + partial (2 critiques)</td>
+<td>2 comments and 1 timeout</td>
+<td>The judge returns an error</td>
+<td><code>JUDGE_FAILED</code> with both comments</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="applied-in-debateengine-quickcritiqueengine">Does a malformed reply count?</h2>
-<p>Suppose the second reviewer responds, but the program can’t read the expected fields. Would the judge still get called? You can test the counting function from <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a> with three simulated panels.</p>
-<p>With Python 3.11 or later, install the project in a virtual environment with <code>python -m pip install .</code> from the repository root. The example uses local objects and makes no model calls.</p>
+<h2 id="applied-in-debateengine-quickcritiqueengine">A reply can count even when the program can’t read it</h2>
+<p>Suppose the second reply is missing fields the program expects. This example passes three simulated panels to the counting function in <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a>.</p>
+<p>It uses local objects and makes no model calls. To run it, install the project from the repository root with <code>python -m pip install .</code> in a Python 3.11 or later virtual environment.</p>
 <pre><code class="language-python">from debate_engine.orchestration.base import check_quorum
 
 from debate_engine.providers.llm_provider import CallResult
@@ -78,7 +78,7 @@ PARSE_FAILED True 2
 ROLE_FAILED False 1
 
 </code></pre>
-<p>Compare the first two lines. The counter accepts both <code>SUCCESS</code> and <code>PARSE_FAILED</code>. Now look at the <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L265-L305">loop that collects the comments</a>. A failed parse can contribute a fallback comment if the parser produced one. If it returned nothing, the count still goes up, but the list gets no new comment.</p>
-<p>That distinction changes what I’d show in a review screen. Put the number of counted calls beside the comments a person can actually read. If there are no comments, <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects a partial result with an empty list. The counter alone can’t tell you whether a summary was produced.</p>
-<p><a href="blog-debate-engine.html">Chapter 39</a> follows a finished review into a code alert. </p>
+<p>The first two lines both report two calls. The counter accepts <code>SUCCESS</code> and <code>PARSE_FAILED</code>. The <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L265-L305">loop that collects the comments</a> can keep a fallback comment from a failed parse. If the parser returns nothing, the count still goes up, but the judge receives one fewer comment.</p>
+<p>I’d show the number of calls that counted beside the number of readable comments. If the list is empty, <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects a partial result. Even a count of two can leave the engineer without a usable summary.</p>
+<p>A comment can also <a href="blog-debate-engine.html">disappear on its way from a completed review to a GitHub alert</a>.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-debate-engine.html">The objection that disappeared</a> <a href="blog-reviewreceipt-blind.html">The same answers in reverse order</a> →</nav></article></main></body></html>

@@ -2,40 +2,40 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The cost of asking twice · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="10"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 10</small>
-<h1>The cost of asking twice</h1><p id="thought">Running the query twice helped me separate the cost of reading a file from <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">the cost of a longer conversation</a>.</p></header>
+<h1>The cost of asking twice</h1><p id="thought">The model list loaded in about 35 milliseconds. A short chat request timed out on the same server. One slot was busy reading <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">a prompt of 236,798 tokens</a> before it could write a reply.</p></header>
 <div class="prose"><span id="scaling-rag-for-production"></span>
-<p>A GPU embedder sits 40% idle waiting for CPU PDF parsing, while an online language-model replica stalls short chat requests behind one massive prompt <strong>prefill</strong> (processing all input tokens before the first output token appears). Adding more GPUs to the wrong stage burns budget without raising ingestion throughput or fixing user wait times.</p>
-<p>Scaling RAG comes down to two measurements: find the slowest stage in <strong>heterogeneous ingestion</strong> (<code>chunks/s</code>), and separate <strong>caching speedups</strong> from <strong>queue contention</strong> during online serving — tracking <strong>TTFT</strong> (<strong>Time-to-First-Token</strong>, how long a caller waits before streaming begins) alongside request timeouts.</p>
-<h2 id="heterogeneous-cpu-gpu-ingestion-pipelines">Heterogeneous CPU-GPU ingestion pipelines</h2>
-<p>In a streaming pipeline, steady-state throughput is capped by its slowest stage. Suppose CPU parsing emits <code>120 chunks/s</code>, GPU embedding handles <code>200 chunks/s</code>, and the vector store absorbs <code>160 chunks/s</code>. Overall throughput is pinned at <strong><code>min(120, 200, 160) = 120 chunks/s</code></strong>. Buying a second GPU leaves throughput stuck at <code>120</code>; scaling CPU parsing up to <code>180</code> simply hands the bottleneck to the vector sink (<code>160</code>).</p>
-<p>Follow Figure 1 left-to-right to see why production pipelines split CPU parsing, GPU embedding, and vector writes into separate stages with a <strong>Parquet</strong> (compact columnar file) checkpoint in between. If a vector database hiccups halfway through a 10-million-chunk load, restarting from Parquet replays only the database upsert without re-running expensive GPU embeddings.</p>
+<p>In a November 8, 2026 trace, a model was reading 236,798 tokens before it could write its first reply. That initial reading step is called <strong>prefill</strong>. The server could list the models while short questions waited for a chance to run.</p>
+<p>I use two clocks to describe this kind of work. While building the index, I count passages processed per second. While serving questions, I measure how long the reader waits for the first token (<strong>TTFT</strong>) and count requests that time out before any answer arrives.</p>
+<h2 id="heterogeneous-cpu-gpu-ingestion-pipelines">Why a faster GPU can sit idle</h2>
+<p>Suppose CPUs extract 120 passages a second, the GPU can encode 200 and the database can store 160. The whole system handles <code>min(120, 200, 160) = 120</code> passages per second, leaving 40% of the GPU’s capacity unused. Two GPUs would still have just 120 passages a second to share. Raising CPU throughput to 180 would bring the database to its limit of 160.</p>
+<p>Now suppose a database write fails halfway through ten million passages. Saving the vectors first in Parquet, a compact columnar file format, lets the database retry the write without asking the GPU to encode those passages again.</p>
 
 <figure class="kunling-figure" id="heterogeneous-ingestion-ray-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/10a-heterogeneous-ingestion-ray.svg"><img alt="The ingestion diagram separates CPU page extraction and chunking from GPU embedding, then stages embeddings in Parquet before loading the vector index." decoding="async" loading="eager" src="figures/10a-heterogeneous-ingestion-ray.svg"/></a>
 </div>
-<figcaption>Figure 1 · Heterogeneous Ray Data pipeline: decouple CPU PDF extraction and chunking from stateful GPU embedding actors (ActorPoolStrategy), persist versioned Parquet checkpoints, and bulk-load the vector store so sink retries never re-run GPUs. <a href="figures/10a-heterogeneous-ingestion-ray.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10a-heterogeneous-ingestion-ray.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · In this Ray Data design, the CPU workers, GPU workers and database can each run at their own pace. <a href="figures/10a-heterogeneous-ingestion-ray.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10a-heterogeneous-ingestion-ray.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 <ul>
-<li><strong>CPU stage:</strong> Extract pages and build source-linked chunks on cheap CPU workers scaled independently of GPU count.</li>
-<li><strong>Stateful GPU stage:</strong> Run Ray Data <code>map_batches</code> with <code>ActorPoolStrategy</code> (long-lived worker processes that keep the embedding model loaded in GPU memory across batches instead of reloading weights on every task) (<a href="https://github.com/ray-project/ray/blob/master/doc/source/data/transforming-data.md#statefulclass-based-transforms">Ray Data stateful transforms</a>).</li>
-<li><strong>Versioned Parquet sink:</strong> Checkpoint <code>(chunk_id, metadata, vector, encoder_rev)</code> to Parquet before vector-store upsert so retries are safe and repeatable.</li>
+<li><strong>Extract the pages.</strong> CPU workers split the PDF into passages and record where each one came from.</li>
+<li><strong>Encode batches.</strong> Ray Data’s <code>map_batches</code> with <code>ActorPoolStrategy</code> keeps the same workers alive between batches so the model stays in GPU memory (<a href="https://github.com/ray-project/ray/blob/master/doc/source/data/transforming-data.md#statefulclass-based-transforms">Ray Data stateful transforms</a>).</li>
+<li><strong>Save the vectors.</strong> Each Parquet record keeps <code>(chunk_id, metadata, vector, encoder_rev)</code> together before the database write.</li>
 </ul>
-<h2 id="prefix-caching-and-multi-level-cache-design">Prefix caching and multi-level cache design</h2>
-<p>Online RAG queries repeat work at three different layers, shown top-to-bottom in Figure 2. <strong>L1</strong> caches exact normalized query vectors so repeated phrases skip re-embedding; <strong>L2</strong> caches complete answers only when exact qualifiers match; <strong>L3</strong> caches shared prompt-prefix <strong>KV blocks</strong> (<strong>Key-Value</strong> attention states stored inside GPU memory so vLLM skips recomputing attention over repeated system instructions and shared filings) (<a href="https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md">vLLM Automatic Prefix Caching</a>).</p>
-<p>To make L3 prefix caching work, always place static instructions and shared filing context <em>before</em> the user-specific question so the prompt prefix stays byte-identical across turns.</p>
+<h2 id="prefix-caching-and-multi-level-cache-design">What a second question can reuse</h2>
+<p>The first cache in Figure 2 saves the vector for an exact normalized question. The second saves a whole answer for a particular question, source version and reader’s permissions. The third keeps the model’s attention state for the shared opening of a prompt. Those key and value (KV) blocks let the model skip work it has already done (<a href="https://github.com/vllm-project/vllm/blob/main/docs/design/prefix_caching.md">vLLM Automatic Prefix Caching</a>).</p>
+<p>Putting shared instructions and filing text first gives two prompts a chance to start with the same tokens. The reader’s own question can follow that common opening.</p>
 
 <figure class="kunling-figure" id="serving-prefix-multilevel-cache-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/10b-serving-prefix-multilevel-cache.svg"><img alt="An exact query embedding cache, a qualifier-checked response cache and a serving replica prefix cache reuse different data at different stages." decoding="async" loading="eager" src="figures/10b-serving-prefix-multilevel-cache.svg"/></a>
 </div>
-<figcaption>Figure 2 · Three-tier serving cache: L1 exact query-embedding cache skips re-encoding, L2 qualifier-keyed answer cache skips retrieval and LLM generation when entity, period, and version match, and L3 replica KV prefix cache skips shared prefill compute. <a href="figures/10b-serving-prefix-multilevel-cache.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10b-serving-prefix-multilevel-cache.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2 · A matching question can save encoding work. A matching answer can save a search and a draft. A shared prompt opening can shorten prefill. <a href="figures/10b-serving-prefix-multilevel-cache.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10b-serving-prefix-multilevel-cache.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
@@ -64,21 +64,21 @@
 </tr>
 </tbody>
 </table></div>
-<p>Why is a similarity-only L2 cache dangerous in financial RAG? Changing one digit from <code>FY2025</code> to <code>FY2024</code> keeps cosine similarity above <code>0.97</code> — an unkeyed semantic cache silently hands back the wrong year’s answer:</p>
+<p>In this example, changing FY2025 to FY2024 leaves the two questions with a similarity score above 0.97. Returning last year’s cached answer would still give the reader the wrong figure.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
-<p class="compare-badge">Safe scoped cache hit</p>
-<p class="compare-title">Identical question, period, and corpus version</p>
-<p>Same entity, FY2025 qualifier, snapshot hash, and tenant permissions → L2 answer cache can safely short-circuit retrieval and generation.</p>
+<p class="compare-badge">The same question twice</p>
+<p class="compare-title">The filing and the reader’s access are unchanged</p>
+<p>The company, FY2025 period, snapshot and permissions all match. The service can reuse the saved answer.</p>
 </div>
 <div class="compare-card is-negative">
-<p class="compare-badge">Unsafe similarity-only hit</p>
-<p class="compare-title">Only the fiscal year changed (FY2025 → FY2024)</p>
-<p>Embedding similarity is &gt; 0.97, yet the period key mismatches → must force a cache miss and retrieve from the FY2024 source.</p>
+<p class="compare-badge">A question one digit away</p>
+<p class="compare-title">The reader now wants FY2024</p>
+<p>The year has changed, so the service needs a fresh search of the FY2024 source.</p>
 </div>
 </div>
-<h3 id="modeled-ttft-math-notebook-cell-8">Modeled TTFT math (Notebook Cell [8])</h3>
-<p>In <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a>, <code>estimateProductionScaling</code> models TTFT from a <code>680 ms</code> baseline, a <code>1.3×</code> <strong>FP8</strong> (8-bit floating-point quantization) speedup, <code>20%</code> semantic cache hits (<code>1 − 0.35 × 0.20 = 0.93</code>), and prefix reuse (<code>1 − 0.66 × hit_rate</code>). Raising prefix hit rate from <code>0%</code> to <code>75%</code> cuts modeled TTFT from <strong><code>486 ms</code></strong> to <strong><code>round(680 × 0.505 / 1.3 × 0.93) = 246 ms</code></strong>:</p>
+<h3 id="modeled-ttft-math-notebook-cell-8">How the notebook estimates waiting time</h3>
+<p>The formula in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> starts at 680 ms. It assumes a 1.3× speedup from 8-bit floating point (FP8) and a 20% semantic cache hit rate, giving a factor of <code>1 − 0.35 × 0.20 = 0.93</code>. A second factor, <code>1 − 0.66 × hit_rate</code>, models prefix reuse. With no reuse the estimate is <strong>486 ms</strong>. With 75% reuse it falls to <strong>246 ms</strong>, or <code>round(680 × 0.505 / 1.3 × 0.93)</code>.</p>
 <pre><code class="language-js">import assert from 'node:assert/strict';
 
 import { estimateProductionScaling } from './browser-rag/notebook-engine.mjs';
@@ -96,26 +96,26 @@ const ttftMs = [0, 0.75].map(prefixCacheHitRate =&gt;
 assert.deepEqual(ttftMs, [486, 246]);
 
 </code></pre>
-<h2 id="speculative-decoding-vector-store-selection-canary-gates">Speculative decoding, vector store selection &amp; canary gates</h2>
-<p>Prefix caching speeds up <strong>input prefill</strong>, whereas <strong>n-gram speculative decoding</strong> speeds up <strong>output generation</strong>. Because grounded RAG answers frequently copy table names, metric labels, and dates verbatim from the retrieved context, an n-gram matcher proposes multi-token spans straight from the prompt so the target model verifies several tokens in a single forward pass (<a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md">llama.cpp speculative docs</a>).</p>
-<p>Figure 3 pairs that decode path (top) with vector-store selection criteria (bottom): never judge a vector store on unfiltered toy recall — benchmark <em>filtered</em> recall and latency under live document updates and deletes.</p>
+<h2 id="speculative-decoding-vector-store-selection-canary-gates">From reading the question to writing the reply</h2>
+<p>An answer often repeats a table heading or a date from the prompt. With <strong>n-gram speculative decoding</strong>, a matcher proposes several of those words at once. The model checks the proposed tokens in a single pass, which can speed up writing the reply (<a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md">llama.cpp speculative docs</a>).</p>
+<p>The lower panel of Figure 3 moves back to the search index. To compare databases, measure how often the right passages appear and how long the search takes with the actual filters, updates and deletions in place.</p>
 
 <figure class="kunling-figure" id="ngram-speculative-vectordb-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg"><img alt="The upper panel traces proposed tokens through target-model verification. The lower panel lists candidate stores and selection dimensions." decoding="async" loading="eager" src="figures/10c-ngram-speculative-and-vectordb-matrix.svg"/></a>
 </div>
-<figcaption>Figure 3 · Decode speedup and storage selection: the top panel verifies prompt-matched n-gram drafts in one forward pass; the bottom matrix compares vector stores across filtered recall, metadata updates, and scale. <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10c-ngram-speculative-and-vectordb-matrix.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 3 · The upper example reuses phrases while writing. The lower panel compares storage options for the indexed passages. <a href="figures/10c-ngram-speculative-and-vectordb-matrix.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10c-ngram-speculative-and-vectordb-matrix.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>Before rolling out a new embedding model, chunker, or prompt template to 100% of users, run a <strong>canary rollout</strong> (Figure 4): mirror or route a small slice of traffic to the candidate stack and require <em>both</em> retrieval recall and answer groundedness to hold before promoting — otherwise roll back automatically.</p>
+<p>A small trial can catch a regression in a new encoder, passage split or prompt. Figure 4 sends a fraction of requests to the candidate system. The proposed rollout checks both retrieval recall and support for the answer in the passages, then rolls back if either falls below the required level.</p>
 
 <figure class="kunling-figure" id="canary-eval-observability-figure">
 <div class="diagram-scroll-frame"><a href="figures/10d-canary-eval-and-observability.svg"><img alt="A sample canary plan sends a portion of traffic to a candidate and uses separate retrieval and answer evaluations before promotion." decoding="async" loading="eager" src="figures/10d-canary-eval-and-observability.svg"/></a></div>
-<figcaption>Figure 4 · Staged canary rollout: mirror or split a slice of traffic to the candidate index or prompt and require both retrieval recall and groundedness metrics to hold before promotion or auto-rollback. <a href="figures/10d-canary-eval-and-observability.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10d-canary-eval-and-observability.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 4 · A canary release lets a small share of requests exercise the change before everyone receives it. <a href="figures/10d-canary-eval-and-observability.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/10d-canary-eval-and-observability.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<h2 id="applied-in-my-project">Why did chat time out while the model list loaded in 35 ms?</h2>
-<p>In a single-node <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Heterogeneous Systems</a> serving trace (<a href="blog-strata-04-request-admission.html">Strata request admission</a>, Nov 8, 2026), a <code>236,798</code>-token prefill completed <code>OK</code> on a partially offloaded slot while <code>/v1/models</code> still replied in <code>~35 ms</code> — yet concurrent short chat requests timed out waiting in the queue. A fast metadata probe confirms only that the HTTP process is alive, never that a compute slot is free.</p>
-<p>Note the scope of each number: <code>486 ms</code> and <code>246 ms</code> in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> come from a formula (not a live cluster benchmark), while the Strata trace captured one long request occupying a single slot (measuring contention directly requires repeating the same short query with the slot idle versus busy). For the memory math behind long prefills, see <a href="blog-strata-02-kv-mtp-262k.html">Strata KV memory math</a> alongside <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>; the serving patterns draw on Ray Data, vLLM, and llama.cpp.</p>
+<h2 id="applied-in-my-project">Back to the 35-millisecond reply</h2>
+<p>In the single-node <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Heterogeneous Systems</a> trace (<a href="blog-strata-04-request-admission.html">Strata request admission</a>, November 8, 2026), the long prefill finished successfully on a partially offloaded slot. The fast response came from <code>/v1/models</code>. That endpoint could list the models while short chats waited in the queue and timed out.</p>
+<p>The 486 ms and 246 ms values in <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> are estimates. The trace records one long request on a single slot. To measure the delay it caused, I would repeat the same short query with that slot idle and busy. <a href="blog-strata-02-kv-mtp-262k.html">Strata KV memory math</a> covers the memory cost, and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> gives the filing example. The designs here draw on Ray Data, vLLM and llama.cpp.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="09-structured-data-rag.html">Arithmetic on the wrong rows</a> <a href="blog-weflow-harness.html">A missing public answer</a> →</nav></article></main></body></html>

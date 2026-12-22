@@ -2,28 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Permissions before ranking · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="12"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 12</small>
-<h1>Permissions before ranking</h1><p id="thought">Filtering after ranking can leave an empty list even when <a class="wiki" href="blog-weflow-harness.html">a public answer exists</a>.</p></header>
+<h1>Permissions before ranking</h1><p id="thought">A customer could find <a class="wiki" href="blog-weflow-harness.html">the public help page</a> by typing “retention policy.” With hybrid search, forty internal notes could crowd that page out of the keyword results.</p></header>
 <div class="prose"><p><a id="weflow-harness-ch-02-pre-scoring-4-tier-sql-rbac-4-scope-lossless-context-ledger"></a></p>
 <span id="weflow-harness-what-can-the-search-return"></span>
-<p>A customer searches for "retention policy" and finds the public help page. They switch on hybrid search, which adds matches based on meaning, and the page disappears. How can adding a second way to search lose an answer?</p>
-<p>Imagine the help page is the 41st text match SQLite returns. The first 40 are internal notes. Keep that number in mind as you trace the two paths below.</p>
+<p>The two searches use the same documents. The important difference is how many matches each one reads before it checks access.</p>
+<p>Suppose the public page comes back as match 41, just after forty internal notes. The customer can read the last match and none of the first forty.</p>
 <p><a id="1-pre-filter-sql-rbac-before-bm25-dense-bge-m3-rrf-k-60"></a></p>
-<h2 id="where-does-the-search-stop-looking">Where does the search stop looking?</h2>
-<p><strong>Keyword search.</strong> Each passage carries a domain label, such as <code>public_client</code>. SQLite Full-Text Search (FTS5) checks <code>domain IN (...)</code> before applying <code>LIMIT k</code>. For a customer, the 40 internal notes take up no slots.</p>
-<p><strong>Hybrid search.</strong> The vector search compares meaning across eligible passages. The text search reads up to 40 matches from a shared index, then keeps only eligible IDs. Its SQL has no <code>ORDER BY</code>, so those 40 matches can arrive in any order. In our example the FAQ misses the text list. Can the vector search still rescue it?</p>
+<h2 id="where-does-the-search-stop-looking">Where the search stops</h2>
+<p><strong>Keyword search.</strong> Each passage has a label such as <code>public_client</code>. SQLite full-text search (FTS5) applies <code>domain IN (...)</code> before <code>LIMIT k</code>. The help page comes first among the documents this customer may read.</p>
+<p><strong>Hybrid search.</strong> The vector search compares meaning across eligible passages. Its keyword partner takes up to 40 matches from a shared index before checking access. Without <code>ORDER BY</code>, the order can vary. Here the keyword list loses all 40 matches, so the help page has to rely on its vector score alone.</p>
 
 <figure class="kunling-figure" id="weflow-rbac-prefilter-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-rbac-prefilter-vs-postfilter.svg"><img alt="Two WeFlow retrieval paths. The lexical query applies the domain filter before its result limit. The hybrid store ranks scoped vectors and intersects shared text matches with eligible rows before fusion." decoding="async" loading="eager" src="figures/weflow-rbac-prefilter-vs-postfilter.svg"/></a></div>
-<figcaption>The FAQ can still appear through the vector path if it has a strong enough match. Check each list before looking at the combined score. <a href="figures/weflow-rbac-prefilter-vs-postfilter.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-rbac-prefilter-vs-postfilter.drawio">Draw.io →</a></figcaption>
+<figcaption>The FAQ loses its keyword match in the lower path. A strong match by meaning can still bring it back. <a href="figures/weflow-rbac-prefilter-vs-postfilter.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-rbac-prefilter-vs-postfilter.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <p><a id="exact-role-to-domain-matrix-worked-rrf-score"></a></p>
-<h2 id="who-can-read-the-page-and-where-does-it-rank">Who can read the page, and where does it rank?</h2>
+<h2 id="who-can-read-the-page-and-where-does-it-rank">The cost of losing one match</h2>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -50,8 +50,8 @@
 </tr>
 </tbody>
 </table></div>
-<p>An unknown role gets public results in the keyword path. The hybrid path raises <code>PermissionError</code>. If the request fails outright, check the role first.</p>
-<p><strong>The score for the FAQ makes the issue visible.</strong> Suppose it now ranks first for keywords and third for meaning. Reciprocal Rank Fusion (RRF) adds a contribution from each list. WeFlow uses positive scores within the first 30 places on each list.</p>
+<p>The two searches also handle an unfamiliar role differently. Keyword search falls back to public results. Hybrid search raises <code>PermissionError</code>. A caller needs to distinguish that rejection from a search that found no results.</p>
+<p>Suppose the FAQ ranks first for keywords and third for meaning. Reciprocal rank fusion (RRF) adds a contribution from each list. WeFlow counts a match if its score is positive and its rank is in the first 30.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -73,23 +73,23 @@
 </tr>
 </tbody>
 </table></div>
-<p>Losing the keyword match roughly halves the base score here. WeFlow then multiplies it by <code>1 + 0.04 × provenance_rank</code>, a weight based on the source. A separate confidence check can still withhold results.</p>
-<p>Source priority also matters when saving facts. For a shared fact key, <code>user_fact &gt; verified_system &gt; ai_candidate</code>. A generated summary cannot replace a fact the user confirmed.</p>
+<p>Without the keyword match the score falls from 0.0323 to 0.0159. WeFlow then multiplies by <code>1 + 0.04 × provenance_rank</code> to account for the priority of the source. A separate confidence check can still withhold the result.</p>
+<p>Source priority matters when a summary and an original message disagree too. For a shared fact, WeFlow uses the order <code>user_fact &gt; verified_system &gt; ai_candidate</code>.</p>
 <p><a id="2-four-scope-lossless-context-ledger-stopping-multi-session-context-rot"></a></p>
-<h2 id="what-if-a-summary-gets-the-policy-wrong">What if a summary gets the policy wrong?</h2>
-<p>Suppose a customer says “30 days” and the summary says “30 months.” Only the original message settles the disagreement. WeFlow appends each admitted message to a conversation log with its privacy flag. You can return to the original wording even after the conversation outgrows the model’s context window.</p>
-<p>When the model needs a shorter prompt, WeFlow selects eligible turns and combines a summary with recent messages. The stored conversation stays intact.</p>
+<h2 id="what-if-a-summary-gets-the-policy-wrong">When 30 days becomes 30 months</h2>
+<p>Suppose a customer writes “30 days” and an automated summary says “30 months.” I’d want to read the original wording. WeFlow saves each accepted message with its privacy flag, so the message survives even when the entire exchange no longer fits in a prompt.</p>
+<p>The shorter prompt combines a summary with recent messages the assistant may read. The original conversation stays intact.</p>
 
 <figure class="kunling-figure" id="weflow-lossless-ledger-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-lossless-context-ledger.svg"><img alt="The context ledger classifies incoming turns, saves full text and eligibility, then reads eligible rows when it needs to build a compacted prompt view or review recurring issues." decoding="async" loading="eager" src="figures/weflow-lossless-context-ledger.svg"/></a></div>
-<figcaption>Follow the privacy flag to both places that reuse old messages, the prompt and the recurring-issue review. <a href="figures/weflow-lossless-context-ledger.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-lossless-context-ledger.drawio">Draw.io →</a></figcaption>
+<figcaption>The same privacy flag governs two uses of older messages, composing a new prompt and reviewing recurring issues. <a href="figures/weflow-lossless-context-ledger.svg">SVG →</a> · <a href="https://1235357.github.io/figures/weflow-lossless-context-ledger.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<h2 id="applied-in-my-project-weflow-harness">How WeFlow filters search results</h2>
-<p>The original developers built WeFlow's retrieval engine and context ledger. I built the verification harness and local test fixtures covering four-tier filtering, abstention handling, provenance locks, and 16-to-4 turn compaction. You can toggle roles and watch pre- versus post-filtering live in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a>.</p>
-<p>One subtlety remains even when every returned passage is public. The keyword score depends on how rare a word is across the shared index, a statistic called inverse document frequency (IDF). Adding internal notes can change that score. Separate indexes per tenant would isolate those statistics.</p>
+<h2 id="applied-in-my-project-weflow-harness">What I checked locally</h2>
+<p>The original developers built WeFlow’s search engine and conversation log. I built a harness and local tests for four access levels, withheld answers and conflicting sources. I also checked what happened when a 16-turn exchange was condensed to four recent turns. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a> shows the effect of moving the access check for each role.</p>
+<p>Even a public result can carry a small trace of the other documents. Keyword scoring depends on how rare a term is across the shared index, a measure called inverse document frequency (IDF). Adding private notes can change that score. A separate index for each tenant would keep those statistics independent.</p>
 <ul>
-<li>Overview and implementation: <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, FTS5 filtering in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L140"><code>rbac_hybrid_rag.py</code></a>, hybrid scoring in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/engine.py#L410-L574"><code>engine.py</code></a>, and read-time compaction in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a>.</li>
+<li>The <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a> gives an overview. The relevant code covers keyword filtering in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L140"><code>rbac_hybrid_rag.py</code></a>, combined scores in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/engine.py#L410-L574"><code>engine.py</code></a> and shorter prompts in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a>.</li>
 </ul>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-harness.html">A missing public answer</a> <a href="blog-weflow-03-mcp-pruner-ast.html">The tools an assistant can see</a> →</nav></article></main></body></html>

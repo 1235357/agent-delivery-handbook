@@ -2,22 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A running bridge and a rejected key · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="23"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 23</small><a class="work" href="https://1235357.github.io/#agent-continue">View the project ↗</a>
-<h1>A running bridge and a rejected key</h1><p id="thought">A <a class="wiki" href="blog-strata-04-request-admission.html">health check</a> passed. The next request failed. I followed the two replies back to <a class="wiki" href="agent-continue-blog.html">the Windows bridge</a>.</p></header>
+<h1>A running bridge and a rejected key</h1><p id="thought">After Windows restarted, <a class="wiki" href="agent-continue-blog.html">the Windows bridge</a> answered its <a class="wiki" href="blog-strata-04-request-admission.html">health check</a> with a 200. Then it refused the browser’s key with a 403. I left the bridge running.</p></header>
 <div class="requests">
 <div><small>01 / Health check</small><code>GET /readyz</code><strong>200 · Running</strong></div>
 <div><small>02 / Browser access</small><code>GET /ext/status</code><strong>403 · Key rejected</strong></div>
 </div><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
 <span id="agent-continue-ch-03-the-bridge-is-up-where-did-the-request-stop"></span>
-<p>After Windows restarted, Agent Continue stopped accepting commands. The second response included <code>invalid_extension_token</code>.</p>
-<p>I left the bridge running and focused on pairing the browser again.</p>
+<p>The second reply included <code>invalid_extension_token</code>. That gave me a specific place to start.</p>
+<p>I needed to pair the browser with Agent Continue again.</p>
 <p><a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a></p>
-<h2 id="where-does-the-request-stop">Where does the request stop?</h2>
-<p>Each reply ruled out an earlier break in the path. If the browser never reached the bridge, for example, the bridge couldn’t have sent back a <code>403</code>.</p>
+<h2 id="where-does-the-request-stop">The clue in the second reply</h2>
+<p>A browser that couldn’t reach the bridge would never have received that <code>403</code>. The message about the key narrowed the problem to the fourth check, where the bridge decides whether to trust the browser.</p>
 
 <details id="ac-l1-l6-recovery-figure"><summary>Six checks for a stalled command · full diagram</summary><figure class="kunling-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-l1-l6-reboot-ladder.svg"><img alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." decoding="async" loading="eager" src="figures/ac-l1-l6-reboot-ladder.svg"/></a></div>
@@ -31,8 +31,8 @@
 <tr>
 <th>Layer</th>
 <th>Probe</th>
-<th>Failure Signal</th>
-<th>Targeted Fix</th>
+<th>What went wrong</th>
+<th>What to check next</th>
 </tr>
 </thead>
 <tbody>
@@ -75,13 +75,13 @@
 </tbody>
 </table></div>
 <h2 id="try-a-different-failure">A different failure after pairing</h2>
-<p>This time both requests return <code>200</code>. You run <code>POST /ext/self-test</code>. The bridge echoes your message, but <code>windows_status</code> fails. Would pairing the browser again help?</p>
-<p>The echo already made the round trip. Start with the failed tool’s report at L5. Check whether local policy allows that tool and whether it returned an execution error. The two successful requests alone couldn’t have told you which tool failed.</p>
+<p>Now suppose both requests return <code>200</code>. During <code>POST /ext/self-test</code>, the bridge echoes a message but <code>windows_status</code> fails.</p>
+<p>The echo made the round trip, so I’d leave the pairing alone. The next clue is in the failed tool’s report at L5. It can tell me whether a local rule blocked the request or the tool itself ran into an error.</p>
 <h2 id="applied-in-my-project-agent-continue-v591">Tracing a request through Agent Continue</h2>
-<p>I built Agent Continue. In <code>v5.9.1</code>, the browser popup and the Windows bridge expose these six checks. Each self-test has a timeout so a stalled tool can’t leave you waiting indefinitely.</p>
-<p>The local tests use a five-second budget on the same computer. To measure how long a remote user waits, time the request through the relay as well. Another timing problem appears when Windows starts the bridge during an update. <a href="blog-ac-04-rollback-evidence.html">Chapter 24</a> follows the two files that decide which version starts.</p>
+<p>I built these six checks into Agent Continue. In <code>v5.9.1</code>, the browser popup and the Windows bridge both show the results. Each self-test times out if a tool stalls.</p>
+<p>The five-second budget applies to tests on one computer. A remote user also waits for the relay. And when Windows starts a bridge during an update, <a href="blog-ac-04-rollback-evidence.html">two small files decide which version answers</a>.</p>
 <ul>
-<li>Overview: <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</li>
+<li>See the <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</li>
 
 </ul>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>

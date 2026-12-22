@@ -2,40 +2,40 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two routes to one desktop · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="22"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 22</small>
-<h1>Two routes to one desktop</h1><p id="thought">Desktop actions could arrive directly or through a relay. I wanted a single switch for <a class="wiki" href="blog-weflow-03-mcp-pruner-ast.html">what the assistant could do</a>.</p></header>
+<h1>Two routes to one desktop</h1><p id="thought">At nine you let an assistant click through a form. At noon you turn off desktop control. At one it asks to click again, using the morning’s list of <a class="wiki" href="blog-weflow-03-mcp-pruner-ast.html">tools it thinks it can use</a>.</p></header>
 <div class="prose"><p><a id="agent-continue-ch-02-mv3-scheduler-gemini-consent-guard-26-tool-unified-security-gate"></a></p>
 <span id="agent-continue-ch-02-where-should-a-desktop-tool-request-be-checked"></span>
-<p>At 9 a.m. you let an assistant click through a form on your computer. At noon you turn off desktop control. At 1 p.m. the assistant still has the morning’s list of tools, and it asks to click again. Should you have to restart the assistant to stop that click?</p>
-<p>The list tells the assistant what it could do at 9 a.m. To decide what it can do at 1 p.m., the program about to move the mouse reads your settings again.</p>
+<p>A tool list can go stale while a conversation stays open. I wanted the noon change to stop that next click even if nobody restarted the assistant.</p>
+<p>The program about to move the mouse has the last chance to read the new settings.</p>
 <p><a id="1-unified-26-tool-18-8-security-gate-paired-gemini-consent-guard"></a></p>
 <h2 id="two-routes-to-the-same-mouse">Two routes to the same mouse</h2>
-<p>A web client can send a request through an HTTP relay. A local client can write it to a process through standard input and read the reply from standard output (stdio). A rule that lives only on the web route would miss the local request.</p>
+<p>A web chat sends its request through an HTTP relay. A desktop app can write directly to a local process and read its reply through standard input and output (stdio). A rule on the web route alone would miss the desktop app.</p>
 <ul>
-<li><strong>Shared local policy gate</strong>: Both relayed HTTP and managed stdio pass every Model Context Protocol (<strong>MCP</strong>) call into <code>security.evaluateToolCall</code>. It re-reads the policy file on disk, checks the global pause switch first, and evaluates the <code>8</code> optional Computer Use tools separately from the <code>18</code> core tools.</li>
-<li><strong>Browser consent guard</strong>: Inside web chat pages, the Manifest V3 (<strong>MV3</strong>) extension only auto-confirms a card when visible paired Deny and Allow buttons appear on the same card; higher-risk prompts stay human-only.</li>
+<li><strong>On Windows</strong>, every Model Context Protocol (MCP) request passes through <code>security.evaluateToolCall</code>. It reads the policy file again, checks for a global pause, then distinguishes the eight optional Computer Use tools from the 18 core tools.</li>
+<li><strong>In the browser</strong>, the Manifest V3 (MV3) extension looks for visible Deny and Allow buttons on the same card before it can confirm a request automatically. Higher-risk prompts still need a person to decide.</li>
 </ul>
-<p>Trace each route in the diagram until you reach the Windows process. That’s where a change you made at noon can stop a click at 1 p.m.</p>
+<p>The two requests meet on Windows. That’s where the noon change can stop a click from either client.</p>
 
 <figure class="kunling-figure" id="ac-security-relay-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-mv3-gemini-guard-26tools.svg"><img alt="The browser checks page consent separately. Relayed HTTP and managed stdio requests reach a shared Windows tool policy, which applies pause and Computer Use settings." decoding="async" loading="eager" src="figures/ac-mv3-gemini-guard-26tools.svg"/></a></div>
-<figcaption>Relayed HTTP and managed stdio both converge on the Windows policy evaluator (global pause first, tool capability second), while browser card consent remains an independent check. <a href="figures/ac-mv3-gemini-guard-26tools.svg">SVG →</a> · <a href="https://1235357.github.io/figures/ac-mv3-gemini-guard-26tools.drawio">Draw.io →</a></figcaption>
+<figcaption>The browser checks the consent card. Windows checks current permissions again when the request arrives. <a href="figures/ac-mv3-gemini-guard-26tools.svg">SVG →</a> · <a href="https://1235357.github.io/figures/ac-mv3-gemini-guard-26tools.drawio">Draw.io →</a></figcaption>
 </figure>
 
 <p><a id="why-the-18-core-8-toggleable-computer-use-split-matters"></a></p>
 <p><a id="2-browser-mv3-hardening-solving-prosemirror-react-18-gemini-banner-traps"></a></p>
-<h2 id="what-happens-to-the-click">What happens to the click?</h2>
-<p>Read the first column before the second. A pause stops every tool. If the bridge is running, the next check depends on which tool the client requested.</p>
+<h2 id="what-happens-to-the-click">The decision at one o’clock</h2>
+<p>A global pause stops every tool. When the bridge is active, a mouse click also needs the Computer Use setting to be on.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th style="text-align: center;">Pause State</th>
 <th style="text-align: center;">Computer Use</th>
-<th>Handler Decision</th>
+<th>What Windows does</th>
 </tr>
 </thead>
 <tbody>
@@ -56,12 +56,12 @@
 </tr>
 </tbody>
 </table></div>
-<p>To test the logic locally with a toy script or on paper, hold a two-field policy JSON (<code>{"paused": false, "computerUse": false}</code>) next to a cached tool name (<code>desktop_click</code>). Changing <code>computerUse</code> from <code>true</code> to <code>false</code> on disk must flip the next call from allowed to <code>computer_use_disabled</code> without restarting the client or refreshing its tool list.</p>
+<p>In the afternoon, the assistant still knows the name <code>desktop_click</code>. The policy file now says <code>{"paused": false, "computerUse": false}</code>. The next request gets <code>computer_use_disabled</code> even though the tool still appears on the morning’s list.</p>
 <h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue checks a request</h2>
-<p>In Agent Continue <code>v5.9.1</code>, I used the same Windows policy check for both routes. The hosted relay forwards keepalive messages without storing desktop keys.</p>
-<p>One variation is changing a permission in the <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a>. If a request fails even with permission enabled, <a href="blog-ac-03-l1-l6-recovery.html">Chapter 23</a> shows how to tell a pairing problem from a paused bridge.</p>
+<p>In Agent Continue <code>v5.9.1</code>, I used that same Windows check on both routes. The hosted relay forwards messages that keep the connection alive without storing desktop keys.</p>
+<p>The <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a> lets you change the permission. When a command fails even with permission enabled, <a href="blog-ac-03-l1-l6-recovery.html">the bridge’s reply</a> can distinguish a pairing problem from a deliberate pause.</p>
 <ul>
-<li>Overview: <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</li>
+<li>See the <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</li>
 
 
 </ul>

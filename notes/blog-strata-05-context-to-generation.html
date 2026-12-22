@@ -2,36 +2,36 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="32"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 32</small>
-<h1>The missing passage in a bad answer</h1><p id="thought">The answer quoted last year’s warranty. I looked at <a class="wiki" href="05-generation-is-not-verification.html">the citation</a> before changing the model.</p></header>
+<h1>The missing passage in a bad answer</h1><p id="thought">A customer asks about the 2025 warranty. The assistant says “12 months,” but <a class="wiki" href="05-generation-is-not-verification.html">the citation leads to last year’s policy</a>. Before changing the model, I’d check whether it ever saw the 2025 terms.</p></header>
 <ol class="trace" aria-label="Sequence"><li>2025 question</li><li>2024 passage</li><li>Wrong warranty</li></ol><div class="prose"><span id="from-retrieved-evidence-to-a-routed-model"></span>
-<p>A customer asks how long the 2025 warranty lasts. The assistant says “12 months” and links to last year’s policy. I needed to isolate the cause first.</p>
-<p>Open the exact text the model received. In this fictional example, the policies are short enough to read in full.</p>
+<p>In this fictional example the policies differ twice. The newer one shortens the warranty and changes the day the clock starts.</p>
+<p>Both passages are short enough to compare in full.</p>
 <ul>
 <li><strong>W24</strong> — The 2024 warranty covers 12 months from delivery.</li>
 <li><strong>W25</strong> — The 2025 warranty covers 8 months from the invoice date.</li>
 </ul>
-<p>Search might find both documents and still send just W24 to the model. That’s why I’d save two lists. Which documents did search find? Which ones actually made it into the prompt?</p>
-<h2 id="1-visual-contrast-retrieval-vs-generation-faults">Isolate missing evidence from a bad answer</h2>
-<p>Look for W25 in the prompt first. Then follow the matching case below.</p>
+<p>Search could return both passages and the assistant could still send just W24 to the model. I’d save the list of search results alongside the exact passages included in the prompt.</p>
+<h2 id="1-visual-contrast-retrieval-vs-generation-faults">Where the 2025 policy can go missing</h2>
+<p>The first place I’d look for W25 is the prompt. Finding it there changes which part of the system I’d investigate.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-badge">UPSTREAM RETRIEVAL FAULT</p>
-<p class="compare-title">2025 policy missing from prompt</p>
-<p>If search found W25, check the selection step. If search missed it, check the index and year filter.</p>
+<p class="compare-badge">Before the model reads</p>
+<p class="compare-title">The prompt is missing W25</p>
+<p>If search found W25, check how the assistant chose the passages. If search missed it, check the index and the year filter.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-badge">DOWNSTREAM MODEL / GATEWAY FAULT</p>
-<p class="compare-title">W25 entered prompt, output failed</p>
-<p>Keep retrieved excerpts fixed. Show the verified excerpt on timeout or whenever a claim contradicts its citation.</p>
+<p class="compare-badge">After the prompt is ready</p>
+<p class="compare-title">W25 is there, but the answer fails</p>
+<p>Keep the selected text fixed. If the model times out or contradicts the citation, show the customer the verified passage.</p>
 </div>
 </div>
 <h2 id="2-five-branch-isolation-table-replay">Five requests you can replay locally</h2>
-<p>Hybrid search combines keyword and embedding matches. If the embedding service times out, keyword search alone can still find W25. Compare rows 3 and 4. Both involve a timeout. Which one still gives the customer an answer from the model?</p>
+<p>Hybrid search combines keyword matches with results from an embedding service. When that service times out, keyword search can still find W25 and the model can still answer. When the gateway times out instead, the assistant has the right policy in hand but no reply from the model.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -44,22 +44,22 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>1. Nominal</strong></td>
-<td style="text-align: left;">Hybrid: <code>W24, W25</code></td>
+<td style="text-align: left;"><strong>1. Both searches work</strong></td>
+<td style="text-align: left;">Hybrid search found <code>W24, W25</code></td>
 <td style="text-align: left;"><code>W25</code></td>
 <td style="text-align: left;"><code>8m</code> (<code>W25</code>)</td>
 <td style="text-align: left;">Cited answer</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>2. Missing year</strong></td>
-<td style="text-align: left;">Hybrid: <code>W24</code></td>
+<td style="text-align: left;">Hybrid search found <code>W24</code></td>
 <td style="text-align: left;">None</td>
 <td style="text-align: left;">Skip model</td>
 <td style="text-align: left;">Abstain</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>3. Embed timeout</strong></td>
-<td style="text-align: left;">Lexical: <code>W25</code></td>
+<td style="text-align: left;"><strong>3. Embedding timeout</strong></td>
+<td style="text-align: left;">Keyword search found <code>W25</code></td>
 <td style="text-align: left;"><code>W25</code></td>
 <td style="text-align: left;"><code>8m</code> (<code>W25</code>)</td>
 <td style="text-align: left;">Cited answer (<code>lexical</code>)</td>
@@ -72,15 +72,15 @@
 <td style="text-align: left;">Show verified <code>W25</code> excerpt</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>5. Contradiction</strong></td>
+<td style="text-align: left;"><strong>5. Wrong duration</strong></td>
 <td style="text-align: left;">Hybrid: <code>W25</code></td>
 <td style="text-align: left;"><code>W25</code></td>
 <td style="text-align: left;"><code>12m</code> (<code>W25</code>)</td>
-<td style="text-align: left;">Withhold; show <code>W25</code> excerpt</td>
+<td style="text-align: left;">Show the <code>W25</code> excerpt in place of the answer</td>
 </tr>
 </tbody>
 </table></div>
-<p>Here are the five rows in Python. Each simulated reply includes the duration, the starting event and the citation.</p>
+<p>The five cases below use the same two policies. In the Python example, each simulated answer records the duration, the starting event and the citation.</p>
 <pre><code class="language-python">policies = {"W24": (2024, 12, "delivery"), "W25": (2025, 8, "invoice")}
 
 
@@ -122,9 +122,9 @@ print(replay(["W25"], None))
 print(replay(["W25"], (12, "invoice", "W25")))
 
 </code></pre>
-<p>Rows 1 and 3 give the same answer because the same policy reached the model. Row 2 stops at selection. Rows 4 and 5 both point back to the original policy, but only row 4 calls for investigating a slow or unavailable model.</p>
-<p>The code starts with search results and compares structured fields. To try it on free text, you’d first need to extract the duration, starting event and source from the answer.</p>
-<h2 id="3-applied-in-my-project">How Strata chooses a model</h2>
-<p>In the Forge integration, the caller’s permissions restrict which excerpts the assistant can use. Multilingual embeddings and SQLite full-text search (FTS5) help find relevant text. The selected excerpts carry source IDs into the prompt. You can explore permissions in <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> and follow a citation to its page in <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a>.</p>
-<p>After that handoff, <a href="qwen-serving-cutover.html">which worker received the prompt</a>? <a href="blog-strata-04-request-admission.html">Did it get a slot in time</a>? On December 11, the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">Chapter 33</a> explains how to read that record.</p>
+<p>Rows 1 and 3 agree because W25 reaches the model both times. Row 2 stops before the model runs. Rows 4 and 5 both fall back to the original passage. In row 4 the gateway times out. In row 5 the model returns a number the policy contradicts.</p>
+<p>This example starts with search results and compares structured fields. For a free-text answer, someone would first have to identify the duration, starting event and source in the prose.</p>
+<h2 id="3-applied-in-my-project">Following a passage from Forge to Strata</h2>
+<p>In Forge, the caller’s permissions limit which excerpts the assistant can use. Multilingual embeddings and SQLite full-text search (FTS5) find relevant passages. The selected passages keep their source IDs in the prompt. <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> illustrates the access checks, and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> shows how to trace a citation back to the page.</p>
+<p>I’d then check <a href="qwen-serving-cutover.html">which worker got the prompt</a> and <a href="blog-strata-04-request-admission.html">whether it got a slot in time</a>. On December 11 the host reported Strata 0.1.73 and Qwen3.8-Flash-Next with UD-Q5_K_XL weights. That <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">dated record</a> tells us what the host reported at that moment.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-04-request-admission.html">A healthy service with a queue</a> <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> →</nav></article></main></body></html>

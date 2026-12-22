@@ -1,5 +1,9 @@
 # Engineering notes and Agent Delivery Handbook
 
+I write about the moment a result stops making sense. In [chapter 9](notes/09-structured-data-rag.html), a missing row changes a percentage. In [chapter 23](notes/blog-ac-03-l1-l6-recovery.html), two replies from the same computer tell different stories.
+
+In the reader, hover over a linked phrase or focus it with the keyboard. The right margin lists the chapter outline and both directions of each connection. Each backlink previews its own passage. On touchscreens, tap a linked phrase once for a preview. Use the link in the preview to read the full note.
+
 The portfolio maps every published chapter to an asteroid. The [orbit link for chapter 23](https://1235357.github.io/#sky-23) opens its incoming and outgoing links. Keep note numbers and URLs stable. After changing the book, regenerate the graph and asset versions with `python network.py`, verify them with `python network.py --check`, then refresh the public map snapshot in the portfolio with `python refresh_sky.py PATH_TO_HANDBOOK`. The book still works when the portfolio is offline.
 
 [Read the six parts](notes/index.html) · [Case lab](cases.html) · [Portfolio](https://1235357.github.io/)
@@ -8,7 +12,7 @@ The reading edition has a separate release cycle from the portfolio. Its first e
 
 Edit the chapter and its opening, then run `python -B network.py` and `python -B check.py`. Link the words that explain the relationship to another chapter using a relative anchor. The index derives backlinks from the actual text and excludes page turns. Give each new chapter a stable filename and number, and a row in the contents. Check that a backlink highlights the relevant sentence and the preview can be dismissed. A reader can use the HTML without JavaScript. Keep the private collection and vault out of this repository.
 
-The first edition draws on the [public writing and figures at 2306469](https://github.com/1235357/1235357.github.io/tree/23064695fc419b0dbd697feb614fb14dfd2cb4e1). The original project briefs identify the authors and their contributions. Original OSEF illustrations retain their paper attribution.
+Keep the short comparisons in `notes/reader.js` aligned with the figures in the text. A repeated citation gets a separate anchor such as `#ref-23-2`. Test each occurrence after edits and keep original OSEF illustrations with their paper attribution.
 
 ## Seven independent simulations
 

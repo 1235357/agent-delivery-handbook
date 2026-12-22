@@ -2,64 +2,64 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A fast reply from the standby model · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="30"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 30</small>
-<h1>A fast reply from the standby model</h1><p id="thought">The first token arrived quickly. I still had to find out <a class="wiki" href="blog-strata-06-serving-identity.html">which model answered</a> and where it sent tool calls.</p></header>
+<h1>A fast reply from the standby model</h1><p id="thought">Suppose you switch the model behind <code>local-default</code>. The first reply streams at 55 tokens a second. A teammate submits a long document, and now your next question waits half a minute for its first word. I’d start by checking <a class="wiki" href="blog-strata-06-serving-identity.html">which model answered</a>.</p></header>
 <div class="prose"><p><span id="qwen25-3b-tool-call-controllers-and-single-gpu-moe-serving-cutovers"></span></p>
 <span id="why-a-small-request-waits-behind-a-big-prompt"></span>
-<p>Suppose you switch the model behind <code>local-default</code>. Your first request comes back at 55 tokens per second. Then a teammate submits a long document and your next question takes half a minute to show its first word. Did the switch work?</p>
-<p>I’d start with the request ID. Find the routing entry for that ID, follow it to the worker that handled the request, and check which weights that worker had loaded at the time. The name you typed can stay the same through a server change.</p>
-<p>Once you know which worker answered, look at when it started. A fast answer can spend most of its life waiting in a queue.</p>
-<h2 id="1-visual-walkthrough-tiered-serving-typed-control">Separate prompt queues from tool execution</h2>
-<p>Figure 1 shows two kinds of work that can start with the same chat interface. Follow the document request to the large model first. Later we’ll follow a separate classroom example where a small model asks Python to calculate a number.</p>
+<p>The name in the chat window can stay the same while the server behind it changes.</p>
+<p>I’d look up the request ID in the routing log, find the worker that handled it and check which weights that worker had loaded at the time.</p>
+<p>Then I’d compare the request’s arrival time with the moment the worker started reading it. Even a worker that writes quickly can have a long queue.</p>
+<h2 id="1-visual-walkthrough-tiered-serving-typed-control">Where a short question waits</h2>
+<p>The same chat interface can send a document to a large model or ask a small model to choose a Python tool. The document example comes from the serving problem. The arithmetic example later in this chapter comes from a separate classroom project.</p>
 
 <figure class="kunling-figure" id="heterogeneous-control-plane-figure">
 <div class="diagram-scroll-frame"><a href="figures/heterogeneous-inference-control-plane.svg"><img alt="Heterogeneous inference control plane routing OpenAI-compatible requests across Tier 2 125B-A6B MoE on 24 GB GPU plus 250 GiB DDR5, Tier 3 local continuity and constrained JSON controller, and on-demand media pools gated by 0-token checks" decoding="async" loading="eager" src="figures/heterogeneous-inference-control-plane.svg"/></a></div>
-<figcaption><strong>Figure 1 — Control plane routing.</strong> Unified <code>/v1/chat/completions</code> dispatch across hot-VRAM + DDR5 MoE serving, a local tool controller, and 0-token merge gates. <a href="figures/heterogeneous-inference-control-plane.svg">SVG →</a> · <a href="https://1235357.github.io/figures/heterogeneous-inference-control-plane.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 1.</strong> The same <code>/v1/chat/completions</code> endpoint can route a request to a large model or a local tool controller. The diagram also marks where results can be combined without generating more tokens. <a href="figures/heterogeneous-inference-control-plane.svg">SVG →</a> · <a href="https://1235357.github.io/figures/heterogeneous-inference-control-plane.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p>Every request pays three separate delays: waiting for an open execution slot, reading its own input prompt (prefill), and emitting output tokens (decode):</p>
+<p>For the document request, I split the wait into three parts. The request waits for a slot, the worker reads the prompt (prefill), then the model writes the answer (decode).</p>
 <div class="math-formula"><code>end-to-end latency = queue wait + prefill time + decode time</code></div>
-<p>Imagine a server that runs one request at a time. A 160,000-token document takes the slot at second 0 and releases it at second 31.5. A short question arrives at second 1.5. It waits 30 seconds before the server even reads it. At 55 tokens per second, writing a 55-token reply would take about one more second. Doubling output speed would save roughly half a second.</p>
-<p>These are example timings. To test the explanation, send the same short question first to an idle worker and then behind the document. Compare the wait before processing starts. Figure 2 shows where to look on the serving side (lane A).</p>
+<p>Imagine a server with one slot. A 160,000-token document occupies it from second 0 to second 31.5. A short question arrives at second 1.5 and waits 30 seconds before the server even reads it. At 55 tokens a second, writing a 55-token reply takes about one more second. Doubling that speed saves roughly half a second.</p>
+<p>Those timings are illustrative. To test the queue explanation, I’d send the same short question to an idle worker and then behind the document. Lane A in Figure 2 shows where to compare the two waits.</p>
 
 <figure class="kunling-figure" id="qwen-kv-speculative-serving-figure">
 <div class="diagram-scroll-frame"><a href="figures/qwen-kv-speculative-serving.svg"><img alt="Execution trace showing single-slot 160k prefill contention versus tiered VRAM+DDR5 INT8 KV serving in Lane A, and the frozen Qwen2.5-3B constrained JSON tool-call controller with typed reference store in Lane B" decoding="async" loading="eager" src="figures/qwen-kv-speculative-serving.svg"/></a></div>
-<figcaption><strong>Figure 2 — Serving contention and typed tool control.</strong> Lane A checks prefill blocking and loaded model weights; Lane B validates JSON tool proposals against host-owned array handles. <a href="figures/qwen-kv-speculative-serving.svg">SVG →</a> · <a href="https://1235357.github.io/figures/qwen-kv-speculative-serving.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 2.</strong> Lane A shows which weights the worker loaded and where another prompt can delay a request. Lane B checks whether the model names an array that Python actually holds. <a href="figures/qwen-kv-speculative-serving.svg">SVG →</a> · <a href="https://1235357.github.io/figures/qwen-kv-speculative-serving.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p>Would moving the short question help? The standby worker needs room for the request and may have to read the whole conversation again. Follow Figure 3 from the primary worker to the standby and compare that extra reading time with the queue wait you could avoid.</p>
+<p>A standby worker can save that wait if the request fits. It may also have to read the entire conversation again. Moving the request helps when the time saved in the queue outweighs that extra reading and the cost of switching.</p>
 
 <figure class="kunling-figure" id="qwen-dual-node-failover-trace-figure">
 <div class="diagram-scroll-frame"><a href="figures/qwen-dual-node-failover-trace.svg"><img alt="Dual-node 262K failover and KV prefix pinning architecture routing interactive turns to the primary master with an alternate route if the first choice cannot serve the request" decoding="async" loading="eager" src="figures/qwen-dual-node-failover-trace.svg"/></a></div>
-<figcaption><strong>Figure 3 — Dual-node failover and prefix pinning.</strong> Interactive turns stay isolated from single-slot background prefills through an explicit standby route. <a href="figures/qwen-dual-node-failover-trace.svg">SVG →</a> · <a href="https://1235357.github.io/figures/qwen-dual-node-failover-trace.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 3.</strong> The standby route can take a short question while the primary worker reads a long document. <a href="figures/qwen-dual-node-failover-trace.svg">SVG →</a> · <a href="https://1235357.github.io/figures/qwen-dual-node-failover-trace.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p>In Figure 4, Node B has an RTX A5000 and a separate service for images. If a request stays on Node A, look for the reason the router skipped B. A skipped worker and a worker that tried and failed call for different fixes.</p>
+<p>In Figure 4, Node B has an RTX A5000 and a separate service for images. If a request stays on Node A, the routing log can distinguish a decision to skip B from a failed attempt to use it.</p>
 
 <figure class="kunling-figure" id="strata-dual-node-hot-standby-figure">
 <div class="diagram-scroll-frame"><a href="figures/strata-dual-node-hot-standby.svg"><img alt="Dual-node hot-standby local LLM serving architecture routing OpenAI-compatible agent requests across Node-A Primary and Node-B A5000 Strata Standby with a vision sidecar and alternate serving tiers" decoding="async" loading="eager" src="figures/strata-dual-node-hot-standby.svg"/></a></div>
-<figcaption><strong>Figure 4 — Hot-standby topology and vision sidecar.</strong> Each hop checks prompt fit and availability before dispatch and records every skipped or failed tier. <a href="figures/strata-dual-node-hot-standby.svg">SVG →</a> · <a href="https://1235357.github.io/figures/strata-dual-node-hot-standby.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 4.</strong> The router checks whether each worker is available and can fit the prompt. The log distinguishes skipped workers from failed attempts. <a href="figures/strata-dual-node-hot-standby.svg">SVG →</a> · <a href="https://1235357.github.io/figures/strata-dual-node-hot-standby.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<h2 id="2-boundary-contracts-worked-numeric-trace">Four cutover probes and a worked arithmetic trace</h2>
-<p>Swapping a checkpoint behind a shared alias looks successful to any script that only checks <code>HTTP 200</code> on a short prompt. Compare what a quick smoke ping tests against a cutover contract:</p>
+<h2 id="2-boundary-contracts-worked-numeric-trace">What a quick reply can hide</h2>
+<p>A short request can return <code>HTTP 200</code> even when the old model is still loaded. It also gives the worker no reason to queue a second request.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
-<p class="compare-badge">15-TOKEN SMOKE CHECK</p>
-<p class="compare-title">Idle ping on a shared alias</p>
-<p>Measures empty-queue decode only. Hides stale checkpoints behind <code>HTTP 200</code> and misses head-of-line prefill stalls.</p>
+<p class="compare-badge">A 15-token check</p>
+<p class="compare-title">One request to an idle worker</p>
+<p>The reply shows how quickly the worker writes with an empty queue. It leaves the identity of the loaded weights and the wait behind a long document unresolved.</p>
 </div>
 <div class="compare-card is-positive">
-<p class="compare-badge">CUTOVER CONTRACT</p>
-<p class="compare-title">Weight digest + mixed-traffic probes</p>
-<p>Matches loaded engine artifacts against release records, then measures capacity, queue contention, and decode separately.</p>
+<p class="compare-badge">After a model switch</p>
+<p class="compare-title">Check the files and mix short and long requests</p>
+<p>Compare a digest of the loaded weights with the release record. Then measure how much fits, how long a request waits and how fast the answer arrives.</p>
 </div>
 </div>
-<h3 id="four-layer-verification-checklist">Four-Layer Verification Checklist</h3>
+<h3 id="four-layer-verification-checklist">Two checks for the server and two for the controller</h3>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -71,33 +71,33 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>1. Weight Identity</strong></td>
+<td style="text-align: left;"><strong>1. Loaded weights</strong></td>
 <td style="text-align: left;">Compare <code>model</code> alias vs. <code>loaded_artifact</code></td>
 <td style="text-align: left;">Exact checkpoint + quant match</td>
 <td style="text-align: left;">Stale weights behind <code>HTTP 200</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>2. Queue Contention</strong></td>
+<td style="text-align: left;"><strong>2. Queue delay</strong></td>
 <td style="text-align: left;"><code>160k</code> prefill at <code>t=0s</code> + two <code>10</code>-tok probes at <code>1.5s</code></td>
 <td style="text-align: left;">Separate time to first token (TTFT) from decode <code>tok/s</code></td>
 <td style="text-align: left;">Short turn stalled by long prefill</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>3. Handle Custody</strong></td>
+<td style="text-align: left;"><strong>3. Stored arrays</strong></td>
 <td style="text-align: left;">Pass arrays via <code>@ref_1</code>, <code>@ref_2</code></td>
-<td style="text-align: left;">Zero float copying by 3B model</td>
+<td style="text-align: left;">The model never copies the numbers</td>
 <td style="text-align: left;">Rounding or dropped rows</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>4. Explicit Refusal</strong></td>
+<td style="text-align: left;"><strong>4. Missing tool</strong></td>
 <td style="text-align: left;">Ask for median with no median tool</td>
 <td style="text-align: left;">Deterministic <code>{"action":"refuse"}</code></td>
 <td style="text-align: left;">Fabricated numeric output</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="worked-trace-frozen-qwen25-3b-0-7-7-7">Worked Trace: Frozen <code>Qwen2.5-3B</code> (<code>0 / 7</code> → <code>7 / 7</code>)</h3>
-<p>Consider the <em>zorp</em> benchmark task on a 200-row CSV: take every 5th price, square each value, sum the list, and divide by <code>1,000</code>. Direct prompting of a frozen <code>Qwen2.5-3B-Instruct</code> model produced <code>2.248888</code>. Moving the arrays behind Python handles produced the exact <code>5.88666</code>:</p>
+<h3 id="worked-trace-frozen-qwen25-3b-0-7-7-7">How a frozen <code>Qwen2.5-3B</code> asked Python to add up prices</h3>
+<p>For the <em>zorp</em> task, the model had to take every fifth price in a 200-row CSV, square each value, add the squares and divide by <code>1,000</code>. Asked directly, the frozen <code>Qwen2.5-3B-Instruct</code> returned <code>2.248888</code>. When Python kept the arrays and the model referred to them by name, the result was exactly <code>5.88666</code>.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -119,9 +119,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>When the model tried nesting a column lookup inside <code>sum</code>, a short schema error rejected the call and showed the legal handle syntax; on the next turn, the model emitted the valid two-step sequence.</p>
-<h3 id="minimal-cutover-controller-contract">Minimal Cutover &amp; Controller Contract</h3>
-<p>This example runs offline. The two rows below stand in for a router log and a worker’s load record. The fields are invented for the example. A real deployment needs a record tied to the correct worker and load event. The chat response’s <code>system_fingerprint</code> alone won’t tell you the checkpoint filename.</p>
+<p>The model once tried to put a column lookup inside <code>sum</code>. The controller rejected the call and showed how to refer to a stored result. On the next turn the model split the calculation into two valid steps.</p>
+<h3 id="minimal-cutover-controller-contract">Two small examples that run offline</h3>
+<p>In the first offline example, invented records stand in for a routing log and a worker’s history of loaded weights. The worker and the load number together identify the files behind a reply. The chat response’s <code>system_fingerprint</code> alone can’t tell us the checkpoint filename.</p>
 <pre><code class="language-python">route = {"request": "r7", "worker": "B", "load": 12}
 
 loads = {("B", 11): ("old", "Q5"), ("B", 12): ("new", "Q5")}
@@ -143,8 +143,8 @@ print(matches_release(dict(route, load=11)))
 print(matches_release(dict(route, worker="A")))
 
 </code></pre>
-<p>You get <code>True</code>, <code>False</code>, <code>False</code>. For load 11 we know the worker had old weights. For A we have no matching record. Keep those explanations separate when investigating a failed check.</p>
-<p>Here is the same operation on three prices. The model supplies a JSON instruction. Python keeps the values and returns a reference to the sum.</p>
+<p>The example prints <code>True</code>, <code>False</code>, <code>False</code>. Worker B had the old weights at load 11. For worker A, there’s no matching record at all. Those two failures call for different investigations.</p>
+<p>The second example follows just the sum of three prices. The model supplies a JSON instruction. Python keeps the values and returns a reference to the sum.</p>
 <pre><code class="language-python">import json
 
 
@@ -190,8 +190,8 @@ print(step('{"action":"final","ref":"@ref_2"}'))
 print(step('{"tool":"sum","ref":"@ref_9"}'))
 
 </code></pre>
-<p>You should see <code>@ref_2</code>, then <code>9</code>, then <code>retry</code>. Change the last reference to a nested object. The controller asks for a retry again because it expects the name of a stored result. This small example covers the handoff to Python. The 200-row task also needs slicing, squaring and division.</p>
+<p>The first call returns <code>@ref_2</code>, the next returns <code>9</code> and the unknown reference triggers <code>retry</code>. A nested object in place of the reference would also trigger a retry. The full 200-row task adds slicing, squaring and division.</p>
 <h2 id="3-applied-in-my-project">How we checked local cutovers and the 3B controller</h2>
-<p>On the serving side, The original developer and I built the local routing and standby checks. On December 11, 2026, read-only engine metadata confirmed <code>Qwen3.8-Flash-Next</code> (<code>6</code> <code>UD-Q5_K_XL</code> shards, <code>1</code> execution slot, <code>262,144</code> context tokens)—an observed runtime configuration rather than a full-context throughput benchmark. The public <a href="https://github.com/1235357/weflow-harness/blob/main/weflow/forge_bridge/llm_failover.py">failover router</a> enforces context fit and tier receipts, and you can model GPU and KV budgets directly in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a>.</p>
-<p>Separately, I built the frozen <code>Qwen2.5-3B-Instruct</code> JSON tool controller for Northwestern CS 461, where moving execution into Python handles lifted fixed-suite accuracy from <code>0/7</code> direct prompting to <code>7/7</code> (<code>7/10</code> on exploratory cases). For the surrounding Strata chapters, start with <a href="blog-strata-01-moe-offload.html">memory tiering in Chapter 28</a>, <a href="blog-strata-02-kv-mtp-262k.html">long-context KV budgets in Chapter 29</a>, or <a href="blog-strata-04-request-admission.html">single-slot admission in Chapter 31</a>; both briefs live at <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Heterogeneous Systems</a> and <a href="https://1235357.github.io/projects/qwen-tool-call-controller.html">Qwen Tool-Call Controller</a>.</p>
+<p>My collaborator and I built the local routing and standby checks. On December 11, 2026, the engine reported <code>Qwen3.8-Flash-Next</code>, six <code>UD-Q5_K_XL</code> shards, one execution slot and a <code>262,144</code>-token context limit. This read-only check recorded the configuration. We’d need a timed run at that length to measure throughput. The <a href="https://github.com/1235357/weflow-harness/blob/main/weflow/forge_bridge/llm_failover.py">failover router</a> checks whether a prompt fits and records the route. The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a> models memory use.</p>
+<p>For Northwestern CS 461, I built the JSON tool controller for the frozen <code>Qwen2.5-3B-Instruct</code>. Direct prompts solved <code>0/7</code> fixed tasks. With Python keeping the arrays, the controller solved <code>7/7</code> on that suite and <code>7/10</code> exploratory cases.</p><p>The serving chapters cover <a href="blog-strata-01-moe-offload.html">where the weights fit</a>, <a href="blog-strata-02-kv-mtp-262k.html">how much memory a long prompt needs</a> and <a href="blog-strata-04-request-admission.html">what happens when the only slot is busy</a>. The two project briefs are <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Heterogeneous Systems</a> and <a href="https://1235357.github.io/projects/qwen-tool-call-controller.html">Qwen Tool-Call Controller</a>.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-02-kv-mtp-262k.html">The cost of a longer conversation</a> <a href="blog-strata-04-request-admission.html">A healthy service with a queue</a> →</nav></article></main></body></html>

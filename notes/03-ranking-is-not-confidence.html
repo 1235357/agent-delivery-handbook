@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The top hit had the wrong year · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="3"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 03</small><a class="work" href="https://1235357.github.io/#nvidia-rag">View the project ↗</a>
-<h1>The top hit had the wrong year</h1><p id="thought">The first hit had no quarterly figures. A better match still needed <a class="wiki" href="04-preserve-evidence-before-embedding.html">one column heading</a>.</p></header>
+<h1>The top hit had the wrong year</h1><p id="thought">I asked for first-quarter revenue. The top result described an annual sales limit. Even after I found the right quarter, I still needed <a class="wiki" href="04-preserve-evidence-before-embedding.html">one column heading</a> to tell a division’s sales from the company total.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Quarterly question</li><li>Annual note</li><li>Missing numbers</li></ol><div class="prose"><span id="ranking-is-not-confidence"></span>
-<p>I asked for first-quarter revenue and the figure from a year earlier. The top result discussed a limit on sales to one customer. It covered the full year.</p>
-<p>In the fictional Horizon Photonics example, that passage scored <strong>0.631381</strong>. The score measures how closely the question and passage align as vectors. It says nothing about whether the passage contains either number.</p>
+<p>The figures in this example come from a fictional company, Horizon Photonics. I wanted to compare the first quarter of FY2026 with the same quarter a year earlier.</p>
+<p>A passage about a cap on sales to one customer ranked first. Its score of <strong>0.631381</strong> measured how closely its vector matched the question. The passage contained neither figure.</p>
 
 <p><a id="first-understand-the-exact-calculation"></a></p>
-<h2 id="why-top-1-cosine-still-misses-the-target-period">What the first result missed</h2>
-<p>Start from one fixed question across 1,204 chunks (<code>64</code> synthetic docs, <code>section-table</code> chunking <code>360/64</code>, Top-K <code>5</code>, Query Rewrite ON). Changing one retrieval setting at a time exposes what each stage can — and cannot — establish:</p>
+<h2 id="why-top-1-cosine-still-misses-the-target-period">How the annual note lost first place</h2>
+<p>I kept the question fixed across four searches of 64 synthetic documents. Splitting at sections and tables with the <code>360/64</code> setting produced 1,204 passages. I left query rewriting on and asked for five results per search.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -46,46 +46,46 @@
 </tr>
 </tbody>
 </table></div>
-<p>Notice two things in Figure 1 as you read left-to-right across the four runs. First, pre-filtering by <code>Q1 FY2026</code> shrinks the search pool from <strong>1,204</strong> to <strong>18</strong> chunks without altering any chunk’s cosine score: <code>0.603122</code> simply rises from rank 2 to rank 1 once the FY2025 decoy is excluded. Second, even after reranking promotes the segment table (<code>3,560</code> vs. <code>2,410</code>), consolidated company revenue (<code>4,480</code> vs. <code>3,180</code> $M) still lives in a separate span (<code>fin-q1-fy2026::p1::u16-161-305</code>). A top-1 hit can carry real numbers for the right quarter and still cover only one business segment.</p>
+<p>Filtering for <code>Q1 FY2026</code> left just 18 passages. The runner-up moved into first place with exactly the same score, <code>0.603122</code>. Its 14% figure described a product ramp. Reranking later brought up the Data Center Compute row, with $3,560 million and $2,410 million. The company totals of $4,480 million and $3,180 million were in a different passage, <code>fin-q1-fy2026::p1::u16-161-305</code>.</p>
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/03-ranking-vs-threshold.svg"><img alt="Three Notebook runs show why the top annual note and quarterly product note cannot answer the question. The reranked table supplies the Data Center Compute comparison only." decoding="async" loading="eager" src="figures/03-ranking-vs-threshold.svg"/></a>
 </div>
-<figcaption>Figure 1 · Four retrieval runs on the same query: read left-to-right from retrieval settings to #1 hit and verdict. Only Hybrid + Rerank surfaces the Data Center Compute table, and even that row covers only the segment portion. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 1 · The four searches ended with three different leaders. The last one gives revenue for a single division. <a href="figures/03-ranking-vs-threshold.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03-ranking-vs-threshold.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
-<h3 id="what-each-retrieval-lever-controls">What each retrieval lever controls</h3>
+<h3 id="what-each-retrieval-lever-controls">Four decisions that change the result</h3>
 <ul>
-<li><strong>Query transformation</strong> bridges acronyms and vocabulary mismatch before search runs.</li>
-<li><strong>Metadata pre-filtering</strong> removes ineligible issuers, fiscal periods, or unauthorized scopes <em>before</em> Top-K scoring — filtering afterward risks emptying your Top-K list with irrelevant decoys.</li>
-<li><strong>Hybrid fusion + reranking</strong> combines exact-term precision (<strong>BM25</strong>, a classic keyword score that weights rare terms higher and normalizes for passage length) with semantic recall (dense vectors) and reorders the shortlist.</li>
-<li><strong>Source verification</strong> still checks issuer, period, row, and unit before any number enters an answer.</li>
+<li><strong>Rephrase the question.</strong> Expand abbreviations into the language the filing uses.</li>
+<li><strong>Limit the search.</strong> Choose the company, period and permitted sources before ranking. Otherwise the first five results might all be ineligible.</li>
+<li><strong>Combine the rankings.</strong> A keyword search called BM25 gives more weight to unusual terms and accounts for passage length. Vector search can find different words with a similar meaning. A reranker then sorts the combined shortlist.</li>
+<li><strong>Read the table.</strong> Check the company, period, row and unit before quoting a figure.</li>
 </ul>
-<h2 id="query-transformation-rewrite-multi-query-and-hyde">Query transformation: Rewrite, Multi-Query, and HyDE</h2>
-<p>Analysts write shorthand like <code>Q1</code> or <code>YoY</code>, while SEC filings write <code>three months ended</code> or <code>compared to the prior-year period</code>. Query transformation bridges that phrasing gap before scoring (<a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale retrieval strategies</a>).</p>
-<p>Figure 2 compares three ways to reshape a query before retrieval: <strong>Rewrite</strong> expands shorthand into normalized domain terms; <strong>Multi-Query</strong> fans one question out into several paraphrases to widen recall; <strong>HyDE</strong> (Hypothetical Document Embeddings) asks a language model to draft a short synthetic answer paragraph and embeds <em>that</em> draft so its vocabulary looks like a filing page. Keep one strict boundary: HyDE text is a search probe only — never cite or quote the hypothetical paragraph as evidence.</p>
+<h2 id="query-transformation-rewrite-multi-query-and-hyde">How a filing says “Q1”</h2>
+<p>An analyst might type <code>Q1</code> and <code>YoY</code>. A filing might say <code>three months ended</code> and <code>compared to the prior-year period</code>. Rewriting the question before searching can bring those phrases closer together (<a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale retrieval strategies</a>).</p>
+<p>The first method in Figure 2 expands the shorthand once. The second, <strong>multi-query search</strong>, tries several phrasings. The third, <strong>HyDE</strong> (Hypothetical Document Embeddings), asks a model to write a paragraph that sounds like a filing and uses its vector to search. Any number in that invented paragraph still needs a source in the filing.</p>
 
 <figure class="kunling-figure" id="query-transformation-hyde-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/03c-query-transformation-hyde.svg"><img alt="Three ways to formulate a query before looking up passages, with a separate path for precomputed hypothetical questions." decoding="async" loading="eager" src="figures/03c-query-transformation-hyde.svg"/></a>
 </div>
-<figcaption>Figure 2 · Query-side transformations: rewrite normalizes terms, Multi-Query fans out paraphrases, and HyDE embeds a synthetic answer passage to match document phrasing — never treat HyDE text itself as evidence. <a href="figures/03c-query-transformation-hyde.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03c-query-transformation-hyde.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 2 · A rewrite, several phrasings and a hypothetical answer offer three ways to find a source. <a href="figures/03c-query-transformation-hyde.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03c-query-transformation-hyde.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<h2 id="hybrid-search-and-exact-reciprocal-rank-fusion-rrf">Hybrid search and exact Reciprocal Rank Fusion (RRF)</h2>
-<p>Dense cosine search catches semantic paraphrases (<code>top line</code> ↔ <code>revenue</code>), while BM25 rewards exact identifiers such as <code>Q1</code> or <code>Data Center Compute</code>. Why not simply add the two scores together? Because cosine lives in <code>[0, 1]</code> while BM25 is unbounded (<code>0</code> to <code>20+</code>), so raw sums let whichever scale happens to be larger drown out the other.</p>
-<p><strong>Reciprocal Rank Fusion (RRF)</strong> avoids brittle score rescaling by combining <em>rank positions</em> instead: <code>score(d) = Σ 1 / (k + rank_i)</code> with smoothing constant <code>k = 60</code>. Follow the two parallel branches in Figure 3: dense and BM25 rank candidates independently, and RRF rewards passages that perform reasonably well on <em>both</em> lists before handing the merged pool to reranking.</p>
+<h2 id="hybrid-search-and-exact-reciprocal-rank-fusion-rrf">Combining a keyword search with a vector search</h2>
+<p>Vector search can connect “top line” to “revenue.” BM25 rewards an exact match for “Data Center Compute.” Adding the scores directly would give an advantage to whichever method uses larger numbers. A BM25 score can exceed 20, while cosine similarity tops out at 1.</p>
+<p><strong>Reciprocal rank fusion (RRF)</strong> uses each passage’s position in each list. The rule in Figure 3 is <code>score(d) = Σ 1 / (k + rank_i)</code>, with <code>k = 60</code>. A passage near the top of both lists earns two substantial contributions.</p>
 
 <figure class="kunling-figure" id="query-intent-hybrid-rerank-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/03b-query-intent-hybrid-rerank.svg"><img alt="Dense and lexical searches produce separate ranked lists. Rank fusion combines the lists before candidates are handed to later stages." decoding="async" loading="eager" src="figures/03b-query-intent-hybrid-rerank.svg"/></a>
 </div>
-<figcaption>Figure 3 · Dual-branch hybrid retrieval: dense and BM25 rank candidates independently, then RRF merges both rank lists without brittle score-scale normalization before handing top candidates to reranking. <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 3 · Each search supplies a ranking. Reciprocal rank fusion combines the positions before the next pass. <a href="figures/03b-query-intent-hybrid-rerank.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03b-query-intent-hybrid-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>Plug the actual Notebook ranks into <code>rrf_score</code> (<code>k = 60</code>) to see the math directly. The FY2025 customer-cap decoy ranks #1 in dense search but #62 in BM25, dropping its fused score below the Q1 passage (Dense #2, BM25 #4). The Q1 segment table starts slightly behind (<code>0.030310</code>) until the reranker adds <code>+0.012053</code> to move it to #1 (<code>0.042363</code>):</p>
+<p>The annual note ranked first by vector similarity and 62nd by BM25. The Q1 product passage placed second and fourth, enough to win the combined ranking. The segment table scored <code>0.030310</code> before the reranker added <code>0.012053</code>, putting it first at <code>0.042363</code>.</p>
 <pre><code class="language-python">def rrf_score(*ranks: int, k: int = 60) -&gt; float:
 
     return sum(1.0 / (k + r) for r in ranks)
@@ -99,45 +99,45 @@ print(f"{rrf_score(2, 4):.6f}")   # 0.031754 -&gt; Q1 FY2026 product-ramp passag
 print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 rerank = 0.042363)
 
 </code></pre>
-<h2 id="top-k-is-a-ranking-budget-not-a-quality-guarantee">Top-k is a ranking budget, not a quality guarantee</h2>
-<p>A <strong>bi-encoder</strong> embeds the query and every passage separately into one vector each. That makes first-stage search fast across millions of chunks, because all passage vectors are precomputed offline — but compressing an entire table into one vector loses fine token-to-token interactions.</p>
-<p>Two-stage retrieval solves the speed-versus-precision trade-off with a funnel (Figure 4): cast a wide first-stage net (say Top-50) with fast bi-encoder + BM25 search, then spend heavier reranker compute only on those 50 candidates to choose the final Top-5. Keep the failure boundary in mind: if the true passage misses Top-50 in stage 1, no second-stage reranker can rescue it.</p>
+<h2 id="top-k-is-a-ranking-budget-not-a-quality-guarantee">What the reranker can see</h2>
+<p>A <strong>bi-encoder</strong> gives each passage its own vector and encodes the question separately. Computing the passage vectors ahead of time makes the first search fast. Compressing a whole table into one vector can blur the connection between a heading and a cell.</p>
+<p>In Figure 4 the bi-encoder and BM25 supply 50 candidates. The more expensive reranker compares just those 50 and keeps five. A revenue table in 51st place never gets a second look.</p>
 
 <figure class="kunling-figure" id="biencoder-to-crossencoder-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/03d-biencoder-to-crossencoder-rerank.svg"><img alt="Two-stage architecture with a larger retrieved set and a smaller reranked set." decoding="async" loading="eager" src="figures/03d-biencoder-to-crossencoder-rerank.svg"/></a>
 </div>
-<figcaption>Figure 4 · Two-stage funnel: fast bi-encoder + BM25 recall pulls a wide pool (e.g., Top-50), and a second-stage reranker prunes to the tight context budget (e.g., Top-5) sent downstream. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 4 · The first search keeps 50 passages. The second chooses five from that list. <a href="figures/03d-biencoder-to-crossencoder-rerank.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03d-biencoder-to-crossencoder-rerank.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<p>Figure 5 contrasts three second-stage reranker families. A <strong>cross-encoder</strong> concatenates the query and candidate chunk together so self-attention reads both side by side (highest accuracy, highest per-candidate latency). <strong>ColBERT</strong> sits in the middle: it precomputes per-token vectors for each passage and scores queries using <strong>MaxSim</strong> (summing each query token’s strongest token match). <strong>Listwise</strong> rerankers compare several candidates in a single prompt so relative rankings stay consistent across closely worded passages.</p>
+<p>A <strong>cross-encoder</strong> reads the question and each passage together, which takes work for every pair. <strong>ColBERT</strong> saves a vector for each passage token in advance. It adds up the best match for each question token, a rule called <strong>MaxSim</strong>. A <strong>listwise</strong> model reads several passages in one prompt and compares them directly.</p>
 
 <figure class="kunling-figure" id="reranking-paradigms-colbert-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/03f-reranking-paradigms-colbert.svg"><img alt="Three ways of scoring a retrieved candidate set, with different treatment of query and document tokens." decoding="async" loading="eager" src="figures/03f-reranking-paradigms-colbert.svg"/></a>
 </div>
-<figcaption>Figure 5 · Three reranker trade-offs: cross-encoders jointly attend query-document pairs (highest accuracy, highest latency), ColBERT computes MaxSim over pre-encoded token vectors, and listwise models compare candidates jointly. <a href="figures/03f-reranking-paradigms-colbert.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03f-reranking-paradigms-colbert.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 5 · The three methods compare the question with a passage, individual tokens or a whole list of candidates. <a href="figures/03f-reranking-paradigms-colbert.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03f-reranking-paradigms-colbert.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<h3 id="when-to-fine-tune-the-embedding-model-mnrl">When to fine-tune the embedding model (MNRL)</h3>
-<p>If valid passages still miss Top-50 because specialized financial or medical phrases diverge from a general embedding model’s pretraining, adapt the bi-encoder using <strong>contrastive learning</strong> with <strong>MultipleNegativesRankingLoss (MNRL)</strong>. As Figure 6 shows, each training batch pairs <code>(query, positive_passage)</code> examples and treats every other passage in the batch as an automatic negative — pulling matching pairs closer while pushing unrelated chunks apart. Deduplicate queries per batch so another valid answer never sneaks in as a false negative, and measure gains strictly on held-out queries.</p>
+<h3 id="when-to-fine-tune-the-embedding-model-mnrl">When the right passage keeps missing the shortlist</h3>
+<p>If specialist terms keep the right passage out of the first 50, one option is to train the bi-encoder on question and passage pairs. <strong>MultipleNegativesRankingLoss (MNRL)</strong> treats the other passages in each batch as incorrect matches. A second valid answer would teach the model to push useful material away. Remove duplicates, check for overlapping answers and measure the effect on questions held out of training.</p>
 
 <figure class="kunling-figure" id="embedding-finetuning-mnrl-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/03e-embedding-finetuning-mnrl.svg"><img alt="An example of pairing domain questions with supporting passages for contrastive encoder training." decoding="async" loading="eager" src="figures/03e-embedding-finetuning-mnrl.svg"/></a>
 </div>
-<figcaption>Figure 6 · Contrastive encoder adaptation: pull matched query-passage vectors together while pushing in-batch negatives apart, evaluating strictly on held-out queries. <a href="figures/03e-embedding-finetuning-mnrl.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03e-embedding-finetuning-mnrl.drawio">Editable Draw.io XML →</a></figcaption>
+<figcaption>Figure 6 · Training brings a question closer to its paired passage. New questions test whether that helped. <a href="figures/03e-embedding-finetuning-mnrl.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/03e-embedding-finetuning-mnrl.drawio">Editable Draw.io XML →</a></figcaption>
 </figure>
 
-<h2 id="applied-in-my-project">Which passage moved up when the rankings were combined?</h2>
-<p>In the <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">Jupyter RAG Notebook</a>, <code>In [4]</code> scores 64 synthetic Horizon Photonics documents twice — first by 64-dimensional vector similarity and separately by BM25 — then merges the two lists with RRF before running a heuristic reranker (<a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145">notebook-engine.mjs</a>). Switch on the WebGPU option in the notebook or use the embedded <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> below to inspect coordinate-by-coordinate <strong>384-d</strong> MiniLM dot products on any local PDF. The same pre-filter-before-RRF rule protects role-scoped access in <a href="blog-weflow-02-rbac-ledger.html">WeFlow-Harness Ch. 02</a> and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>.</p>
+<h2 id="applied-in-my-project">Following the rankings in the notebook</h2>
+<p>In the <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">Jupyter RAG Notebook</a>, cell <code>In &#91;4&#93;</code> ranks the 64 synthetic documents’ passages with 64-dimensional vectors and BM25, combines the lists and applies a heuristic reranker (<a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145">notebook-engine.mjs</a>). The WebGPU option and the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> let you inspect a different calculation on a local PDF, a dot product between 384-dimensional MiniLM vectors. <a href="blog-weflow-02-rbac-ledger.html">WeFlow-Harness Ch. 02</a> and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> also restrict eligible sources before ranking.</p>
 
 <figure aria-label="Browser lab for the similarity walkthrough" class="architecture-figure" id="browser-ranking-lab">
-<div class="figure-heading"><span class="figure-status">COMPUTATION NOTEBOOK</span><h2>Inspect one passage, coordinate by coordinate.</h2></div>
+<div class="figure-heading"><span class="figure-status">COMPUTATION NOTEBOOK</span><h2>Inside a passage score</h2></div>
 <a href="https://1235357.github.io/browser-rag/inspector.html">Browser RAG lab — inspect actual query and passage similarity ↗</a>
-<figcaption>Select a PDF, build chunks, run BM25 or explicit 384-d WebGPU embeddings, and inspect component products against the raw source text. <a href="https://1235357.github.io/browser-rag/inspector.html">Open full-size →</a> · <a href="07-operational-receipts.html">Execution contracts →</a>.</figcaption>
+<figcaption>The PDF viewer can show keyword matches or break down a 384-dimensional WebGPU vector score beside the source text. <a href="https://1235357.github.io/browser-rag/inspector.html">Open full-size →</a> · <a href="07-operational-receipts.html">Execution contracts →</a>.</figcaption>
 </figure>
 
-<p>For background on these retrieval stages, see <a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale Retrieval Strategies</a>.</p>
+<p><a href="https://docs.anyscale.com/rag/quality-improvement/retrieval-strategies">Anyscale Retrieval Strategies</a> covers the search methods used here.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="02-contracts-before-services.html">A refusal and a timeout</a> <a href="04-preserve-evidence-before-embedding.html">Keeping the column heading</a> →</nav></article></main></body></html>

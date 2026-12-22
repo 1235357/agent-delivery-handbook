@@ -2,20 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From a forum report to a documentation change · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=a49c2a78c270" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=50f8126df7cc"><script src="reader.js?v=1d1e91a344b5" defer></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=3a8fe447ece5" defer></script><script src="read.js?v=95940c9650f6" defer></script><link rel="stylesheet" href="desk.css?v=d4c65f37293f"><script src="reader.js?v=323777366c39" defer></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="34"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 34</small>
-<h1>From a forum report to a documentation change</h1><p id="thought">Our team read 54 developer reports. <a class="wiki" href="blog-zebra-02-versioned-triage.html">Checking the manuals</a> gave us nine findings to discuss.</p></header>
+<h1>From a forum report to a documentation change</h1><p id="thought">You’re uploading a file from a handheld scanner to a server. The screen asks for the destination, but the manual calls it a “source file.” Our team could show a writer the conflicting words right away. Recommending an address to enter would take <a class="wiki" href="blog-zebra-02-versioned-triage.html">a check against the right version</a>.</p></header>
 <div class="prose"><p><a id="northwestern-forge-zebra-techdocs-separating-retrospective-forum-audit-from-human-verified-live-findings"></a></p>
 <span id="when-should-a-zebra-techdocs-page-change"></span>
-<p>You’re sending a file from a handheld scanner to a server. The setup screen asks for a <strong>Target URI</strong>, the address where the file should go. You open the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 guide</a> and the input rule calls it a <em>source file</em>. The two addresses serve different purposes.</p>
-<p>I helped our Northwestern Forge team turn developer questions into checks for technical writers. This example explains why we needed two checks. A writer can point to the conflicting words on the page. To tell a developer exactly what path to enter, we still need to know what the device accepts.</p>
+<p>The setup screen calls the address a <strong>Target URI</strong>. In the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 guide</a>, the upload instructions point to the server, while the input rule points back to the file being sent.</p>
+<p>I helped our Northwestern Forge team turn questions like this into checks for technical writers. The wording is visible on the page. Confirming which paths a device accepts takes a separate engineering check.</p>
 <p><a id="1-architecture-two-track-separation-sha-256-live-snapshot-pinning"></a></p>
-<h2 id="keep-forum-questions-and-document-findings-separate">Keep forum questions and document findings separate</h2>
-<p>We reviewed 54 public forum posts. In a separate review of the guides, our team documented nine examples. It’s tempting to divide nine by 54 and report a defect rate. That calculation assumes the nine came from testing each of those 54 posts. We counted different things.</p>
-<p>Follow one question down each side of Figure 1. On the left, ask what the developer was trying to do. On the right, ask which lines a second reader can find on the same page.</p>
+<h2 id="keep-forum-questions-and-document-findings-separate">What we counted in each review</h2>
+<p>We reviewed 54 public forum posts to find out where developers needed help. In a separate review of the manuals, our team documented nine examples. Dividing nine by 54 would give a misleading defect rate because the guide review didn’t test each of those posts.</p>
+<p>A forum question can help support staff decide what to ask next. A writer needs a passage another reader can find in the same edition of the guide.</p>
 
 <figure class="kunling-figure" id="forge-docs-workflow-figure">
 <div class="diagram-scroll-frame"><a href="figures/forge-docs-workflow.svg"><img alt="Two tracks: historical forum questions versus direct versioned TechDocs observations leading to pinned artifacts." decoding="async" loading="eager" src="figures/forge-docs-workflow.svg"/></a></div>
@@ -33,12 +33,12 @@
 <tbody>
 <tr>
 <td>Forum register</td>
-<td>54 public posts (+ 3 refs): 31 candidate edits, 14 retains, 8 need facts, 1 draft fix</td>
+<td>54 public posts and 3 references. We classified 31 posts as candidates for edits, 14 to keep, 8 needing more facts and 1 with a draft fix.</td>
 <td>Build writer checklists and support follow-ups</td>
 </tr>
 <tr>
 <td>Live audit</td>
-<td>9 examples pinned to versioned official pages</td>
+<td>9 examples tied to specific editions of official guides</td>
 <td>Route a verified contradiction to writer or engineer</td>
 </tr>
 <tr>
@@ -49,25 +49,25 @@
 </tbody>
 </table></div>
 <p><a id="2-micro-trace-verbatim-16-character-offset-verification-browser-harness"></a></p>
-<h2 id="work-the-same-check-on-two-real-cases">Work the same check on two real cases</h2>
-<p> If the developer never replied, which problem could you still demonstrate to a writer?</p>
+<h2 id="work-the-same-check-on-two-real-cases">Two developers need different kinds of help</h2>
+<p>The upload example gives a writer enough to investigate even if the developer never replies. A second case about removing a link depends on the version installed on the device.</p>
 
 <figure class="kunling-figure" id="zebra-source-pinned-audit-figure">
 <div class="diagram-scroll-frame"><a href="figures/zebra-source-pinned-audit.svg"><img alt="Forum questions route to clarification checks; versioned TechDocs sections route to human wording comparison." decoding="async" loading="eager" src="figures/zebra-source-pinned-audit.svg"/></a></div>
-<figcaption><strong>Figure 2 — Ticket triage versus on-page defect.</strong> Follow the upper path when user context is missing; follow the lower official-page path to verify an internal wording contradiction. <a href="figures/zebra-source-pinned-audit.svg">SVG →</a> · <a href="https://1235357.github.io/figures/zebra-source-pinned-audit.drawio">Draw.io →</a></figcaption>
+<figcaption><strong>Figure 2.</strong> The upper path leads to a follow-up with the developer. The lower path takes a writer to the conflicting lines in the guide. <a href="figures/zebra-source-pinned-audit.svg">SVG →</a> · <a href="https://1235357.github.io/figures/zebra-source-pinned-audit.drawio">Draw.io →</a></figcaption>
 </figure>
 
-<p><strong>The upload instructions.</strong> A <a href="https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer">developer asks about transferring files</a>. Set the thread aside and read the upload action and the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">Target URI rule</a> together. Draw an arrow from the handheld to the server. The rule puts the target at the wrong end of that arrow. A writer can investigate immediately.</p>
-<p><strong>Removing a link.</strong> A <a href="https://developer.zebra.com/thread/32937">developer wants to remove a web link</a>. Enterprise Home Screen 2.8 has a <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">Link Removal section</a>. I’d send that section with a question. “Are you running 2.8? If so, which step looks different on your device?” The reply could reveal an older installation or a missing instruction.</p>
+<p><strong>Uploading a file.</strong> A <a href="https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer">developer asks about transferring files</a>. An arrow from the handheld to the server makes the conflict in the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">Target URI rule</a> easy to see. The server is at the tip of the arrow. The source file is at the other end.</p>
+<p><strong>Removing a link.</strong> A <a href="https://developer.zebra.com/thread/32937">developer wants to remove a web link</a>. Enterprise Home Screen 2.8 has a <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">Link Removal section</a>. I’d share that section and ask which version is installed and where the device behaves differently. The answer could point to an older installation or a missing instruction.</p>
 <p><a id="3-worked-snapshot-record-mv3-power-loss-guard"></a></p>
-<h2 id="could-a-teammate-reproduce-the-finding">Could a teammate reproduce the finding?</h2>
-<p>Imagine two people reviewing different copies of the same report. Both files have the same name. Run this command in the folder containing the December 8 brief and compare the result with the entry for that file in the same release of <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/DELIVERY.md">DELIVERY.md</a>.</p>
+<h2 id="could-a-teammate-reproduce-the-finding">Checking the same report and the same guide</h2>
+<p>Two copies of a report can share a filename. To check the December 8 brief, a teammate can run this command in the folder containing the PDF and compare the result with the entry in <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/DELIVERY.md">DELIVERY.md</a> for that release.</p>
 <pre><code class="language-powershell">Get-FileHash .\Zebra_Client_Decision_Brief.pdf -Algorithm SHA256
 
 # Compare the hex digest against DELIVERY.md in the pinned release commit
 
 </code></pre>
-<p>A matching checksum tells you that you have the same file. The online guide can change independently. Open the edition named in the report and check the wording again. Here’s what to record for the upload example.</p>
+<p>A matching checksum identifies the report. The online guide can change independently, so the next step is to open the edition named in the report and compare the wording again. For the upload example I’d keep these details together.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -82,7 +82,7 @@
 </tr>
 <tr>
 <td>Mismatch</td>
-<td>Upload targets a server; input rule calls URI a source file</td>
+<td>The upload goes to a server. The rule calls the URI a source file.</td>
 </tr>
 <tr>
 <td>Editorial action</td>
@@ -96,8 +96,8 @@
 </table></div>
 <p><a id="why-mv3-service-workers-need-outcome_unknown"></a>
 <a id="4-honest-operational-boundaries-what-this-audit-does-not-claim"></a></p>
-<h2 id="applied-in-northwestern-forge-zebra-techdocs">How the FORGE team audited Zebra TechDocs</h2>
-<p>Our team also found a naming problem in DataWedge 15.0. Open <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/">Get Scanner Status</a> and read the description of the return value. It mentions the active profile. Now look for <code>WAITING</code> and <code>SCANNING</code>. Those words describe what the scanner is doing. </p>
-<p>I explored a related question in my <a href="blog-cs496-evidence-agent.html">individual CS 496 project</a>. When should a drafting tool ask for the device version before suggesting a fix? For the team’s original examples, open the <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md">December 8 decision brief</a> or the <a href="https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit">interactive practicum showcase</a>.</p>
+<h2 id="applied-in-northwestern-forge-zebra-techdocs">Another mismatch in the scanner manual</h2>
+<p>Our team found a similar wording problem in DataWedge 15.0. The description of the return value in <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/">Get Scanner Status</a> mentions the active profile. The values <code>WAITING</code> and <code>SCANNING</code> describe what the scanner is doing.</p>
+<p>The team’s examples appear in the <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Client_Decision_Brief.md">December 8 decision brief</a> and the <a href="https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit">interactive practicum showcase</a>. In my <a href="blog-cs496-evidence-agent.html">individual CS 496 project</a>, I explored when a tool drafting a support reply should ask for the device version before suggesting a fix.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> <a href="blog-zebra-02-versioned-triage.html">One scanner, two manuals</a> →</nav></article></main></body></html>

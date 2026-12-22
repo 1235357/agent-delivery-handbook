@@ -17,6 +17,56 @@
     return a
   }
   const main = document.querySelector('main')
+  // Two or three observations are enough to illustrate the change at the start of a chapter.
+  // Numbers here belong to the example printed immediately above each diagram.
+  const contrasts = {
+    1: ['One filing', 'Reusable index', 'Many questions'],
+    2: ['No support|Search finished', 'Timeout|Still unknown'],
+    4: ['Net income|$5,310', 'Net income|$3,020', 'Missing|Year headings'],
+    5: ['Three months|$16,599 M', 'Six months|$31,480 M'],
+    6: ['48 checks passed', 'Right passage?', 'Right answer?'],
+    7: ['Search file A', 'Open file B', 'Ignore A’s reply'],
+    8: ['Same name', 'Changed pages', 'Rebuild index'],
+    9: ['Two rows|83.69%', 'Three rows|75.84%'],
+    10: ['List models|~35 ms', 'Ask a question|Timed out'],
+    11: ['Top three|All private', 'Fourth result|Public price'],
+    12: ['Search by words', 'Search by meaning', 'Merge visible hits'],
+    13: ['Allowed|Read the brief', 'Blocked|Send a message'],
+    14: ['Worker A stalls', 'B takes over', 'A returns late'],
+    20: ['Before restart|101 · Packaging', 'After restart|101 · Other team'],
+    22: ['9 am|Access granted', 'Noon|Access revoked', '1 pm|Check again'],
+    23: ['Bridge|200 · Ready', 'Browser key|403 · Rejected'],
+    25: ['Reply approved', 'Connection lost', 'Delivery unclear'],
+    26: ['Approved|At noon', 'Edited|At one'],
+    27: ['Test draft|Preview database', 'Test draft|Live database'],
+    28: ['Model file|163.3 GB', 'Graphics card|24 GiB'],
+    29: ['Long log', 'Short follow-up', 'Long history'],
+    30: ['First reply|55 tokens/s', 'Next request|Which model?'],
+    34: ['On the screen|Destination', 'In the manual|Source file'],
+    37: ['Caller knows|15.0', 'Guide requires|15.0.90'],
+    39: ['Two clicks', 'One objection', 'No warning'],
+    41: ['Reader 1|B · January', 'Reader 2|A · January'],
+    43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
+    44: ['All recordings|25,750', 'With step labels|9,986'],
+    45: ['Rounded times|One winner', 'Original times|Another winner'],
+    46: ['Questions|322 matches', 'Shared image|16 questions'],
+    48: ['4 pm|Market closes', '5:30 pm|Earnings news'],
+    50: ['Title|“novel” removed', 'Checker|Warning cleared']
+  }
+  const pair = contrasts[current.n]
+  if(pair && !main.querySelector('.trace,.requests')) {
+    const compare = pair.some(s=>s.includes('|'))
+    const figure = $('div','',null,compare?'contrast':'contrast flow')
+    // These repeat the same data in the lead for sighted readers.
+    figure.setAttribute('aria-hidden','true')
+    for(const point of pair){
+      const [name,value] = point.split('|')
+      const cell = $('div','',figure)
+      if(value) $('small',name,cell)
+      $('strong',value||name,cell)
+    }
+    main.querySelector('.opening').after(figure)
+  }
   const list = $('details', '', null, 'rail library')
   const nav = $('details', '', null, 'rail here')
   $('summary', 'Contents', list)
@@ -70,21 +120,36 @@
   })
   const related = (label,items,back) => {
     const block = $('details','',right,'refs')
-    $('summary',label+' · '+items.length,block)
+    const count = back ? items.reduce((total,f)=>total+(graph[f].context?.[file]?.length||1),0) : items.length
+    $('summary',label+' · '+count,block)
     block.open=true
     for(const name of items) {
-      const a = link(block,name+(back?'#ref-'+current.n:''),graph[name].title)
-      a.dataset.number = two(graph[name].n)
+      const entry = graph[name]
+      const quotes = back ? entry.context?.[file] || [''] : ['']
+      quotes.forEach((mention,i)=>{
+        const {quote,label} = mention || {}
+        const suffix = i ? '-'+(i+1) : ''
+        const target = back ? '#ref-'+current.n+suffix : ''
+        const repeated = quotes.filter(item=>item.label===label).length>1
+        const desc = quotes.length>1 && label ? label+(repeated?' · '+(i+1):'') : entry.title
+        const a = link(block,name+target,desc)
+        if (quotes.length>1) a.setAttribute('aria-label',entry.title+' — '+desc)
+        a.dataset.number = two(entry.n)
+        if (quote) a.dataset.quote = quote
+      })
     }
   }
   related('Backlinks',current.incoming,true)
   related('Outgoing links',current.out,false)
   link(right,'https://1235357.github.io/#sky-'+current.n,'See this note in orbit ↗').className='sky-entry'
   const resolve = a => a?.origin===location.origin && a.pathname.split('/').slice(0,-1).join('/')===location.pathname.split('/').slice(0,-1).join('/') && graph[a.pathname.split('/').pop()]
+  const mentions = new Map()
   for(const a of main.querySelectorAll('#thought a, .prose a[href]')) {
     const dest = resolve(a)
     if(!dest || dest===current) continue
-    const id = 'ref-'+dest.n
+    const count = (mentions.get(dest.n)||0)+1
+    mentions.set(dest.n,count)
+    const id = 'ref-'+dest.n+(count===1?'':'-'+count)
     if (!document.getElementById(id)) {
       const anchor = $('span','',null,'citation')
       anchor.id=id
@@ -94,7 +159,12 @@
   }
   const restore = () => {
     const fragment = location.hash.slice(1)
-    if (/^ref-\d+$/.test(fragment)) document.getElementById(fragment)?.scrollIntoView({block:'center'})
+    if (!/^ref-\d+(?:-\d+)?$/.test(fragment)) return
+    const mark = document.getElementById(fragment)
+    if(!mark) return
+    for(let el=mark.parentElement;el;el=el.parentElement)
+      if(el.tagName==='DETAILS')el.open=true
+    mark.scrollIntoView({block:'center'})
   }
   restore()
   addEventListener('hashchange',restore)
@@ -138,14 +208,16 @@
     source=a
     label.textContent=two(entry.n)+' / '+entry.part
     title.textContent=entry.title
-    snippet.textContent=entry.intro
+    snippet.textContent=a.dataset.quote ? '“'+a.dataset.quote+'”' : entry.intro
+    jump.textContent=a.dataset.quote ? 'Read this passage →' : 'Open note →'
     jump.href=a.href
     a.setAttribute('aria-describedby',popup.id)
     popup.hidden=false
     const r=a.getBoundingClientRect()
     const w=popup.offsetWidth, h=popup.offsetHeight
-    popup.style.left=Math.max(10,Math.min(innerWidth-w-14,r.left))+'px'
-    popup.style.top=Math.max(8, r.bottom+h+16<innerHeight ? r.bottom+8 : r.top-h-8)+'px'
+    const beside = a.closest('.here') && r.left > w+30
+    popup.style.left=(beside ? r.left-w-8 : Math.max(10,Math.min(innerWidth-w-14,r.left)))+'px'
+    popup.style.top=Math.max(8, beside ? Math.min(r.top-18,innerHeight-h-10) : r.bottom+h+16<innerHeight ? r.bottom+8 : r.top-h-8)+'px'
   }
   document.addEventListener('pointerdown',e=>{
     touch=e.pointerType==='touch'||e.pointerType==='pen'
@@ -162,7 +234,7 @@
     a.addEventListener('focus',()=>{if(!touch)show(a)})
     a.addEventListener('blur',later)
     a.addEventListener('click',e=>{
-      if(touch && source!==a && a.classList.contains('wiki')){
+      if(touch && source!==a && (a.classList.contains('wiki') || a.closest('.refs'))){
         e.preventDefault()
         show(a)
       }
@@ -172,10 +244,25 @@
   popup.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')later()})
   popup.addEventListener('focusin',()=>clearTimeout(timer))
   popup.addEventListener('focusout',later)
-  close.addEventListener('click',dismiss)
+  function returnToText(){
+    const original=source
+    dismiss()
+    if(original && document.activeElement!==original) {
+      original.focus({preventScroll:true})
+      dismiss()
+    }
+  }
+  close.addEventListener('click',returnToText)
   document.addEventListener('keydown',e=>{
     touch=false
-    if(e.key==='Escape')dismiss()
+    if(e.key==='Escape' && source) returnToText()
+    if(e.key==='ArrowDown' && e.altKey && source && source===document.activeElement){
+      e.preventDefault()
+      jump.focus()
+    } else if(e.key==='Tab' && source && popup.contains(document.activeElement) &&
+            (e.shiftKey ? document.activeElement===close : document.activeElement===jump)){
+      returnToText()
+    }
   })
   document.addEventListener('scroll',e=>{
     if (!popup.contains(e.target)) dismiss()

@@ -63,3 +63,22 @@ body:has(.desk) .paperbar .qrow{min-height:0;padding-block:.55rem}
 .requests>div+div{border-color:#aa380e;background:#fff1e9}
 .requests small{font-size:.9rem}.requests code{font-size:1rem}
 .prose .kunling-figure img{cursor:zoom-in}
+.contrast{display:flex;gap:1.35rem;align-items:stretch;margin:1.15rem auto 1.45rem}
+.contrast>div{flex:1;min-width:0;display:grid;align-content:center;gap:.3rem;position:relative;border-top:2px solid #002fa7;background:#edf3ff;padding:1rem .7rem;text-align:center}
+.contrast>div:nth-child(2){background:#fff2e9;border-color:#b04920}
+.contrast>div:nth-child(3){background:#eff5df;border-color:#516725}
+.contrast small{font:500 .8rem/1.35 var(--ui);color:#404958}
+.contrast strong{font:580 clamp(1rem,1.45vw,1.3rem)/1.35 var(--ui);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.flow strong{font-size:1rem}
+.flow>div+div:before{content:'→';font-size:1.15rem;position:absolute;right:100%;width:1.35rem;top:50%;transform:translateY(-50%)}
+.peek{overscroll-behavior:contain;overflow-wrap:anywhere}
+.peek button{min-width:2.4rem;min-height:2.4rem;cursor:pointer}
+.peek a{display:inline-block;padding:.3rem 0}
+.desk .opening p{line-height:1.58}
+@media(max-width:35rem){
+.contrast{gap:.55rem}.contrast>div{padding:.72rem .35rem}
+.contrast:has(>div:nth-child(3)),.trace{display:grid;grid-template-columns:1fr;gap:.55rem}
+.contrast:has(>div:nth-child(3))>div{display:flex;align-items:center;justify-content:space-between;padding:.45rem .8rem}
+.flow>div+div:before,.trace li+li:before{content:none}
+.trace li{padding:.55rem}
+}
