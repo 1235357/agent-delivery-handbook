@@ -1,5 +1,7 @@
 # Engineering notes and Agent Delivery Handbook
 
+The portfolio maps every published chapter to an asteroid. The [orbit link for chapter 23](https://1235357.github.io/#sky-23) opens its incoming and outgoing links. Keep note numbers and URLs stable. After changing the book, regenerate the graph and asset versions with `python network.py`, verify them with `python network.py --check`, then refresh the public map snapshot in the portfolio with `python refresh_sky.py PATH_TO_HANDBOOK`. The book still works when the portfolio is offline.
+
 [Read the six parts](notes/index.html) · [Case lab](cases.html) · [Portfolio](https://1235357.github.io/)
 
 The reading edition has a separate release cycle from the portfolio. Its first edition draws on Zhentong Ye’s published engineering notes at [2306469](https://github.com/1235357/1235357.github.io/tree/2306469). The chapter HTML and figures in this repository are now the source. Keep the author’s observations, original illustrations, attribution and the distinction between a worked example and a measured result. Keep quizzes and required actions out of the reading path. The case lab is independent.

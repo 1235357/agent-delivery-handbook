@@ -79,6 +79,7 @@
   }
   related('Backlinks',current.incoming,true)
   related('Outgoing links',current.out,false)
+  link(right,'https://1235357.github.io/#sky-'+current.n,'See this note in orbit ↗').className='sky-entry'
   const resolve = a => a?.origin===location.origin && a.pathname.split('/').slice(0,-1).join('/')===location.pathname.split('/').slice(0,-1).join('/') && graph[a.pathname.split('/').pop()]
   for(const a of main.querySelectorAll('#thought a, .prose a[href]')) {
     const dest = resolve(a)
