@@ -13,6 +13,7 @@ body:has(.desk){background:#f2f2ef}
 .rail summary:hover,.rail details[open] summary{color:#002fa7}
 .rail a{display:block;text-decoration:none;font:420 .912rem/1.38 var(--ui);padding:.47rem .5rem;color:#3c4350;border-left:2px solid transparent}
 .rail a[data-number]{display:grid;grid-template-columns:1.48rem 1fr}
+.here a.subheading{padding-left:1.38rem;font-size:.86rem}
 .rail a[data-number]:before{content:attr(data-number);font:450 .75rem/1.65 var(--mono);color:#626772}
 .rail a:hover{background:#e8e9e6;color:#001d6b}
 .rail [aria-current]{background:#e0e9fc;color:#002b9b;border-color:#002fa7;font-weight:630}

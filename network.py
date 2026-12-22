@@ -15,6 +15,7 @@ def plain(s):
 
 def render():
     notes = {}
+    citations = []
     for path in ROOT.glob('*.html'):
         if path.name == 'index.html':
             continue
@@ -24,6 +25,11 @@ def render():
         title = plain(re.search('<h1>(.*?)</h1>',raw)[1])
         intro = plain(re.search('<p id="thought">(.*?)</p>',raw)[1])
         body = raw.split('<h1>',1)[1].split('<nav class="turn"',1)[0]
+        for href, label in re.findall(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', body, re.S):
+            ref = urlsplit(href)
+            printed = re.search(r'\bChapter (\d+)\b', plain(label))
+            if printed and not ref.scheme and not ref.netloc and ref.path.endswith('.html'):
+                citations.append((path.name, ref.path.removeprefix('./'), int(printed[1])))
         targets = []
         for url in re.findall(r'<a [^>]*href="([^"]+)"',body):
             ref = urlsplit(url)
@@ -36,6 +42,9 @@ def render():
             raise ValueError(f'Add a meaningful inline link in {path.name}')
         notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[])
     ordered = dict(sorted(notes.items(),key=lambda pair:pair[1]['n']))
+    for source, target, number in citations:
+        if ordered[target]['n'] != number:
+            raise ValueError(f'{source} refers to {target} as Chapter {number}')
     for filename, note in ordered.items():
         for target in note['out']:
             ordered[target]['incoming'].append(filename)

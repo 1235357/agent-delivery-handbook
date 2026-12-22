@@ -47,7 +47,7 @@ if (note) {
       document.getElementById(id)?.scrollIntoView()
     }
     addEventListener('pagehide',()=>{
-      const headings = [...note.querySelectorAll('h2[id]')]
+      const headings = [...note.querySelectorAll('.prose h2[id], .prose h3[id]')]
       const last = headings.filter(h=>h.getBoundingClientRect().top<innerHeight*.3).pop()
       localStorage.setItem(key+file,last?.id||'')
     })

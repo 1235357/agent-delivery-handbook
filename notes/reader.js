@@ -62,8 +62,12 @@
   const active = left.querySelector('[aria-current]')
   if (active) left.scrollTop = Math.max(0,active.getBoundingClientRect().top-left.getBoundingClientRect().top-left.clientHeight*.44)
   $('h2','On this page',right)
-  const headings = [...main.querySelectorAll('.prose h2[id]')]
-  const outline = headings.map(h=>link(right,'#'+encodeURIComponent(h.id),h.textContent.trim()))
+  const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id]')]
+  const outline = headings.map(h=>{
+    const a=link(right,'#'+encodeURIComponent(h.id),h.textContent.trim())
+    if (h.tagName === 'H3') a.className = 'subheading'
+    return a
+  })
   const related = (label,items,back) => {
     const block = $('details','',right,'refs')
     $('summary',label+' · '+items.length,block)
@@ -92,6 +96,7 @@
     if (/^ref-\d+$/.test(fragment)) document.getElementById(fragment)?.scrollIntoView({block:'center'})
   }
   restore()
+  addEventListener('hashchange',restore)
   addEventListener('load',restore,{once:true})
   let queued=false
   const update = ()=>{
@@ -171,7 +176,9 @@
     touch=false
     if(e.key==='Escape')dismiss()
   })
-  document.addEventListener('scroll',dismiss,{passive:true,capture:true})
+  document.addEventListener('scroll',e=>{
+    if (!popup.contains(e.target)) dismiss()
+  },{passive:true,capture:true})
   addEventListener('resize',dismiss)
   addEventListener('pagehide',dismiss)
 })()

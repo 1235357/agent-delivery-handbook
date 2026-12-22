@@ -194,7 +194,7 @@
 <p><a id="applied-in-my-project-agent-continue-v591"></a></p>
 <h2 id="how-agent-continue-checks-a-local-bridge">How Agent Continue checks a local bridge</h2>
 <p>I created Agent Continue to keep browser automation, local Windows tools, and private OpenSSH jump-hosts behind one inspectable security boundary. In release <code>v5.9.1</code>, both the HTTP bridge and the desktop stdio host call the same local policy gate on every tool request, the public endpoint manager holds backup tunnels for 120 seconds after primary recovery, and the local test suite verifies the loopback self-test probes.</p>
-<p>Those loopback fixtures verify local HTTP policy and tool execution on one machine; they do not prove live availability of a hosted relay. For the next steps, <a href="blog-ac-02-security-relay.html">Chapter 2</a> traces how the shared policy gate stops stale tool calls, and <a href="blog-ac-03-l1-l6-recovery.html">Chapter 3</a> walks through L1–L6 reboot triage.</p>
+<p>Those loopback fixtures verify local HTTP policy and tool execution on one machine; they do not prove live availability of a hosted relay. For the next steps, <a href="blog-ac-02-security-relay.html">Chapter 22</a> traces how the shared policy gate stops stale tool calls, and <a href="blog-ac-03-l1-l6-recovery.html">Chapter 23</a> walks through L1–L6 reboot triage.</p>
 <ul>
 <li>Project overview and interactive explorer: <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a>, <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>, <a href="https://1235357.github.io/agent-continue/index.html">portal</a>, and <a href="https://1235357.github.io/agent-continue/privacy.html">privacy policy</a>.</li>
 

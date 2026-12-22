@@ -73,7 +73,7 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 </code></pre>
 <h2 id="applied-in-newspulse-cs-310">How the NewsPulse console pins run state</h2>
 <p>The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response — not independently verified</strong>. In this example the windows disagree outright. Change both to 90 and the warning still makes sense. Someone could have fetched fresh articles between the two calls.</p>
-<p>To check that possibility I would want each response to carry a revision that identifies the input data the server actually read. A shared request label only helps if the server keeps that data fixed throughout the run. <a href="blog-newspulse-cs310.html">Chapter 1</a> follows the three stages. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where each runs.</p>
+<p>To check that possibility I would want each response to carry a revision that identifies the input data the server actually read. A shared request label only helps if the server keeps that data fixed throughout the run. <a href="blog-newspulse-cs310.html">Chapter 48</a> follows the three stages. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where each runs.</p>
 <h2 id="try-it-on-two-monthly-reports">Two reports with the same total</h2>
 <p>Here is a separate example with invented employee IDs. Two March reports each show three active people. Would a check on the total catch a stale dashboard?</p>
 <pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
