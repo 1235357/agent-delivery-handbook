@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A reply moves into a group chat · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="17"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 17</small>
+<h1>A reply moves into a group chat</h1><p id="thought">I moved a question into a group chat. Now <a class="wiki" href="blog-weflow-09-project-hint-and-scope.html">the room that supplied the answer</a> mattered as much as the words.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Direct chat</li><li>Switch rooms</li><li>Check access again</li></ol><div class="prose"><span id="from-project-evidence-to-a-chat-handoff"></span>
+<p>“Did we get approval for Thursday?”</p>
+<p>Imagine you’ve just joined the Packaging team. You ask the assistant to catch you up. It finds three notes:</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where the note came from</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Packaging, first draft</td>
+<td>Approval due Wednesday</td>
+</tr>
+<tr>
+<td>Packaging, revised draft</td>
+<td>Moved to Thursday. Still waiting for approval.</td>
+</tr>
+<tr>
+<td>A private chat about another project</td>
+<td>Thursday approved.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only one note belonged in the team chat. The shortest answer is also the easiest one to get wrong. “Thursday approved” looks like a perfect match.</p>
+<h2 id="first-decide-what-the-room-can-see">First decide what the room can see</h2>
+<p>I’ve shown you all three notes so you can debug the example. Someone in the Packaging room should see just the first two. Even mentioning that another group approved something could reveal a private conversation.</p>
+<p>Forge keeps the project notes, their sources and their earlier versions. Grass asks for the notes available to the room where the question came from. That choice matters when the same person belongs to several groups.</p>
+<h2 id="now-compare-the-two-drafts">Now compare the two drafts</h2>
+<p>The second note replaces the first. Wednesday explains why someone might remember a different deadline. Thursday is the current deadline. Neither note records an approval.</p>
+<p>Here’s the reply I’d want in the chat:</p>
+<blockquote>
+<p>Approval is still pending. The Packaging team moved the deadline from Wednesday to Thursday. See the second revision of the Packaging note.</p>
+</blockquote>
+<p>Switch rooms and ask the same question. What should change?</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Active Room</th>
+<th>Authorized Scope</th>
+<th>Verifiable Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Packaging group</strong></td>
+<td>Packaging project</td>
+<td>Cite Revision 2 (Thursday, pending); keep Revision 1 only as history</td>
+</tr>
+<tr>
+<td><strong>Other project group</strong></td>
+<td>Its own project scope</td>
+<td>Abstain if no authorized Packaging record exists</td>
+</tr>
+<tr>
+<td><strong>Isolated private group</strong></td>
+<td>Isolated private scope</td>
+<td>Cite only its own private Thursday thread</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-would-change-the-answer">What would change the answer?</h2>
+<p>A new deadline changes <em>when</em> approval is due. To report approval, the assistant needs a decision from someone who can approve the work. One variation is replacing the second note with “Approved on Thursday” and keeping the room permissions unchanged. The Packaging answer changes. The other rooms still have the same access.</p>
+<p>You can trace the lookup in four steps:</p>
+<pre><code class="language-text">Request(room) -&gt; ScopeFilter(allowed_scopes) -&gt; LatestRevision(artifact_id) -&gt; GroundedHandoff(rev, source_refs)
+
+</code></pre>
+<p>The same distinction comes up in a sales workflow. A company may qualify as a lead, an email may be waiting for review, and a customer database may already contain the lead. To answer “Did we email them?”, look for the send result. <a href="blog-weflow-05-evidence-and-completion.html">Chapter 5</a> covers what to do when that result goes missing.</p>
+<h2 id="applied-in-my-project-weflow-harness">How WeFlow hands work to a chat</h2>
+<p>The original developers built WeFlow's PowerContext engine (<code>6a967e3</code>), which implements scoped recall and revision recovery. I built the verification harness and documented how our Forge–Grass chat workflow relies on those same scope and milestone boundaries.</p>
+<p>The Packaging and sales-stage examples above are illustrative walkthroughs modeled on private operational workflows alongside WeFlow's public test fixtures. You can test pre- versus post-filtering interactively in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a>, or continue to <a href="blog-weflow-09-project-hint-and-scope.html">Chapter 9</a> to see why a soft project hint cannot replace a hard room scope.</p>
+<ul>
+<li>Overview and runnable reference: <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, scoped revision lookup in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/power_context/engine.py#L265-L527"><code>power_context/engine.py</code></a>, and local tests in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v600_power_context.py#L29-L73"><code>test_v600_power_context.py</code></a>.</li>
+</ul>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-06-durable-draft.html">A draft survives a restart</a> <a href="blog-weflow-08-qualify-one-record.html">An empty score column</a> →</nav></article></main></body></html>

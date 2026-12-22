@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the model weights live · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="28"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 28</small>
+<h1>Where the model weights live</h1><p id="thought">Only part of the model fit on the GPU. I had to budget for <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">the growing conversation</a> too.</p></header>
+<div class="prose"><p><a id="heterogeneous-local-llm-ch-01-strata-moe-offload-on-24-gb-vram-250-gib-ddr5"></a></p>
+<span id="strata-offload-where-should-the-model-weights-live"></span>
+<p>I started with a workstation budget of 24 GiB of graphics memory and 128 GiB of system memory. The model file is 163.3 GB. Before spending anything, I want to know how much of that file needs to stay in memory while the model writes a reply.</p>
+<p>A mixture-of-experts (MoE) model chooses a few groups of weights, called experts, for each token. The next token can use a different group. That makes it tempting to count only the experts active right now. But where will the next group come from?</p>
+<p>I compared two estimates. First, budget enough memory to keep all the weights off disk after loading. Then check the smaller set of data that has to fit on the graphics card at the same time.</p>
+<p><a id="1-the-physics-of-moe-memory-why-only-active-hot-experts-need-vram"></a></p>
+<h2 id="1-visual-walkthrough-three-memory-tiers">Three memory tiers: GPU, host RAM, and disk</h2>
+<p>Follow one expert through Figure 1. It starts in a file on the SSD. The server can keep it in system RAM or give it a slot on the GPU if the model calls it often. Each extra slot takes space that the GPU could use to remember earlier tokens. That memory is called the key-value (KV) cache.</p>
+
+<figure class="kunling-figure" id="strata-moe-offload-figure">
+<div class="diagram-scroll-frame"><a href="figures/strata-moe-vram-ddr5-offload.svg"><img alt="Illustrative offload layout with frequently used experts in GPU memory, other weights in host memory, and original model files on disk." decoding="async" loading="eager" src="figures/strata-moe-vram-ddr5-offload.svg"/></a></div>
+<figcaption><strong>Figure 1 — MoE offload tiers.</strong> Hot experts stay in GPU VRAM while cold experts remain in host DDR5; the bottom strip separates static memory capacity from decode timing. <a href="figures/strata-moe-vram-ddr5-offload.svg">SVG →</a> · <a href="https://1235357.github.io/figures/strata-moe-vram-ddr5-offload.drawio">Draw.io →</a></figcaption>
+</figure>
+
+<p><a id="exact-production-strata-flags-observed-on-node-b-a5000-standby"></a></p>
+<h2 id="2-capacity-math-bottleneck-table">Check binary capacity before tuning offload</h2>
+<p>The file size uses decimal gigabytes. The memory figures use binary gibibytes. For this example, assume the weights occupy exactly as many bytes in memory as they do on disk.</p>
+<div class="math-formula"><code>163.3 GB × 10⁹ ÷ 2³⁰ ≈ 152.085 GiB</code></div>
+<p>We have 152 GiB in total. The weights alone put us about 87 MiB over budget. Now reserve another 16 GiB for the operating system, runtime and cache. The next calculation assumes 250 GiB of host memory.</p>
+<pre><code class="language-python">weights = 163.3 * 10**9 / 2**30
+
+for host in (128, 250):
+
+    free = host + 24 - weights - 16
+
+    print(host, round(free, 2))
+
+</code></pre>
+<p>The smaller machine comes up 16.08 GiB short. The larger one has 105.92 GiB left in this estimate. Adding the two memory pools gives an optimistic upper bound. A GPU allocation can still fail even when the host has plenty of space.</p>
+<h2 id="can-we-afford-another-64-experts-on-the-gpu">Can we afford another 64 experts on the GPU?</h2>
+<p>Open the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a>. Keep the context at 262K and the cache at INT8. Start a fresh budget here. The simulator keeps 32K of that cache on the GPU and 16.62 GiB in host RAM. The host cache alone exceeds our earlier 16 GiB placeholder. Each expert slot costs 62 MiB.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>GPU allocation</th>
+<th style="text-align: right;">192 slots</th>
+<th style="text-align: right;">256 slots</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base weights</td>
+<td style="text-align: right;">6,420 MiB</td>
+<td style="text-align: right;">6,420 MiB</td>
+</tr>
+<tr>
+<td>Expert slots</td>
+<td style="text-align: right;">11,904 MiB</td>
+<td style="text-align: right;">15,872 MiB</td>
+</tr>
+<tr>
+<td>Cache (32 × 74 MiB)</td>
+<td style="text-align: right;">2,368 MiB</td>
+<td style="text-align: right;">2,368 MiB</td>
+</tr>
+<tr>
+<td>Runtime overhead</td>
+<td style="text-align: right;">880 MiB</td>
+<td style="text-align: right;">880 MiB</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align: right;">21,572 MiB</td>
+<td style="text-align: right;">25,540 MiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>The lab gives the GPU 24,564 MiB. At 192 slots we have 2,992 MiB to spare. The extra 64 slots cost 3,968 MiB. We’re short by 976 MiB, even on the larger host. With 240 slots the calculation changes. The slider moves in steps of 16. On paper, would even one more slot fit?</p>
+<p><a id="2-measured-throughput-comparison-hchart-exact-trade-offs"></a></p>
+<h2 id="what-would-i-check-on-a-slow-machine">What would I check on a slow machine?</h2>
+<p>Run the same prompt twice. Record the time to the first token separately from the time between later tokens. Watch the process serving the model during that second interval.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPU allocation fails before the first token</td>
+<td>Reduce the slot count while keeping the prompt fixed.</td>
+</tr>
+<tr>
+<td>Disk reads continue during generation</td>
+<td>Check which files the process reads and whether major page faults rise at the same time.</td>
+</tr>
+<tr>
+<td>Disk stays quiet but tokens arrive slowly</td>
+<td>Compare CPU activity, host memory bandwidth and transfers to the GPU.</td>
+</tr>
+<tr>
+<td>A different prompt lowers the expert cache hit rate</td>
+<td>Compare which experts the two prompts select.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-applied-in-my-project">Where Strata stores the weights</h2>
+<p>My collaborator and I worked on <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata’s two-node setup</a>. The standby machine paired a 24 GiB RTX A5000 with 250 GiB of host DDR5. That pairing motivated the first estimate. The slot sizes and cache costs in the second calculation come from the browser simulator. To find out which layout generates tokens faster on the workstation, we’d have to time both runs.</p>
+<p>At 240 slots the simulator uses 24,548 MiB. Only 16 MiB remain. Slot 241 would exceed the budget by 46 MiB. <a href="blog-strata-02-kv-mtp-262k.html">Chapter 2</a> explores what happens when the conversation grows.</p>
+<p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
+<span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-email-03-oauth-cloud-deploy.html">A preview that writes to the wrong database</a> <a href="blog-strata-02-kv-mtp-262k.html">The cost of a longer conversation</a> →</nav></article></main></body></html>

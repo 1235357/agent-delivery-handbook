@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A healthy service with a queue · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="31"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 31</small>
+<h1>A healthy service with a queue</h1><p id="thought">A quick health check can succeed while <a class="wiki" href="02-contracts-before-services.html">a longer request times out</a>. I followed the two routes separately.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Long request</li><li>Waiting in line</li><li>First token delayed</li></ol><div class="prose"><span id="local-inference-when-a-healthy-service-cannot-take-a-chat-request"></span>
+<p>On November 8, our model server returned its list of models in 35 milliseconds. Short chat requests to the same server timed out. If you had been watching only the first check, you’d have seen a healthy service.</p>
+<p>The server had one execution slot. While one request used it, another could still ask for the list of models. That made a long wait for the slot a plausible explanation. We were missing the timestamp that would settle it. When did the worker actually start each short request?</p>
+<h2 id="1-visual-contrast-control-plane-vs-single-slot-queue">Control-plane health vs. data-plane admission</h2>
+<p>The timing changes when sending these two requests while a long document is being processed. For the chat request, stop the clock when the first token arrives. If the caller gives up first, record that too.</p>
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-badge">CONTROL-PLANE HEALTH</p>
+<p class="compare-title">GET /v1/models → 200 (35 ms)</p>
+<p>The server can list its models while the worker is busy.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-badge">DATA-PLANE ADMISSION</p>
+<p class="compare-title">Short chat during live prefill</p>
+<p>Record when the request arrives, when the worker takes it and when the first token reaches the caller.</p>
+</div>
+</div>
+<h2 id="2-queue-math-incident-log-replay">Queue math, November 8 logs, and a single-slot replay</h2>
+<p>Imagine a caller willing to wait two seconds. If the worker takes the request after 1.8 seconds, it has just 0.2 seconds left to read the input and produce the first token. A request can get a slot and still miss its deadline.</p>
+<div class="math-formula"><code>time to first token = wait for a slot + time from admission to the first token</code></div>
+<p>Here’s what we could reconstruct from the server logs. The December configuration is included because the same context limit appeared on a different model.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>What we recorded</th>
+<th>What I’d check next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nov 8, long input</td>
+<td>Qwen3.8-27B processed 236,798 tokens in 11,252.6 seconds and returned two tokens, <code>OK</code>.</td>
+<td>The input fit the 262,144-token limit. Use a longer reply to measure sustained output speed.</td>
+</tr>
+<tr>
+<td>Nov 8, short requests</td>
+<td>The model list returned HTTP 200 in 35 ms. Short chats timed out.</td>
+<td>Join each arrival to its worker start time to distinguish waiting from slow processing.</td>
+</tr>
+<tr>
+<td>Dec 11, configuration</td>
+<td>Qwen3.8-Flash-Next reported six UD-Q5_K_XL shards, one slot and a 262,144-token context.</td>
+<td>Repeat the mixed workload on this configuration before comparing the two models.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="single-slot-replay-arrival1-work04s-deadline2s">Single-Slot Replay (<code>arrival=1</code>, <code>work=0.4s</code>, <code>deadline=2s</code>)</h3>
+<p>In this simulation, the request arrives at second 1 and expires at second 3. The worker needs 0.4 seconds to produce the first token. The deadline sets an upper bound on the wait. Then run this in Node.js.</p>
+<pre><code class="language-js">function firstToken({ arrival, slotFree, work, deadline }) {
+
+  const admit = Math.max(arrival, slotFree), cutoff = arrival + deadline;
+
+  if (admit &gt; cutoff) return { outcome: 'timeout_awaiting_slot' };
+
+  const queue = admit - arrival;
+
+  if (admit + work &gt; cutoff) return { outcome: 'timeout_after_admit', queue };
+
+  return { outcome: 'first_token', queue, ttft: queue + work };
+
+}
+
+for (const slotFree of [1, 2.6, 2.8, 8]) {
+
+  console.log(slotFree, firstToken({ arrival: 1, slotFree, work: 0.4, deadline: 2 }));
+
+}
+
+</code></pre>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Slot opens at</th>
+<th>What the caller sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 s</td>
+<td>The first token arrives after 0.4 s.</td>
+</tr>
+<tr>
+<td>2.6 s</td>
+<td>The first token arrives exactly at the deadline. This simulation counts it as on time.</td>
+</tr>
+<tr>
+<td>2.8 s</td>
+<td>The worker starts, but the caller gives up before the first token.</td>
+</tr>
+<tr>
+<td>8 s</td>
+<td>The caller gives up five seconds before the slot opens.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If we average only the two successes, we report 1.2 seconds. That sounds comfortably inside the deadline. Half the callers got no answer at all. Report both the success count and the latency of successful requests.</p>
+<p>Compare the <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server slots</a> with the <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM benchmark metrics</a> when choosing what to log.</p>
+<h2 id="3-applied-in-my-project">What happens when the queue fills up</h2>
+<p>My collaborator and I worked on admission checks and standby routing for Strata. The November incident explains why I’d include a short chat in a service check. It also raises a harder question. If the primary worker is busy, how long can we spend trying another one?</p>
+<p><a href="qwen-serving-cutover.html">Chapter 3</a> traces the request to the worker that answered. The <a href="https://1235357.github.io/projects/heterogeneous-systems.html">systems brief</a> shows where the standby sits. <a href="blog-strata-05-context-to-generation.html">Chapter 5</a> follows the request into generation.</p>
+<span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="qwen-serving-cutover.html">A fast reply from the standby model</a> <a href="blog-strata-05-context-to-generation.html">The missing passage in a bad answer</a> →</nav></article></main></body></html>

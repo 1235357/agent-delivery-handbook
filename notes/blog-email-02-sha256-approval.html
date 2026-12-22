@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One word after approval · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="26"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 26</small>
+<h1>One word after approval</h1><p id="thought">The subject stayed the same. Changing a single word in <a class="wiki" href="blog-weflow-06-durable-draft.html">a saved draft</a> changed what the sender had approved.</p></header>
+<div class="prose"><p><a id="universal-email-mcp-ch-02-3-gate-out-of-band-approval-sha-256-single-use-draft-binding"></a></p>
+<span id="universal-email-mcp-02-what-a-draft-approval-authorizes"></span>
+<p>You approve an email that says "Rehearsal at noon." A teammate moves rehearsal to one and updates the same draft. Should the mail assistant send it?</p>
+<p>The draft still has the same ID, <code>d_42</code>. If the assistant only remembers that you approved <code>d_42</code>, it will tell everyone to arrive at one. You never reviewed that time.</p>
+<p>This gap between checking a draft and using it has a name in software engineering, <strong>time of check to time of use</strong> (TOCTOU). In Universal Email MCP, two questions matter. Is this the version you read? Has another worker already used your approval?</p>
+<p><a id="1-the-3-gate-fail-closed-send-fence"></a></p>
+<h2 id="how-the-worker-checks-your-approval">How the worker checks your approval</h2>
+<p>Follow the top row of the diagram first. The server puts the account, recipients, subject, message bodies, threading headers and attachment metadata in a fixed order. It computes a SHA-256 fingerprint of that record. You approve the version through a separate channel outside the assistant's Model Context Protocol (MCP) tools.</p>
+<p>Now follow the lower row. Imagine two workers picking up the same job at once. Each could see an unused approval if they checked it independently. A lock lets just one worker check and mark it used at a time. By the time the second worker gets a turn, it can see the first worker's mark.</p>
+
+<figure class="kunling-figure" id="email-mcp-sha256-fence-figure">
+<div class="diagram-scroll-frame"><a href="figures/email-mcp-sha256-tamper-fence.svg"><img alt="A local draft receives a content hash and an operator approval. The send handler checks policy and recipients, then consumes the matching token before invoking the provider." decoding="async" loading="eager" src="figures/email-mcp-sha256-tamper-fence.svg"/></a></div>
+<figcaption>Find the point where the worker records approval use. It comes before the call to the mail server (SMTP). <a href="figures/email-mcp-sha256-tamper-fence.svg">SVG →</a> · <a href="https://1235357.github.io/figures/email-mcp-sha256-tamper-fence.drawio">Draw.io →</a></figcaption>
+</figure>
+
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Check</th>
+<th>Fail-Closed Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Send Flags</strong></td>
+<td><code>EMAIL_ENABLE_SEND</code> + account flag</td>
+<td>Both default <strong>off</strong> → <code>SEND_DISABLED</code></td>
+</tr>
+<tr>
+<td><strong>2. Recipients</strong></td>
+<td>Draft status, count, To/Cc/Bcc allowlist</td>
+<td>Rejects before touching the approval token</td>
+</tr>
+<tr>
+<td><strong>3. Atomic Burn</strong></td>
+<td>Lock → verify <code>(account, draft_id, sha256, expiry, unused)</code></td>
+<td>Write <code>used_at</code> <em>before</em> calling SMTP</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="2-worked-tamper-replay-matrix"></a></p>
+<h2 id="which-edits-need-another-review">Which edits need another review?</h2>
+<p>In this simulated ledger trace, each attempt tests one change against the approved draft:</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ledger Attempt</th>
+<th>Result</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matching account, draft, hash, unexpired</td>
+<td><strong>Consumed</strong> (<code>used_at</code> set)</td>
+<td>Exact reviewed bytes match</td>
+</tr>
+<tr>
+<td>Uppercase address (<code>Alice@EX.com</code>)</td>
+<td>Same SHA-256</td>
+<td>Addresses normalize to lowercase before hashing</td>
+</tr>
+<tr>
+<td>Body edited ("noon" → "one")</td>
+<td><strong><code>APPROVAL_INVALID</code></strong></td>
+<td>Hash mismatch blocks the TOCTOU swap</td>
+</tr>
+<tr>
+<td>Token submitted twice</td>
+<td><strong><code>APPROVAL_ALREADY_USED</code></strong></td>
+<td>Single-use burn stops replay</td>
+</tr>
+<tr>
+<td>Valid token past time-to-live (TTL)</td>
+<td><strong><code>APPROVAL_EXPIRED</code></strong></td>
+<td>Stale approvals auto-expire</td>
+</tr>
+</tbody>
+</table></div>
+
+<pre><code class="language-python">import hashlib
+
+import json
+
+
+
+def fingerprint(recipient, time):
+
+    record = {"to": [recipient.lower()], "text": "Rehearsal at " + time}
+
+    data = json.dumps(record, separators=(",", ":")).encode()
+
+    return hashlib.sha256(data).hexdigest()
+
+
+
+approved = fingerprint("Alice@example.org", "noon")
+
+print(fingerprint("alice@example.org", "noon") == approved)
+
+print(fingerprint("alice@example.org", "one") == approved)
+
+</code></pre>
+<p>The first line prints <code>True</code> because this example follows the project's rule of lowercasing recipient addresses. The second prints <code>False</code>. The worker needs a fresh approval for the new time. One variation is changing the recipient to Bob and restoring noon. Which field explains the result?</p>
+<h2 id="applied-in-my-project-universal-email-mcp">Which draft did the user approve?</h2>
+<p>The original developer built the core Universal Email MCP server. I worked on workflow integration and reviewed offline records of the step between approval and sending. The field I would check first after a timeout is <code>used_at</code>. It tells me when the worker claimed the approval. It leaves a separate question open. Did the mail server accept the message?</p>
+<p>You can edit a draft in the <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a> or run <code>npm test -- test/unit/approval.test.ts</code> in the repository below. The tests use local records, so you can investigate a repeat attempt without sending anyone an email.</p>
+
+<p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-universal-email-mcp.html">A draft and a missing reply</a> <a href="blog-email-03-oauth-cloud-deploy.html">A preview that writes to the wrong database</a> →</nav></article></main></body></html>

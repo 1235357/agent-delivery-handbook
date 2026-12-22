@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeping a backtest together · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="49"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 49</small>
+<h1>Keeping a backtest together</h1><p id="thought">A chart still looked plausible after its date range changed. I checked <a class="wiki" href="blog-newspulse-cs310.html">the last headline</a> it included.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Date range</li><li>Eligible headlines</li><li>Saved run</li></ol><div class="prose"><span id="when-does-one-newspulse-run-end"></span>
+<p>This example runs in the NewsPulse demo with synthetic data. Pick AAPL, set the window to 90 days and click <strong>Analyze</strong>. Now change the window to 30 days. Should <strong>Correlation</strong> run?</p>
+<p>I would expect the second chart to explain the first. But the sentiment score on screen still includes 60 days of news that the new price comparison would leave out. Both cards could say AAPL and both calculations could be correct. Reading them together would still be a mistake.</p>
+<h2 id="pin-normalized-inputs-across-stages">Pin normalized inputs across stages</h2>
+<p>The console remembers what you asked for when you clicked Analyze. Before the next step it compares four values. Which company? How many days? Sample or live data? Which server?</p>
+<div class="compare-pair">
+<div class="compare-card is-negative">
+<p class="compare-badge">Check the ticker alone</p>
+<p class="compare-title">AAPL matches</p>
+<p>Pairs 90-day Analyze with 30-day Correlation under one <code>AAPL</code> label.</p>
+</div>
+<div class="compare-card is-positive">
+<p class="compare-badge">Check all four inputs</p>
+<p class="compare-title">90 days differs from 30</p>
+<p>Reset to start a 30-day analysis, or restore 90 days to continue.</p>
+</div>
+</div>
+<p>Here is a small version of the check. Run it with Node.js. The extra spaces in the second ticker disappear before the comparison. Changing the window still matters.</p>
+<pre><code class="language-js">const key = r =&gt; JSON.stringify([
+
+  r.ticker.trim().toUpperCase(), r.days, r.mode, r.endpoint
+
+]);
+
+const first = {ticker: "AAPL", days: 90, mode: "sample", endpoint: "/demo"};
+
+const saved = key(first);
+
+for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
+
+  console.log(key({...first, ...edit}) === saved ? "Continue" : "Reset first");
+
+}
+
+</code></pre>
+<p>You should see one <strong>Continue</strong> and two <strong>Reset first</strong> messages. In the console, returning the window to 90 lets you keep the original analysis. Resetting discards it.</p>
+<h2 id="replay-import-provenance">Replay &amp; import provenance</h2>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edit after 90-day Analyze</th>
+<th>Observed behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set <code>30</code> → <strong>Run correlation</strong></td>
+<td>Blocked: <strong>Inputs changed. Reset first.</strong></td>
+</tr>
+<tr>
+<td>Keep <code>90</code>, enter <code>aapl</code></td>
+<td>Normalizes to <code>AAPL</code>; runs cleanly.</td>
+</tr>
+<tr>
+<td>Reset at <code>30</code>, run pipeline</td>
+<td><code>?days=30</code> pinned; guard covers <code>GET /signal/AAPL</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Importing the file is a separate step. A pasted result bypasses the clicks you just tested. Look at the two <code>days</code> fields below. A validator that only checks for positive integers will accept both.</p>
+<pre><code class="language-json">{"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
+
+</code></pre>
+<h2 id="applied-in-newspulse-cs-310">How the NewsPulse console pins run state</h2>
+<p>The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response — not independently verified</strong>. In this example the windows disagree outright. Change both to 90 and the warning still makes sense. Someone could have fetched fresh articles between the two calls.</p>
+<p>To check that possibility I would want each response to carry a revision that identifies the input data the server actually read. A shared request label only helps if the server keeps that data fixed throughout the run. <a href="blog-newspulse-cs310.html">Chapter 1</a> follows the three stages. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where each runs.</p>
+<h2 id="try-it-on-two-monthly-reports">Two reports with the same total</h2>
+<p>Here is a separate example with invented employee IDs. Two March reports each show three active people. Would a check on the total catch a stale dashboard?</p>
+<pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
+
+const dashboard = {revision: 7, ids: ["A", "B", "C"]};
+
+function compare(a, b) {
+
+  const only = (x, y) =&gt; x.ids.filter(id =&gt; !y.ids.includes(id));
+
+  return [a.revision === b.revision, only(a, b), only(b, a)];
+
+}
+
+console.log(JSON.stringify(compare(payroll, dashboard)));
+
+console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
+
+</code></pre>
+<p>The first line prints <code>[false,["D"],["C"]]</code>. D appears only in payroll. C appears only on the dashboard. We know where to look, but we still don't know whether anyone joined or left.</p>
+<p>The second line changes only the label. The first value becomes <code>true</code> and both differences survive. To fix the report, first agree on what "active" means and when March ends. Then rebuild both lists from the same source revision and compare them again.</p>
+<p>Now suppose the names match. Each employee gets one $100 allowance for March. A and B each belong to one team. D belongs to two. If you attach a team name to every payment, how much will the dashboard show?</p>
+<pre><code class="language-js">const payments = [["A", 100], ["B", 100], ["D", 100]];
+
+const teams = {A: ["Sales"], B: ["Support"], D: ["Sales", "Support"]};
+
+const rows = payments.flatMap(([id, amount]) =&gt;
+
+  teams[id].map(team =&gt; [id, amount, team])
+
+);
+
+for (const report of [payments, rows]) {
+
+  console.log(new Set(report.map(r =&gt; r[0])).size,
+
+              report.reduce((sum, r) =&gt; sum + r[1], 0));
+
+}
+
+</code></pre>
+<p>You get <code>3 300</code> and <code>3 400</code>. Print <code>rows</code> and look for D. The same payment appears once under Sales and once under Support. Counting distinct people hides the extra row.</p>
+<p>For the company total, sum the original payments. For a team breakdown, ask who pays for D. If the teams split the cost equally, Sales and Support each report $150. One variation is changing D’s allowance to $120. Each team should now report $160, and the two totals should add up to $320.</p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-newspulse-cs310.html">The last headline before the cutoff</a> <a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a> →</nav></article></main></body></html>

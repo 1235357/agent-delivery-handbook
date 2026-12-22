@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The version that boots tomorrow · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="24"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 24</small>
+<h1>The version that boots tomorrow</h1><p id="thought">The old version ran again. I still needed to know which files would survive <a class="wiki" href="blog-weflow-06-durable-draft.html">the next restart</a>.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Update fails</li><li>Restore binary</li><li>Check startup path</li></ol><div class="prose"><span id="agent-continue-ch-04-what-survives-a-failed-upgrade"></span>
+<p>An update fails. You restart the old version, and the bridge comes back online. A week later you need to roll back one more version. You click Rollback and the very same version starts again. What went wrong?</p>
+<p>In this example the installer repaired the startup setting but overwrote the name of the fallback. The older files are still on disk. The launcher has lost the directions to them.</p>
+<h2 id="which-version-starts-next-which-one-can-you-go-back-to">Which version starts next? Which one can you go back to?</h2>
+<p>Agent Continue keeps each release in its own folder. The launcher reads two small JSON files. Each contains a pointer, a reference to one of those folders.</p>
+<ul>
+<li><code>current-release.json</code>: which verified folder the launcher starts next.</li>
+<li><code>previous-release.json</code>: which verified fallback an explicit rollback restores.</li>
+</ul>
+<p>Before trying an update, save both references. You’ll need them if the new version fails its startup check.</p>
+<h2 id="a-failed-update-one-file-at-a-time">A failed update, one file at a time</h2>
+<p>Treat V1, V2 and V3 as labels in this example. V3 works, V1 is the fallback, and we want to try V2. The last column shows which version starts after a rollback. The last two rows show alternative ways to recover from the same failure.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th style="text-align: center;"><code>current-release.json</code></th>
+<th style="text-align: center;"><code>previous-release.json</code></th>
+<th>Safe Rollback Target?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before upgrade</td>
+<td style="text-align: center;"><code>V3</code></td>
+<td style="text-align: center;"><code>V1</code></td>
+<td><code>V1</code> intact</td>
+</tr>
+<tr>
+<td>Candidate <code>V2</code> staged &amp; activated</td>
+<td style="text-align: center;"><code>V2</code></td>
+<td style="text-align: center;"><code>V3</code></td>
+<td>Startup check running</td>
+</tr>
+<tr>
+<td>Naive single-pointer revert</td>
+<td style="text-align: center;"><code>V3</code></td>
+<td style="text-align: center;"><strong><code>V3</code> (corrupted)</strong></td>
+<td><code>V1</code> lost</td>
+</tr>
+<tr>
+<td>Dual-pointer revert on failure</td>
+<td style="text-align: center;"><strong><code>V3</code></strong></td>
+<td style="text-align: center;"><strong><code>V1</code></strong></td>
+<td><strong><code>V1</code> preserved</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a-healthy-reply-from-the-wrong-version">A healthy reply from the wrong version</h2>
+<p>Imagine that V3 is still listening when the installer finishes copying V2. A health check succeeds. Which version answered? Ask the running bridge for its release ID over an authenticated local connection and compare that ID with the one you installed.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What It Proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installer logs staged release ID</td>
+<td>Immutable files exist on disk</td>
+</tr>
+<tr>
+<td>Existing daemon responds healthy</td>
+<td>Some process is alive—still check its release ID</td>
+</tr>
+<tr>
+<td>Authenticated loopback returns staged ID</td>
+<td>The new binary is actually serving locally</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue rolls back an update</h2>
+<p>In Agent Continue <code>v5.9.1</code>, I used <code>release-manager.mjs</code> to save both references before activation and restore them on failure. From the repository root, run this test with Node.js 22.13 or later. It creates a temporary directory for the releases.</p>
+<pre><code class="language-bash">node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/immutable-upgrade.test.mjs
+
+</code></pre>
+<p>The test checks the saved pointers and release files. To find out which process answered, the Windows installer gained a separate release ID check. The linked CI run covers PowerShell 5.1 and 7. To check whether a connected client survives an upgrade, keep a client connected and try a request after the switch.</p>
+
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-ac-03-l1-l6-recovery.html">A running bridge and a rejected key</a> <a href="blog-universal-email-mcp.html">A draft and a missing reply</a> →</nav></article></main></body></html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A familiar filename, a different report · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="8"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 08</small>
+<h1>A familiar filename, a different report</h1><p id="thought">The filename looked familiar. <a class="wiki" href="01-two-lifecycles.html">The index</a> still described yesterday’s copy.</p></header>
+<div class="prose"><span id="from-installation-to-a-source-bound-service"></span>
+
+<p>A source-bound RAG service enforces <strong>fail-fast startup closure</strong>: verify every file’s <strong>SHA-256</strong> byte fingerprint, cross-file references, and optional-feature settings <em>before</em> handing an HTTP application to the server runner.</p>
+
+<h2 id="decide-what-the-service-will-serve">Decide what the service will serve</h2>
+<p>Before answering a single query, the startup factory validates four coupled files together: <code>source_registry</code> (which documents are allowed), <code>manifest.json</code> (expected file hashes and chunk counts), <code>chunks.jsonl</code> (the chunked passages), and the build receipt. Notice in Figure 1 that byte hashes alone are not enough — the loader also checks semantic invariants, such as confirming that every chunk’s <code>page_number</code> actually exists inside its registered PDF, and re-checks the inputs at the end to catch <strong>TOCTOU</strong> (<strong>Time-of-Check to Time-of-Use</strong> — a race where someone edits a file on disk after verification starts but before loading finishes).</p>
+
+<figure class="kunling-figure" id="source-bound-startup-figure">
+<div class="diagram-scroll-frame">
+<a href="figures/08-source-bound-startup.svg"><img alt="Sketch of local artifact inputs, hash checks and relationship validation leading to a ready application or an aborted startup." decoding="async" loading="eager" src="figures/08-source-bound-startup.svg"/></a>
+</div>
+<figcaption>Figure 1 · Source-bound startup gate: verify settings, lock file hashes, validate document-to-page references, recheck inputs after assembly, and only then expose the authenticated /readyz route. <a href="figures/08-source-bound-startup.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/08-source-bound-startup.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
+<h3 id="startup-verification-sequence">Startup verification sequence</h3>
+<ol class="process">
+<li><strong>Validate configuration</strong><span>Resolve the API bearer token and require both optional statement paths together whenever either is set.</span></li>
+<li><strong>Reject partial builds</strong><span>Refuse directories with unfinished-build markers and hash the registry, manifest, chunks, and receipt.</span></li>
+<li><strong>Verify corpus closure</strong><span>Check digests, chunk counts, registered document IDs, and page bounds, then fit the lexical index.</span></li>
+<li><strong>Bind optional PDFs</strong><span>If configured, load local PDFs and bind their bytes to reviewed fiscal-year and quarter declarations.</span></li>
+<li><strong>Recheck TOCTOU drift</strong><span>Re-verify input closure after assembly so a mid-startup file edit aborts instead of serving mixed state.</span></li>
+<li><strong>Serve immutable app</strong><span>Hand the verified in-memory snapshot to the HTTP runner; <code>/readyz</code> (the load-balancer readiness probe) confirms assembly succeeded.</span></li>
+</ol>
+<h2 id="leaving-a-feature-off-differs-from-configuring-it-incorrectly">Leaving a feature off differs from configuring it incorrectly</h2>
+<p>Silently ignoring a half-configured feature is a classic deployment trap: an operator sets <code>statement_source_dir</code>, forgets <code>statement_fiscal_declarations</code>, and assumes the statement index is live until an incident happens. Our startup factory treats the two optional paths as an all-or-nothing pair — supplying neither deliberately selects lexical-only mode, while supplying only one or pointing at drifted bytes aborts startup before the socket opens:</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Startup Configuration</th>
+<th>Factory Result</th>
+<th>Runtime Route Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Consistent corpus, both optional paths omitted</strong></td>
+<td>Starts cleanly (<code>200 ready</code>)</td>
+<td><code>/v1/query</code> → <code>200</code>; <code>/v1/statement-candidates</code> → <code>503 STATEMENT_INDEX_NOT_CONFIGURED</code></td>
+</tr>
+<tr>
+<td><strong>Only one optional statement path supplied</strong></td>
+<td>Aborts (<code>ValueError</code>)</td>
+<td>No HTTP server created — partial config never silently degrades</td>
+</tr>
+<tr>
+<td><strong>1-byte edit in <code>chunks.jsonl</code></strong></td>
+<td>Aborts (<code>manifest chunks hash mismatch</code>)</td>
+<td>Refuses stale/tampered index at boot</td>
+</tr>
+<tr>
+<td><strong>Valid hashes, chunk <code>page_number</code> &gt; PDF pages</strong></td>
+<td>Aborts (semantic bounds error)</td>
+<td>Cryptographic match alone cannot bypass structural integrity</td>
+</tr>
+</tbody>
+</table></div>
+<p>Follow Figure 2 from left to right to compare the solid required lexical path against the dashed optional statement branch. When both optional inputs are absent, the dashed branch stays cleanly bypassed without throwing an error; once either optional input is present, both must validate end to end.</p>
+
+<figure aria-label="Installed corpus API startup and optional statement snapshot" class="architecture-figure">
+<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP</span><p>Trace the required lexical corpus (solid) versus the deliberately unconfigured statement branch (dashed).</p></div>
+<div class="visual-flow visual-corpus-startup" data-source-digest="dafc711cb4b04ddf9012b05f011958c4a08cb859c321f6af3b74c93544b05660"><svg aria-label="Startup before listening" class="flow-panel" id="flow-corpus-startup-startup" role="img" viewBox="0 0 400 1280"><text class="vf-title" x="200" y="26"><tspan dy="0" x="200">Startup before listening</tspan></text><g data-node="settings"><rect class="vf-node" height="160" rx="8" width="280" x="80" y="55"></rect><text class="vf-title" x="220.0" y="85"><tspan dy="0" x="220.0">01 · Check startup</tspan><tspan dy="22" x="220.0">settings</tspan></text><text class="vf-label" x="220.0" y="133"><tspan dy="0" x="220.0">Token + paired statement</tspan><tspan dy="22" x="220.0">options</tspan></text></g><g data-node="corpus"><rect class="vf-node" height="160" rx="8" width="280" x="80" y="255"></rect><text class="vf-title" x="220.0" y="285"><tspan dy="0" x="220.0">02 · Verify corpus + fit</tspan><tspan dy="22" x="220.0">TF-IDF</tspan></text><text class="vf-label" x="220.0" y="333"><tspan dy="0" x="220.0">Completed artifacts +</tspan><tspan dy="22" x="220.0">selected IDs</tspan></text></g><g data-node="snapshot"><rect class="vf-node" height="160" rx="8" width="240" x="140" y="455"></rect><text class="vf-title" x="260.0" y="485"><tspan dy="0" x="260.0">03 · Build</tspan><tspan dy="22" x="260.0">statement snapshot</tspan></text><text class="vf-label" x="260.0" y="533"><tspan dy="0" x="260.0">PDF bytes + fiscal</tspan><tspan dy="22" x="260.0">declarations</tspan></text><text class="vf-tag" x="260.0" y="577"><tspan dy="0" x="260.0">Only when both options</tspan><tspan dy="22" x="260.0">supplied</tspan></text></g><g data-node="application"><rect class="vf-node" height="160" rx="8" width="280" x="80" y="680"></rect><text class="vf-title" x="220.0" y="710"><tspan dy="0" x="220.0">04 · Construct HTTP</tspan><tspan dy="22" x="220.0">application</tspan></text><text class="vf-label" x="220.0" y="758"><tspan dy="0" x="220.0">Lexical service + index or</tspan><tspan dy="22" x="220.0">None</tspan></text></g><g data-node="recheck"><rect class="vf-node" height="160" rx="8" width="280" x="80" y="880"></rect><text class="vf-title" x="220.0" y="910"><tspan dy="0" x="220.0">05 · Recheck retained</tspan><tspan dy="22" x="220.0">inputs</tspan></text><text class="vf-label" x="220.0" y="958"><tspan dy="0" x="220.0">Corpus + any statement</tspan><tspan dy="22" x="220.0">identities</tspan></text></g><g data-node="listener"><rect class="vf-node" height="160" rx="8" width="280" x="80" y="1080"></rect><text class="vf-title" x="220.0" y="1110"><tspan dy="0" x="220.0">06 · Start the Uvicorn</tspan><tspan dy="22" x="220.0">listener</tspan></text><text class="vf-label" x="220.0" y="1158"><tspan dy="0" x="220.0">Only after assembly succeeds</tspan></text></g><g data-edge="settings-corpus" data-from="settings" data-to="corpus"><defs><marker id="corpus-startup-settings-corpus" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 215 V237 H220 V243" marker-end="url(#corpus-startup-settings-corpus)"></path><text class="vf-label" x="230" y="237"><tspan dy="0" x="230">valid settings</tspan></text></g><g data-edge="corpus-snapshot" data-from="corpus" data-to="snapshot"><defs><marker id="corpus-startup-corpus-snapshot" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 415 V437 H260 V443" marker-end="url(#corpus-startup-corpus-snapshot)"></path><text class="vf-label" x="230" y="437"><tspan dy="0" x="230">both supplied</tspan></text></g><g data-edge="snapshot-app" data-from="snapshot" data-to="application"><defs><marker id="corpus-startup-snapshot-app" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M260 615 V637 H220 V668" marker-end="url(#corpus-startup-snapshot-app)"></path><text class="vf-label" x="230" y="637"><tspan dy="0" x="230">frozen index</tspan></text></g><g data-edge="app-recheck" data-from="application" data-to="recheck"><defs><marker id="corpus-startup-app-recheck" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 840 V862 H220 V868" marker-end="url(#corpus-startup-app-recheck)"></path><text class="vf-label" x="230" y="862"><tspan dy="0" x="230">app built</tspan></text></g><g data-edge="recheck-listener" data-from="recheck" data-to="listener"><defs><marker id="corpus-startup-recheck-listener" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 1040 V1062 H220 V1068" marker-end="url(#corpus-startup-recheck-listener)"></path><text class="vf-label" x="230" y="1062"><tspan dy="0" x="230">unchanged</tspan></text></g><g data-edge="corpus-app-without-index" data-from="corpus" data-to="application"><defs><marker id="corpus-startup-corpus-app-without-index" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M80 315 H25 V744 H67" marker-end="url(#corpus-startup-corpus-app-without-index)" stroke-dasharray="7 5"></path><text class="vf-label" x="72" y="610"><tspan dy="0" x="72">both</tspan><tspan dy="22" x="72">absent</tspan></text></g></svg></div><details class="architecture-overview"><summary>Read the accessible relationship list</summary><div aria-label="Readable architecture relationships" class="relationship-map"><section class="relationship-node" id="corpus-startup-settings"><h4>01 · Check startup settings</h4><p>Token + paired statement options</p><ul aria-label="Outgoing relationships"><li data-edge="settings-corpus"><span>valid settings</span><span aria-hidden="true">→</span><a href="#corpus-startup-corpus">02 · Verify corpus + fit TF-IDF</a></li></ul></section><section class="relationship-node" id="corpus-startup-corpus"><h4>02 · Verify corpus + fit TF-IDF</h4><p>Completed artifacts + selected IDs</p><ul aria-label="Outgoing relationships"><li data-edge="corpus-snapshot"><span>both supplied</span><span aria-hidden="true">→</span><a href="#corpus-startup-snapshot">03 · Build statement snapshot</a></li><li data-edge="corpus-app-without-index"><span>both absent</span><span aria-hidden="true">→</span><a href="#corpus-startup-application">04 · Construct HTTP application</a></li></ul></section><section class="relationship-node" id="corpus-startup-snapshot"><h4>03 · Build statement snapshot</h4><p class="relationship-tag">Only when both options supplied</p><p>PDF bytes + fiscal declarations</p><ul aria-label="Outgoing relationships"><li data-edge="snapshot-app"><span>frozen index</span><span aria-hidden="true">→</span><a href="#corpus-startup-application">04 · Construct HTTP application</a></li></ul></section><section class="relationship-node" id="corpus-startup-application"><h4>04 · Construct HTTP application</h4><p>Lexical service + index or None</p><ul aria-label="Outgoing relationships"><li data-edge="app-recheck"><span>app built</span><span aria-hidden="true">→</span><a href="#corpus-startup-recheck">05 · Recheck retained inputs</a></li></ul></section><section class="relationship-node" id="corpus-startup-recheck"><h4>05 · Recheck retained inputs</h4><p>Corpus + any statement identities</p><ul aria-label="Outgoing relationships"><li data-edge="recheck-listener"><span>unchanged</span><span aria-hidden="true">→</span><a href="#corpus-startup-listener">06 · Start the Uvicorn listener</a></li></ul></section><section class="relationship-node" id="corpus-startup-listener"><h4>06 · Start the Uvicorn listener</h4><p>Only after assembly succeeds</p><p class="relationship-terminal">No outgoing connection in this source diagram.</p></section></div></details><p class="visual-export-links">SVG panels: <a href="https://1235357.github.io/figures/corpus-startup-panel-1-3d5a4afb1e-5dda0f2804.svg">Panel 1</a> · <a href="https://1235357.github.io/figures/corpus-startup-exports.json">Version mapping</a></p><details class="architecture-overview"><summary>Open the complete interactive diagram</summary><a href="https://1235357.github.io/figures/corpus-startup.archify.html">Archify map of the installed corpus startup path ↗</a></details>
+<figcaption>Figure 2 · Interactive startup topology: follow required registry and corpus verification into the ready app, with optional fiscal declarations and PDFs gated as an all-or-nothing pair. <a href="https://1235357.github.io/figures/corpus-startup.archify.json">Editable JSON</a> · <a href="https://1235357.github.io/figures/corpus-startup.archify.html?theme=light">Open full-size →</a>.</figcaption>
+</figure>
+
+<h3 id="minimal-fail-fast-startup-trace">Minimal fail-fast startup trace</h3>
+<p>You can example all three outcomes — clean lexical-only boot, partial optional config rejection, and 1-byte drift detection — in one short local script against <code>create_corpus_app</code>:</p>
+<pre><code class="language-python">from pathlib import Path
+
+from secrets import token_urlsafe
+
+from tempfile import TemporaryDirectory
+
+import sys
+
+from fastapi.testclient import TestClient
+
+from nvidia_rag.serving import create_corpus_app
+
+
+
+sys.path.insert(0, str(Path.cwd() / "tests"))
+
+from test_corpus_recipe import Artifact
+
+
+
+tok = token_urlsafe(32)
+
+hdrs = {"Authorization": f"Bearer {tok}"}
+
+mk = lambda a, **kw: create_corpus_app(
+
+    {"NVIDIA_RAG_API_TOKEN": tok}, artifact_dir=a.directory,
+
+    source_registry=a.registry, threshold=0.0, top_k=5, document_ids=None, **kw,
+
+)
+
+
+
+with TemporaryDirectory() as d:
+
+    art = Artifact(Path(d))
+
+    with TestClient(mk(art)) as c:
+
+        print("ready:", c.get("/readyz", headers=hdrs).json()["status"])
+
+        print("lexical:", c.post("/v1/query", headers=hdrs, json={"question": "Revenue"}).json()["citations"])
+
+        print("statement:", c.post("/v1/statement-candidates", headers=hdrs, json={"question": "Net income?"}).json()["reason"])
+
+    for label, fn in (("one path", lambda: mk(art, statement_source_dir=Path(d))),
+
+                      ("1-byte drift", lambda: (art.directory / "chunks.jsonl").write_bytes((art.directory / "chunks.jsonl").read_bytes() + b"\n") or mk(art))):
+
+        try: fn()
+
+        except ValueError as e: print(f"{label}: {e}")
+
+</code></pre>
+<pre><code class="language-text">ready: ready
+
+lexical: ['report p.1']
+
+statement: STATEMENT_INDEX_NOT_CONFIGURED
+
+one path: statement_source_dir and statement_fiscal_declarations must be supplied together
+
+1-byte drift: manifest chunks hash mismatch
+
+</code></pre>
+<h2 id="multi-hop-decomposition-readiness-probes-over-pinned-snapshots">Multi-hop decomposition &amp; readiness probes over pinned snapshots</h2>
+<p>Why does pinning one immutable snapshot matter even more for <strong>multi-hop queries</strong> (questions that split into two or more dependent lookups, such as comparing last year’s operating margin against this year’s target)? If a live corpus refreshes halfway between sub-query 1 and sub-query 2, the comparison quietly mixes two different revisions. Figure 3 shows how pinning a snapshot keeps both sub-queries on the same corpus version and returns an explicit missing-fact result whenever either branch lacks support.</p>
+
+<figure class="kunling-figure" id="multihop-decomposition-loop-figure">
+<div class="diagram-scroll-frame">
+<a href="figures/08b-multihop-decomposition-loop.svg"><img alt="Application design sketch showing two named evidence requirements, followed by a comparison when both are supported or an explicit missing-fact result." decoding="async" loading="eager" src="figures/08b-multihop-decomposition-loop.svg"/></a>
+</div>
+<figcaption>Figure 3 · Multi-hop orchestration sketch: decompose compound questions into independent single-fact lookups against one frozen snapshot, verifying each fact’s source and period before computing the comparison. <a href="figures/08b-multihop-decomposition-loop.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/08b-multihop-decomposition-loop.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<p>When you move from the local lexical index to a dense production vector service, extend the exact same startup gate (Figure 4): verify artifact checksums, confirm embedding dimensions match the loaded encoder, and run one lightweight <strong>canary query</strong> (a known smoke-test lookup) before flipping <code>/readyz</code> green.</p>
+
+<figure class="kunling-figure" id="startup-readiness-probe-figure">
+<div class="diagram-scroll-frame"><a href="figures/08c-startup-readiness-probe.svg"><img alt="Schematic of a vector service design with checksum checks, dimension checks, a canary query and a readiness route." decoding="async" loading="eager" src="figures/08c-startup-readiness-probe.svg"/></a></div>
+<figcaption>Figure 4 · Readiness probe blueprint: extend lexical checksum checks with vector-dimension validation and a canary query before flipping /readyz green on dense production deployments. <a href="figures/08c-startup-readiness-probe.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/08c-startup-readiness-probe.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<h2 id="applied-in-my-project">What happens if a file changes before startup?</h2>
+<p>In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, the startup factory verifies corpus files against their manifest in two passes — catching both stale builds and mid-startup edits before exposing <code>/v1/query</code> (which runs keyword retrieval at commit <code>b94c92f</code>, verified in acceptance run <code>9687491</code>). To preview pinned corpus records interactively without Python, browse <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">Notebook In [1]</a>. Figures 3 and 4 illustrate how downstream callers can layer multi-hop lookup or dense canary probes onto the same fail-fast startup contract.</p>
+<p><strong>Inspect the code:</strong> <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">serving.py</a> · <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus.py</a> · <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">test_serving.py</a> · <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">acceptance #38428973799</a>.</p>
+</div>
+<nav class="turn" aria-label="Next and previous">← <a href="07-operational-receipts.html">Cancelling a browser request</a> <a href="09-structured-data-rag.html">Arithmetic on the wrong rows</a> →</nav></article></main></body></html>

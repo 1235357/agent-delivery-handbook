@@ -108,6 +108,9 @@ def check_sanitization():
 
 
 def main():
+    from network import render
+    require(render() == (ROOT / "notes/network.js").read_text(encoding="utf8"),
+            "Rebuild the chapter graph with python -B network.py")
     if sys.version_info < (3, 10):
         raise SystemExit("Use Python 3.10 or newer.")
     scanned_files = check_sanitization()
@@ -152,7 +155,7 @@ def main():
             == pages[NOTICES / "index.html"].embeds["traces"], "Outbox replay drift")
     require(len(traces) == 6 and all(len(values) == 6 for values in traces.values()),
             "Expected six scenarios of six steps")
-    sample = pages[ROOT / "index.html"].embeds["snapshots"]
+    sample = pages[ROOT / "cases.html"].embeds["snapshots"]
     require(sample == {k: traces[k] for k in ("before_call", "lost_reply")}, "Landing page drift")
     for key, calls, resolved in (("before_call", 0, "unknown"), ("lost_reply", 1, "confirmed")):
         restarted = [r for r in sample[key] if r["point"] == "restart"]

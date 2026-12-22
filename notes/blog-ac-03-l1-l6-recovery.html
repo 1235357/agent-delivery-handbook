@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A running bridge and a rejected key · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="23"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 23</small><a class="work" href="https://1235357.github.io/#agent-continue">View the project ↗</a>
+<h1>A running bridge and a rejected key</h1><p id="thought">A <a class="wiki" href="blog-strata-04-request-admission.html">health check</a> passed. The next request failed. I followed the two replies back to <a class="wiki" href="agent-continue-blog.html">the Windows bridge</a>.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Browser request</li><li>Bridge · 200</li><li>Pairing · 403</li></ol><div class="prose"><p><a id="agent-continue-ch-03-l1l6-reboot-recovery-ladder-bounded-5s-extself-test"></a></p>
+<span id="agent-continue-ch-03-the-bridge-is-up-where-did-the-request-stop"></span>
+<p>After Windows restarted, Agent Continue stopped accepting commands. Its bridge answered <code>GET /readyz</code> with <code>200</code>. It answered <code>GET /ext/status</code> with <code>403 invalid_extension_token</code>.</p>
+<p>I left the running bridge alone. Its first reply confirmed it had started. The second showed it rejected the browser’s pairing token. That narrowed the fix to pairing the browser again.</p>
+<p><a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a></p>
+<h2 id="where-does-the-request-stop">Where does the request stop?</h2>
+<p>Each reply ruled out an earlier break in the path. If the browser never reached the bridge, for example, the bridge couldn’t have sent back a <code>403</code>.</p>
+
+<figure class="kunling-figure" id="ac-l1-l6-recovery-figure">
+<div class="diagram-scroll-frame"><a href="figures/ac-l1-l6-reboot-ladder.svg"><img alt="Six checks distinguish browser permissions, local process readiness, transport, identity, tools, and revocation. A failed pairing check has a different next step from a failed tool check or an active operator pause." decoding="async" loading="eager" src="figures/ac-l1-l6-reboot-ladder.svg"/></a></div>
+<figcaption>Compare the paths for a rejected token (L4) and a deliberate pause (L6). Only one calls for pairing the browser again. <a href="figures/ac-l1-l6-reboot-ladder.svg">SVG →</a> · <a href="https://1235357.github.io/figures/ac-l1-l6-reboot-ladder.drawio">Draw.io →</a></figcaption>
+</figure>
+
+<p><a id="2-why-immutable-versioned-releases-5s-extself-test-close-the-upgrade-race"></a></p>
+<h2 id="six-checks-and-what-to-do-next-l1l6">Six checks and what to do next (L1–L6)</h2>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Probe</th>
+<th>Failure Signal</th>
+<th>Targeted Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1 · Browser</strong></td>
+<td>Extension permissions</td>
+<td>Loopback blocked</td>
+<td>Grant localhost access</td>
+</tr>
+<tr>
+<td><strong>L2 · Device</strong></td>
+<td><code>GET /readyz</code></td>
+<td>Connection refused</td>
+<td>Check logon task and release pointer</td>
+</tr>
+<tr>
+<td><strong>L3 · Transport</strong></td>
+<td>Relay or stdio channel</td>
+<td>Channel down</td>
+<td>Inspect the active client channel</td>
+</tr>
+<tr>
+<td><strong>L4 · Identity</strong></td>
+<td><code>GET /ext/status</code></td>
+<td><code>403 invalid_extension_token</code></td>
+<td>Re-pair browser (keep daemon running)</td>
+</tr>
+<tr>
+<td><strong>L5 · Tools</strong></td>
+<td><code>POST /ext/self-test</code></td>
+<td><code>echo</code>/<code>windows_status</code> fails</td>
+<td>Inspect probe detail and local policy</td>
+</tr>
+<tr>
+<td><strong>L6 · Revocation</strong></td>
+<td>Kill Switch</td>
+<td>HTTP <code>423</code> paused</td>
+<td><strong>Preserve pause</strong> until resumed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="try-a-different-failure">A different failure after pairing</h2>
+<p>This time both requests return <code>200</code>. You run <code>POST /ext/self-test</code>. The bridge echoes your message, but <code>windows_status</code> fails. Would pairing the browser again help?</p>
+<p>The echo already made the round trip. Start with the failed tool’s report at L5. Check whether local policy allows that tool and whether it returned an execution error. The two successful requests alone couldn’t have told you which tool failed.</p>
+<h2 id="applied-in-my-project-agent-continue-v591">Tracing a request through Agent Continue</h2>
+<p>I built Agent Continue. In <code>v5.9.1</code>, the browser popup and the Windows bridge expose these six checks. Each self-test has a timeout so a stalled tool can’t leave you waiting indefinitely.</p>
+<p>The local tests use a five-second budget on the same computer. To measure how long a remote user waits, time the request through the relay as well. Another timing problem appears when Windows starts the bridge during an update. <a href="blog-ac-04-rollback-evidence.html">Chapter 4</a> follows the two files that decide which version starts.</p>
+<ul>
+<li>Overview: <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</li>
+
+</ul>
+<p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-ac-02-security-relay.html">Two routes to one desktop</a> <a href="blog-ac-04-rollback-evidence.html">The version that boots tomorrow</a> →</nav></article></main></body></html>

@@ -1,8 +1,18 @@
-# Agent Delivery Handbook
+# Engineering notes and Agent Delivery Handbook
+
+[Read the six parts](notes/index.html) · [Case lab](cases.html) · [Portfolio](https://1235357.github.io/)
+
+The reading edition has a separate release cycle from the portfolio. Its first edition draws on Zhentong Ye’s published engineering notes at [2306469](https://github.com/1235357/1235357.github.io/tree/2306469). The chapter HTML and figures in this repository are now the source. Keep the author’s observations, original illustrations, attribution and the distinction between a worked example and a measured result. Keep quizzes and required actions out of the reading path. The case lab is independent.
+
+Edit the chapter and its opening, then run `python -B network.py` and `python -B check.py`. Link the words that explain the relationship to another chapter using a relative anchor. The index derives backlinks from the actual text and excludes page turns. Give each new chapter a stable filename and number, and a row in the contents. Check that a backlink highlights the relevant sentence and the preview can be dismissed. A reader can use the HTML without JavaScript. Keep the private collection and vault out of this repository.
+
+The first edition draws on the [public writing and figures at 2306469](https://github.com/1235357/1235357.github.io/tree/23064695fc419b0dbd697feb614fb14dfd2cb4e1). The original project briefs identify the authors and their contributions. Original OSEF illustrations retain their paper attribution.
+
+## Seven independent simulations
 
 An agent can finish a job while the order is refunded, the reply is missing, the artwork has changed, a storefront prints an unmodeled phone shell, an outreach agent mistakes a proxy timeout for a permanent bounce, a desktop CUA agent drops a clipped chat bubble and loops on its own echo, or an ops assistant speaks uninvited in a client room and overshoots delayed cloud spend caps. These seven small, executable case studies show what a person can verify at each step.
 
-[English overview](case-study.html) · [How to read from zero](case-study.html#reading-method) · [Interactive handbook](index.html) · [中文对账讲义](payments/lesson.html) · [通知恢复](notices/index.html) · [素材审核](renders/index.html#cn) · [Storefront & POD gate](storefront/index.html) · [B2B outreach & RSI gate](outreach/index.html) · [Desktop CUA gate](cua/index.html) · [Governance & cost gate](governance/index.html)
+[English overview](case-study.html) · [How to read from zero](case-study.html#reading-method) · [Interactive handbook](cases.html) · [中文对账讲义](payments/lesson.html) · [通知恢复](notices/index.html) · [素材审核](renders/index.html#cn) · [Storefront & POD gate](storefront/index.html) · [B2B outreach & RSI gate](outreach/index.html) · [Desktop CUA gate](cua/index.html) · [Governance & cost gate](governance/index.html)
 
 | Case | What to change | Evidence to inspect |
 | --- | --- | --- |

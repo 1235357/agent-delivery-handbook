@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The question that reached the model · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="47"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 47</small>
+<h1>The question that reached the model</h1><p id="thought">One blue circle could support two questions. The difference mattered when I checked <a class="wiki" href="blog-llava-gi.html">the test split</a>.</p></header>
+<ol class="trace" aria-label="Sequence"><li>One image</li><li>Two prompts</li><li>Two different tasks</li></ol><div class="prose"><span id="llava-gi-did-the-model-get-the-question"></span>
+<p>Imagine a blue circle and two questions. What color is it? What shape is it? If both questions appear in a results file, how many times did the model see them?</p>
+<p>I tried to answer that by tracing one question through the LLaVA-GI code. I found two separate places where the trip could end. The first surprised me because it had nothing to do with images.</p>
+<h2 id="applied-in-llava-gi">What static inspection found in LLaVA-GI</h2>
+<p>In <a href="https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/batch_test.py#L13-L38">the batch script</a>, look at the first three items in the command list.</p>
+<pre><code class="language-python">["CUDA_VISIBLE_DEVICES=0", "python", "-m"]
+
+</code></pre>
+<p>In a shell, the first item can set a GPU preference. Here Python hands the list to <code>subprocess.run</code> without a shell. It looks for a program literally called <code>CUDA_VISIBLE_DEVICES=0</code>. On a typical machine that raises <code>FileNotFoundError</code> before the script can write the CSV.</p>
+<p>Now suppose we move that setting into the child process environment and put Python first. Where does the question go?</p>
+<p>The script reads it into a variable called <code>question</code> and later copies it into the results row. The command passes the image path but leaves out the question. <a href="https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/serve/cli.py#L67-L104">The interactive program</a> calls <code>input()</code>. It can wait for someone to type or exit if the input stream has ended. Neither path automatically supplies the question from the row.</p>
+<h2 id="try-it-with-two-questions-and-no-gpu">The prompt at the process boundary</h2>
+<p>This small Python program replaces the model with a child process that echoes what it reads. I deliberately give it an empty stream on the first pass so the example never waits for keyboard input. </p>
+<pre><code class="language-python">import subprocess
+
+import sys
+
+
+
+echo = [sys.executable, "-c", "import sys; print(sys.stdin.readline().strip())"]
+
+for question in ["What color?", "What shape?"]:
+
+    for sent in ["", question]:
+
+        result = subprocess.run(
+
+            echo, input=sent, text=True, capture_output=True, check=True
+
+        )
+
+        print(question, "-&gt;", repr(result.stdout.strip()))
+
+</code></pre>
+<pre><code class="language-text">What color? -&gt; ''
+
+What color? -&gt; 'What color?'
+
+What shape? -&gt; ''
+
+What shape? -&gt; 'What shape?'
+
+</code></pre>
+<p>The left column stays filled even when the child reads nothing. That is why I would check the receiving end before scoring a single answer.</p>
+<h2 id="where-to-look-in-a-real-model-call">Where to look in a real model call</h2>
+<p><a href="https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/eval/model_vqa.py#L36-L81">The separate batch evaluator</a> reads the question from each record’s <code>text</code> field. It inserts an image marker into the conversation, converts the prompt into token IDs and prepares the image as a grid of numbers. Follow <code>input_ids</code> and <code>images</code> into <code>model.generate</code>.</p>
+<p>For the blue circle, I would record those two inputs just before generation. The question tokens should change between calls. The image values should stay the same. Keep the expected answers, blue and circle, with the scorer so the model cannot read them in the prompt.</p>
+<p>This code review explains what to inspect in a new run. It cannot identify which script produced an existing spreadsheet. <a href="blog-llava-gi.html">Chapter 1</a> asks a different question about saved results. Did the evaluation reuse training images?</p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-llava-gi.html">A familiar image in the test set</a> <a href="blog-newspulse-cs310.html">The last headline before the cutoff</a> →</nav></article></main></body></html>

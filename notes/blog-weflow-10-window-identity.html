@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The wrong chat after a restart · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="20"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 20</small>
+<h1>The wrong chat after a restart</h1><p id="thought">Two windows shared a title. Like <a class="wiki" href="blog-strata-06-serving-identity.html">a model name</a>, the label could point to the wrong target after a restart.</p></header>
+<div class="prose"><span id="can-an-assistant-recover-the-same-chat-after-the-window-closes"></span>
+<p>Imagine you have a reply ready for the packaging team. You step away, close the chat, then reopen it. The desktop assistant still has a window number saved, <code>101</code>. That window exists. Its title still says Support. Pasting at this point risks a reply in the wrong chat.</p>
+<p>Here’s the catch. Another team also calls its chat Support. Windows reused <code>101</code> for their window while you were away. Even pasting an unsent draft would put the text in the wrong place.</p>
+<p>Windows calls that number a window handle (<code>HWND</code>). <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow">IsWindow</a> answers a narrow question. Does a window with this handle exist right now? The three windows below illustrate the ambiguity. Which one belongs to the packaging team?</p>
+<h2 id="handle-hint-independent-uia-verification">Which window should get the reply?</h2>
+<p>When the assistant first connected to Packaging, the chat app gave it the identifier <code>A</code> through Windows UI Automation (UIA). Grass can ask the app for that identifier again. Here’s what happens when the saved window now answers <code>B</code>.</p>
+<ul>
+<li>Grass looks up window 101 using the saved handle. It has also saved the expected window class (the kind of window) and the app’s <code>AutomationId</code>.</li>
+<li>Before using that window again, Grass checks the class and ID. If either changed, it stops the process controlling the old window.</li>
+<li>Grass looks for the saved ID among the open chat windows. The new process checks the ID again before acting (<a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/use-the-automationid-property">how AutomationId works</a>). If the chat is missing, the reply waits.</li>
+</ul>
+
+<figure class="kunling-figure" id="chat-window-rediscovery">
+<div class="diagram-scroll-frame"><a href="figures/grass-chat-window-rediscovery.svg"><img alt="The saved conversation matches identifier A. The old handle 101 and the same-title candidate 102 now both report B. Reopened window 103 reports A and is selected after validation. If no window matches A, the action stops." decoding="async" loading="eager" src="figures/grass-chat-window-rediscovery.svg"/></a></div>
+<figcaption>Start at window 101 and follow the ID check. Which window can still receive the reply? <a href="figures/grass-chat-window-rediscovery.svg">SVG →</a> · <a href="https://1235357.github.io/figures/grass-chat-window-rediscovery.drawio">Draw.io →</a></figcaption>
+</figure>
+
+<h2 id="three-window-recovery-table-bound_id-a">Why window 103 wins</h2>
+<p>Grass saved A when you opened the first chat. Look down the ID column. Window 101 has the number you remember, and 102 has the title you remember. Only 103 still identifies itself as A.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Window</th>
+<th style="text-align: center;">Handle</th>
+<th>Title</th>
+<th style="text-align: center;"><code>AutomationId</code></th>
+<th>Adapter Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recycled slot</td>
+<td style="text-align: center;"><code>101</code></td>
+<td>Matches</td>
+<td style="text-align: center;"><code>B</code></td>
+<td>Stop the worker for 101</td>
+</tr>
+<tr>
+<td>Title decoy</td>
+<td style="text-align: center;"><code>102</code></td>
+<td>Matches</td>
+<td style="text-align: center;"><code>B</code></td>
+<td>Ignore</td>
+</tr>
+<tr>
+<td>Reopened target</td>
+<td style="text-align: center;"><code>103</code></td>
+<td>Renamed</td>
+<td style="text-align: center;"><code>A</code></td>
+<td>Check A again, then use 103</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="applied-in-my-project-grass-desktop-adapter">How Grass finds the reopened chat</h2>
+<p>In the December 11 fix, we stopped the old worker as soon as its window belonged to another chat. We tested what happens when Windows reuses a number and when the original chat never comes back.</p>
+<h2 id="what-if-the-window-changes-while-the-worker-starts">What if the window changes while the worker starts?</h2>
+<p>You can replay the timing problem with a few lines of Python. The first dictionary shows what the search saw. The second shows what the new worker sees just before it would paste. Assume all three windows have the expected class.</p>
+<pre><code class="language-python">found = {101: "B", 102: "B", 103: "A"}
+
+now = found.copy()
+
+target = next(hwnd for hwnd, chat in found.items() if chat == "A")
+
+now[103] = "B"
+
+print("candidate", target)
+
+print("ready" if now.get(target) == "A" else "wait")
+
+</code></pre>
+<p>You should see <code>candidate 103</code> and then <code>wait</code>. Comment out the assignment to <code>now[103]</code> and run it again. This time the worker sees A and prints <code>ready</code>. Replace the assignment with <code>del now[103]</code> to simulate a closed window. The lookup returns <code>None</code>, so the worker waits again.</p>
+<p>This example skips the actual paste. A window could still change after the last check. If the app offers a way to address a message directly by conversation ID, that’s the first alternative I’d investigate.</p>
+<p>The December tests used simulated windows. Before using the same approach in another app, reopen a chat and check whether its <code>AutomationId</code> stays the same and differs from the other chat’s ID. If either check fails, the adapter needs another way to identify the conversation.</p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-09-project-hint-and-scope.html">Two teams, two release dates</a> <a href="agent-continue-blog.html">Behind a connected badge</a> →</nav></article></main></body></html>

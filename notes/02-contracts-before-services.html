@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A refusal and a timeout · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="2"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 02</small>
+<h1>A refusal and a timeout</h1><p id="thought">An empty answer can hide a decision or <a class="wiki" href="blog-strata-04-request-admission.html">a request still waiting</a>. The difference showed up in the response.</p></header>
+<div class="prose"><span id="contracts-before-services"></span>
+<p>A financial dashboard sends the same question twice and gets an empty <code>answer</code> both times. On the first call, retrieval finished cleanly but found no supporting passage; on the second, the backend crashed before searching. If the caller only checks <code>answer == ""</code>, it cannot tell whether to ask the user to rephrase or page on-call.</p>
+<p>A reliable RAG <strong>API</strong> (Application Programming Interface) therefore defines its failure contract before its retrieval code. Every caller inspects three independent fields: the <strong>HTTP status code</strong> (whether the transport and request succeeded), a machine-readable <code>error_code</code> (why a failure happened), and the retained <code>evidence</code> array (which passages already passed inspection).</p>
+
+<h2 id="follow-one-http-request">Follow one HTTP request</h2>
+<p>Follow each row in Figure 1 from left to right — starting at the incoming JSON body and ending at what the dashboard should render. On the top row, strict <strong>schema validation</strong> (checking field names and types at the HTTP edge) rejects an unexpected <code>top_k</code> parameter with <code>422</code> before the query service ever runs. On the middle row, a valid request runs retrieval, finds no passage above threshold, and returns <code>200</code> with <code>error_code=null</code>. On the bottom row, an unexpected exception inside the query service returns <code>503</code> with <code>query_service_unavailable</code>.</p>
+<p>Why refuse unknown fields like <code>top_k</code> instead of quietly ignoring them? Because a caller that passes <code>{"question": "...", "top_k": 20}</code> believes it asked for 20 passages. Silently dropping the field returns 5 passages without warning, creating bugs that look like missing data.</p>
+
+<figure class="kunling-figure" id="contract-api-flow-figure">
+<div class="diagram-scroll-frame">
+<a href="figures/02-contract-api-flow.svg"><img alt="Three authenticated fixture requests: the extra field returns 422 before calling the service; the valid request returns 200 with no evidence or 503 when the service raises." decoding="async" loading="eager" src="figures/02-contract-api-flow.svg"/></a>
+</div>
+<figcaption>Figure 1 · Three paths through POST /v1/query: extra fields stop at 422 with zero service calls, empty retrieval completes with 200 and error_code=null, and backend exceptions return 503 with query_service_unavailable. <a href="figures/02-contract-api-flow.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/02-contract-api-flow.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
+<h3 id="what-the-handler-checks">What the handler checks</h3>
+<ol class="process">
+<li><strong>Authenticate caller</strong><span>Require the configured <strong>bearer token</strong> (an API secret in the <code>Authorization</code> header); reject missing or invalid credentials with <code>401</code>.</span></li>
+<li><strong>Validate strict schema</strong><span>Allow only one nonblank <code>question</code> (≤ 500 chars); reject extra fields like <code>top_k</code> with <code>422</code>.</span></li>
+<li><strong>Bind request ID</strong><span>Echo <code>X-Request-ID</code> on every response header and JSON body so a caller’s UI error maps straight to server logs.</span></li>
+<li><strong>Invoke query service</strong><span>Delegate retrieval and evidence gating while keeping the HTTP layer stateless.</span></li>
+<li><strong>Preserve partial evidence</strong><span>Return <code>503</code> (service unavailable) or <code>504</code> (timeout) on dependency or generation outages; retain gated passages whenever evidence already passed.</span></li>
+<li><strong>Return typed envelope</strong><span>Expose <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code>, and <code>evidence</code> explicitly.</span></li>
+</ol>
+<h2 id="failure-is-part-of-the-interface">Failure is part of the interface</h2>
+<p>Inspect the HTTP status first, then <code>error_code</code> and <code>evidence_passed</code>. Separating those three fields keeps client mistakes, honest abstentions, and infrastructure outages from masquerading as one another:</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>HTTP Status &amp; Fields</th>
+<th>Meaning</th>
+<th>Dashboard Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code></td>
+<td>Bearer credential missing or invalid</td>
+<td>Prompt re-authentication; keep query text intact.</td>
+</tr>
+<tr>
+<td><code>422</code>, <code>extra_forbidden</code> (<code>["body", "top_k"]</code>)</td>
+<td>Client sent an unsupported parameter</td>
+<td>Surface integration error; do not retry unchanged.</td>
+</tr>
+<tr>
+<td><code>200</code>, <code>error_code=null</code>, <code>evidence_passed=false</code></td>
+<td>Search ran; no usable passage passed gate</td>
+<td>Suggest narrowing the period, metric, or source.</td>
+</tr>
+<tr>
+<td><code>200</code>, <code>evidence_passed=true</code>, <code>answer=""</code></td>
+<td>Evidence-only mode or prompt budget withheld draft</td>
+<td>Render retained passages and citations directly.</td>
+</tr>
+<tr>
+<td><code>503</code>, <code>query_service_unavailable</code></td>
+<td>Query service raised before returning evidence</td>
+<td>Show service outage banner; log <code>request_id</code>.</td>
+</tr>
+<tr>
+<td><code>503</code> / <code>504</code>, <code>generation_unavailable</code> / <code>generation_timeout</code></td>
+<td>Optional LLM stage failed after evidence passed</td>
+<td>Keep gated passages visible; flag draft outage separately.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="minimal-contract-test-trace">Minimal contract test &amp; trace</h3>
+<p>You can verify all three paths locally without a GPU or live database. Running three requests against <code>create_app</code> through FastAPI’s <code>TestClient</code> checks the boundary in 20 lines — watch the service call counter (<code>svc.calls</code>) stay <code>0</code> on <code>422</code> and increment to <code>1</code> on both valid requests:</p>
+<pre><code class="language-python">from secrets import token_urlsafe
+
+from fastapi.testclient import TestClient
+
+from nvidia_rag.api import create_app
+
+from nvidia_rag.core import build_grounded_context
+
+
+
+class FixtureService:
+
+    def __init__(self, *, available: bool):
+
+        self.available, self.calls = available, 0
+
+    def query(self, question: str):
+
+        self.calls += 1
+
+        if not self.available:
+
+            raise RuntimeError("synthetic dependency failure")
+
+        return build_grounded_context(question, evidence=())
+
+
+
+token = token_urlsafe(32)
+
+hdrs = {"Authorization": f"Bearer {token}", "X-Request-ID": "contract-demo"}
+
+valid = {"question": "What revenue did the fixture report?"}
+
+for label, ok, body in (("extra field", True, {**valid, "top_k": 8}), ("no evidence", True, valid), ("service fault", False, valid)):
+
+    svc = FixtureService(available=ok)
+
+    with TestClient(create_app(service=svc, api_token=token)) as client:
+
+        r = client.post("/v1/query", headers=hdrs, json=body)
+
+    d = r.json()
+
+    print(label, r.status_code, d["detail"][0]["type"] if r.status_code == 422 else (d["error_code"], d["evidence_passed"], d["answer"] == ""), svc.calls)
+
+</code></pre>
+<pre><code class="language-text">extra field   422 extra_forbidden                   0
+
+no evidence   200 (None, False, True)               1
+
+service fault 503 ('query_service_unavailable', False, True) 1
+
+</code></pre>
+<p>Notice that both valid calls share <code>evidence_passed=False</code> and <code>answer==""</code>. Only HTTP status paired with <code>error_code</code> separates a clean miss (<code>200 / None</code>) from an outage (<code>503 / query_service_unavailable</code>).</p>
+<p>Figure 2 zooms out to show where each defensive check sits along the request path. Schema validation (<strong>Pydantic</strong>, Python’s runtime data-validation library) stops malformed requests at the front door with zero retrieval work; deeper inside the pipeline, pinned index versions and span offsets verify that returned passages still match the expected corpus.</p>
+
+<figure class="kunling-figure" id="contract-failure-modes-figure">
+<div class="diagram-scroll-frame"><a href="figures/02b-contract-failure-modes.svg"><img alt="Design sketch contrasting a validation rejection before the query service with separate evidence provenance and index version checkpoints." decoding="async" loading="eager" src="figures/02b-contract-failure-modes.svg"/></a></div>
+<figcaption>Figure 2 · Contract checkpoints: strict Pydantic rejection blocks malformed inputs at the edge (0 service calls), while index version pinning and span offsets guard downstream retrieval and provenance. <a href="figures/02b-contract-failure-modes.svg">Open full-size SVG →</a> · <a href="https://1235357.github.io/figures/02b-contract-failure-modes.drawio">Editable Draw.io XML →</a></figcaption>
+</figure>
+
+<h3 id="browser-work-has-a-commit-boundary-too">Browser work has a commit boundary too</h3>
+<p>Asynchronous UI workers face the same problem without HTTP involved. Suppose a reader uploads PDF A, clicks search, and immediately switches to PDF B. Replacing the PDF increments a monotonic counter called <code>documentEpoch</code>. Even if PDF A’s background worker finishes cleanly a second later, its message carries the stale epoch and is dropped before it can overwrite PDF B’s citations (<a href="07-operational-receipts.html">Chapter 07</a>).</p>
+<p>Follow the active-operation gate in Figure 3 from left to right: a background task finishing without an exception is still not permission to update the screen until its <code>(runtimeId, documentEpoch, operationId)</code> matches the currently open operation.</p>
+
+<figure aria-label="Pure operation lifecycle contract, not an executed browser RAG pipeline" class="architecture-figure" id="browser-operation-contract">
+<div class="figure-heading"><span class="figure-status">CONTROLLER CONTRACT</span><h3>Finishing work is not permission to commit.</h3><p>One active operation per epoch; validate identity before writing state; cancellation closes the commit gate.</p></div>
+<div class="visual-flow lifecycle-visual"><svg aria-label="One active operation" class="flow-panel" id="flow-lifecycle-active" role="img" viewBox="0 0 400 635"><text class="vf-title" x="200" y="28"><tspan dy="0" x="200">One active operation</tspan></text><g data-node="idle"><rect class="vf-node" height="128" rx="9" width="280" x="80" y="65"></rect><text class="vf-title" x="220" y="95"><tspan dy="0" x="220">Idle</tspan></text><text class="vf-label" x="220" y="131"><tspan dy="0" x="220">no active operation</tspan></text><text class="vf-label" x="220" y="175"><tspan dy="0" x="220">persisted</tspan></text></g><g data-node="active"><rect class="vf-node" height="128" rx="9" width="280" x="80" y="270"></rect><text class="vf-title" x="220" y="300"><tspan dy="0" x="220">Active</tspan></text><text class="vf-label" x="220" y="336"><tspan dy="0" x="220">identity + last sequence</tspan></text><text class="vf-label" x="220" y="380"><tspan dy="0" x="220">persisted</tspan></text></g><g data-node="gate"><rect class="vf-node" height="128" rx="0" width="280" x="80" y="475"></rect><text class="vf-title" x="220" y="505"><tspan dy="0" x="220">Validate Message</tspan></text><text class="vf-label" x="220" y="541"><tspan dy="0" x="220">check, not persisted state</tspan></text><text class="vf-label" x="220" y="585"><tspan dy="0" x="220">transient</tspan></text></g><text class="vf-title" x="62" y="300"><tspan dy="0" x="62">A</tspan></text><text class="vf-title" x="62" y="505"><tspan dy="0" x="62">G</tspan></text><g data-edge="begin" data-from="idle" data-to="active"><defs><marker id="life-begin" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 193 V258" marker-end="url(#life-begin)"></path><text class="vf-label" x="220" y="227"><tspan dy="0" x="220">begin</tspan></text></g><g data-edge="receive" data-from="active" data-to="gate"><defs><marker id="life-receive" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 398 V463" marker-end="url(#life-receive)"></path><text class="vf-label" x="220" y="432"><tspan dy="0" x="220">accept(event)</tspan></text></g><g data-edge="progress" data-from="gate" data-to="active"><defs><marker id="life-progress" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M80 540 H25 V334 H67" marker-end="url(#life-progress)"></path><text class="vf-label" x="63" y="426"><tspan dy="0" x="63">valid</tspan><tspan dy="22" x="63">progress</tspan></text></g></svg><svg aria-label="Rejected input: no mutation" class="flow-panel" id="flow-lifecycle-rejected" role="img" viewBox="0 0 400 530"><text class="vf-title" x="200" y="28"><tspan dy="0" x="200">Rejected input: no mutation</tspan></text><g data-reference="gate"><rect class="vf-port" height="64" rx="30" width="250" x="95" y="65"></rect><text class="vf-label" x="220" y="103"><tspan dy="0" x="220">G · Validate Message</tspan></text></g><g data-node="rejected"><rect class="vf-node" height="128" rx="9" width="280" x="80" y="210"></rect><text class="vf-title" x="220" y="240"><tspan dy="0" x="220">Rejected</tspan></text><text class="vf-label" x="220" y="276"><tspan dy="0" x="220">same state; same lastSeq</tspan></text><text class="vf-label" x="220" y="320"><tspan dy="0" x="220">return value</tspan></text></g><g data-reference="active"><rect class="vf-port" height="64" rx="30" width="250" x="95" y="430"></rect><text class="vf-label" x="220" y="468"><tspan dy="0" x="220">A · Active</tspan></text></g><g data-edge="reject" data-from="gate" data-to="rejected"><defs><marker id="life-reject" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 129 V198" marker-end="url(#life-reject)"></path><text class="vf-label" x="220" y="168"><tspan dy="0" x="220">invalid / stale</tspan></text></g><g data-edge="preserve" data-from="rejected" data-to="active"><defs><marker id="life-preserve" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 338 V418" marker-end="url(#life-preserve)"></path><text class="vf-label" x="220" y="381"><tspan dy="0" x="220">unchanged</tspan></text></g></svg><svg aria-label="Alternative: cancel / replace" class="flow-panel" id="flow-lifecycle-cancel" role="img" viewBox="0 0 400 530"><text class="vf-title" x="200" y="28"><tspan dy="0" x="200">Alternative: cancel / replace</tspan></text><g data-reference="active"><rect class="vf-port" height="64" rx="30" width="250" x="95" y="65"></rect><text class="vf-label" x="220" y="103"><tspan dy="0" x="220">A · Active</tspan></text></g><g data-node="local_cancel"><rect class="vf-node" height="128" rx="9" width="280" x="80" y="210"></rect><text class="vf-title" x="220" y="240"><tspan dy="0" x="220">Cancelled Locally</tspan></text><text class="vf-label" x="220" y="276"><tspan dy="0" x="220">invalidate before replacement</tspan></text><text class="vf-label" x="220" y="320"><tspan dy="0" x="220">seq = null</tspan></text></g><g data-reference="active"><rect class="vf-port" height="64" rx="30" width="250" x="95" y="430"></rect><text class="vf-label" x="220" y="468"><tspan dy="0" x="220">A · Active</tspan></text></g><g data-edge="cancel" data-from="active" data-to="local_cancel"><defs><marker id="life-cancel" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 129 V198" marker-end="url(#life-cancel)"></path><text class="vf-label" x="220" y="168"><tspan dy="0" x="220">cancel / replace</tspan></text></g><g data-edge="next_after_cancel" data-from="local_cancel" data-to="active"><defs><marker id="life-next_after_cancel" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 338 V418" marker-end="url(#life-next_after_cancel)"></path><text class="vf-label" x="220" y="381"><tspan dy="0" x="220">begin next</tspan></text></g></svg><svg aria-label="Alternative: accept terminal" class="flow-panel" id="flow-lifecycle-terminal" role="img" viewBox="0 0 400 530"><text class="vf-title" x="200" y="28"><tspan dy="0" x="200">Alternative: accept terminal</tspan></text><g data-reference="gate"><rect class="vf-port" height="64" rx="30" width="250" x="95" y="65"></rect><text class="vf-label" x="220" y="103"><tspan dy="0" x="220">G · Validate Message</tspan></text></g><g data-node="message_terminal"><rect class="vf-node" height="128" rx="9" width="280" x="80" y="210"></rect><text class="vf-title" x="220" y="240"><tspan dy="0" x="220">Terminal Recorded</tspan></text><text class="vf-label" x="220" y="276"><tspan dy="0" x="220">result / error / cancelled</tspan></text><text class="vf-label" x="220" y="320"><tspan dy="0" x="220">once only</tspan></text></g><g data-reference="active"><rect class="vf-port" height="64" rx="30" width="250" x="95" y="430"></rect><text class="vf-label" x="220" y="468"><tspan dy="0" x="220">A · Active</tspan></text></g><g data-edge="terminal_accept" data-from="gate" data-to="message_terminal"><defs><marker id="life-terminal_accept" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 129 V198" marker-end="url(#life-terminal_accept)"></path><text class="vf-label" x="220" y="168"><tspan dy="0" x="220">valid terminal</tspan></text></g><g data-edge="next_after_message" data-from="message_terminal" data-to="active"><defs><marker id="life-next_after_message" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"></path></marker></defs><path class="vf-edge" d="M220 338 V418" marker-end="url(#life-next_after_message)"></path><text class="vf-label" x="220" y="381"><tspan dy="0" x="220">begin next</tspan></text></g></svg></div><p class="owned-key">A and G reference the same Active state and Validate Message check. Closed operation: active = null. Cancellation is an alternative from Active, not a step after accepting a terminal.</p><details class="architecture-overview"><summary>Read the accessible relationship list</summary><div aria-label="Readable architecture relationships" class="relationship-map"><section class="relationship-node" id="browser-operation-idle"><h4>Idle</h4><p class="relationship-context">One active operation</p><p class="relationship-tag">persisted</p><p>no active operation</p><ul aria-label="Outgoing relationships"><li data-edge="begin"><span>begin</span><span aria-hidden="true">→</span><a href="#browser-operation-active">Active</a></li></ul></section><section class="relationship-node" id="browser-operation-active"><h4>Active</h4><p class="relationship-context">One active operation</p><p class="relationship-tag">persisted</p><p>identity + last sequence</p><ul aria-label="Outgoing relationships"><li data-edge="receive"><span>accept(event)</span><span aria-hidden="true">→</span><a href="#browser-operation-gate">Validate Message</a></li><li data-edge="cancel"><span>cancel / replace</span><span aria-hidden="true">→</span><a href="#browser-operation-local_cancel">Cancelled Locally</a></li></ul></section><section class="relationship-node" id="browser-operation-gate"><h4>Validate Message</h4><p class="relationship-context">One active operation</p><p class="relationship-tag">transient</p><p>check, not persisted state</p><ul aria-label="Outgoing relationships"><li data-edge="progress"><span>valid progress</span><span aria-hidden="true">→</span><a href="#browser-operation-active">Active</a></li><li data-edge="reject"><span>invalid / stale</span><span aria-hidden="true">→</span><a href="#browser-operation-rejected">Rejected</a></li><li data-edge="terminal_accept"><span>valid terminal</span><span aria-hidden="true">→</span><a href="#browser-operation-message_terminal">Terminal Recorded</a></li></ul></section><section class="relationship-node" id="browser-operation-rejected"><h4>Rejected</h4><p class="relationship-context">Rejected input: no mutation</p><p class="relationship-tag">return value</p><p>same state; same lastSeq</p><ul aria-label="Outgoing relationships"><li data-edge="preserve"><span>unchanged</span><span aria-hidden="true">→</span><a href="#browser-operation-active">Active</a></li></ul></section><section class="relationship-node" id="browser-operation-local_cancel"><h4>Cancelled Locally</h4><p class="relationship-context">Closed operation: active = null</p><p class="relationship-tag">seq = null</p><p>invalidate before replacement</p><ul aria-label="Outgoing relationships"><li data-edge="next_after_cancel"><span>begin next</span><span aria-hidden="true">→</span><a href="#browser-operation-active">Active</a></li></ul></section><section class="relationship-node" id="browser-operation-message_terminal"><h4>Terminal Recorded</h4><p class="relationship-context">Closed operation: active = null</p><p class="relationship-tag">once only</p><p>result / error / cancelled</p><ul aria-label="Outgoing relationships"><li data-edge="next_after_message"><span>begin next</span><span aria-hidden="true">→</span><a href="#browser-operation-active">Active</a></li></ul></section></div></details><p class="visual-export-links">SVG panels: <a href="https://1235357.github.io/figures/browser-operation-panel-1-e661ea32a5-c5efa2c120.svg">Panel 1</a> · <a href="https://1235357.github.io/figures/browser-operation-panel-2-30f7b5131a-432ee8770f.svg">Panel 2</a> · <a href="https://1235357.github.io/figures/browser-operation-panel-3-a9aeafdd52-c8b6db90f2.svg">Panel 3</a> · <a href="https://1235357.github.io/figures/browser-operation-panel-4-c76e645086-03b7b2cf58.svg">Panel 4</a> · <a href="https://1235357.github.io/figures/browser-operation-exports.json">Version mapping</a></p><details class="architecture-overview"><summary>Open the complete interactive diagram</summary><a href="https://1235357.github.io/figures/browser-operation.archify.html">Operation lifecycle contract — controller only ↗</a></details>
+<figcaption>Figure 3 · Archify contract illustration, not repository-provenance validation or PDF/model execution. Follow the active operation gate left-to-right: stale messages fail identity checks and drop without touching committed artifacts. <a href="https://1235357.github.io/figures/browser-operation.archify.html?theme=light">Open full-size →</a> · <a href="https://1235357.github.io/figures/browser-operation.archify.json">Editable JSON</a>.</figcaption>
+</figure>
+
+<h2 id="applied-in-my-project">How do I trace a failed query?</h2>
+<p>In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, <code>POST /v1/query</code> (<a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278">api.py</a>) carries <code>X-Request-ID</code> from header to response body and logs so you can follow a single failed request end to end. The API validates the bearer token, rejects unexpected fields, and preserves gated evidence even when optional generation fails. In the browser, the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser RAG Inspector</a> mirrors this same commit gate inside <code>browser-rag/protocol.mjs</code>.</p>
+<p>To reproduce the HTTP failure tests at commit <code>b94c92f</code>, run FastAPI’s <code>TestClient</code> against the contract test suite (<a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py">test_generation_failure_contract.py</a>) using simulated dependency faults. That suite verifies response shapes and status codes; measuring recovery time over a real network or checking financial accuracy requires separate tests.</p>
+</div>
+<nav class="turn" aria-label="Next and previous">← <a href="01-two-lifecycles.html">Indexing a report once</a> <a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a> →</nav></article></main></body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The missing delivery confirmation · Zhentong Ye</title>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css"><script src="network.js" defer></script><script src="read.js" defer></script><link rel="stylesheet" href="desk.css"><script src="reader.js" defer></script></head>
+<body><a href="#main" class="skip">Skip to text</a>
+<header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
+<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
+<main id="main"><article data-note="15"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 15</small>
+<h1>The missing delivery confirmation</h1><p id="thought">The spinner stopped. The report might already be in the <a class="wiki" href="blog-weflow-10-window-identity.html">room</a>. <a class="wiki" href="blog-universal-email-mcp.html">An email draft</a> gave me the same problem.</p></header>
+<ol class="trace" aria-label="Sequence"><li>Team report</li><li>Send requested</li><li>Receipt missing</li></ol><div class="prose"><span id="when-can-a-delivery-count-as-complete"></span>
+<p>You post a correction to the team’s daily report. The spinner stops. The screen says “Request timed out.” Someone asks you to send it again. I started with the destination.</p>
+<p>Imagine the chat server saved your correction just before the connection dropped. A second click could put two copies in the room. Now imagine the connection dropped a second earlier, before the server saved anything. Your screen looks exactly the same.</p>
+<h2 id="look-in-the-room-where-the-report-should-appear">Look in the room where the report should appear</h2>
+<p>Before sending, save four details. Which project is this for? Which room should receive it? Which send operation is this? What exactly did the message say? We can represent that last detail with a SHA-256 fingerprint of the message’s UTF-8 bytes. A correction gets its own operation key so we can tell it apart from yesterday’s post.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Recorded Artifact</th>
+<th>What It Proves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Prepare</strong></td>
+<td>Project, <code>destination_id</code>, <code>operation_key</code>, <code>sha256(body)</code></td>
+<td>What we intend to send and where</td>
+</tr>
+<tr>
+<td><strong>2. Dispatch</strong></td>
+<td><code>operation_key</code> + HTTP status or timeout</td>
+<td>The worker tried to send (outcome stays open on timeout)</td>
+</tr>
+<tr>
+<td><strong>3. Read back</strong></td>
+<td>Matching event IDs returned by the room</td>
+<td>Which copies we can see in this query</td>
+</tr>
+</tbody>
+</table></div>
+<p>A search for the report text might find a copy in a different room. A search in the right room might turn up the older draft. Match all four details first. Then count distinct event IDs.</p>
+<h2 id="two-rows-can-describe-one-post">Two rows can describe one post</h2>
+<p>Two rows can describe a single post. The message IDs in the last two examples show the difference.</p>
+<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Readback Case</th>
+<th style="text-align: center;">Matching Unique <code>event_id</code>s</th>
+<th>Local Transition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing event (<code>[]</code>)</td>
+<td style="text-align: center;"><code>0</code></td>
+<td><code>AMBIGUOUS_MANUAL_CHECK</code></td>
+</tr>
+<tr>
+<td>Identical text in wrong room (<code>room-blue</code> ≠ <code>room-amber</code>)</td>
+<td style="text-align: center;"><code>0</code></td>
+<td><code>AMBIGUOUS_MANUAL_CHECK</code></td>
+</tr>
+<tr>
+<td>Two distinct matching IDs (<code>event-17</code>, <code>event-18</code>)</td>
+<td style="text-align: center;"><code>2</code></td>
+<td><code>AMBIGUOUS_MANUAL_CHECK</code> (duplicate alert)</td>
+</tr>
+<tr>
+<td>Single verified ID (<code>event-17</code>, even if returned twice)</td>
+<td style="text-align: center;"><code>1</code></td>
+<td><code>PUBLISHED</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="try-the-four-cases-in-python">How the room records a retry</h2>
+<p>Run this example in Python 3. It simulates a room returning records. Then try <code>print(classify([dict(post, operation="original")]))</code>. The text matches. Does the earlier send count?</p>
+<pre><code class="language-python">from hashlib import sha256
+
+
+
+expected = dict(project="demo", room="amber", operation="correction-2",
+
+                digest=sha256("Total: 42".encode("utf-8")).hexdigest())
+
+post = dict(expected, event_id="event-17")
+
+
+
+def classify(rows):
+
+    ids = {row["event_id"] for row in rows
+
+           if row.get("event_id") and
+
+           all(row.get(k) == v for k, v in expected.items())}
+
+    return "PUBLISHED" if len(ids) == 1 else "AMBIGUOUS_MANUAL_CHECK"
+
+
+
+print(classify([]))
+
+print(classify([dict(post, room="blue")]))
+
+print(classify([post, dict(post, event_id="event-18")]))
+
+print(classify([post, post]))
+
+</code></pre>
+<h2 id="applied-in-my-project-weflow-harness">What counts as a delivery in WeFlow</h2>
+<p>The original developers built WeFlow's distribution registry (<code>6a967e3</code>), where <code>reconcile_ambiguous_timeout()</code> records whether an ambiguous timeout resolves to <code>PUBLISHED</code> or stays flagged for review. I built the harness tests verifying these local SQLite state transitions on synthetic timeout events, continuing the worker-ownership boundary from <a href="blog-weflow-04-production-ops.html">Chapter 4</a>.</p>
+<p>Here, <code>PUBLISHED</code> means the query found one distinct matching event. A partial query could miss a second copy. To find out whether a teammate read the correction, you’d need a read receipt.</p>
+<ul>
+<li>Overview and implementation: <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, timeout reconciliation in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/distribution/growth_registry.py#L249-L289"><code>growth_registry.py</code></a>, and the local fixture in <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115"><code>test_v630_context_ledger_and_growth_engine.py</code></a>.</li>
+</ul>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-04-production-ops.html">Two workers, one job</a> <a href="blog-weflow-06-durable-draft.html">A draft survives a restart</a> →</nav></article></main></body></html>
