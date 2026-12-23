@@ -1252,7 +1252,7 @@ window.bookGraph = {
       ],
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "Our Northwestern Forge team documented these cases in the December 8 decision brief and interactive practicum showcase. Separately, in my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a…",
+          "quote": "…57-case interactive archive, the December 8 decision brief, and the frozen Dec 2026 Vercel snapshot. Separately, in my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a fix.",
           "label": "individual CS 496 project"
         }
       ]
@@ -1285,7 +1285,7 @@ window.bookGraph = {
       ],
       "blog-zebra-techdocs.html": [
         {
-          "quote": "In our Forge × Zebra practicum, our team wrote separately for developers and documentation writers because each side can settle a different half of the ticket.",
+          "quote": "In our Forge × Zebra practicum (published in the live 57-case interactive archive), our team wrote separately for developers and documentation writers because each side can settle a different half of the ticket.",
           "label": "Forge × Zebra practicum"
         }
       ]
@@ -1318,13 +1318,13 @@ window.bookGraph = {
       ],
       "blog-zebra-02-versioned-triage.html": [
         {
-          "quote": "Before shipping any rule, I would isolate each change on fresh questions. Even when the prototype ranks the right FAQ first, people still write the final reply, and a top result can point to the wrong manual or a passage that never supports the advice.",
+          "quote": "…Even when the prototype ranks the right FAQ first, people still write the final reply, and a top result can point to the wrong manual or a passage that never supports the advice.",
           "label": "the wrong manual"
         }
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "Before shipping any rule, I would isolate each change on fresh questions. Even when the prototype ranks the right FAQ first, people still write the final reply, and a top result can point to the wrong manual or a passage that never supports the advice.",
+          "quote": "…prototype ranks the right FAQ first, people still write the final reply, and a top result can point to the wrong manual or a passage that never supports the advice.",
           "label": "a passage that never supports the advice"
         }
       ]
