@@ -44,6 +44,6 @@ header.paperbar{display:block;position:relative;margin:0 auto;padding:0;border:0
  .paperbar .identity{font-size:14px}.paperbar .identity small{font-size:12px}
  .paperbar nav{gap:0 16px}.paperbar nav a{font-size:14px}
 }
-@media(max-width:400px){.paperbar .identity small{display:block}.paperbar nav{gap:0 12px}.paperbar nav a{font-size:13px}}
+@media(max-width:400px){.paperbar .identity{font-size:13px;gap:8px}.paperbar .identity small{display:block}.paperbar nav{gap:0 12px}.paperbar nav a{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html,body{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media print{header.paperbar .qrow{min-height:0;padding:8px 0}header.paperbar nav,.skip{display:none}body{background:white}h1,h2,h3{break-after:avoid}figure,table{break-inside:avoid}}
