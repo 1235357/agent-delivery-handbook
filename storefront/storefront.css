@@ -4,7 +4,7 @@
 .intro p{max-width:74ch;line-height:1.58;margin:0;color:var(--body)}
 .summary-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font:700 13px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;background:var(--tint);color:var(--ikb);border:1px solid var(--ikb)}
-.pill[data-kind=blocked]{background:#fee8de;color:var(--burnt);border-color:var(--burnt)}
+.pill[data-kind=blocked]{background:#faf1ef;color:var(--burnt);border-color:var(--burnt)}
 .workbench{border-top:2px solid var(--ink);padding:16px 0 28px}
 .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px}
 .controls label{font-weight:750;font-size:15px}
@@ -17,7 +17,7 @@
 .gate-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--hair);padding-bottom:10px}
 .gate-head h2{font-size:18px;line-height:1.25;margin:0}
 .badge{font:700 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;background:var(--tint);color:var(--ikb)}
-.badge[data-ok=false]{background:#fee8de;color:var(--burnt)}
+.badge[data-ok=false]{background:#faf1ef;color:var(--burnt)}
 .toggle-group{display:grid;gap:6px}
 .toggle-group button{text-align:left;padding:9px 11px;min-height:44px;border:1px solid var(--line);background:var(--paper);font:600 14px/1.35 var(--ui);border-radius:0}
 .toggle-group button:hover{background:var(--canvas)}
@@ -33,7 +33,7 @@
 .kv dt{color:var(--muted);font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em}
 .kv dd{margin:0;font:650 14px/1.4 var(--mono);color:var(--ink);text-align:right;overflow-wrap:anywhere}
 .verdict{background:var(--tint);border-left:5px solid var(--ikb);display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:center;padding:16px 20px;margin:16px 0}
-.verdict[data-kind=blocked]{background:#fee8de;border-color:var(--burnt)}
+.verdict[data-kind=blocked]{background:#faf1ef;border-color:var(--burnt)}
 .verdict h2{font-size:22px;line-height:1.25;margin:0}
 .verdict p{margin:0;font-size:16px;line-height:1.5;color:var(--body)}
 .inspect-row{display:grid;grid-template-columns:1.05fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
