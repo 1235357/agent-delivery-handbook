@@ -1,12 +1,12 @@
 /* Technical figures. Keep this after the reader styles in every chapter.
    Their coordinate systems refer to individual panels, never the page. */
 .prose :is(.architecture-figure,.kunling-figure,.generation-trace,.hchart) {
-  --sheet: var(--paper,#fcfaf4);
-  --letter: var(--ink,#2c2822);
-  --caption: var(--muted,#635e53);
-  --rule: var(--line,#c9c1b4);
-  --pen: #195c60;
-  --thread: #995029;
+  --sheet: var(--paper,#fdfdfb);
+  --letter: var(--ink,#121417);
+  --caption: var(--muted,#555b68);
+  --rule: var(--line,#d5d5ce);
+  --pen: #002fa7;
+  --thread: #9e3b28;
   --wash: color-mix(in srgb,var(--pen) 7%,var(--sheet));
   --tint-warm: color-mix(in srgb,var(--thread) 8%,var(--sheet));
   color: var(--letter);
@@ -19,8 +19,8 @@
   break-inside: auto;
 }
 body.night .prose :is(.architecture-figure,.kunling-figure,.generation-trace,.hchart) {
-  --pen: #88d8ca;
-  --thread: #efb589;
+  --pen: #8ab0ff;
+  --thread: #e8957e;
   --ikb: var(--pen);
   --deep: var(--letter);
   --caption: color-mix(in srgb,var(--letter) 79%,var(--sheet));
@@ -165,7 +165,7 @@ body .prose .diagram-reading {
 body.night .prose .kunling-figure img[src$=".svg"] {
   border-radius: .65rem;
   border: 1px solid var(--line);
-  background: #f4efe3;
+  background: #fafaf8;
   filter: brightness(.91) contrast(1.03);
 }
 body.night .prose .kunling-figure figcaption,
@@ -175,11 +175,14 @@ body.night .prose .kunling-figure .figure-heading {
 body.night .prose .kunling-figure figcaption a,
 body.night .prose .kunling-figure .download-links summary,
 body.night .prose .kunling-figure .download-links a {
-  color: #a7c7ff;
+  color: #8ab0ff;
 }
 body.night .prose .kunling-figure figcaption a:hover,
 body.night .prose .kunling-figure .download-links a:hover {
-  color: #cfddff;
+  color: #b7cfff;
+}
+body.night .prose .diagram-reading {
+  --pen: #8ab0ff;
 }
 body.night .prose .diagram-reading,
 body.night .prose .diagram-reading .figure-label,
@@ -191,7 +194,7 @@ body.night .prose .diagram-reading .figure-annotation {
 }
 body.night .prose .diagram-reading summary,
 body.night .prose .diagram-reading .figure-path {
-  color: #88d8ca;
+  color: #8ab0ff;
 }
 @container plate (min-width: 32rem) {
   .figure-transcript .figure-label {grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr)}
@@ -251,8 +254,8 @@ body .prose .generation-trace :is(.trace-prompt,.trace-explanation) {color: var(
 .prose .download-links summary{padding-block:.55rem;cursor:pointer}
 .prose .download-links div{display:flex;gap:.45rem 1.3rem;flex-wrap:wrap}
 .prose .download-links a{font:inherit;color:var(--ikb);margin:0;padding-block:.55rem}
-.diagram-scroll-frame a[aria-haspopup="dialog"]::after{content:"⤢";position:absolute;inset:.3rem .3rem auto auto;font:600 1.08rem/1.55 var(--ui);background:rgba(255,255,255,.88);color:#2445a5;border:1px solid #d3dbee;width:1.72rem;text-align:center;border-radius:.38rem;opacity:.9}
-body.night .diagram-scroll-frame a[aria-haspopup="dialog"]::after{background:rgba(24,28,36,.84);color:#a7c7ff;border-color:#4b5668}
+.diagram-scroll-frame a[aria-haspopup="dialog"]::after{content:"⤢";position:absolute;inset:.3rem .3rem auto auto;font:600 1.08rem/1.55 var(--ui);background:rgba(253,253,251,.92);color:#002fa7;border:1px solid #d5d5ce;width:1.72rem;text-align:center;border-radius:.38rem;opacity:.9}
+body.night .diagram-scroll-frame a[aria-haspopup="dialog"]::after{background:rgba(24,27,32,.88);color:#8ab0ff;border-color:#2d323b}
 @media(max-width:42rem){.diagram-scroll-frame a[aria-haspopup="dialog"]::after{inset:.22rem .22rem auto auto;width:1.5rem;font-size:.96rem;line-height:1.45;opacity:.85}}
 .diagram-scroll-frame a[aria-haspopup="dialog"]{position:relative}
 @media print{.prose .download-links,.diagram-scroll-frame a[aria-haspopup="dialog"]::after{display:none}}
