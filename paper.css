@@ -27,7 +27,7 @@ header.paperbar{display:block;position:relative;margin:0 auto;padding:0;border:0
 .paperbar .qrow:before{content:"";position:absolute;top:0;left:var(--rail);right:var(--rail);height:2px;background:var(--ikb)}
 .paperbar a{color:var(--ink);text-decoration:none;font-family:var(--ui);font-size:15px;display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;letter-spacing:0}
 .paperbar a:hover,.paperbar a[aria-current=page]{color:var(--ikb);text-decoration:underline}
-.paperbar .identity{gap:10px;line-height:1.25;font-weight:800;text-transform:uppercase}
+.paperbar .identity{gap:10px;line-height:1.25;font-weight:800;text-transform:uppercase;max-width:100%;min-width:0}
 .paperbar .identity small{font-size:1em;font-weight:500;color:var(--muted)}
 .paperbar .four{display:grid;grid-template-columns:1fr 1fr;width:20px;height:20px;gap:2px;flex:0 0 20px}
 .paperbar i{display:block;border-radius:1.5px;background:var(--ikb)}

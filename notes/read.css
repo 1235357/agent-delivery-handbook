@@ -32,5 +32,6 @@ main{inline-size:min(44rem,100% - 2.5rem);margin-inline:auto;padding-block:clamp
 .contents li{display:flex;align-items:baseline;gap:1rem;padding:.45rem .7rem;font-size:1rem}
 .contents li:hover{background:var(--wash,#ebf0fc)}
 .paperbar .qrow,.paperbar nav{flex-wrap:wrap}
-@media(max-width:36rem){.opening .work{float:none;display:block}.prose{font-size:1.06rem}.paperbar{position:static}.paperbar nav{display:flex;gap:.9rem}.paperbar .qrow{gap:0}}
+.paperbar .identity{max-width:100%;min-width:0}
+@media(max-width:36rem){.opening .work{float:none;display:block}.prose{font-size:1.06rem}.paperbar{position:static}.paperbar nav{display:flex;flex-wrap:wrap;gap:.15rem .9rem}.paperbar .qrow{gap:.15rem .6rem}}
 @media(forced-colors:active){a:focus-visible{outline:3px solid Highlight}}

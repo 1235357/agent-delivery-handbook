@@ -292,8 +292,9 @@
         !document.querySelector('dialog[open]') && !source) toggleFocus()
   })
   const shortcuts=$('div','',right,'mobile-quick')
-  link(shortcuts,'../cases.html','Case lab')
-  link(shortcuts,'https://1235357.github.io/','Portfolio ↗')
+  link(shortcuts,'../cases.html','Case Labs')
+  link(shortcuts,'https://1235357.github.io/#universe','3D Universe')
+  link(shortcuts,'https://1235357.github.io/','Portfolio →')
   document.querySelector('.paperbar nav').prepend(tools)
 
   const modes=$('div','',left,'modes')
