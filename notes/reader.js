@@ -20,41 +20,69 @@
   // Two or three observations are enough to illustrate the change at the start of a chapter.
   // Numbers here belong to the example printed immediately above each diagram.
   const contrasts = {
+    1: ['Asked · FY25|$130,497 M', 'Quoted · FY24|$60,922 M'],
     2: ['No support|Search finished', 'Timeout|Still unknown'],
+    3: ['Quarterly question', 'Annual note · Rank 1', 'Missing numbers'],
+    4: ['Visible|$5,310 & $3,020', 'Cut in two|Unit line (In millions)'],
     5: ['Three months|$16,599 M', 'Six months|$31,480 M'],
     6: ['48 checks passed', 'Right passage?', 'Right answer?'],
     7: ['Search file A', 'Open file B', 'Ignore A’s reply'],
     8: ['Same name', 'Changed pages', 'Rebuild index'],
+    9: ['Two rows|83.69%', 'All three rows|75.84%'],
     10: ['List models|~35 ms', 'Ask a question|Timed out'],
     11: ['Top three|All private', 'Fourth result|Public price'],
     12: ['Search by words', 'Search by meaning', 'Merge visible hits'],
     13: ['Allowed|Read the brief', 'Blocked|Send a message'],
     14: ['Worker A stalls', 'B takes over', 'A returns late'],
+    15: ['Team report', 'Request timed out', 'Delivery unclear'],
+    16: ['Save draft', 'App restarts', 'Same campaign ID'],
+    17: ['Packaging chat', 'Other project note', 'Check room scope'],
+    18: ['Raw model log|6 valid scores', 'Lead report|10 blank cells'],
+    19: ['Rank 1 · Packaging|Thursday', 'Rank 2 · Training|Tuesday (private)'],
     20: ['Before restart|101 · Packaging', 'After restart|101 · Other team'],
+    21: ['Browser tab', 'Windows bridge', 'Linux tool'],
     22: ['9 am|Access granted', 'Noon|Access revoked', '1 pm|Check again'],
     23: ['Bridge|200 · Ready', 'Browser key|403 · Rejected'],
+    24: ['Update fails', 'Restore binary', 'Same fallback pointer'],
     25: ['Reply approved', 'Connection lost', 'Delivery unclear'],
     26: ['Approved|At noon', 'Edited|At one'],
     27: ['Test draft|Preview database', 'Test draft|Live database'],
     28: ['Model file|163.3 GB', 'Graphics card|24 GiB'],
     29: ['Long log', 'Short follow-up', 'Long history'],
     30: ['First reply|55 tokens/s', 'Next request|Which model?'],
+    31: ['Model list|35 ms', 'Short chat|Timed out'],
+    32: ['Question|2025 warranty', 'Cited passage|2024 policy'],
+    33: ['Report A|200 tokens', 'Report B|270 tokens'],
     34: ['On the screen|Destination', 'In the manual|Source file'],
+    35: ['Old manual|Snap photos', 'Target task|Read printed text'],
+    36: ['NFC query|Moved to #1', 'Reboot guide|Dropped to #2', 'First-try total|Still 2 of 3'],
     37: ['Caller knows|15.0', 'Guide requires|15.0.90'],
+    38: ['Draft reply|Bluetooth', 'Cited manual|USB cable'],
     39: ['Two clicks', 'One objection', 'No warning'],
+    40: ['Two critics|Replied', 'Midnight specialist|Timed out'],
+    41: ['Reviewer 1|Clicks B (January)', 'Reviewer 2|Clicks A (January)'],
+    42: ['Two drafts|Both abstain', 'Naive check|Agreement: true'],
     43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
     44: ['All recordings|25,750', 'With step labels|9,986'],
+    45: ['Rounded to 16 bins|Pooled votes (+2.40 pp)', 'Original times|Single best (+3.10 pp)'],
     46: ['Matched questions|322', 'Image also in training|16 of 322'],
+    47: ['Spreadsheet|All cells filled', 'Vision model|Question never arrived'],
     48: ['4 pm|Market closes', '5:30 pm|Earnings news'],
-    50: ['Title|“novel” removed', 'Checker|Warning cleared']
+    49: ['News sentiment|90 days', 'Price window|30 days'],
+    50: ['Title|“novel” removed', 'Checker|Warning cleared'],
+    51: ['Old checker|5.8 words (5 sent.)', 'New checker|5.3 words (6 sent.)']
   }
   const pair = contrasts[current.n]
   const values = {
+    1: [130497, 60922],
     5: [16599, 31480],
+    9: [83.69, 75.84],
+    33: [200, 270],
     44: [25750, 9986],
-    46: [322, 16]
+    46: [322, 16],
+    49: [90, 30]
   }[current.n]
-  if(pair && !main.querySelector('.trace,.requests,.experiment')) {
+  if(pair && !main.querySelector('.trace,.requests,.experiment,.timing-comparison')) {
     const compare = pair.some(s=>s.includes('|'))
     const figure = $('div','',null,compare?'contrast':'contrast flow')
     // These repeat the same data in the lead for sighted readers.
@@ -384,7 +412,7 @@
         const repeated = quotes.filter(item=>item.label===label).length>1
         const desc = quotes.length>1 && label ? label+(repeated?' · '+(i+1):'') : entry.title
         const a = link(block,name+target,desc)
-        if (quotes.length>1) a.setAttribute('aria-label',entry.title+' — '+desc)
+        if (quotes.length>1) a.setAttribute('aria-label',entry.title+' · '+desc)
         a.dataset.number = two(entry.n)
         if (quote) {a.dataset.quote = quote; a.dataset.phrase = label}
       })
@@ -392,7 +420,59 @@
   }
   related('Backlinks',current.incoming,true)
   related('Outgoing links',current.out,false)
-  link(right,'https://1235357.github.io/#sky-'+current.n,'See this note in orbit ↗').className='sky-entry'
+  const planetsByPart = {
+    'Reading financial reports': {
+      label: 'Planet · Financial RAG',
+      href: 'https://1235357.github.io/projects/financial-rag.html',
+      tone: 'rag'
+    },
+    'Memory and permissions': {
+      label: 'Planet · WeFlow-Harness',
+      href: 'https://1235357.github.io/projects/weflow-harness.html',
+      tone: 'weflow'
+    },
+    'Browser and email agents': {
+      label: 'Planet · Agent Continue',
+      href: 'https://1235357.github.io/projects/agent-continue.html',
+      tone: 'continue'
+    },
+    'Running models locally': {
+      label: 'Satellite · Local LLM Serving',
+      eyebrow: 'Related case study ↗',
+      href: 'https://1235357.github.io/projects/heterogeneous-systems.html',
+      tone: 'serving'
+    },
+    'Support and review': {
+      label: 'Planet · Forge × Zebra & DebateEngine',
+      href: 'https://1235357.github.io/projects/zebra-techdocs.html',
+      tone: 'triage'
+    },
+    'Video, data and writing': {
+      label: 'Planet · OSEF & Research',
+      href: 'https://1235357.github.io/projects/osef-video-evidence.html',
+      tone: 'research'
+    }
+  }
+  const planet = planetsByPart[current.part] || (
+    current.n <= 10 ? planetsByPart['Reading financial reports'] :
+    current.n <= 20 ? planetsByPart['Memory and permissions'] :
+    current.n <= 27 ? planetsByPart['Browser and email agents'] :
+    current.n <= 33 ? planetsByPart['Running models locally'] :
+    current.n <= 42 ? planetsByPart['Support and review'] :
+    planetsByPart['Video, data and writing']
+  )
+  const orbitCard = $('section', '', right, 'orbit-card')
+  orbitCard.setAttribute('aria-label', 'Parent planet and 3D universe orbit')
+  orbitCard.dataset.planet = planet.tone
+  const planetLink = link(orbitCard, planet.href, '')
+  planetLink.className = 'orbit-planet'
+  $('span', '', planetLink, 'orbit-dot').setAttribute('aria-hidden', 'true')
+  const planetMeta = $('span', '', planetLink, 'orbit-planet-meta')
+  $('small', planet.eyebrow || 'Parent case study ↗', planetMeta, 'orbit-eyebrow')
+  $('strong', planet.label, planetMeta, 'orbit-badge')
+  const orbitLink = link(orbitCard, 'https://1235357.github.io/#sky-' + current.n, 'Explore Ch. ' + two(current.n) + ' in 3D orbit ↗')
+  orbitLink.className = 'orbit-action sky-entry'
+  orbitLink.setAttribute('aria-label', 'See this note in orbit · Explore Ch. ' + two(current.n) + ' in 3D orbit')
   const resolve = a => a?.origin===location.origin && a.pathname.split('/').slice(0,-1).join('/')===location.pathname.split('/').slice(0,-1).join('/') && graph[a.pathname.split('/').pop()]
   const mentions = new Map()
   for(const a of main.querySelectorAll('#thought a, .prose a[href]')) {
@@ -465,14 +545,17 @@
   const foot = $('div','',body,'peek-foot')
   const jump = link(foot,'','Open note →')
   jump.className='peek-jump'
-  let source, timer, revealTimer, touch=false, corridor
+  let source, timer, revealTimer, touch=false, corridor, warmUntil=0
   const dismiss=()=>{
     clearTimeout(revealTimer)
     clearTimeout(timer)
+    if(!popup.hidden) warmUntil=performance.now()+350
     source?.removeAttribute('aria-describedby')
     source=null
     corridor=null
     delete popup.dataset.side
+    delete popup.dataset.instant
+    popup.style.transformOrigin=''
     popup.hidden=true
   }
   const later=()=>{ clearTimeout(timer);timer=setTimeout(dismiss,240) }
@@ -480,12 +563,18 @@
     pill.textContent=text
     pill.dataset.role=role
   }
-  const show=a=>{
+  const show=(a,instant=false)=>{
     const entry=resolve(a)
     const preview=passages.get(a.dataset.preview)
     if(!entry || (entry===current && !preview))return
-    dismiss()
+    const wasVisible=!popup.hidden
+    clearTimeout(revealTimer)
+    clearTimeout(timer)
+    if(source && source!==a) source.removeAttribute('aria-describedby')
     source=a
+    corridor=null
+    if(instant || wasVisible) popup.dataset.instant='true'
+    else delete popup.dataset.instant
     conceptBox.hidden=true
     conceptBox.replaceChildren()
     setPill('Chapter','chapter')
@@ -559,7 +648,9 @@
       const rawLeft=isLeftRail ? bounds.right+10 : bounds.left-w-10
       const left=Math.max(pad,Math.min(edge-w-pad,rawLeft))
       const top=Math.max(pad,Math.min(vh-h-pad,r.top-10))
+      const oy=Math.round(Math.max(14,Math.min(h-14,r.top+r.height/2-top)))
       popup.dataset.side=isLeftRail ? 'right' : 'left'
+      popup.style.transformOrigin=(isLeftRail ? '0 ' : '100% ')+oy+'px'
       popup.style.left=Math.round(left)+'px'
       popup.style.top=Math.round(top)+'px'
       corridor={r,card:popup.getBoundingClientRect(),axis:'x',side:popup.dataset.side}
@@ -581,7 +672,9 @@
     const maxL=mainBox && mainBox.width>=w+20 ? Math.min(edge-w-pad,mainBox.right-w-10) : edge-w-pad
     const left=Math.max(minL,Math.min(maxL,r.left-8))
     const top=placeAbove ? Math.max(pad,r.top-h-gap) : Math.max(pad,Math.min(vh-h-pad,r.bottom+gap))
+    const ox=Math.round(Math.max(14,Math.min(w-14,r.left+r.width/2-left)))
     popup.dataset.side=placeAbove ? 'above' : 'below'
+    popup.style.transformOrigin=ox+'px '+(placeAbove ? '100%' : '0')
     popup.style.left=Math.round(left)+'px'
     popup.style.top=Math.round(top)+'px'
     corridor={r,card:popup.getBoundingClientRect(),axis:'y',side:popup.dataset.side}
@@ -629,13 +722,15 @@
       clearTimeout(timer)
       clearTimeout(revealTimer)
       if(source===a && !popup.hidden)return
-      revealTimer=setTimeout(()=>show(a),235)
+      const warm=!popup.hidden || performance.now()<warmUntil
+      if(warm) show(a,true)
+      else revealTimer=setTimeout(()=>show(a,false),200)
     })
     a.addEventListener('pointerleave',e=>{
       clearTimeout(revealTimer)
       if(e.pointerType==='mouse') later()
     })
-    a.addEventListener('focus',()=>{if(!touch)show(a)})
+    a.addEventListener('focus',()=>{if(!touch)show(a,true)})
     a.addEventListener('blur',later)
     a.addEventListener('click',e=>{
       if(touch && source!==a && (a.matches('.wiki,.relation,[data-definition]') || a.closest('.refs'))){

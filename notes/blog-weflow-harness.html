@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=dbea91928865" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=9346fbd16411"><script src="reader.js?v=2acb58d17524" defer></script><link rel="stylesheet" href="edition.css?v=4811e6770bbd"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -10,7 +10,7 @@
 <h1>A missing public answer</h1><p id="thought">A prospective customer opens a company chat assistant and asks a straightforward question: “What does the starter plan cost?” The company already published a public FAQ page with that exact price, yet the welcome bot replies that it has no answer because <a class="wiki" href="blog-weflow-02-rbac-ledger.html">three private memos outranked the public FAQ</a>.</p></header>
 <div class="prose"><span id="when-a-public-question-disappears-from-a-shared-search-index"></span>
 <p><span id="designing-weflow-harness-v650-fail-closed-sql-rbac-rag-lossless-context-ledgers-and-production-ops-hardening"></span></p>
-<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">WeFlow searches across both public help pages and private team notes. With four documents and three result slots, three internal memos matched the customer’s keywords more often than the public FAQ, swept all three slots, and vanished at the access check, leaving the FAQ stranded fourth.</p>
+<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">WeFlow searches across both public help pages and private team notes. With four documents competing for three slots, three internal memos matched the customer’s keywords more often than the public FAQ. They swept all three slots and vanished at the access check, leaving the FAQ stranded fourth.</p>
 <p data-kind="t" data-topic="Reversing the checks" data-for="Eligibility before ranking">Checking permissions before ranking removes all three memos upfront and returns the public price immediately without leaking internal notes.</p>
 
 <figure class="kunling-figure" id="weflow-harness-architecture-figure">
@@ -22,7 +22,7 @@
 <p><a id="system-functional-decomposition"></a></p>
 <h2 id="where-does-weflow-check-permissions">Where WeFlow checks access</h2>
 <p><a id="read-the-architecture-diagram-first-01-06"></a></p>
-<p data-kind="d" data-topic="Eligibility before ranking">To prevent that kind of disappearance across the whole platform, WeFlow enforces <strong>Role-based access control</strong> (RBAC) at row three of the diagram so only permitted documents ever enter ranking, and applies the same fail-closed habit before storing messages or showing tools to an assistant.</p>
+<p data-kind="d" data-topic="Eligibility before ranking">To stop that across the platform, WeFlow enforces <strong>Role-based access control</strong> (RBAC) at row three of the diagram so only permitted documents ever enter ranking. It applies the same fail-closed check before storing messages or showing tools to an assistant.</p>
 <p>When parallel engineering agents merge code changes, a separate abstract syntax tree (AST) check also compares Python call sites against updated function definitions before any branch lands.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>

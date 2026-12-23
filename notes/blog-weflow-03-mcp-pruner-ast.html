@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The tools an assistant can see · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=dbea91928865" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=9346fbd16411"><script src="reader.js?v=2acb58d17524" defer></script><link rel="stylesheet" href="edition.css?v=4811e6770bbd"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -13,7 +13,7 @@
 <p data-kind="e" data-topic="Four available tools" data-for="Filtering the menu">Imagine a workspace configured with only four tools: a clock, an organization brief reader, a meeting scheduler, and a chat message sender. Because four tools sit far below the 20-tool prompt cap, a shortcut that skips menu pruning on short lists looks harmless. In practice, that early exit bypasses read-only filtering and exposes both scheduling and message-sending tools to an assistant that should only read.</p>
 <p><a id="1-roletoolpruner-34-11-prefix-cache-safe-tool-ordering"></a></p>
 <h2 id="which-check-has-to-run-first">Which check runs first</h2>
-<p data-kind="d" data-topic="Filtering the menu">To prevent shortcuts from bypassing access rules, WeFlow filters candidates against the session’s <strong>tool allowlist</strong> before checking menu length. Surviving tools stay in their original order so prompt prefix caches remain warm, and a missing allowlist fails closed to an empty menu; only after filtering can a short list skip the size cap.</p>
+<p data-kind="d" data-topic="Filtering the menu">To prevent shortcuts from bypassing access rules, WeFlow filters candidates against the session’s <strong>tool allowlist</strong> before checking menu length. Surviving tools stay in order so prompt prefix caches stay warm, and a missing allowlist fails closed to an empty menu. Only after that check can a short list skip the size cap.</p>
 <p data-kind="c" data-topic="Reading the diagram">Figure 1 pairs this menu filter with a second zero-token guardrail: catching a broken Python function call across files right after a clean Git merge.</p>
 
 <figure class="kunling-figure" id="weflow-tool-pruner-ast-figure">

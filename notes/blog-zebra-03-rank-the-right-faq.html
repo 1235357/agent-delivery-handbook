@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An unchanged total hid a regression · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=dbea91928865" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=9346fbd16411"><script src="reader.js?v=2acb58d17524" defer></script><link rel="stylesheet" href="edition.css?v=4811e6770bbd"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="36"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 36</small>
-<h1>An unchanged total hid a regression</h1><p id="thought">Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second, yet <a class="wiki" href="06-evaluation-labels-before-scores.html">both search versions still scored two of three</a> on the first try.</p></header>
+<h1>An unchanged total hid a regression</h1><p id="thought">Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second. Yet <a class="wiki" href="06-evaluation-labels-before-scores.html">both search versions still scored two of three</a> on the first try.</p></header>
 <ol class="trace" aria-label="Sequence"><li>NFC moves to first</li><li>Reboot drops to second</li><li>Both score 2/3</li></ol><div class="prose"><span id="why-did-the-right-faq-rank-lower"></span>
 <p data-kind="c" data-topic="Why an average hides pain">On a dashboard, a steady summary score makes a search tweak look safe to ship. Real developers only see their own query, so one user’s win can quietly break another’s troubleshooting flow.</p>
 <p data-kind="e" data-topic="A reboot clue" data-for="Tracking each question">Consider a real question from a scanner developer: “My DataWedge Intent API call fails just after a reboot. What should I check?”</p>
@@ -86,7 +86,7 @@ for result in (None, [], ["A", "B", "C"]):
 <p data-kind="d" data-topic="Weighting page headings">Version 2 counts each query word at most once in the heading and once in the body, even if a long paragraph repeats it six times, while inverse document frequency (IDF) gives rarer words more weight.</p>
 <p>For entry <code>d</code>, sets <code>H</code> and <code>B</code> hold the distinct heading and body words. Each field sums the IDF weights of terms <code>t</code> matching query <code>q</code>, divides by the square root of its distinct word count, and doubles the heading contribution before adding the body.</p>
 <div class="math-formula"><code>Score(q, d) = 2 × (Σ IDF(t ∈ q∩H) / √|H|) + (Σ IDF(t ∈ q∩B) / √|B|)</code></div>
-<p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">When two entries each match three equally weighted words, the first earns <code>3 / √4 = 1.50</code> from its body alone, while the second earns <code>2 × (2 / √4)</code> from its heading plus <code>1 / 3</code> from its nine-word body, winning at 2.33.</p>
+<p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">Suppose two entries each match three equally weighted words. The first earns <code>3 / √4 = 1.50</code> from its body alone. The second earns <code>2 × (2 / √4)</code> from its heading plus <code>1 / 3</code> from its nine-word body, winning at 2.33.</p>
 <pre><code class="language-python">import math
 
 

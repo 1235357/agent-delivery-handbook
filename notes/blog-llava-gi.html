@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A training image in the validation set · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=dbea91928865" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=9346fbd16411"><script src="reader.js?v=2acb58d17524" defer></script><link rel="stylesheet" href="edition.css?v=4811e6770bbd"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -11,7 +11,7 @@
 <div class="prose"><p><a id="fine-tuning-llava-gi-adapting-llava-13b-to-kvasir-vqa-with-pytorch-lora-under-non-clinical-scope-bounds"></a></p>
 <span id="llava-gi-what-counts-as-a-held-out-question"></span>
 <p data-kind="e" data-topic="Two questions about one picture" data-for="Checking image overlap">Ask a student about a photograph’s black border on Monday, then test them on Tuesday by counting objects in that exact same photo. The question changed, yet the image is no longer unseen.</p>
-<p data-kind="c" data-topic="The validation question">That same issue surfaced when I audited saved files from LLaVA-GI, a Wenzhou-Kean University student–faculty study on the public Kvasir-VQA endoscopy dataset (for benchmark research, not clinical diagnosis): how many validation prompts tested truly unseen images?</p>
+<p data-kind="c" data-topic="The validation question">That same issue surfaced when I audited saved runs from LLaVA-GI, a Wenzhou-Kean University student–faculty study on the public Kvasir-VQA endoscopy dataset (for benchmark research, not clinical diagnosis). How many validation prompts actually tested unseen images?</p>
 
 <p><a id="1-original-project-pipeline-authentic-sample-evaluation"></a>
 <a id="2-system-functional-decomposition"></a>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The top hit had the wrong year · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=dbea91928865" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=9346fbd16411"><script src="reader.js?v=2acb58d17524" defer></script><link rel="stylesheet" href="edition.css?v=4811e6770bbd"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -14,7 +14,7 @@
 
 <p><a id="first-understand-the-exact-calculation"></a></p>
 <h2 id="why-top-1-cosine-still-misses-the-target-period">How the annual note lost first place</h2>
-<p data-kind="e" data-topic="Four controlled searches" data-for="What similarity measures">I ran four controlled searches across those 64 filings (1,204 passages of 360 characters with 64-character overlap), stepping from plain vectors to hybrid reciprocal rank fusion (RRF) and reranking, keeping five hits per run.</p>
+<p data-kind="e" data-topic="Four controlled searches" data-for="What similarity measures">I ran four controlled searches across those 64 filings (1,204 passages of 360 characters with 64-character overlap). Stepping from plain vectors to hybrid reciprocal rank fusion (RRF) and reranking, I kept the top five hits per run.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -117,7 +117,7 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 <figcaption>Figure 4 · The first search keeps 50 passages. The second chooses five from that list.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/03d-biencoder-to-crossencoder-rerank.excalidraw" download>Excalidraw ↓</a><a href="figures/03d-biencoder-to-crossencoder-rerank.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="t" data-topic="Three ways to rerank" data-for="Limits of a shortlist">Rerankers trade speed for richer comparison in three ways: a <strong>cross-encoder</strong> reads each question and passage jointly; ColBERT caches per-token passage vectors and sums the best match for each query token (MaxSim); and a listwise model compares several passages inside one prompt.</p>
+<p data-kind="t" data-topic="Three ways to rerank" data-for="Limits of a shortlist">Rerankers trade speed for richer comparison in three ways. A <strong>cross-encoder</strong> reads each question and passage jointly, whereas ColBERT caches per-token passage vectors and sums the best match for each query token (MaxSim). A listwise model compares several passages inside one prompt.</p>
 
 <figure class="kunling-figure" id="reranking-paradigms-colbert-figure">
 <div class="diagram-scroll-frame">

@@ -3,7 +3,7 @@ window.bookGraph = {
     "n": 1,
     "part": "Reading financial reports",
     "title": "Indexing a report once",
-    "intro": "Imagine asking an AI report reader for NVIDIA’s fiscal 2025 revenue and receiving a real figure from the wrong year. To trace where that slip began, I index a filing once so later questions can reuse the same passages, and rebuild when a revised report arrives so every citation matches the copy searched.",
+    "intro": "Imagine asking an AI report reader for NVIDIA’s fiscal 2025 revenue and getting a real figure from the wrong year. To trace how that happens, I index each filing once so later questions reuse the same passages. When a revised report arrives, I rebuild the index so every citation matches the searched copy.",
     "out": [
       "10-production-scalability.html",
       "08-source-bound-startup.html",
@@ -19,7 +19,7 @@ window.bookGraph = {
     "context": {
       "10-production-scalability.html": [
         {
-          "quote": "…receiving a real figure from the wrong year. To trace where that slip began, I index a filing once so later questions can reuse the same passages, and rebuild when a revised report arrives so every citation matches the copy searched.",
+          "quote": "…and getting a real figure from the wrong year. To trace how that happens, I index each filing once so later questions reuse the same passages. When a revised report arrives, I rebuild the index so every citation matches the searched copy.",
           "label": "reuse the same passages"
         },
         {
@@ -29,7 +29,7 @@ window.bookGraph = {
       ],
       "08-source-bound-startup.html": [
         {
-          "quote": "…trace where that slip began, I index a filing once so later questions can reuse the same passages, and rebuild when a revised report arrives so every citation matches the copy searched.",
+          "quote": "…wrong year. To trace how that happens, I index each filing once so later questions reuse the same passages. When a revised report arrives, I rebuild the index so every citation matches the searched copy.",
           "label": "revised report"
         }
       ],
@@ -588,7 +588,7 @@ window.bookGraph = {
     "n": 16,
     "part": "Memory and permissions",
     "title": "A draft survives a restart",
-    "intro": "Imagine typing a weekly project update, clicking Save just as the app restarts, reopening the workspace to fix a typo, and saving again, only to find the original typo still sitting in the review queue. Knowing why your edit vanished matters whenever a reviewer has to verify which version was approved.",
+    "intro": "You type a weekly project update and click Save just as the app restarts. After reopening the workspace, you fix a typo and click Save again, yet the original typo still sits in the review queue. Knowing why that edit vanished matters whenever a reviewer has to verify which version was approved.",
     "out": [
       "blog-email-02-sha256-approval.html",
       "blog-weflow-05-evidence-and-completion.html"
@@ -601,7 +601,7 @@ window.bookGraph = {
     "context": {
       "blog-email-02-sha256-approval.html": [
         {
-          "quote": "…original typo still sitting in the review queue. Knowing why your edit vanished matters whenever a reviewer has to verify which version was approved.",
+          "quote": "…original typo still sits in the review queue. Knowing why that edit vanished matters whenever a reviewer has to verify which version was approved.",
           "label": "which version was approved"
         }
       ],
@@ -1300,7 +1300,7 @@ window.bookGraph = {
     "n": 36,
     "part": "Support and review",
     "title": "An unchanged total hid a regression",
-    "intro": "Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second, yet both search versions still scored two of three on the first try.",
+    "intro": "Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second. Yet both search versions still scored two of three on the first try.",
     "out": [
       "06-evaluation-labels-before-scores.html",
       "blog-zebra-02-versioned-triage.html",
@@ -1312,7 +1312,7 @@ window.bookGraph = {
     "context": {
       "06-evaluation-labels-before-scores.html": [
         {
-          "quote": "Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second, yet both search versions still scored two of three on the first try.",
+          "quote": "Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second. Yet both search versions still scored two of three on the first try.",
           "label": "both search versions still scored two of three"
         }
       ],
@@ -1553,7 +1553,7 @@ window.bookGraph = {
     "n": 43,
     "part": "Video, data and writing",
     "title": "Finding the clip behind a plan",
-    "intro": "Can an AI assistant both write how-to steps and point straight to the video clip proving them? Our planner picked time bin 7 for two tasks: on soap making it matched every step in the right clip, whereas on salmon it jumped into the wrong video and missed step two.",
+    "intro": "Can an AI assistant write how-to steps and point straight to the video clip proving them? Our planner picked time bin 7 for both tasks. On soap making, it matched every step in the right clip; on salmon, it jumped into the wrong video and missed step two.",
     "out": [
       "blog-osef-03-reference-sensitivity.html",
       "blog-osef-02-benchmark-audit.html"
@@ -1566,7 +1566,7 @@ window.bookGraph = {
     "context": {
       "blog-osef-03-reference-sensitivity.html": [
         {
-          "quote": "Can an AI assistant both write how-to steps and point straight to the video clip proving them? Our planner picked time bin 7 for two tasks: on soap making it matched every step in the right clip, whereas on salmon it jumped into the wrong video and…",
+          "quote": "Can an AI assistant write how-to steps and point straight to the video clip proving them? Our planner picked time bin 7 for both tasks. On soap making, it matched every step in the right clip; on salmon, it jumped into the wrong video and missed step two.",
           "label": "time bin 7"
         },
         {

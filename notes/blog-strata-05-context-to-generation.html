@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=dbea91928865" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=9346fbd16411"><script src="reader.js?v=2acb58d17524" defer></script><link rel="stylesheet" href="edition.css?v=4811e6770bbd"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
@@ -37,7 +37,7 @@
 </div>
 </div>
 <h2 id="2-five-branch-isolation-table-replay">Five requests you can replay locally</h2>
-<p data-kind="t" data-topic="Two kinds of timeout" data-for="Locating a missing passage">Hybrid search pairs exact keyword matching with vector embeddings, numeric representations of text meaning. Notice in the table below how two different timeouts call for opposite fallbacks: if the embedding service times out, keywords can still surface <code>W25</code> cleanly, whereas a model gateway timeout leaves <code>W25</code> already verified and ready to display without generating a guess.</p>
+<p data-kind="t" data-topic="Two kinds of timeout" data-for="Locating a missing passage">Hybrid search pairs exact keyword matching with vector embeddings, numeric representations of text meaning. Notice in the table below how two timeouts call for opposite fallbacks. If the embedding service times out, keywords still surface <code>W25</code> cleanly. When the model gateway times out instead, <code>W25</code> is already verified and ready to display without generating a guess.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -131,6 +131,6 @@ print(replay(["W25"], (12, "invoice", "W25")))
 <p data-kind="t" data-topic="Missing and conflicting replies" data-for="Locating a missing passage">Rows 1 and 3 cite <code>W25</code>, row 2 abstains without calling the model, and rows 4 and 5 show the verified excerpt after a gateway timeout or conflicting duration.</p>
 <p data-kind="c" data-topic="Limits of the replay">Because this helper checks structured tuples, free text first needs field extraction for duration, start event, and source.</p>
 <h2 id="3-applied-in-my-project">Following a passage from WeFlow’s Forge to Strata</h2>
-<p data-kind="c" data-topic="Sources in Forge">In our production pipeline, WeFlow’s Forge retrieval worker searches permitted passages with multilingual embeddings and SQLite full-text search (FTS5), carrying every source ID forward into prompt assembly; <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> shows upstream access filtering and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> traces citations back to source pages.</p>
+<p data-kind="c" data-topic="Sources in Forge">In our production pipeline, WeFlow’s Forge retrieval worker searches permitted passages with multilingual embeddings and SQLite full-text search (FTS5), carrying every source ID into prompt assembly. <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> shows upstream access filtering, and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> traces citations back to source pages.</p>
 <p data-kind="c" data-topic="Following the request">Request logs then tie those selected passages to <a href="qwen-serving-cutover.html">the answering worker</a> and <a href="blog-strata-04-request-admission.html">slot wait</a>. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">dated record</a> to a specific customer answer still requires request-level history.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-04-request-admission.html">A healthy service with a queue</a> <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> →</nav></article></main></body></html>
