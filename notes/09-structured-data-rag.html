@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arithmetic on the wrong rows · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="9"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 09</small>
-<h1>Arithmetic on the wrong rows</h1><p id="thought">Two rows put Data Center Compute’s share of revenue at 83.69%. When I <a class="wiki" href="05-generation-is-not-verification.html">checked the original table</a>, I found a third row. Including it brought the share down to 75.84%.</p></header>
+<h1>Arithmetic on the wrong rows</h1><p id="thought">An analyst asks an AI assistant what share of Horizon Photonics’ fiscal 2025 revenue came from Data Center Compute. Adding the two rows returned by text search puts the share at 83.69%, yet when I <a class="wiki" href="05-generation-is-not-verification.html">checked the original table</a>, a third division sat on the next line. Including it lowered the share to 75.84%.</p></header>
 <figure class="experiment" aria-label="Horizon Photonics, fiscal year 2025. Figures in millions of dollars.">
 <div class="switch" role="group" aria-label="Rows included in the total" hidden><button type="button">Two rows</button><button type="button">All three rows</button></div>
 <div class="units">Horizon Photonics · FY2025 · $ millions</div>
@@ -15,14 +15,14 @@
 <div class="amounts" aria-hidden="true"><span>Compute $11,240</span><span>Networking $2,190</span><span>Cloud $1,390</span></div>
 <output aria-label="Compute’s share of revenue, in millions of dollars">$11,240 ÷ $14,820 = 75.84%</output></figure>
 <div class="prose"><span id="integrating-rag-with-structured-data"></span>
-<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">My search missed the last division in this sample report: Sovereign Cloud Systems earned $1,390 million.</p>
-<p data-kind="d" data-topic="Choosing the denominator">Compute earned <strong>$11,240 million</strong> either way. What changed was the <strong>denominator</strong>, the number I divided it by.</p>
+<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">At first glance, the assistant’s arithmetic looked flawless. Text search retrieved Data Center Compute ($11,240 million) and Networking ($2,190 million), summed them accurately, and divided cleanly. What it dropped was the final division in this sample report: Sovereign Cloud Systems earned another $1,390 million.</p>
+<p data-kind="d" data-topic="Choosing the denominator">Compute earned <strong>$11,240 million</strong> either way. What shifted the business conclusion by nearly eight percentage points was the <strong>denominator</strong>, the company total we divided by:</p>
 <ol>
-<li>The two rows I found added up to $13,430 million.</li>
-<li>Adding Cloud brought the company total to $14,820 million.</li>
-<li>Dividing the same sales by that larger total brought Compute’s share down to <strong>75.84%</strong>.</li>
+<li>The two rows returned by passage search added up to $13,430 million.</li>
+<li>Including Sovereign Cloud Systems raised the company total to $14,820 million.</li>
+<li>Dividing the exact same Compute sales by that complete total brought its share down to <strong>75.84%</strong>.</li>
 </ol>
-<p>That’s why I check which rows went into the total before I check the arithmetic.</p>
+<p>That is why I verify which rows entered the total before checking a single digit of arithmetic.</p>
 
 <h2 id="routing-between-unstructured-text-and-structured-tables">Where to look for each kind of answer</h2>
 <p data-kind="t" data-topic="Paragraph, cell or table" data-for="Choosing the denominator">Three questions about one report led me to different places.</p>
@@ -37,23 +37,23 @@
 <div class="diagram-scroll-frame">
 <a href="figures/09-structured-data-rag.svg"><img alt="Conceptual routing diagram for semantic passage search, a filtered lookup, and structured calculation with a unit check." decoding="async" loading="eager" src="figures/09-structured-data-rag.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Structured Data RAG — Separating Semantic Lookup from Sandboxed SQL / Table Tools</div><div class="figure-label"><b>Query</b><span class="figure-path">→ Intent Router</span></div><div class="figure-label"><b>Intent Router</b><span class="figure-path">Prose → Vector Search</span><span class="figure-path">Filter → Metadata + Row</span><span class="figure-path">Numeric → Table / SQL Tool</span></div><div class="figure-label"><b>Vector Search</b><span>Narrative Prose</span><span class="figure-path">→ Unit ($M) Audit</span></div><div class="figure-label"><b>Metadata + Row</b><span>Serialized Key: Val</span><span class="figure-path">→ Unit ($M) Audit</span></div><div class="figure-label"><b>Table / SQL Tool</b><span>Live DB / pandas</span><span class="figure-path">→ Unit ($M) Audit</span></div><div class="figure-label"><b>Unit ($M) Audit</b><span class="figure-path">→ Cited Reply</span></div><div class="figure-label"><b>Cited Reply</b></div><div class="figure-annotation">data-to-text serialization + WHERE date &gt;= &#x27;2024-01-01&#x27; preserves exact lookup rows without prose guesswork</div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Structured Data RAG: Separating Semantic Lookup from Sandboxed SQL / Table Tools</div><div class="figure-label"><b>Query</b><span class="figure-path">→ Intent Router</span></div><div class="figure-label"><b>Intent Router</b><span class="figure-path">Prose → Vector Search</span><span class="figure-path">Filter → Metadata + Row</span><span class="figure-path">Numeric → Table / SQL Tool</span></div><div class="figure-label"><b>Vector Search</b><span>Narrative Prose</span><span class="figure-path">→ Unit ($M) Audit</span></div><div class="figure-label"><b>Metadata + Row</b><span>Serialized Key: Val</span><span class="figure-path">→ Unit ($M) Audit</span></div><div class="figure-label"><b>Table / SQL Tool</b><span>Live DB / pandas</span><span class="figure-path">→ Unit ($M) Audit</span></div><div class="figure-label"><b>Unit ($M) Audit</b><span class="figure-path">→ Cited Reply</span></div><div class="figure-label"><b>Cited Reply</b></div><div class="figure-annotation">data-to-text serialization + WHERE date &gt;= &#x27;2024-01-01&#x27; preserves exact lookup rows without prose guesswork</div></div></details>
 <figcaption>Figure 1 · The words “gross margin” can lead to a paragraph, a cell or a calculation, depending on the question.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/09-structured-data-rag.excalidraw" download>Excalidraw ↓</a><a href="figures/09-structured-data-rag.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="the-limits-of-unstructured-chunk-similarity">A second search, this time for quarterly sales</h2>
-<p data-kind="e" data-topic="Quarterly revenue shares" data-for="Choosing the denominator">In a second search comparing Q1 FY2026 against Q1 FY2025, passage search in Preset 2 returned two FY2025 notes and a product’s 14% share. Switching to Notebook Cell <code>[6]</code> read the structured tables directly and surfaced the full division totals:</p>
+<p data-kind="e" data-topic="Quarterly revenue shares" data-for="Choosing the denominator">The same omission surfaced when I compared Q1 FY2026 against Q1 FY2025 in the interactive browser RAG notebook. On that quarterly comparison question, plain passage search returned two FY2025 operations notes and a product’s 14% ramp share instead of the division breakdown. Switching to the notebook’s structured-table lookup read the underlying tables directly and recovered every division total:</p>
 <ul>
 <li><strong>FY2025 share.</strong> In <code>tbl-segment-fy2025</code>, the amounts are in millions of dollars. The share is <code>11,240 / (11,240 + 2,190 + 1,390) = 11,240 / 14,820 ≈ 75.84%</code>.</li>
 <li><strong>Q1 FY2026 share and growth.</strong> In <code>tbl-q1-fy2026</code>, the share is <code>3,560 / (3,560 + 560 + 360) = 3,560 / 4,480 ≈ 79.46%</code>. The division’s revenue grew by <code>(3,560 − 2,410) / 2,410 ≈ 47.72%</code> from the same quarter a year earlier.</li>
 </ul>
-<p data-kind="c" data-topic="Checking the period">Even structured lookup needs strict period matching: in the third row below, asking for FY2023 returned <code>matched: true</code> against a table whose <code>fiscalPeriod</code> was FY2025 because soft topic overlap let the wrong year through.</p>
+<p data-kind="c" data-topic="Checking the period">Even structured lookup needs strict period matching. In the third row below, modifying the fiscal-year revenue question to ask for FY2023 still returned <code>matched: true</code> against a table labeled FY2025 because soft topic overlap let the wrong year slip through.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Query Edit on Preset 1</th>
-<th>Cell [6] Output</th>
-<th>Required Verification</th>
+<th>Question wording tested</th>
+<th>Structured lookup output</th>
+<th>Required verification</th>
 </tr>
 </thead>
 <tbody>
@@ -70,7 +70,7 @@
 <tr>
 <td><code>FY2023</code> (wrong year)</td>
 <td>Returns <code>tbl-segment-fy2025</code> with <code>matched: true</code></td>
-<td><strong>Reject</strong> — soft scoring returned the wrong fiscal year!</td>
+<td><strong>Reject:</strong> soft scoring returned the wrong fiscal year.</td>
 </tr>
 <tr>
 <td><code>USD billions</code></td>
@@ -79,7 +79,7 @@
 </tr>
 <tr>
 <td><code>FY2027</code> or <code>Japanese yen</code></td>
-<td><code>matched: false</code>, empty rows/metrics</td>
+<td><code>matched: false</code>, empty rows and metrics</td>
 <td>Guardrail caught known out-of-scope token; still check scope.</td>
 </tr>
 </tbody>
@@ -103,11 +103,11 @@
 <div class="diagram-scroll-frame">
 <a href="figures/09b-text-to-sql-tool-loop.svg"><img alt="Conceptual structured tool loop in which a schema guides a proposed query, a read-only sandbox executes it, and a check validates returned units." decoding="async" loading="eager" src="figures/09b-text-to-sql-tool-loop.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Programmatic Tool Loop — Schema Grounding, Sandboxed Query &amp; Arithmetic Check</div><div class="figure-label"><b>Numeric Query</b><span class="figure-path">→ Schema Prompt</span></div><div class="figure-label"><b>Schema Prompt</b><span>Tables + Units</span><span class="figure-path">→ SQL / Python</span></div><div class="figure-label"><b>SQL / Python</b><span>ast_safe Plan Tool Call</span><span class="figure-path">Run → Sandbox Exec</span></div><div class="figure-label"><b>Sandbox Exec</b><span>Read-Only DB</span><span class="figure-path">Rows → Unit &amp; Sign Check?</span></div><div class="figure-label"><b>Unit &amp; Sign Check?</b><span>$M vs $B</span><span class="figure-path">Valid → Grounded Result</span><span class="figure-path">Repair Error → SQL / Python</span></div><div class="figure-label"><b>Grounded Result</b></div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Programmatic Tool Loop: Schema Grounding, Sandboxed Query &amp; Arithmetic Check</div><div class="figure-label"><b>Numeric Query</b><span class="figure-path">→ Schema Prompt</span></div><div class="figure-label"><b>Schema Prompt</b><span>Tables + Units</span><span class="figure-path">→ SQL / Python</span></div><div class="figure-label"><b>SQL / Python</b><span>ast_safe Plan Tool Call</span><span class="figure-path">Run → Sandbox Exec</span></div><div class="figure-label"><b>Sandbox Exec</b><span>Read-Only DB</span><span class="figure-path">Rows → Unit &amp; Sign Check?</span></div><div class="figure-label"><b>Unit &amp; Sign Check?</b><span>$M vs $B</span><span class="figure-path">Valid → Grounded Result</span><span class="figure-path">Repair Error → SQL / Python</span></div><div class="figure-label"><b>Grounded Result</b></div></div></details>
 <figcaption>Figure 2 · The database design limits which tables a query can read and how much work it can do.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/09b-text-to-sql-tool-loop.excalidraw" download>Excalidraw ↓</a><a href="figures/09b-text-to-sql-tool-loop.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Checking the total locally" data-for="Choosing the denominator">This Node.js check runs <code>browser-rag/notebook-engine.mjs</code> directly to reproduce both the 75.84% share and the FY2023 soft-match trap.</p>
+<p data-kind="e" data-topic="Checking the total locally" data-for="Choosing the denominator">This Node.js check runs my browser notebook engine (<code>browser-rag/notebook-engine.mjs</code>) directly to reproduce both the 75.84% share and the FY2023 soft-match trap.</p>
 <pre><code class="language-js">import assert from 'node:assert/strict';
 
 import { PRESET_QUESTIONS, STRUCTURED_TABLES } from './browser-rag/notebook-corpus.mjs';
@@ -134,7 +134,7 @@ assert.equal(run(q.replace('FY2025', 'FY2027')).matched, false);
 
 </code></pre>
 <h2 id="applied-in-my-project">What runs in the notebook</h2>
-<p data-kind="t" data-topic="JavaScript and SQL preview" data-for="Selecting rows with SQL">In <a href="https://1235357.github.io/browser-rag/notebook.html#cell-structured">Jupyter RAG Notebook (<code>Cell [6]</code>)</a>, JavaScript computes the totals locally while displaying an equivalent SQL preview, and <code>runStructuredTableLookup</code> returns <code>tableId</code>, <code>fiscalPeriod</code> and <code>unit</code> alongside the numbers.</p>
-<p data-kind="c" data-topic="Related filing checks">For SEC filings, <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> verifies declared periods at startup (<a href="08-source-bound-startup.html">Chapter 08</a>), and the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> separates direct cell lookup from drafting an answer (<a href="https://docs.anyscale.com/rag/structured-data">Anyscale Structured Data</a>).</p>
+<p data-kind="t" data-topic="JavaScript and SQL preview" data-for="Selecting rows with SQL">In the <a href="https://1235357.github.io/browser-rag/notebook.html#cell-structured">structured-table lookup step of the interactive browser RAG notebook</a>, my local JavaScript engine computes division totals directly while showing the equivalent SQL query, and <code>runStructuredTableLookup</code> returns <code>tableId</code>, <code>fiscalPeriod</code>, and <code>unit</code> beside every number.</p>
+<p data-kind="c" data-topic="Related filing checks">For real SEC filings, <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> verifies declared periods at startup (<a href="08-source-bound-startup.html">Chapter 08</a>), and the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> separates direct cell lookup from drafting an answer (<a href="https://docs.anyscale.com/rag/structured-data">Anyscale Structured Data</a>).</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="08-source-bound-startup.html">A familiar filename, a different report</a> <a href="10-production-scalability.html">The cost of asking twice</a> →</nav></article></main></body></html>

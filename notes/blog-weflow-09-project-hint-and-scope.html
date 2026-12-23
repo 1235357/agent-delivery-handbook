@@ -2,28 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two teams, two release dates · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="19"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 19</small><a class="work" href="https://1235357.github.io/#weflow-harness">View the project ↗</a>
-<h1>Two teams, two release dates</h1><p id="thought">A search for “release window” puts Packaging’s tentative Thursday date first. The next result gives away Training’s plans for Tuesday. For someone who can <a class="wiki" href="blog-weflow-07-context-in-a-real-workflow.html">read only the Packaging chat</a>, even the second line reveals too much.</p></header>
+<h1>Two teams, two release dates</h1><p id="thought">Suppose a Packaging teammate searches the workspace assistant for “release window.” A ranking hint puts Packaging’s tentative Thursday date first, yet the very next result exposes Training’s private plans for Tuesday. For someone authorized to <a class="wiki" href="blog-weflow-07-context-in-a-real-workflow.html">read only the Packaging chat</a>, even a second-place snippet reveals too much.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Two rooms</li><li>Packaging access</li><li>Thursday</li></ol><div class="prose"><span id="a-project-hint-cannot-grant-access-to-another-room"></span>
-<p data-kind="e" data-topic="Two sample announcements" data-for="Room permissions">Consider two workspace messages tested under a search preference for Packaging, where the reader belongs only to the Packaging room:</p>
+<p data-kind="e" data-topic="Two sample announcements" data-for="Room permissions">Imagine a Packaging team member searching a shared company assistant for “release window” with a project preference turned on for Packaging. Even though the reader belongs solely to the Packaging room, two workspace notes match those exact words:</p>
 <blockquote>
-<p><strong>Training</strong> — Release window. Tuesday is reserved for onboarding.</p>
-<p><strong>Packaging</strong> — The release window moved to Thursday. Approval is pending.</p>
+<p><strong>Training:</strong> Release window. Tuesday is reserved for onboarding.</p>
+<p><strong>Packaging:</strong> The release window moved to Thursday. Approval is pending.</p>
 </blockquote>
-<p data-kind="c" data-topic="A tentative Thursday">Notice also that truncating Packaging’s excerpt right after “Thursday” would omit the warning that approval is still pending.</p>
-<p data-kind="d" data-topic="Ranking by word placement">Both messages contain “release” and “window,” yet only Training places them in a heading, where each word carries more weight than body prose.</p>
+<p data-kind="c" data-topic="A tentative Thursday">Watch Packaging’s wording closely as well: clipping the displayed snippet right after “Thursday” would hide the warning that approval is still pending.</p>
+<p data-kind="d" data-topic="Ranking by word placement">Both notes contain “release” and “window,” yet Training places those terms in a heading while Packaging uses them in ordinary body prose. Because search engines give heading matches higher weight than body text, Training starts out with a built-in scoring advantage.</p>
 <h2 id="soft-preference-boost-vs-hard-scope-filter">What a ranking bonus can change</h2>
-<p data-kind="e" data-topic="The twofold bonus" data-for="Ranking by word placement">With heading terms worth 3 and body terms worth 1, doubling Packaging still leaves Training first:</p>
+<p data-kind="e" data-topic="The twofold bonus" data-for="Ranking by word placement">To see why a preference boost cannot act as a permission wall, suppose heading terms earn 3 points, body terms earn 1 point, and a Packaging hint doubles Packaging’s score:</p>
 <ul>
-<li><strong>Training</strong> earns 3 points per heading match, totaling 6.</li>
-<li><strong>Packaging</strong> earns 1 point per body match; doubling those 2 gives 4.</li>
+<li><strong>Training</strong> earns 3 points for each heading match, totaling 6.</li>
+<li><strong>Packaging</strong> earns 1 point for each body match; doubling those 2 points reaches only 4.</li>
 </ul>
-<p>Training still leads 6 to 4, showing why a soft ranking bonus cannot enforce room boundaries.</p>
-<p data-kind="t" data-topic="First place and disclosure" data-for="Room permissions">A 4× bonus puts Packaging first (8 to 6), yet Training stays exposed in rank 2 until access runs before scoring.</p>
+<p>Training still wins 6 to 4, showing how easily a soft ranking boost loses to a stronger keyword match from an unauthorized room.</p>
+<p data-kind="t" data-topic="First place and disclosure" data-for="Room permissions">Even raising the Packaging bonus to 4× (putting Packaging ahead 8 to 6) fails as a security boundary, because Training’s private Tuesday schedule still appears right below it in rank 2 until access control runs before scoring.</p>
 
 <figure class="kunling-figure" id="project-preference-and-room-scope">
 <div class="diagram-scroll-frame"><a href="figures/weflow-project-preference-and-room-scope.svg"><img alt="For the same release-window query, a project preference leaves both example passages in the ranking, where Training scores 6 and Packaging 4. Restricting the lookup to the Packaging room excludes Training and leaves Packaging as the eligible match." decoding="async" loading="eager" src="figures/weflow-project-preference-and-room-scope.svg"/></a></div>
@@ -32,7 +32,7 @@
 </figure>
 
 <h2 id="why-did-the-other-packaging-message-disappear">A second Packaging message drops out</h2>
-<p data-kind="e" data-topic="The rollback message" data-for="Room permissions">Adding a third message inside Packaging shows the flip side: P2 reads “The rollback owner will review the migration.” Everyone in Packaging has permission to see it, yet it drops out of the results simply because it contains neither <em>release</em> nor <em>window</em>.</p>
+<p data-kind="e" data-topic="The rollback message" data-for="Room permissions">Adding a third message inside Packaging shows the opposite mistake: assuming every missing message was hidden by permissions. Message P2 reads “The rollback owner will review the migration.” Everyone in Packaging has full permission to see P2, yet it drops out of the “release window” results simply because it contains neither word.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -64,8 +64,8 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-my-project-weflow-harness">How WeFlow checks access to a room</h2>
-<p data-kind="d" data-topic="Room permissions"><strong>Access filtering</strong> sets what a reader may see before search ranks matches inside that pool.</p>
-<p>The original WeFlow and PowerContext contributors check room access before ranking chats, separate from a path preference that boosts local Markdown files matching the project.</p>
-<p data-kind="c" data-topic="Checking the second result">I built the harness and three sample passages in <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-context-scope">Systems Lab</a>. At 4×, P1 leads both lists, so checking only rank 1 misses the leak in rank 2.</p>
-<p data-kind="t" data-topic="Changing the query" data-for="Room permissions">Searching <code>rollback</code> restores P2 in both lists, while hinting Training reorders <code>release window</code> without ever exposing Training’s note; P1 remains the sole authorized hit.</p>
+<p data-kind="d" data-topic="Room permissions"><strong>Access filtering</strong> draws the hard security boundary first, deciding which records a reader is allowed to see before search ranks or boosts anything inside that pool.</p>
+<p>In the codebase, the original WeFlow and PowerContext contributors enforce room access before ranking chat history, keeping that gate strictly separate from a path preference that boosts local Markdown files matching the active project.</p>
+<p data-kind="c" data-topic="Checking the second result">I built the verification harness and these three sample passages inside the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-context-scope">Systems Lab scope exercise</a>. Notice why checking only rank 1 is dangerous: at a 4× boost, Packaging leads both lists, hiding the Training leak sitting in rank 2.</p>
+<p data-kind="t" data-topic="Changing the query" data-for="Room permissions">Changing either the query or the hint confirms the separation: searching <code>rollback</code> restores P2 in both lists because it is authorized and lexically relevant, whereas setting a hint for Training cannot widen permissions on <code>release window</code>, leaving Packaging’s P1 as the sole authorized result.</p>
 <span id="quick-unseen-self-check"></span><span id="would-you-ship-a-change-that-puts-thursday-first"></span><span id="so-can-we-ship"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-08-qualify-one-record.html">An empty score column</a> <a href="blog-weflow-10-window-identity.html">The wrong chat after a restart</a> →</nav></article></main></body></html>

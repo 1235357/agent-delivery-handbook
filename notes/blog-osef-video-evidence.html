@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finding the clip behind a plan · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="43"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 43</small>
-<h1>Finding the clip behind a plan</h1><p id="thought">Our planner picked <a class="wiki" href="blog-osef-03-reference-sensitivity.html">time bin 7</a> for two tasks: on soap making it matched all three steps in the right clip, whereas on cooking salmon it chose the wrong recording and missed the second step.</p></header>
+<h1>Finding the clip behind a plan</h1><p id="thought">Can an AI assistant both write how-to steps and point straight to the video clip proving them? Our planner picked <a class="wiki" href="blog-osef-03-reference-sensitivity.html">time bin 7</a> for two tasks: on soap making it matched every step in the right clip, whereas on salmon it jumped into the wrong video and missed step two.</p></header>
 <div class="prose"><p><a id="osef-an-authors-guided-walkthrough-of-cross-video-scene-procedure-planning-arxiv260729401v3"></a></p>
 <span id="osef-an-authors-guide-to-finding-the-video-behind-a-plan"></span>
-<p data-kind="e" data-topic="Two identical bin numbers" data-for="Three conditions for credit">Both runs returned the single-segment window <code>[7, 7]</code>, where bin 7 marks both start and end, yet a timestamp alone cannot play anything without the right recording.</p>
-<p data-kind="c" data-topic="The planning task">My co-authors and I built OSEF to locate footage showing a proposed sequence of steps. <a href="#osef-paper-fig4">Figure 4</a> traces the salmon error, and <a href="#osef-paper-fig3">Figure 3</a> shows how the planner weighs several candidate recordings.</p>
+<p data-kind="c" data-topic="The planning task">Writing a generic list of cooking or repair steps from memory is easy for a language model. As first author, I worked with my co-authors on OSEF to test a harder goal: locating the exact clip inside a video library that actually shows those steps on screen. <a href="#osef-paper-fig4">Figure 4</a> traces the salmon error, and <a href="#osef-paper-fig3">Figure 3</a> shows how the planner weighs candidate clips.</p>
+<p data-kind="e" data-topic="Two identical bin numbers" data-for="Three conditions for credit">Both saved runs returned the single-segment window <code>[7, 7]</code>, where bin 7 marks both start and end, yet a timestamp alone cannot play anything useful when it points into the wrong recording.</p>
 <p><a id="5-reading-a-real-success-and-a-real-failure-side-by-side"></a></p>
 <h2 id="follow-two-saved-predictions">Where the planner looked</h2>
 <p data-kind="t" data-topic="Soap and salmon" data-for="Three conditions for credit">For <strong>Make Soap</strong>, both the selector (orange) and planner attention (blue) favor <code>V1</code> (the reference recording labeled POS), and the clip covers half the reference window, just enough to pass.</p>
@@ -19,7 +19,7 @@
 
 <figure class="kunling-figure" id="osef-paper-fig4">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig4-success-vs-failure.png"><img alt="Figure 4: Make Soap selects POS video V1; Make Salmon picks V4 over POS V2." decoding="async" height="2534" loading="eager" src="figures/osef-paper-fig4-success-vs-failure.png" width="1900"/></a></div>
-<figcaption><strong>Paper Figure 4 — Two predictions for bin <code>[7, 7]</code>.</strong> Orange shows the video score and blue shows planner attention. Only Make Soap matches the reference video (<code>POS</code>) and all three steps. <a href="https://arxiv.org/html/2607.29401v3#S6.F4">Paper Fig. 4</a></figcaption>
+<figcaption><strong>Paper Figure 4 · Two predictions for bin <code>[7, 7]</code>.</strong> Orange shows the video score and blue shows planner attention. Only Make Soap matches the reference video (<code>POS</code>) and all three steps. <a href="https://arxiv.org/html/2607.29401v3#S6.F4">Paper Fig. 4</a></figcaption>
 </figure>
 
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
@@ -57,7 +57,7 @@
 
 <figure class="kunling-figure" id="osef-paper-fig1">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig1-cvspp-task.png"><img alt="Figure 1b: V2 clips 2-3 satisfy laptop repair; V3 clips 2-3 are a same-task decoy." decoding="async" height="1560" loading="eager" src="figures/osef-paper-fig1-cvspp-task.png" width="2126"/></a></div>
-<figcaption><strong>Paper Figure 1 — Two stages of the same repair.</strong> The green clips in V2 show the requested stage. The dashed orange clips in V3 show another. <a href="https://arxiv.org/html/2607.29401v3#S1.F1">Paper Fig. 1</a></figcaption>
+<figcaption><strong>Paper Figure 1 · Two stages of the same repair.</strong> The green clips in V2 show the requested stage. The dashed orange clips in V3 show another. <a href="https://arxiv.org/html/2607.29401v3#S1.F1">Paper Fig. 1</a></figcaption>
 </figure>
 
 <p><a id="3-inside-osef-token-global-evidence-fusion-compatible-mass-decoding"></a>
@@ -70,7 +70,7 @@
 
 <figure class="kunling-figure" id="osef-paper-fig3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig3-architecture-cm.png"><img alt="Figure 3: Interval-to-planner fusion (a) and Compatible-Mass pooling 0.30+0.29 beating 0.31 (b)." decoding="async" height="2142" loading="eager" src="figures/osef-paper-fig3-architecture-cm.png" width="2481"/></a></div>
-<figcaption><strong>Paper Figure 3 — Keeping several clips in play.</strong> Panel (a) shows how the planner uses interval scores. Panel (b) combines two overlapping V1 intervals (<code>0.30 + 0.29 = 0.59</code>) to beat V2 (<code>0.31</code>). <a href="https://arxiv.org/html/2607.29401v3#S5.F3">Paper Fig. 3</a></figcaption>
+<figcaption><strong>Paper Figure 3 · Keeping several clips in play.</strong> Panel (a) shows how the planner uses interval scores. Panel (b) combines two overlapping V1 intervals (<code>0.30 + 0.29 = 0.59</code>) to beat V2 (<code>0.31</code>). <a href="https://arxiv.org/html/2607.29401v3#S5.F3">Paper Fig. 3</a></figcaption>
 </figure>
 
 <div class="math-formula"><code>CM(v, I, p) = sum_{J in v : IoU(I, J) &gt;= 0.5} P(v, J) * P(p | v, J)</code></div>
@@ -95,14 +95,14 @@
 
 <figure class="kunling-figure" id="osef-paper-fig2">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img alt="Figure 2: Native query screening and census of 25,750 eligible videos across eleven sources." decoding="async" height="1350" loading="eager" src="figures/osef-paper-fig2-benchmark-audit.png" width="2400"/></a></div>
-<figcaption><strong>Paper Figure 2 — How we screened 11 sources.</strong> Panel (a) checks questions from the original datasets. Panel (b) groups the 25,750 videos by label source and overlap with training data. <a href="https://arxiv.org/html/2607.29401v3#S3.F2">Paper Fig. 2</a></figcaption>
+<figcaption><strong>Paper Figure 2 · How we screened 11 sources.</strong> Panel (a) checks questions from the original datasets. Panel (b) groups the 25,750 videos by label source and overlap with training data. <a href="https://arxiv.org/html/2607.29401v3#S3.F2">Paper Fig. 2</a></figcaption>
 </figure>
 
 <p><a id="4-what-the-numbers-actually-show-and-where-evaluation-can-trick-you"></a>
 <a id="41-nine-adapted-planner-families-vs-shared-plan-osef-paper-table-3a"></a>
 <a id="42-compatible-mass-decoding-gain-without-retraining-paper-table-3b-table-4a"></a></p>
 <h2 id="scores-that-test-grounding">How far a model can get without watching</h2>
-<p data-kind="t" data-topic="Correct plans and joint hits" data-for="Three conditions for credit">Given only the text question, the model predicted <strong>71.87%</strong> of three-action NIV plans correctly, yet joint success reached just <strong>8.01%</strong> without video versus <strong>26.93%</strong> with it (Table 4a, <a href="https://arxiv.org/html/2607.29401v3#S6.SS4">§6.4</a>).</p>
+<p data-kind="t" data-topic="Correct plans and joint hits" data-for="Three conditions for credit">That benchmark audit raises an immediate test: how well does a planner score if we blindfold it and hand it only the text prompt? Given only the question, the model still guessed <strong>71.87%</strong> of three-action NIV plans from everyday language patterns, yet <strong>joint success</strong> collapsed to <strong>8.01%</strong> without video versus <strong>26.93%</strong> with footage (Table 4a, <a href="https://arxiv.org/html/2607.29401v3#S6.SS4">§6.4</a>).</p>
 <p>Holding the trained model fixed across three random seeds and swapping only the decoder, CM led on all four development sets under Table 3b’s grid evaluation (Table 3a omits overlap). Below, <code>T</code> is the step count, <code>Cases</code> counts examples per seed, and gains are in percentage points (<a href="https://arxiv.org/html/2607.29401v3#S5.T3">Table 3</a>).</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -157,7 +157,7 @@
 
 <figure class="kunling-figure" id="osef-paper-fig-s3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img alt="Figure S3: At IoU 0.5 on 3-action NIV, grid projection flips CM-MAP from +2.40 to -3.10 pp." decoding="async" height="1057" loading="eager" src="figures/osef-paper-fig-s3-reference-sensitivity.png" width="1700"/></a></div>
-<figcaption><strong>Supplementary Figure S3 — One set of predictions, two rankings.</strong> For three-action NIV at IoU 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original timestamps. <a href="https://arxiv.org/pdf/2607.29401v3#page=49">Fig. S3</a></figcaption>
+<figcaption><strong>Supplementary Figure S3 · One set of predictions, two rankings.</strong> For three-action NIV at IoU 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original timestamps. <a href="https://arxiv.org/pdf/2607.29401v3#page=49">Fig. S3</a></figcaption>
 </figure>
 
 <p><a id="6-external-real-video-diagnostics-retaining-negative-mixed-evidence-honestly"></a>
@@ -170,7 +170,7 @@
 
 <figure class="kunling-figure" id="osef-paper-fig5">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig5-niv-visual-banks.png"><img alt="Figure S4: Five frozen visual feature banks evaluated on 103 NIV recordings." decoding="async" height="675" loading="eager" src="figures/osef-paper-fig5-niv-visual-banks.png" width="1900"/></a></div>
-<figcaption><strong>Supplementary Figure S4 — Five sets of visual features on 103 NIV videos.</strong> InternVideo-Next leads on individual clips. Combining visual features with a text prediction leaves text alone ahead on log loss. <a href="https://arxiv.org/pdf/2607.29401v3#page=51">Fig. S4</a></figcaption>
+<figcaption><strong>Supplementary Figure S4 · Five sets of visual features on 103 NIV videos.</strong> InternVideo-Next leads on individual clips. Combining visual features with a text prediction leaves text alone ahead on log loss. <a href="https://arxiv.org/pdf/2607.29401v3#page=51">Fig. S4</a></figcaption>
 </figure>
 
 <p data-kind="e" data-topic="Warehouse and kitchen footage" data-for="Recognition and search">In DaRA warehouse footage, paired tasks swap middle steps while keeping outer actions identical. Given the right window, visual features separated 25 of 31 pairs, yet once the full system had to search for the clip too, joint hits fell to 11 of 639 cases (versus 46 for text plus a locator).</p>
@@ -178,7 +178,7 @@
 
 <figure class="kunling-figure" id="osef-paper-fig6">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig6-dara-natural-orders.png"><img alt="Figure A.19: DaRA warehouse pairs with identical outer actions and swapped middle steps." decoding="async" height="1510" loading="eager" src="figures/osef-paper-fig6-dara-natural-orders.png" width="1900"/></a></div>
-<figcaption><strong>Supplementary Figure A.19 — The middle steps change places.</strong> The outer actions match in both sequences. Frames from <a href="https://doi.org/10.5281/zenodo.10468174">DaRA v1</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) retain the masks over documents. <a href="https://arxiv.org/pdf/2607.29401v3#page=31">Supplement</a></figcaption>
+<figcaption><strong>Supplementary Figure A.19 · The middle steps change places.</strong> The outer actions match in both sequences. Frames from <a href="https://doi.org/10.5281/zenodo.10468174">DaRA v1</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) retain the masks over documents. <a href="https://arxiv.org/pdf/2607.29401v3#page=31">Supplement</a></figcaption>
 </figure>
 
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>

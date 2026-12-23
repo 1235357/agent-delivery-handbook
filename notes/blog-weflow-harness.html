@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="11"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 11</small>
-<h1>A missing public answer</h1><p id="thought">“What does the starter plan cost?” In my test, the welcome bot had a public page with the price. It returned nothing because <a class="wiki" href="blog-weflow-02-rbac-ledger.html">three private memos outranked the public FAQ</a>.</p></header>
+<h1>A missing public answer</h1><p id="thought">A prospective customer opens a company chat assistant and asks a straightforward question: “What does the starter plan cost?” The company already published a public FAQ page with that exact price, yet the welcome bot replies that it has no answer because <a class="wiki" href="blog-weflow-02-rbac-ledger.html">three private memos outranked the public FAQ</a>.</p></header>
 <div class="prose"><span id="when-a-public-question-disappears-from-a-shared-search-index"></span>
 <p><span id="designing-weflow-harness-v650-fail-closed-sql-rbac-rag-lossless-context-ledgers-and-production-ops-hardening"></span></p>
-<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">Given four documents and three result slots, three internal memos outscored the public FAQ on term count, filled all three slots, and vanished at the access check, leaving the FAQ stranded fourth.</p>
-<p data-kind="t" data-topic="Reversing the checks" data-for="Eligibility before ranking">Checking permissions before ranking exposed the price immediately while keeping all three memos private.</p>
+<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">WeFlow searches across both public help pages and private team notes. With four documents and three result slots, three internal memos matched the customer’s keywords more often than the public FAQ, swept all three slots, and vanished at the access check, leaving the FAQ stranded fourth.</p>
+<p data-kind="t" data-topic="Reversing the checks" data-for="Eligibility before ranking">Checking permissions before ranking removes all three memos upfront and returns the public price immediately without leaking internal notes.</p>
 
 <figure class="kunling-figure" id="weflow-harness-architecture-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-harness-architecture.svg"><img alt="WeFlow connects message intake, scope checks, storage, retrieval and tool selection. A separate browser row offers examples of those decisions." decoding="async" loading="eager" src="figures/weflow-harness-architecture.svg"/></a></div>
@@ -22,14 +22,14 @@
 <p><a id="system-functional-decomposition"></a></p>
 <h2 id="where-does-weflow-check-permissions">Where WeFlow checks access</h2>
 <p><a id="read-the-architecture-diagram-first-01-06"></a></p>
-<p data-kind="d" data-topic="Eligibility before ranking">In row three, <strong>Role-based access control</strong> (RBAC) decides which documents may compete before ranking; WeFlow applies the same fail-closed rule before storing messages or showing tools.</p>
-<p>For multi-agent merges, an abstract syntax tree (AST) check verifies Python call sites against updated definitions.</p>
+<p data-kind="d" data-topic="Eligibility before ranking">To prevent that kind of disappearance across the whole platform, WeFlow enforces <strong>Role-based access control</strong> (RBAC) at row three of the diagram so only permitted documents ever enter ranking, and applies the same fail-closed habit before storing messages or showing tools to an assistant.</p>
+<p>When parallel engineering agents merge code changes, a separate abstract syntax tree (AST) check also compares Python call sites against updated function definitions before any branch lands.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Boundary</th>
 <th>Input</th>
-<th>Fail-Closed Rule</th>
+<th>Fail-closed rule</th>
 </tr>
 </thead>
 <tbody>
@@ -62,15 +62,15 @@
 </table></div>
 <p><a id="why-post-filtered-rag-and-flat-tool-schemas-leak-data"></a></p>
 <h2 id="how-three-private-memos-crowd-out-a-public-answer">How the FAQ moved from fourth to first</h2>
-<p data-kind="e" data-topic="The welcome bot" data-for="Eligibility before ranking">In this four-document example, the <code>welcoming</code> role can read only the public FAQ, yet the three private memos score higher on term overlap:</p>
+<p data-kind="e" data-topic="The welcome bot" data-for="Eligibility before ranking">In this four-document test case, the <code>welcoming</code> role can read only public onboarding material, yet the three private memos earn higher keyword scores and crowd it out unless permissions filter first:</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Candidate</th>
 <th style="text-align: right;">Score</th>
-<th><code>welcoming</code> Allowed?</th>
-<th>Post-Filter Top-3</th>
-<th>Pre-Filter Top-3</th>
+<th>Allowed for <code>welcoming</code>?</th>
+<th>Post-filter top 3</th>
+<th>Pre-filter top 3</th>
 </tr>
 </thead>
 <tbody>
@@ -167,8 +167,8 @@
 
 <p><a id="runnable-python-reference-pre-scoring-sqlite-fts5-rbac-provenance-lock"></a></p>
 <h2 id="applied-in-my-project-weflow-harness">How I tested the search</h2>
-<p data-kind="c" data-topic="Project contributions">The original WeFlow contributors built the core runtime (<code>6.3.0</code>, commit <code>6a967e3</code>). I built the test harness, diagrams, browser labs and Windows/Ubuntu CI checks so the pricing issue reproduces locally without a private server.</p>
-<p data-kind="e" data-topic="Local search tests" data-for="Eligibility before ranking">Try role changes in the <a href="https://1235357.github.io/weflow-harness/">Five-Stage Lab</a> or <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC cell</a>; this test checks SQLite FTS5 pre-filtering and source conflicts directly.</p>
+<p data-kind="c" data-topic="Project contributions">The original WeFlow contributors built the core runtime (<code>6.3.0</code>, commit <code>6a967e3</code>). I built the test harness, diagrams, browser labs, and Windows/Ubuntu CI checks so anyone can reproduce this pricing issue locally.</p>
+<p data-kind="e" data-topic="Local search tests" data-for="Eligibility before ranking">Switch roles in the <a href="https://1235357.github.io/weflow-harness/">Five-Stage Lab</a> or <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC walkthrough</a>, or run this test for SQLite FTS5 pre-filtering and source conflicts.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_rbac_rag_4tier_and_provenance_lock
 
 </code></pre>

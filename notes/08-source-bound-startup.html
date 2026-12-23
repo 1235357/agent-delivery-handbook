@@ -2,25 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A familiar filename, a different report · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="8"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 08</small>
-<h1>A familiar filename, a different report</h1><p id="thought">Suppose a new quarterly report replaces yesterday’s PDF under the same filename. <a class="wiki" href="01-two-lifecycles.html">The index</a> still points to yesterday’s pages. I want the service to catch the change before anyone follows a citation.</p></header>
+<h1>A familiar filename, a different report</h1><p id="thought">Suppose an operations engineer drops a freshly revised quarterly report into the shared folder under yesterday’s familiar filename. <a class="wiki" href="01-two-lifecycles.html">The index</a> on disk still points to yesterday’s page numbers and passages. I want the service to catch that mismatch at startup before any reader follows a broken citation.</p></header>
 <div class="prose"><span id="from-installation-to-a-source-bound-service"></span>
-
-<p data-kind="d" data-topic="Checking a saved build">Before accepting questions, the service checks each file against a saved SHA-256 fingerprint and compares document IDs and page numbers across files. A mismatch stops startup.</p>
+<p data-kind="e" data-topic="A silent file swap" data-for="Checking a saved build">If someone overwrites <code>Q2-report.pdf</code> in place without rebuilding the search index, a naive server boots cleanly while its saved passages still describe yesterday’s layout. A reader who clicks page 4 now lands on the wrong table with zero warning that the file underneath changed.</p>
+<p data-kind="d" data-topic="Checking a saved build">To catch that drift before a single question arrives, I designed the startup loader to check every index file against a saved SHA-256 fingerprint and verify document IDs and page bounds across files. Any mismatch halts startup before the server opens a port.</p>
 
 <h2 id="decide-what-the-service-will-serve">Which files belong together?</h2>
-<p data-kind="d" data-topic="Files in a build">The <code>source_registry</code> lists eligible documents, the <strong>source manifest</strong> (<code>manifest.json</code>) records expected SHA-256 fingerprints and passage counts, and <code>chunks.jsonl</code> stores the extracted passages alongside the build record.</p>
-<p>Because a matching fingerprint can still accompany an invalid reference such as page 12 of a ten-page report, the loader checks structural page bounds too.</p>
+<p data-kind="d" data-topic="Files in a build">Four artifacts define one consistent snapshot: <code>source_registry</code> lists the approved filings, the <strong>source manifest</strong> (<code>manifest.json</code>) records their expected SHA-256 fingerprints and passage counts, and <code>chunks.jsonl</code> holds the extracted passages alongside the build record.</p>
+<p>Cryptographic hashes alone are not enough, because a matching fingerprint could still wrap a corrupted record claiming page 12 of a ten-page filing. For that reason, the loader validates structural page bounds too.</p>
 
 <figure class="kunling-figure" id="source-bound-startup-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/08-source-bound-startup.svg"><img alt="Sketch of local artifact inputs, hash checks and relationship validation leading to a ready application or an aborted startup." decoding="async" loading="eager" src="figures/08-source-bound-startup.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Source-Bound Startup — Cryptographic Hash Closure Before Binding Server Port</div><div class="figure-annotation">Artifact Inputs</div><div class="figure-annotation">SHA-256 Closure</div><div class="figure-annotation">Integrity Gate</div><div class="figure-annotation">Snapshot</div><div class="figure-label"><b>Manifest &amp; Chunks</b><span class="figure-path">→ Byte Match</span></div><div class="figure-label"><b>Byte Match</b><span>Pinned SHA-256</span><span class="figure-path">→ No Links Dangling?</span></div><div class="figure-label"><b>No Links Dangling?</b><span class="figure-path">Clean → Corpus Registry</span><span class="figure-path">Mismatch → Abort Startup</span></div><div class="figure-label"><b>Corpus Registry</b><span class="figure-path">→ Bind /readyz</span></div><div class="figure-label"><b>Bind /readyz</b></div><div class="figure-label"><b>Abort Startup</b><span>Fail Closed</span></div><div class="figure-annotation">optional statement snapshot may remain disabled cleanly</div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Source-Bound Startup: Cryptographic Hash Closure Before Binding Server Port</div><div class="figure-annotation">Artifact Inputs</div><div class="figure-annotation">SHA-256 Closure</div><div class="figure-annotation">Integrity Gate</div><div class="figure-annotation">Snapshot</div><div class="figure-label"><b>Manifest &amp; Chunks</b><span class="figure-path">→ Byte Match</span></div><div class="figure-label"><b>Byte Match</b><span>Pinned SHA-256</span><span class="figure-path">→ No Links Dangling?</span></div><div class="figure-label"><b>No Links Dangling?</b><span class="figure-path">Clean → Corpus Registry</span><span class="figure-path">Mismatch → Abort Startup</span></div><div class="figure-label"><b>Corpus Registry</b><span class="figure-path">→ Bind /readyz</span></div><div class="figure-label"><b>Bind /readyz</b></div><div class="figure-label"><b>Abort Startup</b><span>Fail Closed</span></div><div class="figure-annotation">optional statement snapshot may remain disabled cleanly</div></div></details>
 <figcaption>Figure 1 · The loader checks the files again after building the index in case one changed while it was reading the others.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08-source-bound-startup.excalidraw" download>Excalidraw ↓</a><a href="figures/08-source-bound-startup.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
@@ -35,15 +35,15 @@
 <li><strong>Recheck the inputs</strong><span>If a file changed between the first check and its use, stop. This timing problem is known as a time-of-check to time-of-use race (TOCTOU).</span></li>
 <li><strong>Start serving questions</strong><span>The HTTP server uses a fixed copy in memory. An authenticated request to <code>/readyz</code> reports when that copy is ready.</span></li>
 </ol>
-<p>Any failure aborts before Uvicorn opens a port, keeping corrupted indexes offline.</p>
+<p>Any failure aborts before Uvicorn (the Python web server) opens a listening port, keeping corrupted or mismatched indexes completely offline.</p>
 <h2 id="leaving-a-feature-off-differs-from-configuring-it-incorrectly">What an empty setting means</h2>
-<p data-kind="e" data-topic="One missing path" data-for="Startup checks in order">Setting <code>statement_source_dir</code> without <code>statement_fiscal_declarations</code> leaves reporting periods unverifiable, so startup stops before binding.</p>
+<p data-kind="e" data-topic="One missing path" data-for="Startup checks in order">Configuration mistakes carry a similar risk. Supplying <code>statement_source_dir</code> without its companion <code>statement_fiscal_declarations</code> leaves reporting periods unverifiable, so startup stops immediately instead of guessing.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Startup Configuration</th>
-<th>Factory Result</th>
-<th>Runtime Route Behavior</th>
+<th>Startup configuration</th>
+<th>Loader result</th>
+<th>Runtime route behavior</th>
 </tr>
 </thead>
 <tbody>
@@ -55,21 +55,21 @@
 <tr>
 <td><strong>Only one optional statement path supplied</strong></td>
 <td>Aborts (<code>ValueError</code>)</td>
-<td>No HTTP server created — partial config never silently degrades</td>
+<td>No HTTP server created; partial configuration never silently degrades</td>
 </tr>
 <tr>
 <td><strong>1-byte edit in <code>chunks.jsonl</code></strong></td>
 <td>Aborts (<code>manifest chunks hash mismatch</code>)</td>
-<td>Refuses stale/tampered index at boot</td>
+<td>Refuses stale or altered index at boot</td>
 </tr>
 <tr>
-<td><strong>Valid hashes, chunk <code>page_number</code> &gt; PDF pages</strong></td>
+<td><strong>Valid hashes, passage <code>page_number</code> &gt; PDF pages</strong></td>
 <td>Aborts (semantic bounds error)</td>
 <td>Cryptographic match alone cannot bypass structural integrity</td>
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="Both paths empty" data-for="Startup checks in order">Leaving both optional paths unset disables statement lookup cleanly: keyword search runs while the statement route reports its index unavailable.</p>
+<p data-kind="t" data-topic="Both paths empty" data-for="Startup checks in order">By contrast, leaving both optional paths unset disables structured statement lookup cleanly: TF-IDF keyword search runs normally while the statement route reports explicitly that its index is not configured.</p>
 
 <figure aria-label="Installed corpus API startup and optional statement snapshot" class="architecture-figure" id="startup-check" data-outline="Checking the installed index">
 <div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP</span><p>The solid line shows the required keyword search. The dashed line shows where the optional statements would enter.</p></div>
@@ -152,7 +152,7 @@ one path: statement_source_dir and statement_fiscal_declarations must be supplie
 <div class="diagram-scroll-frame">
 <a href="figures/08b-multihop-decomposition-loop.svg"><img alt="Application design sketch showing two named evidence requirements, followed by a comparison when both are supported or an explicit missing-fact result." decoding="async" loading="eager" src="figures/08b-multihop-decomposition-loop.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Multi-Hop Reasoning — Query Decomposition, Independent Sub-Queries &amp; Hop Synthesis</div><div class="figure-label"><b>Multi-Hop Question</b><span class="figure-path">→ Query Decomposer</span></div><div class="figure-label"><b>Query Decomposer</b><span>Break Sub-Hops</span><span class="figure-path">→ Sub-Query q1</span><span class="figure-path">→ Sub-Query q2</span></div><div class="figure-label"><b>Sub-Query q1</b><span>Fetch Metric A Row</span><span class="figure-path">→ Pinned Corpus</span></div><div class="figure-label"><b>Sub-Query q2</b><span>Fetch Period B Cap</span><span class="figure-path">→ Pinned Corpus</span></div><div class="figure-label"><b>Pinned Corpus</b><span class="figure-path">Hits → All Hops Found?</span></div><div class="figure-label"><b>All Hops Found?</b><span class="figure-path">Complete → Synthesized Cited Reply</span><span class="figure-path">Gap in Hop 2 → Missing-Hop Refusal</span></div><div class="figure-label"><b>Synthesized Cited Reply</b></div><div class="figure-label"><b>Missing-Hop Refusal</b><span>Abstain Without Guess</span></div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Multi-Hop Reasoning: Query Decomposition, Independent Sub-Queries &amp; Hop Synthesis</div><div class="figure-label"><b>Multi-Hop Question</b><span class="figure-path">→ Query Decomposer</span></div><div class="figure-label"><b>Query Decomposer</b><span>Break Sub-Hops</span><span class="figure-path">→ Sub-Query q1</span><span class="figure-path">→ Sub-Query q2</span></div><div class="figure-label"><b>Sub-Query q1</b><span>Fetch Metric A Row</span><span class="figure-path">→ Pinned Corpus</span></div><div class="figure-label"><b>Sub-Query q2</b><span>Fetch Period B Cap</span><span class="figure-path">→ Pinned Corpus</span></div><div class="figure-label"><b>Pinned Corpus</b><span class="figure-path">Hits → All Hops Found?</span></div><div class="figure-label"><b>All Hops Found?</b><span class="figure-path">Complete → Synthesized Cited Reply</span><span class="figure-path">Gap in Hop 2 → Missing-Hop Refusal</span></div><div class="figure-label"><b>Synthesized Cited Reply</b></div><div class="figure-label"><b>Missing-Hop Refusal</b><span>Abstain Without Guess</span></div></div></details>
 <figcaption>Figure 3 · Each lookup checks its source and period before the comparison runs.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08b-multihop-decomposition-loop.excalidraw" download>Excalidraw ↓</a><a href="figures/08b-multihop-decomposition-loop.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
@@ -165,7 +165,7 @@ one path: statement_source_dir and statement_fiscal_declarations must be supplie
 </figure>
 
 <h2 id="applied-in-my-project">What the current service checks</h2>
-<p data-kind="e" data-topic="Keyword search today" data-for="Checking a saved build">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> (commit <code>b94c92f</code>, acceptance reference <code>9687491</code>), <code>/v1/query</code> serves keyword search only after both file-integrity checks pass, while <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">Notebook In [1]</a> displays the saved source records in the browser. Two-step comparison and vector readiness checks remain design proposals.</p>
-<p data-kind="c" data-topic="Code and test record">Startup checks live in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus.py</a>, verified by <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">test_serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">acceptance #38428973799</a>.</p>
+<p data-kind="e" data-topic="Keyword search today" data-for="Checking a saved build">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> (commit <code>b94c92f</code>, acceptance reference <code>9687491</code>), <code>/v1/query</code> serves keyword search only after both file-integrity checks pass, while the <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">corpus inspection step of the interactive browser RAG notebook</a> displays the saved source records directly in the browser. Two-step comparison and vector readiness checks remain design proposals.</p>
+<p data-kind="c" data-topic="Code and test record">I implemented these startup checks in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus.py</a> and verified them with <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">test_serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">acceptance #38428973799</a>.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="07-operational-receipts.html">Cancelling a browser request</a> <a href="09-structured-data-rag.html">Arithmetic on the wrong rows</a> →</nav></article></main></body></html>

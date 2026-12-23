@@ -2,17 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping a backtest together · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="49"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 49</small>
-<h1>Keeping a backtest together</h1><p id="thought">In the NewsPulse demo, switching from 90 days of AAPL headlines to 30 changes <a class="wiki" href="blog-newspulse-cs310.html">which stories belong in the backtest</a>. The console stops before it can compare prices over the wrong dates.</p></header>
+<h1>Keeping a backtest together</h1><p id="thought">An analyst runs 90 days of Apple news sentiment in the NewsPulse console, then switches the dropdown to 30 days before clicking the next stage. That edit changes <a class="wiki" href="blog-newspulse-cs310.html">which stories belong in the backtest</a>, so the console halts before comparing mismatched dates.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Analyze 90 days</li><li>Switch to 30 days</li><li>Reset or restore 90</li></ol><div class="prose"><span id="when-does-one-newspulse-run-end"></span>
 
-<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">Both AAPL charts can look accurate on their own, yet pairing them places 60 extra days of headlines alongside a 30-day price window.</p>
+<p data-kind="c" data-topic="Why multi-step dashboards drift">In multi-step dashboards, analysts often tweak a filter between clicks. If the next stage runs without checking whether the earlier settings still match, every individual chart looks valid while the combined story pairs two different time windows.</p>
+<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">Both AAPL charts can look completely healthy on their own, yet putting them side by side compares 90 days of news sentiment against a 30-day price window, leaving 60 days of extra headlines hanging over the chart.</p>
 <h2 id="pin-normalized-inputs-across-stages">What the console remembers</h2>
-<p data-kind="d" data-topic="Comparing the run settings">Analyze records four inputs (ticker, lookback days, sample or live mode, and server address), and the console checks all four before launching the next stage.</p>
+<p data-kind="d" data-topic="Comparing the run settings">To prevent silent drift across stages, Analyze saves a normalized fingerprint of four run settings (ticker, lookback days, sample or live mode, and server address), and the console checks all four before allowing the next request to run.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">Comparing the ticker alone</p>
@@ -72,10 +73,10 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 
 </code></pre>
 <h2 id="applied-in-newspulse-cs-310">Matching dates can still hide a change</h2>
-<p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response — not independently verified</strong>. Even two 90-day windows could contain different articles if the server fetched an update between calls.</p>
+<p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response: not independently verified</strong>. Even two 90-day windows could contain different articles if the server fetched an update between calls.</p>
 <p data-kind="d" data-topic="Matching data revisions">To close that gap, each response should carry its <strong>data revision</strong>. Matching request parameters only keep a run coherent when the underlying records stay frozen across <a href="blog-newspulse-cs310.html">all three calls</a> (the <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> maps where each handler runs).</p>
 <h2 id="try-it-on-two-monthly-reports">Three employees, four rows on the dashboard</h2>
-<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">The same mismatch appears outside market data: suppose payroll and an operations dashboard each report three active employees in March, yet their ID lists disagree.</p>
+<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">This snapshot problem shows up far beyond stock backtests whenever two business tools report the same month. Suppose payroll and an operations dashboard both show three active employees in March, so a manager assumes the numbers agree, yet their underlying employee ID lists actually differ.</p>
 <pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
 
 const dashboard = {revision: 7, ids: ["A", "B", "C"]};

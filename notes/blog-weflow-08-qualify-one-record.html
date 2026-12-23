@@ -2,20 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An empty score column · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="18"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 18</small>
-<h1>An empty score column</h1><p id="thought">Imagine opening a sales report and finding ten blank scores. In the model’s reply you can still read the first six. A salesperson needs to know which companies got a zero and which ones need <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html">another review</a>.</p></header>
+<h1>An empty score column</h1><p id="thought">Imagine a sales manager opening Monday’s automated lead-screening report and finding ten blank score cells, even though the raw model log shows six valid scores before the reply cut off. A salesperson needs to tell which companies legitimately scored zero and which ones simply need <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html">another review</a>.</p></header>
 <ol class="trace" aria-label="Sequence"><li>One reply</li><li>Ten blank cells</li><li>Retry missing scores</li></ol><div class="prose"><span id="what-to-do-when-a-lead-screening-batch-comes-back-empty"></span>
-<p data-kind="c" data-topic="The empty lead list">WeFlow’s Forge lead-screening worker returned a blank report because it packed ten companies into a single model response.</p>
-<p data-kind="e" data-topic="Six stranded scores" data-for="Independent replies">When a JSON list of ten scores cuts off at company seven, the missing closing bracket breaks parsing and discards all six earlier scores.</p>
+<p data-kind="c" data-topic="The empty lead list">Inside WeFlow, Forge runs an automated lead-screening worker that scores prospective buyers against a product brief. Early on, that worker handed the sales team a completely blank ten-row report because it tried to pack all ten companies into a single shared model response.</p>
+<p data-kind="e" data-topic="Six stranded scores" data-for="Independent replies">Bundling ten records into one output creates an all-or-nothing cliff. When a JSON list of ten scores hits its output limit halfway through company seven, the missing closing bracket breaks parsing and wipes out all six valid scores that had already been generated.</p>
 <h2 id="what-should-we-retry">Saving each company’s score separately</h2>
-<p data-kind="d" data-topic="Independent replies">Ten parallel single-company requests repeat the prompt instructions, yet isolate every row: if company seven fails, the other nine scores still commit.</p>
-<p data-kind="d" data-topic="Missing scores">Each reply records a buyer type, rationale and <code>fit_score</code> from 0 to 1. Because <strong>zero is a valid score</strong>, only an empty or failed reply leaves a blank cell for <strong>selective retry</strong>.</p>
+<p data-kind="d" data-topic="Independent replies">Switching to ten parallel single-company requests repeats the short prompt instructions, yet it isolates every row cleanly: if company seven fails or returns blank, the other nine scores still commit to the report.</p>
+<p data-kind="d" data-topic="Missing scores">Each individual reply records a buyer type, a short rationale, and a numeric <code>fit_score</code> from 0 to 1. Because <strong>zero is a real business decision</strong> meaning “not a buyer,” only an empty or failed reply leaves a blank cell eligible for <strong>selective retry</strong>.</p>
 <h2 id="three-companies-three-different-decisions">Three companies, three different decisions</h2>
-<p data-kind="e" data-topic="Industrial valve buyers" data-for="Missing scores">In this sample screening batch for industrial valve buyers, C01 is a strong fit, C02 sells only restaurant equipment and legitimately scores zero, and only C03 needs another request.</p>
+<p data-kind="e" data-topic="Industrial valve buyers" data-for="Missing scores">Consider a three-company sample batch searching for industrial valve buyers. C01 is a strong fit for human follow-up, C02 sells only restaurant equipment and legitimately scores zero, and only C03 (which came back empty) deserves another model call.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -47,7 +47,7 @@
 </tbody>
 </table></div>
 <h2 id="the-one-line-bug-that-puts-a-company-back-in-the-queue">How a zero slips back into the queue</h2>
-<p data-kind="c" data-topic="A blank in Python">Both numeric scores passed validation, while Python represents C03’s missing value as <code>None</code> (matching JSON <code>null</code>):</p>
+<p data-kind="c" data-topic="A blank in Python">Separating a real zero from a missing score is easy to get wrong in code. In the snippet below, both numeric scores (<code>0.8</code> and <code>0.0</code>) passed validation, while Python stores C03’s missing result as <code>None</code> (matching JSON <code>null</code>):</p>
 <pre><code class="language-python">scores = {"C01": 0.8, "C02": 0.0, "C03": None}
 
 print([key for key, score in scores.items() if not score])
@@ -55,16 +55,16 @@ print([key for key, score in scores.items() if not score])
 print([key for key, score in scores.items() if score is None])
 
 </code></pre>
-<p data-kind="t" data-topic="Two Python tests" data-for="Missing scores">Because Python treats both <code>0.0</code> and <code>None</code> as falsy, <code>if not score</code> mistakenly re-queues C02 alongside C03; checking <code>score is None</code> explicitly retries only <code>C03</code>.</p>
+<p data-kind="t" data-topic="Two Python tests" data-for="Missing scores">Because Python treats both <code>0.0</code> and <code>None</code> as false inside a boolean test, writing <code>if not score</code> quietly puts rejected restaurant supplier C02 back into the retry queue alongside C03. Checking <code>score is None</code> explicitly retries only <code>C03</code> and leaves C02’s genuine zero untouched.</p>
 <h2 id="what-should-the-sales-team-see">What the sales team sees</h2>
-<p data-kind="d" data-topic="Progress and results">A clear progress display separates strong leads from screening coverage, so a salesperson never mistakes an unfinished batch for an empty market.</p>
-<p data-kind="e" data-topic="One pending company" data-for="Progress and results">Showing <strong>1 candidate</strong> alongside <strong>2 of 3 companies scored</strong> makes both states obvious at a glance: C01 is ready for review while C03 is still pending.</p>
-<p data-kind="c" data-topic="Two open reports">Concurrency adds one more edge case when two colleagues view the same report and click Retry moments apart:</p>
+<p data-kind="d" data-topic="Progress and results">That same distinction belongs on the sales dashboard. Separating qualified candidates from screening coverage ensures a salesperson never mistakes an unfinished batch for an empty market.</p>
+<p data-kind="e" data-topic="One pending company" data-for="Progress and results">Displaying <strong>1 candidate</strong> alongside <strong>2 of 3 companies scored</strong> makes the status unmistakable at a glance: C01 is ready for review, C02 was screened out, and C03 is still pending.</p>
+<p data-kind="c" data-topic="Two open reports">One final edge case shows up when two colleagues view the same report and click Retry seconds apart:</p>
 <details>
 <summary>Two clicks on the same company</summary>
 <p>Once the first retry saves a valid score, the queue is empty. A second click should find no work to do. C01 keeps its single entry and C02 keeps its zero.</p>
 </details>
 <h2 id="applied-in-my-project-weflow-harness">What I documented in Forge</h2>
-<p data-kind="c" data-topic="Comparing replies with records">The original WeFlow contributors built <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a>; I documented Forge’s switch to parallel per-record requests, separating lost scores from genuine zero-match runs.</p>
+<p data-kind="c" data-topic="Comparing replies with records">The original WeFlow contributors built the core WeFlow runtime and Forge worker. I built <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> (the verification harness and browser labs), documented Forge’s move to parallel per-record requests, and wrote the local tests separating dropped scores from genuine zero-match runs.</p>
 <p data-kind="c" data-topic="Before sharing results">A reply can still disappear <a href="blog-strata-05-context-to-generation.html">after the model receives its source material</a>, and before sharing any screening report in <a href="blog-weflow-07-context-in-a-real-workflow.html">a team conversation</a>, Forge must check who may read it.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-07-context-in-a-real-workflow.html">A reply moves into a group chat</a> <a href="blog-weflow-09-project-hint-and-scope.html">Two teams, two release dates</a> →</nav></article></main></body></html>

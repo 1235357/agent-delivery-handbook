@@ -2,25 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where the model weights live · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="28"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 28</small>
-<h1>Where the model weights live</h1><p id="thought">The model file was 163.3 GB. The graphics card had 24 GiB of memory. Even if I could fit the busiest parts of the model on the card, I still had to leave room for <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">the conversation as it grew</a>.</p></header>
+<h1>Where the model weights live</h1><p id="thought">Running a 125-billion-parameter model locally keeps private documents off cloud servers, yet the model file weighs 163.3 GB while a single workstation graphics card holds only 24 GiB. Even placing the busiest weights on the card still requires room for <a class="wiki" href="blog-strata-02-kv-mtp-262k.html">the conversation as it grows</a>.</p></header>
 <div class="prose"><p><a id="heterogeneous-local-llm-ch-01-strata-moe-offload-on-24-gb-vram-250-gib-ddr5"></a></p>
 <span id="strata-offload-where-should-the-model-weights-live"></span>
-<p data-kind="e" data-topic="A smaller workstation" data-for="Two memory budgets">Start with a smaller workstation: 128 GiB of host memory and a 24 GiB graphics processing unit (GPU). Can it keep the entire 163.3 GB model file in memory?</p>
-<p data-kind="d" data-topic="Experts and tokens">A mixture-of-experts (MoE) model activates only a few weight groups, called experts, per token, yet later tokens route to different experts that still need room off disk.</p>
+<p data-kind="e" data-topic="A smaller workstation" data-for="Two memory budgets">Start with one concrete workstation: 128 GiB of host memory and a 24 GiB graphics processing unit (GPU). Can that machine even hold the 163.3 GB model file in memory without paging to disk?</p>
+<p data-kind="d" data-topic="Experts and tokens">A mixture-of-experts (MoE) model makes local serving feasible by activating only a few weight groups, called experts, per token. Because later tokens route to different experts, colder weights still need room in host memory off disk.</p>
 <p data-kind="d" data-topic="Two memory budgets">Sizing an MoE host checks two ceilings in order:</p>
 <ol>
-<li>Whole-machine memory (host RAM plus VRAM) must hold all model weights and operating-system headroom before startup.</li>
+<li>Whole-machine memory (host random-access memory, or RAM, plus GPU video memory, or VRAM) must fit all weights and operating-system headroom before startup.</li>
 <li>The GPU memory budget must fit base weights, pinned hot experts, on-card key-value (KV) cache, and runtime buffers inside 24 GiB at once.</li>
 </ol>
-<p>Free host DDR5 holds cold weights off the card, yet cannot rescue a GPU allocation past 24 GiB.</p>
+<p>Free host DDR5 holds cold weights off disk, yet cannot rescue a GPU allocation past 24 GiB.</p>
 <p><a id="1-the-physics-of-moe-memory-why-only-active-hot-experts-need-vram"></a></p>
 <h2 id="1-visual-walkthrough-three-memory-tiers">Following one expert from disk to the GPU</h2>
-<p data-kind="c" data-topic="Where experts compete">After reading an expert from a solid-state drive, the server keeps it in DDR5 or pins a GPU slot. Every pinned slot shrinks room for conversation tokens in the KV cache.</p>
+<p data-kind="c" data-topic="Where experts compete">Figure 1 shows how experts move from solid-state storage into DDR5 or pinned GPU slots, where every extra slot shrinks room for conversation tokens in the KV cache.</p>
 
 <figure class="kunling-figure" id="strata-moe-offload-figure">
 <div class="diagram-scroll-frame"><a href="figures/strata-moe-vram-ddr5-offload.svg"><img alt="Illustrative offload layout with frequently used experts in GPU memory, other weights in host memory, and original model files on disk." decoding="async" loading="eager" src="figures/strata-moe-vram-ddr5-offload.svg"/></a></div>
@@ -84,7 +84,7 @@ for host in (128, 250):
 <p data-kind="t" data-topic="The extra slots" data-for="Two memory budgets">At 192 slots, the 24,564 MiB card keeps 2,992 MiB free; adding 64 slots costs 3,968 MiB, pushing it <strong>976 MiB over budget</strong> even on the larger host.</p>
 <p><a id="2-measured-throughput-comparison-hchart-exact-trade-offs"></a></p>
 <h2 id="what-would-i-check-on-a-slow-machine">Where a slow reply spends its time</h2>
-<p data-kind="d" data-topic="Timing a reply">Fitting weights proves startup, not speed. Run the same prompt twice, timing first token and decode separately while watching disk, host bandwidth, and GPU transfers.</p>
+<p data-kind="d" data-topic="Timing a reply">Fitting the weights proves only that the server can boot without crashing, never that replies will feel fast. To diagnose a sluggish run, repeat the same prompt twice, time the first token and steady generation separately, and follow the matching symptom in the table below.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -112,7 +112,7 @@ for host in (128, 250):
 </tbody>
 </table></div>
 <h2 id="3-applied-in-my-project">Where Strata stores the weights</h2>
-<p data-kind="c" data-topic="The actual workstation">My collaborator and I worked on <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata’s two-node setup</a>, pairing a 24 GiB RTX A5000 with 250 GiB DDR5 on standby; those specs grounded the host check, while slot sizes come from Systems Lab.</p>
-<p data-kind="e" data-topic="The last spare slot" data-for="Two memory budgets">Stepping by 16 slots, 240 slots use 24,548 MiB with 16 MiB free, so slot 241 already exceeds budget by 46 MiB. That ceiling shrinks whenever <a href="blog-strata-02-kv-mtp-262k.html">longer conversations claim more cache</a>.</p>
+<p data-kind="c" data-topic="The actual workstation">My collaborator and I worked on <a href="https://1235357.github.io/projects/heterogeneous-systems.html">Strata’s two-node setup</a>, pairing a 24 GiB RTX A5000 with 250 GiB DDR5 on the standby workstation; those real hardware specs grounded the whole-machine check above, whereas the per-slot sizes come from the Systems Lab simulator.</p>
+<p data-kind="e" data-topic="The last spare slot" data-for="Two memory budgets">Stepping up by 16 slots shows how sharp the GPU wall really is: 240 slots consume 24,548 MiB with just 16 MiB to spare, so slot 241 already overshoots the card by 46 MiB. That ceiling drops even lower whenever <a href="blog-strata-02-kv-mtp-262k.html">longer conversations claim more cache</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-email-03-oauth-cloud-deploy.html">A preview that writes to the wrong database</a> <a href="blog-strata-02-kv-mtp-262k.html">The cost of a longer conversation</a> →</nav></article></main></body></html>

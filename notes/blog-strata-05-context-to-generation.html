@@ -2,28 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="32"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 32</small>
-<h1>The missing passage in a bad answer</h1><p id="thought">A customer asks about the 2025 warranty. The assistant says “12 months,” but <a class="wiki" href="05-generation-is-not-verification.html">the citation leads to last year’s policy</a>. Before changing the model, I’d check whether it ever saw the 2025 terms.</p></header>
+<h1>The missing passage in a bad answer</h1><p id="thought">A customer asks your support assistant about the 2025 warranty. The assistant confidently answers “12 months,” yet <a class="wiki" href="05-generation-is-not-verification.html">the citation points to last year’s policy</a>. Most teams immediately blame the language model, but before swapping models or rewriting prompts, I would check whether the model ever saw the 2025 terms at all.</p></header>
 <ol class="trace" aria-label="Sequence"><li>2025 question</li><li>2024 passage</li><li>Wrong warranty</li></ol><div class="prose"><span id="from-retrieved-evidence-to-a-routed-model"></span>
-<p data-kind="e" data-topic="Two warranty clauses" data-for="Search and selection">Suppose a company shortened its 2025 warranty and moved the start date, leaving two conflicting clauses indexed:</p>
+<p data-kind="e" data-topic="Two warranty clauses" data-for="Search and selection">Suppose a company shortened its warranty in 2025 and shifted when coverage starts, leaving two conflicting clauses side by side in its document index:</p>
 <ul>
-<li><strong>W24</strong> offers 12 months from delivery under the 2024 policy.</li>
-<li><strong>W25</strong> offers 8 months from the invoice date under the 2025 policy.</li>
+<li><strong>W24</strong> grants 12 months from delivery under the 2024 policy.</li>
+<li><strong>W25</strong> grants 8 months from the invoice date under the 2025 policy.</li>
 </ul>
-<p>Swapping them changes both duration and start date.</p>
-<p data-kind="d" data-topic="Search and selection">Search can find both clauses while passage selection drops <code>W25</code> before prompt assembly, so log candidate hits beside the exact prompt passages.</p>
+<p>Handing the customer <code>W24</code> instead of <code>W25</code> gets both the duration and the starting date wrong.</p>
+<p data-kind="d" data-topic="Search and selection">Finding a document does not guarantee the model ever reads it. Search can return both clauses while passage selection, the step that picks which snippets fit into the final prompt, drops <code>W25</code> before generation begins. Logging search candidates right beside the exact prompt passages splits a retrieval bug from a model mistake in seconds.</p>
 <h2 id="1-visual-contrast-retrieval-vs-generation-faults">Where the 2025 policy can go missing</h2>
-<p data-kind="d" data-topic="Locating a missing passage">Diagnose a bad warranty answer in three steps:</p>
+<p data-kind="d" data-topic="Locating a missing passage">Work backward from the prompt boundary in three steps before touching model settings:</p>
 <ol>
-<li>Check the prompt first: did <code>W25</code> reach the model?</li>
-<li>If missing, check search candidates to split a passage-selection bug from an index or filter miss.</li>
-<li>If present yet contradicted or timed out, hold the prompt fixed and show the verified <code>W25</code> excerpt.</li>
+<li>Inspect the assembled prompt first: did <code>W25</code> actually reach the language model?</li>
+<li>If <code>W25</code> is missing, inspect search candidates to separate a passage-selection filter bug from a missing index entry.</li>
+<li>If <code>W25</code> was present yet the model contradicted it or timed out, hold the prompt fixed and show the customer the verified <code>W25</code> excerpt directly.</li>
 </ol>
-<p>Checking the prompt boundary first keeps you from tuning a model that never saw 2025 terms.</p>
+<p>Checking that boundary first prevents days spent tuning a model that was never given the right facts.</p>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">Before the model reads</p>
@@ -37,7 +37,7 @@
 </div>
 </div>
 <h2 id="2-five-branch-isolation-table-replay">Five requests you can replay locally</h2>
-<p data-kind="t" data-topic="Two kinds of timeout" data-for="Locating a missing passage">Hybrid search blends keywords with vector embeddings, numeric representations of meaning. If embeddings time out, keywords still surface <code>W25</code>; a gateway timeout leaves <code>W25</code> selected with no generated reply.</p>
+<p data-kind="t" data-topic="Two kinds of timeout" data-for="Locating a missing passage">Hybrid search pairs exact keyword matching with vector embeddings, numeric representations of text meaning. Notice in the table below how two different timeouts call for opposite fallbacks: if the embedding service times out, keywords can still surface <code>W25</code> cleanly, whereas a model gateway timeout leaves <code>W25</code> already verified and ready to display without generating a guess.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -131,6 +131,6 @@ print(replay(["W25"], (12, "invoice", "W25")))
 <p data-kind="t" data-topic="Missing and conflicting replies" data-for="Locating a missing passage">Rows 1 and 3 cite <code>W25</code>, row 2 abstains without calling the model, and rows 4 and 5 show the verified excerpt after a gateway timeout or conflicting duration.</p>
 <p data-kind="c" data-topic="Limits of the replay">Because this helper checks structured tuples, free text first needs field extraction for duration, start event, and source.</p>
 <h2 id="3-applied-in-my-project">Following a passage from WeFlow’s Forge to Strata</h2>
-<p data-kind="c" data-topic="Sources in Forge">WeFlow’s Forge retrieval worker searches permitted passages with multilingual embeddings and SQLite full-text search (FTS5), retaining source IDs; <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> shows upstream access filtering and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> traces citations to source pages.</p>
-<p data-kind="c" data-topic="Following the request">Request logs tie those passages to <a href="qwen-serving-cutover.html">the answering worker</a> and <a href="blog-strata-04-request-admission.html">slot wait</a>. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">dated record</a> to an answer still needs request history.</p>
+<p data-kind="c" data-topic="Sources in Forge">In our production pipeline, WeFlow’s Forge retrieval worker searches permitted passages with multilingual embeddings and SQLite full-text search (FTS5), carrying every source ID forward into prompt assembly; <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> shows upstream access filtering and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> traces citations back to source pages.</p>
+<p data-kind="c" data-topic="Following the request">Request logs then tie those selected passages to <a href="qwen-serving-cutover.html">the answering worker</a> and <a href="blog-strata-04-request-admission.html">slot wait</a>. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">dated record</a> to a specific customer answer still requires request-level history.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-04-request-admission.html">A healthy service with a queue</a> <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> →</nav></article></main></body></html>

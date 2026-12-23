@@ -2,25 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two routes to one desktop · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="22"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 22</small>
-<h1>Two routes to one desktop</h1><p id="thought">At nine you let an assistant click through a form. At noon you turn off desktop control. At one it asks to click again, using the morning’s list of <a class="wiki" href="blog-weflow-03-mcp-pruner-ast.html">tools it thinks it can use</a>.</p></header>
+<h1>Two routes to one desktop</h1><p id="thought">Letting an assistant click your screen helps with repetitive forms only if turning access off works right away. At nine you allow desktop control; at noon you switch it off. At one it tries to click again using the morning’s menu of <a class="wiki" href="blog-weflow-03-mcp-pruner-ast.html">tools it thinks it can use</a>.</p></header>
 <div class="prose"><p><a id="agent-continue-ch-02-mv3-scheduler-gemini-consent-guard-26-tool-unified-security-gate"></a></p>
 <span id="agent-continue-ch-02-where-should-a-desktop-tool-request-be-checked"></span>
-<p data-kind="e" data-topic="The morning tool list" data-for="Permission at execution">At one o’clock, the assistant still holds its nine o’clock menu, yet disabling desktop control at noon should stop the click without restarting the assistant.</p>
-<p data-kind="d" data-topic="Permission at execution">With per-call authorization, the Windows host that moves the mouse re-reads current policy right before each call instead of trusting a cached menu.</p>
+<p data-kind="e" data-topic="The morning tool list" data-for="Permission at execution">Why does it still ask to click an hour later? Chat clients fetch their tool list once at startup and cache it. If safety depended on restarting every open chat, flipping the noon toggle would leave your desktop open.</p>
+<p data-kind="d" data-topic="Permission at execution">Per-call authorization closes that gap where the click happens: the Windows host re-reads the policy file from disk before every call instead of trusting a cached menu.</p>
 <p><a id="1-unified-26-tool-18-8-security-gate-paired-gemini-consent-guard"></a></p>
 <h2 id="two-routes-to-the-same-mouse">Two routes to the same mouse</h2>
-<p data-kind="t" data-topic="Web and local clients" data-for="Permission at execution">Web chat relays requests over the Hypertext Transfer Protocol (HTTP), while desktop clients reach the local host directly through standard input and output (stdio). Checks confined to the web relay miss local calls.</p>
-<p data-kind="d" data-topic="Two permission checks">Agent Continue splits page consent from host execution across two parallel checks:</p>
+<p data-kind="t" data-topic="Web and local clients" data-for="Permission at execution">Two clients share the same desktop host: web tabs arrive over a Hypertext Transfer Protocol (HTTP) relay, while desktop tools connect locally over standard input and output (stdio). Checks confined to the web relay miss local calls.</p>
+<p data-kind="d" data-topic="Two permission checks">Agent Continue separates page consent from host execution across two guards:</p>
 <ul>
-<li><strong>On Windows</strong>, <code>security.evaluateToolCall</code> reads disk policy on every Model Context Protocol (MCP) call, separating global pause from the 8 toggleable Computer Use tools and 18 core tools.</li>
-<li><strong>In the browser</strong>, the Manifest V3 (MV3) extension requires visible Deny and Allow buttons on one card before auto-confirming routine prompts, leaving risky actions to a person.</li>
+<li><strong>On Windows</strong>, <code>security.evaluateToolCall</code> reads disk policy on every Model Context Protocol (MCP) call, separating global pause from the 18 core tools and 8 toggleable Computer Use tools.</li>
+<li><strong>In the browser</strong>, the Manifest V3 (MV3) extension requires visible Deny and Allow buttons on one card before confirming routine prompts, leaving risky actions to a person.</li>
 </ul>
-<p>Enforcing policy on Windows lets one toggle stop both clients immediately.</p>
+<p>Because both routes hit the Windows guard, one toggle stops every client immediately.</p>
 
 <figure class="kunling-figure" id="ac-security-relay-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-mv3-gemini-guard-26tools.svg"><img alt="The browser checks page consent separately. Relayed HTTP and managed stdio requests reach a shared Windows tool policy, which applies pause and Computer Use settings." decoding="async" loading="eager" src="figures/ac-mv3-gemini-guard-26tools.svg"/></a></div>
@@ -31,13 +31,13 @@
 <p><a id="why-the-18-core-8-toggleable-computer-use-split-matters"></a></p>
 <p><a id="2-browser-mv3-hardening-solving-prosemirror-react-18-gemini-banner-traps"></a></p>
 <h2 id="what-happens-to-the-click">The decision at one o’clock</h2>
-<p data-kind="d" data-topic="Order of checks">Windows evaluates three gates in strict order:</p>
+<p data-kind="d" data-topic="Order of checks">When a tool request reaches Windows, the bridge evaluates three gates in strict order so higher-priority limits always win:</p>
 <ol>
-<li>Check global pause first; when paused, every tool stops immediately.</li>
-<li>For the 8 toggleable Computer Use tools, confirm from disk that desktop control is on.</li>
-<li>Run path and command checks and log the call to the shared audit trail.</li>
+<li>Check the global pause flag first; while paused, every tool stops immediately regardless of individual toggles.</li>
+<li>If the call invokes one of the 8 toggleable Computer Use tools, confirm from disk that desktop control is enabled.</li>
+<li>Run workspace path and command checks and record the outcome in the shared audit trail.</li>
 </ol>
-<p>That order ensures a pause overrides everything and disabling desktop control blocks clicks before any UI action runs.</p>
+<p>The table below summarizes how those first two switches interact before any mouse click can touch the screen.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -64,9 +64,9 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="The afternoon refusal" data-for="Order of checks">At one o’clock, the assistant still lists <code>desktop_click</code>, yet Windows reads <code>{"paused": false, "computerUse": false}</code> from disk and returns <code>computer_use_disabled</code>.</p>
+<p data-kind="e" data-topic="The afternoon refusal" data-for="Order of checks">At one o’clock, the assistant still sends <code>desktop_click</code>, yet Windows reads <code>{"paused": false, "computerUse": false}</code> from disk and returns <code>computer_use_disabled</code> before moving the cursor.</p>
 <h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue checks a request</h2>
-<p data-kind="c" data-topic="The shared implementation">In Agent Continue <code>v5.9.1</code>, both relayed HTTP and managed stdio run the same Windows policy check; the relay keeps connections open without storing desktop keys.</p>
-<p data-kind="c" data-topic="Following a refusal">Try toggling permissions in <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a>. If an authorized call still fails, <a href="blog-ac-03-l1-l6-recovery.html">the bridge’s reply</a> separates pairing errors from pauses; see the <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</p>
+<p data-kind="c" data-topic="The shared implementation">In Agent Continue <code>v5.9.1</code>, I routed both relayed HTTP and managed stdio calls through this Windows policy module so the relay forwards traffic without holding desktop keys.</p>
+<p data-kind="c" data-topic="Following a refusal">Toggle these permissions in <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a>. If an authorized call still stalls, <a href="blog-ac-03-l1-l6-recovery.html">the bridge’s two status replies</a> separate pairing errors from pauses; see the <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a> and <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="agent-continue-blog.html">Behind a connected badge</a> <a href="blog-ac-03-l1-l6-recovery.html">A running bridge and a rejected key</a> →</nav></article></main></body></html>

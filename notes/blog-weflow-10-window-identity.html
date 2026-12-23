@@ -2,24 +2,24 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The wrong chat after a restart · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="20"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 20</small>
-<h1>The wrong chat after a restart</h1><p id="thought">A draft for Packaging is ready to paste. After a restart, window 101 still says “Support,” but it now belongs to another team. As with <a class="wiki" href="blog-strata-06-serving-identity.html">two servers sharing a model name</a>, a familiar label can lead to the wrong destination.</p></header>
+<h1>The wrong chat after a restart</h1><p id="thought">Suppose a desktop assistant has prepared a reply for the Packaging team and is ready to paste it into their chat window. After an app restart, window 101 still displays the title “Support,” yet it now belongs to a different team entirely. As with <a class="wiki" href="blog-strata-06-serving-identity.html">two servers sharing a model name</a>, a familiar label can send work to the wrong destination.</p></header>
 <div class="prose"><span id="can-an-assistant-recover-the-same-chat-after-the-window-closes"></span>
-<p data-kind="e" data-topic="The reused number" data-for="Checking the destination">Grass, a desktop assistant, saved handle <code>101</code> for Packaging’s Support chat; after it closed, Windows recycled <code>101</code> for another team’s window also titled “Support.”</p>
-<p data-kind="d" data-topic="Checking the destination">Calling <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow">IsWindow</a> on a window handle (<code>HWND</code>) proves only that some window owns that number, so Grass checks <strong>window identity</strong> beyond handle and title.</p>
+<p data-kind="e" data-topic="The reused number" data-for="Checking the destination">Grass, a Windows desktop chat assistant, tracks open pop-out chat windows so it can paste reviewed drafts into the right conversation. Earlier in the day, Grass saved window handle <code>101</code> for Packaging’s Support chat. After someone closed that window and restarted the chat app, Windows recycled handle <code>101</code> and handed it to another team’s window, which also happened to be titled “Support.”</p>
+<p data-kind="d" data-topic="Checking the destination">Calling Windows’ <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindow">IsWindow</a> check on a window handle (<code>HWND</code>) proves only that some open window currently owns that numeric slot, not that it is the same chat. To stop cross-team pastes, Grass verifies <strong>window identity</strong> beyond the handle number and visible title.</p>
 <h2 id="handle-hint-independent-uia-verification">How Grass recognizes the original chat</h2>
-<p data-kind="e" data-topic="A different identifier" data-for="Checking the destination">Through Windows UI Automation (UIA), Packaging originally reported <code>A</code>, whereas handle <code>101</code> now reports <code>B</code>.</p>
-<p data-kind="d" data-topic="Rechecking before a paste">Before pasting, Grass re-verifies the destination in three steps:</p>
+<p data-kind="e" data-topic="A different identifier" data-for="Checking the destination">Windows exposes deeper control metadata through Windows UI Automation (UIA), its built-in accessibility tree. When Grass originally bound to Packaging’s chat, UIA reported identifier <code>A</code>, whereas recycled handle <code>101</code> now reports identifier <code>B</code>.</p>
+<p data-kind="d" data-topic="Rechecking before a paste">Whenever a draft is ready to paste, Grass verifies the target window in three ordered steps:</p>
 <ol>
-<li>Compare the window class and <code>AutomationId</code> against Packaging’s saved values.</li>
-<li>If either differs, stop the worker controlling the old window.</li>
-<li>Scan open chats for the saved identifier and recheck before pasting; if missing, hold the draft.</li>
+<li>Compare the live window class and <code>AutomationId</code> against Packaging’s saved binding.</li>
+<li>If either value disagrees, immediately stop the worker controlling the stale window.</li>
+<li>Scan open chat windows for the saved identifier and verify it a second time right before pasting; if no window matches, hold the draft instead of guessing.</li>
 </ol>
-<p>This safeguard relies on <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/use-the-automationid-property">how the app assigns AutomationId</a>.</p>
+<p>This safeguard depends directly on <a href="https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/use-the-automationid-property">how the host desktop app assigns AutomationId</a> across restarts.</p>
 
 <figure class="kunling-figure" id="chat-window-rediscovery">
 <div class="diagram-scroll-frame"><a href="figures/grass-chat-window-rediscovery.svg"><img alt="The saved conversation matches identifier A. The old handle 101 and the same-title candidate 102 now both report B. Reopened window 103 reports A and is selected after validation. If no window matches A, the action stops." decoding="async" loading="eager" src="figures/grass-chat-window-rediscovery.svg"/></a></div>
@@ -28,7 +28,7 @@
 </figure>
 
 <h2 id="three-window-recovery-table-bound_id-a">The renamed window</h2>
-<p data-kind="e" data-topic="Three possible windows" data-for="Checking the destination">Both windows titled “Support” report identifier <code>B</code>, while reopened window <code>103</code> still carries Packaging’s saved identifier <code>A</code> despite its changed title.</p>
+<p data-kind="e" data-topic="Three possible windows" data-for="Checking the destination">Checking the identifier also solves the flip side when a window title changes. In the three-window scenario below, both windows titled “Support” report identifier <code>B</code> and get skipped, while reopened window <code>103</code> still carries Packaging’s saved identifier <code>A</code> despite being renamed.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -64,9 +64,9 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-my-project-grass-desktop-adapter">What changed on December 11</h2>
-<p data-kind="c" data-topic="Simulating a restart">On December 11, we updated Grass to halt its window worker on any identity mismatch and added local tests covering both a recycled handle and a chat that never reopened.</p>
+<p data-kind="c" data-topic="Simulating a restart">On December 11, I updated Grass’s desktop adapter to halt its window worker on any identity mismatch and added local simulation tests covering both a recycled window handle and a closed chat that never reopened.</p>
 <h2 id="what-if-the-window-changes-while-the-worker-starts">The gap between finding a window and pasting</h2>
-<p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">Even rediscovery leaves a brief race window while a new worker starts up. In this Python sketch, all three windows share the expected class: <code>found</code> captures what the scan saw, and <code>now</code> tracks live window state right before pasting.</p>
+<p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">Even careful rediscovery leaves a brief timing window while a fresh worker boots up. In this Python sketch, all three open windows share the expected window class: <code>found</code> captures what the scan saw initially, and <code>now</code> reflects the live window state a moment later right before pasting.</p>
 <pre><code class="language-python">found = {101: "B", 102: "B", 103: "A"}
 
 now = found.copy()
@@ -80,7 +80,7 @@ print("candidate", target)
 print("ready" if now.get(target) == "A" else "wait")
 
 </code></pre>
-<p data-kind="t" data-topic="Open or closed" data-for="Rechecking before a paste">The initial scan prints <code>candidate 103</code>, yet because window <code>103</code> switches to chat <code>B</code> before paste time, the worker prints <code>wait</code> instead of <code>ready</code>. Closing the window behaves like <code>del now[103]</code>, returning <code>None</code> and likewise holding the draft.</p>
-<p data-kind="c" data-topic="A remaining delay">A user can still switch chats between the final check and paste, so direct API delivery by conversation ID is safer whenever available.</p>
-<p>For any other app, verify that <code>AutomationId</code> survives restarts and distinguishes every open chat.</p>
+<p data-kind="t" data-topic="Open or closed" data-for="Rechecking before a paste">The initial scan selects <code>candidate 103</code>, yet because window <code>103</code> switches to conversation <code>B</code> before paste time, the final check prints <code>wait</code> instead of <code>ready</code>. Closing the window altogether behaves like <code>del now[103]</code>, returning <code>None</code> and likewise holding the draft safely.</p>
+<p data-kind="c" data-topic="A remaining delay">Because a human sitting at the keyboard can still click into another chat between the final UIA check and the paste keystroke, direct API delivery keyed by conversation ID remains safer whenever the chat platform supports it.</p>
+<p>Before adapting this pattern to any other desktop app, verify that its <code>AutomationId</code> stays stable across restarts and uniquely distinguishes every open chat.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-09-project-hint-and-scope.html">Two teams, two release dates</a> <a href="agent-continue-blog.html">Behind a connected badge</a> →</nav></article></main></body></html>

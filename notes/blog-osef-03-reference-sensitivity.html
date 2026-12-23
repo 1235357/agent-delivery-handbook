@@ -2,28 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Different scores for the same clips · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="45"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 45</small>
-<h1>Different scores for the same clips</h1><p id="thought">We asked two methods to locate the same steps in a <a class="wiki" href="blog-osef-02-benchmark-audit.html">set of videos</a>. One pooled votes for overlapping clips. The other picked the single most likely answer. Rounding the start and end times changed which method won.</p></header>
+<h1>Different scores for the same clips</h1><p id="thought">Freeze two video planners on the exact same <a class="wiki" href="blog-osef-02-benchmark-audit.html">how-to dataset</a> without changing a single weight: one pools votes across overlapping clips, while the other picks a single best guess. Simply rounding start and end times flips which method wins.</p></header>
 <figure class="timing-comparison">
 <figcaption>Which method found more correct plans in the right video? The predicted and reference intervals had to overlap by at least half of their combined span.</figcaption>
 <div><span>Rounded to 16 bins</span><strong>Pooled votes</strong><small>+2.40 percentage points</small></div>
 <div><span>Original times</span><strong>Single best answer</strong><small>+3.10 percentage points</small></div>
 </figure>
 <div class="prose"><span id="osef-when-the-scoring-rule-changes-the-winner"></span>
-<p data-kind="e" data-topic="Halfway through a clip" data-for="Measuring time overlap">When an action finishes mid-clip, an annotator can mark that exact instant, whereas a player selecting whole clips snaps to a bin boundary and shifts how much the prediction overlaps the reference.</p>
-<p data-kind="c" data-topic="A controlled comparison">My co-authors and I evaluated 333 three-action NIV development examples across three random seeds, keeping both methods’ predictions fixed per seed and varying only how the scorer represented timestamps.</p>
+<p data-kind="e" data-topic="Halfway through a clip" data-for="Measuring time overlap">Divide an instructional video into 16 equal segments for clip playback. When an action finishes mid-segment, a human annotator marks that exact instant, whereas a clip scorer snaps to a whole bin boundary and shifts how closely a prediction matches the reference.</p>
+<p data-kind="c" data-topic="A controlled comparison">To isolate that measurement effect from model behavior, my co-authors and I froze both methods’ predictions on 333 three-action NIV development examples across three random seeds and changed only how the scorer represented reference timestamps.</p>
 <h2 id="read-figure-s3-across-cutoffs-and-grids">Where the lead changes hands</h2>
-<p data-kind="d" data-topic="Measuring time overlap">Dividing the time shared by two windows by the total time either covers yields <strong>intersection over union (IoU)</strong>, where 0.5 or higher counts as a pass.</p>
+<p data-kind="d" data-topic="Measuring time overlap">To decide whether a predicted clip lands close enough to the ground truth, video benchmarks divide the time both windows share by the total time either window covers. That overlap ratio is <strong>intersection over union (IoU)</strong>, where 0.5 or higher earns a pass.</p>
 <p>Here the votes are probabilities: Compatible-Mass (CM) pools support across overlapping intervals sharing the same plan, while maximum a posteriori (MAP) picks the single most probable answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
 <p data-kind="t" data-topic="Two ways to mark time" data-for="Measuring time overlap">The upper-left panel of Figure S3 plots CM’s margin in percentage points: at IoU 0.5, CM leads by 2.40 on the 16-bin grid, yet MAP leads by 3.10 under original timestamps. Across the horizontal axis, only the evaluation cutoff varies while the decoder’s internal cutoff stays fixed at 0.5.</p>
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img alt="OSEF Figure S3: Paired CM minus MAP deltas across evaluation IoU cutoffs for three reference conventions." decoding="async" height="1057" loading="eager" src="figures/osef-paper-fig-s3-reference-sensitivity.png" width="1700"/></a></div>
-<figcaption><strong>Supplementary Figure S3 — The same predictions scored three ways.</strong> For three-action NIV at 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original times. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
+<figcaption><strong>Supplementary Figure S3 · The same predictions scored three ways.</strong> For three-action NIV at 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original times. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
 <p data-kind="c" data-topic="Reading the percentages">On the 16-bin grid, CM scored 29.33% against MAP’s 26.93%; scored against exact times, CM dropped to 16.32% behind MAP’s 19.42%.</p>

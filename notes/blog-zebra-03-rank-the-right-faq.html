@@ -2,16 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An unchanged total hid a regression · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="36"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 36</small>
-<h1>An unchanged total hid a regression</h1><p id="thought">Filtering out common words lifted the NFC answer to first place and pushed the reboot instructions down to second, yet <a class="wiki" href="06-evaluation-labels-before-scores.html">both search versions still got two of three questions right</a> on the first try.</p></header>
+<h1>An unchanged total hid a regression</h1><p id="thought">Filtering common words out of a help-center search box lifted an NFC question to first place and pushed a reboot guide down to second, yet <a class="wiki" href="06-evaluation-labels-before-scores.html">both search versions still scored two of three</a> on the first try.</p></header>
 <ol class="trace" aria-label="Sequence"><li>NFC moves to first</li><li>Reboot drops to second</li><li>Both score 2/3</li></ol><div class="prose"><span id="why-did-the-right-faq-rank-lower"></span>
-<p data-kind="e" data-topic="A reboot clue" data-for="Tracking each question">“My DataWedge Intent API call fails just after a reboot. What should I check?”</p>
-<p>The phrase “just after” tells an engineer when the failure occurs, yet a common-word filter can erase that clue before search even begins.</p>
-<p data-kind="d" data-topic="Tracking each question">For our Zebra practicum, I ran three developer questions against 15 entries in the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/">DataWedge 15.0 FAQ</a>. Saving the top three ranks per question across three search versions exposed regressions that the overall total hid.</p>
+<p data-kind="c" data-topic="Why an average hides pain">On a dashboard, a steady summary score makes a search tweak look safe to ship. Real developers only see their own query, so one user’s win can quietly break another’s troubleshooting flow.</p>
+<p data-kind="e" data-topic="A reboot clue" data-for="Tracking each question">Consider a real question from a scanner developer: “My DataWedge Intent API call fails just after a reboot. What should I check?”</p>
+<p>Here the words “just after” carry the diagnostic clue about when the failure happens, yet a standard common-word filter strips them out as filler before search even begins.</p>
+<p data-kind="d" data-topic="Tracking each question">During our Northwestern Forge Zebra practicum, I tested three developer questions against 15 entries from the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/">DataWedge 15.0 FAQ</a>. Saving the top three ranks for each individual question across three search versions exposed regressions that the headline total masked.</p>
 <h2 id="one-developer-gained-a-result-and-another-lost-first-place">Where the expected answer landed</h2>
 <p data-kind="c" data-topic="Reading the ranks">In the table below, rank 1 puts the expected page first, rank 2 puts it second, and <code>&gt;3</code> means it missed the saved top three altogether.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
@@ -58,9 +59,9 @@
 </table></div>
 <p data-kind="e" data-topic="The missing tag answer" data-for="Tracking each question">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v0.json">original search</a> returned three unrelated pages for Near Field Communication (NFC) tags, leaving the correct page’s true rank outside the saved top three.</p>
 <p data-kind="t" data-topic="One gain and one loss" data-for="Tracking each question">Once <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/bfcec5aa9b2dc27630e3fc6a0ee4fca1c42a05fe/prototype/retrieval/comparison_v1.json">common words were filtered out</a>, NFC jumped to first, while reboot slipped to second behind a page on multithreaded calls. Restoring only the timing words would isolate their effect.</p>
-<p data-kind="d" data-topic="Credit by position">Mean reciprocal rank at 3 awards 1, ½, or ⅓ by position and 0 for a miss. Because NFC gained 1 while reboot lost ½, averaging 2½ points across three questions lifted the score from 0.67 to 0.83.</p>
+<p data-kind="d" data-topic="Credit by position">A ranking average called <strong>mean reciprocal rank</strong> at 3 awards 1 for first place, ½ for second, ⅓ for third, and 0 for a miss. Because the NFC query gained a full point while the reboot query lost only half a point, averaging 2½ points across three questions lifted the headline score from 0.67 to 0.83 even as one developer got a worse first result.</p>
 <h2 id="what-should-the-support-screen-say">Three results can still leave someone stuck</h2>
-<p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">A timeout calls for a retry and an empty list calls for broader terms, yet even three returned links can miss the answer, as the initial NFC search did.</p>
+<p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">That mismatch matters even more once the search box goes live. A timeout tells the screen to offer a retry and an empty list suggests broader words, yet returning three links can still miss the real answer, just as the first NFC search did.</p>
 <pre><code class="language-python">def message(results):
 
     if results is None:  # the request timed out in this example

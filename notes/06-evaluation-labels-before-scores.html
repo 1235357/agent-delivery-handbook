@@ -2,17 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where a score hides a mistake · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="6"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 06</small>
-<h1>Where a score hides a mistake</h1><p id="thought">After reranking, all 48 examples passed. I looked at <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html">the individual results</a> to see what counted as a pass. A search could find the right filing while the test left the quoted column unchecked.</p></header>
+<h1>Where a score hides a mistake</h1><p id="thought">Imagine celebrating a 100% pass rate after reranking lifted all 48 test questions to green. Inspecting <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html">the individual results</a> revealed the catch: a search could find the right filing while the test left the quoted column unchecked.</p></header>
 <div class="prose"><span id="labels-before-scores"></span>
-<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">A search finds the requested 2023 filing, but the draft quotes a 2025 table. A test that checks only which filing reached the prompt passes.</p>
-<p data-kind="d" data-topic="Defining a correct answer">Before searching, I write an <strong>evaluation label</strong> specifying whether the question is answerable, which documents it requires and the expected period, row and column.</p>
+<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">Suppose an analyst asks for a 2023 figure. Search pulls the 2023 filing, yet the draft quotes a 2025 table on the same page; a test checking only which filing entered the prompt still passes.</p>
+<p data-kind="d" data-topic="Defining a correct answer">Before searching, I write an <strong>evaluation label</strong> stating whether the question is answerable, which documents it requires, and the exact period, row, and column expected.</p>
 
-<p data-kind="t" data-topic="Cell and passage checks" data-for="Defining a correct answer">Figure 1 compares the target cell or reason for refusal above with the retrieved passages below. A high-ranking passage can contain the wrong figure.</p>
+<p data-kind="t" data-topic="Cell and passage checks" data-for="Defining a correct answer">Figure 1 compares the target cell above with retrieved passages below, showing why a top-ranked passage can carry the wrong figure.</p>
 
 <figure aria-label="Source-only quarterly income-statement index and literal query selection" class="architecture-figure" id="quarterly-source-selection">
 <div class="figure-heading"><span class="figure-status">PYTHON SOURCE SELECTION</span><h3>A figure needs a row and a column</h3><p>The lookup matches the details in the question to one cell or records why it stopped.</p></div>
@@ -28,21 +28,21 @@
 <div class="diagram-scroll-frame">
 <a href="figures/06-evaluation-taxonomy.svg"><img alt="A labeled question set feeds separate lanes for ranking metrics and answer checks. Retrieval labels lead to source miss and period drift. Answer checks lead to numeric and refusal checks." decoding="async" loading="eager" src="figures/06-evaluation-taxonomy.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Decoupled Evaluation — Separate Retrieval vs. Generation Metrics &amp; [A..D] Buckets</div><div class="figure-label"><b>Golden Eval Set</b><span class="figure-path">→ P@K · R@K · MRR NDCG · MAP</span><span class="figure-path">→ Faithfulness &amp; Answer Rel.</span></div><div class="figure-annotation">Retrieval 1. Retrieval Evaluation (Index &amp; Ranking Quality)</div><div class="figure-label"><b>P@K · R@K · MRR NDCG · MAP</b><span class="figure-path">→ Buckets [A / B]</span></div><div class="figure-label"><b>Buckets [A / B]</b><span>A/B Miss / Period Drift</span><span class="figure-path">→ Index Gate</span></div><div class="figure-label"><b>Index Gate</b></div><div class="figure-annotation">Generation 2. Generation Evaluation (Faithfulness &amp; Grounded Synthesis)</div><div class="figure-label"><b>Faithfulness &amp; Answer Rel.</b><span class="figure-path">→ Buckets [C / D]</span></div><div class="figure-label"><b>Buckets [C / D]</b><span>C/D Math / Over-Refusal</span><span class="figure-path">→ Release Gate</span></div><div class="figure-label"><b>Release Gate</b></div><div class="figure-annotation">isolate [A/B] retrieval misses BEFORE tuning prompts or attributing errors to [C/D] generator behavior</div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Decoupled Evaluation: Separate Retrieval vs. Generation Metrics &amp; [A..D] Buckets</div><div class="figure-label"><b>Golden Eval Set</b><span class="figure-path">→ P@K · R@K · MRR NDCG · MAP</span><span class="figure-path">→ Faithfulness &amp; Answer Rel.</span></div><div class="figure-annotation">Retrieval 1. Retrieval Evaluation (Index &amp; Ranking Quality)</div><div class="figure-label"><b>P@K · R@K · MRR NDCG · MAP</b><span class="figure-path">→ Buckets [A / B]</span></div><div class="figure-label"><b>Buckets [A / B]</b><span>A/B Miss / Period Drift</span><span class="figure-path">→ Index Gate</span></div><div class="figure-label"><b>Index Gate</b></div><div class="figure-annotation">Generation 2. Generation Evaluation (Faithfulness &amp; Grounded Synthesis)</div><div class="figure-label"><b>Faithfulness &amp; Answer Rel.</b><span class="figure-path">→ Buckets [C / D]</span></div><div class="figure-label"><b>Buckets [C / D]</b><span>C/D Math / Over-Refusal</span><span class="figure-path">→ Release Gate</span></div><div class="figure-label"><b>Release Gate</b></div><div class="figure-annotation">isolate [A/B] retrieval misses BEFORE tuning prompts or attributing errors to [C/D] generator behavior</div></div></details>
 <figcaption>Figure 2 · The left side checks which passages reached the prompt. The right side checks what the system did with them.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06-evaluation-taxonomy.excalidraw" download>Excalidraw ↓</a><a href="figures/06-evaluation-taxonomy.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="failure-taxonomy-48-case-comparison">Two searches across 48 test cases</h3>
-<p data-kind="e" data-topic="Comparing search methods" data-for="Locating an error">In a 48-question Horizon Photonics sample set, 44 questions are answerable and 28 specify a target table. I compared vector search alone against hybrid keyword-and-vector search with reranking, holding chunking (360-character windows with 64-character overlap), top-5 retrieval and the 1,200-token prompt budget fixed.</p>
-<p>Recall tracks the share of required documents retrieved, precision tracks how many retrieved slots they occupy, and mean reciprocal rank (MRR) rewards earlier hits. All 48 checks passed after reranking, though missing table labels can still mask column errors.</p>
+<p data-kind="e" data-topic="Comparing search methods" data-for="Locating an error">Across 48 Horizon Photonics questions (44 answerable, 28 targeting a table), I compared dense vector search against hybrid search with reranking under fixed chunking (360-character windows, 64-character overlap), top-5 retrieval, and a 1,200-token budget.</p>
+<p>Recall tracks required documents found, precision tracks relevant slots, and mean reciprocal rank (MRR) rewards earlier hits. All 48 checks passed after reranking, though unlabeled tables can still hide column errors.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Metric / failure bucket</th>
+<th>Metric or failure bucket</th>
 <th style="text-align: right;">Dense</th>
 <th style="text-align: right;">Hybrid + Rerank</th>
-<th>What It Diagnoses</th>
+<th>What it diagnoses</th>
 </tr>
 </thead>
 <tbody>
@@ -65,34 +65,34 @@
 <td>Mean <code>1 / rank</code> of the first relevant packed chunk</td>
 </tr>
 <tr>
-<td><strong>A — Document missed</strong></td>
+<td><strong>Bucket A: Document missed</strong></td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">0</td>
 <td>Missing from index, Top-K, <em>or</em> dropped by prompt budget</td>
 </tr>
 <tr>
-<td><strong>B — Top period drifted</strong></td>
+<td><strong>Bucket B: Top period drifted</strong></td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">0</td>
-<td>Rank-1 packed chunk carries the wrong fiscal period</td>
+<td>Rank-1 packed passage carries the wrong fiscal period</td>
 </tr>
 <tr>
-<td><strong>C — Table target / split</strong></td>
+<td><strong>Bucket C: Table target or split</strong></td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
-<td>Wrong table or broken rows (blind if <code>structuredQueryId</code> empty)</td>
+<td>Wrong table or broken rows (unchecked when no table target is labeled)</td>
 </tr>
 <tr>
-<td><strong>D — Refusal mismatch</strong></td>
+<td><strong>Bucket D: Refusal mismatch</strong></td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
-<td>False refusal on answerable case or hallucinated unanswerable</td>
+<td>False refusal on an answerable case or hallucinated reply on an unanswerable one</td>
 </tr>
 <tr>
 <td><strong>Passed implemented checks</strong></td>
 <td style="text-align: right;">37/48</td>
 <td style="text-align: right;">48/48</td>
-<td>Passing count — still bounded by label completeness</td>
+<td>Passing count (still bounded by how detailed the labels are)</td>
 </tr>
 </tbody>
 </table></div>
@@ -119,7 +119,7 @@
 <div class="diagram-scroll-frame">
 <a href="figures/06c-rag-triad-metrics.svg"><img alt="Three edges connect a query, retrieved context and generated answer. They represent context relevance, faithfulness and answer relevance." decoding="async" loading="eager" src="figures/06c-rag-triad-metrics.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">The RAG Triad &amp; Judge Calibration — Diagnosing Retrieval vs. Hallucination</div><div class="figure-label"><b>User Query</b><span>Intent + Qualifiers</span><span class="figure-path">Context Relevance ↔ Retrieved Context</span></div><div class="figure-label"><b>Retrieved Context</b><span>R@K · P@K · NDCG</span><span class="figure-path">Faithfulness (Groundedness) → Generated Answer</span></div><div class="figure-label"><b>Generated Answer</b><span>Claims + Spans</span><span class="figure-path">Answer Relevance → User Query</span></div><div class="figure-annotation">Benchmark Judge &amp; Calibration</div><div class="figure-label"><b>MRR / MAP Ranking</b><span>1 / rank across Q</span></div><div class="figure-label"><b>LLM-as-a-Judge Bias</b><span>Guard Length / Position Bias</span></div><div class="figure-label"><b>Golden Human Audit</b><span>Calibrate Automated Scores</span></div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">The RAG Triad &amp; Judge Calibration: Diagnosing Retrieval vs. Hallucination</div><div class="figure-label"><b>User Query</b><span>Intent + Qualifiers</span><span class="figure-path">Context Relevance ↔ Retrieved Context</span></div><div class="figure-label"><b>Retrieved Context</b><span>R@K · P@K · NDCG</span><span class="figure-path">Faithfulness (Groundedness) → Generated Answer</span></div><div class="figure-label"><b>Generated Answer</b><span>Claims + Spans</span><span class="figure-path">Answer Relevance → User Query</span></div><div class="figure-annotation">Benchmark Judge &amp; Calibration</div><div class="figure-label"><b>MRR / MAP Ranking</b><span>1 / rank across Q</span></div><div class="figure-label"><b>LLM-as-a-Judge Bias</b><span>Guard Length / Position Bias</span></div><div class="figure-label"><b>Golden Human Audit</b><span>Calibrate Automated Scores</span></div></div></details>
 <figcaption>Figure 3 · Each side compares two things a reviewer can read, the question, the source passages or the draft.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06c-rag-triad-metrics.excalidraw" download>Excalidraw ↓</a><a href="figures/06c-rag-triad-metrics.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
@@ -131,14 +131,14 @@
 <div class="diagram-scroll-frame">
 <a href="figures/06b-eval-online-vs-batch-ray.svg"><img alt="An illustrative batch job reads evaluation requests, embeds queries, fetches passages, builds prompts, calls a batched model judge and writes results." decoding="async" loading="eager" src="figures/06b-eval-online-vs-batch-ray.svg"/></a>
 </div>
-<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">RAG Evaluation Pipeline with Batch Inference — Ray Data CPU &amp; Ray Data LLM</div><div class="figure-label"><b>CSV Eval 64 Req</b><span class="figure-path">→ Embed Model</span></div><div class="figure-label"><b>Ray Data · Batch Retrieval &amp; Prompt Render</b><span>Ray Data</span><span class="figure-path">→ CPU Worker Pool (Parse · Retrieve · Recall@K)</span></div><div class="figure-label"><b>Embed Model</b><span class="figure-path">→ Chroma</span></div><div class="figure-label"><b>Chroma</b><span class="figure-path">→ Prompt Tmpl</span></div><div class="figure-label"><b>Prompt Tmpl</b><span class="figure-path">→ 64 Prompts</span></div><div class="figure-label"><b>64 Prompts</b><span class="figure-path">→ LLM Batch Judge</span></div><div class="figure-label"><b>Ray Data LLM</b><span class="figure-path">→ GPU Worker Pool (Judge)</span></div><div class="figure-label"><b>LLM Batch Judge</b><span class="figure-path">→ 64 Ans</span></div><div class="figure-label"><b>64 Ans</b><span class="figure-path">→ CSV Out</span></div><div class="figure-label"><b>CSV Out</b></div><div class="figure-annotation">CPU workers CPU Worker Pool (Parse · Retrieve · Recall@K)</div><div class="figure-label"><b>CPU Worker #1</b><span>stateless Recall@K &amp; MRR</span></div><div class="figure-label"><b>CPU Worker #M</b><span>parquet Span Audit</span></div><div class="figure-annotation">GPU actors GPU Worker Pool (Judge)</div><div class="figure-label"><b>GPU #1</b><span>batch=32 Faithful</span></div><div class="figure-label"><b>GPU #N</b><span>vLLM Calibrate</span></div></div></details>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">RAG Evaluation Pipeline with Batch Inference: Ray Data CPU &amp; Ray Data LLM</div><div class="figure-label"><b>CSV Eval 64 Req</b><span class="figure-path">→ Embed Model</span></div><div class="figure-label"><b>Ray Data · Batch Retrieval &amp; Prompt Render</b><span>Ray Data</span><span class="figure-path">→ CPU Worker Pool (Parse · Retrieve · Recall@K)</span></div><div class="figure-label"><b>Embed Model</b><span class="figure-path">→ Chroma</span></div><div class="figure-label"><b>Chroma</b><span class="figure-path">→ Prompt Tmpl</span></div><div class="figure-label"><b>Prompt Tmpl</b><span class="figure-path">→ 64 Prompts</span></div><div class="figure-label"><b>64 Prompts</b><span class="figure-path">→ LLM Batch Judge</span></div><div class="figure-label"><b>Ray Data LLM</b><span class="figure-path">→ GPU Worker Pool (Judge)</span></div><div class="figure-label"><b>LLM Batch Judge</b><span class="figure-path">→ 64 Ans</span></div><div class="figure-label"><b>64 Ans</b><span class="figure-path">→ CSV Out</span></div><div class="figure-label"><b>CSV Out</b></div><div class="figure-annotation">CPU workers CPU Worker Pool (Parse · Retrieve · Recall@K)</div><div class="figure-label"><b>CPU Worker #1</b><span>stateless Recall@K &amp; MRR</span></div><div class="figure-label"><b>CPU Worker #M</b><span>parquet Span Audit</span></div><div class="figure-annotation">GPU actors GPU Worker Pool (Judge)</div><div class="figure-label"><b>GPU #1</b><span>batch=32 Faithful</span></div><div class="figure-label"><b>GPU #N</b><span>vLLM Calibrate</span></div></div></details>
 <figcaption>Figure 4 · The batch job saves the evidence and draft behind each score.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06b-eval-online-vs-batch-ray.excalidraw" download>Excalidraw ↓</a><a href="figures/06b-eval-online-vs-batch-ray.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="keep-the-row-and-its-column-together">The label for one net income figure</h2>
 <p data-kind="e" data-topic="One date, two durations" data-for="Defining a correct answer">In <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s July 28, 2024 Form 10-Q</a> (<a href="05-generation-is-not-verification.html">Chapter 05</a>), net income was $16,599 million for three months and $31,480 million for six ending on the same date. A page label accepts either. Recording <code>(metric, duration, end_date, unit, value)</code> distinguishes them.</p>
 <h2 id="applied-in-my-project">What the 8,531 checks covered</h2>
-<p data-kind="e" data-topic="The quarterly audit" data-for="Defining a correct answer">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, my Python audit ran <strong>8,531 checks</strong> on 35 questions across four quarterly SEC filings, checking decimal values, reporting periods, table rows and exact text spans (end-to-end answer accuracy requires separate measurement, and six annual layouts remain flagged as <code>ANNUAL_LAYOUT_NOT_IMPLEMENTED</code>).</p>
-<p data-kind="t" data-topic="The fictional test set" data-for="Defining a correct answer"><a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">Notebook Cell [8]</a> runs those 48 Horizon Photonics cases, averaging table matching with appropriate refusal when evidence is absent. <a href="blog-reviewreceipt-blind.html">ReviewReceipt</a> reverses answer order for paired human judgments, and <a href="blog-zebra-techdocs.html">Forge × Zebra</a> tracks individual rankings. Metric definitions follow <a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>.</p>
+<p data-kind="e" data-topic="The quarterly audit" data-for="Defining a correct answer">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, my Python audit ran <strong>8,531 checks</strong> on 35 questions across four quarterly SEC filings, verifying decimals, periods, rows, and text spans (six annual layouts remain flagged <code>ANNUAL_LAYOUT_NOT_IMPLEMENTED</code>).</p>
+<p data-kind="t" data-topic="The fictional test set" data-for="Defining a correct answer">The <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">evaluation step of the interactive browser RAG notebook</a> runs those 48 Horizon Photonics cases. <a href="blog-reviewreceipt-blind.html">ReviewReceipt</a> reverses answer order for blind human voting, and <a href="blog-zebra-techdocs.html">Forge × Zebra</a> tracks per-query ranks (<a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>).</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="05-generation-is-not-verification.html">When the citation changes the answer</a> <a href="07-operational-receipts.html">Cancelling a browser request</a> →</nav></article></main></body></html>

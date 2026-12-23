@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The tools an assistant can see · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=d0118cdab34b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=f08484c19f22"><script src="network.js?v=537073decdd8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=42dbe21dc0b1"><script src="reader.js?v=718f05af6f4e" defer></script><link rel="stylesheet" href="edition.css?v=858a0ce63369"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=fb4769db6de4"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Engineering notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case lab</a><a href="https://1235357.github.io/">Portfolio ↗</a></nav></div></header>
 <main id="main"><article data-note="13"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 13</small>
-<h1>The tools an assistant can see</h1><p id="thought">A meeting reviewer needs to see the time and read a brief. A shortcut for short menus could also show “Send” if it ran before <a class="wiki" href="blog-ac-02-security-relay.html">the permission check</a>.</p></header>
+<h1>The tools an assistant can see</h1><p id="thought">Suppose you configure a read-only meeting reviewer assistant in WeFlow so it can check the clock and read a project brief without ever messaging customers. An innocent speed shortcut for short tool menus can still hand that assistant a “Send” button if it runs before <a class="wiki" href="blog-ac-02-security-relay.html">the permission check</a>.</p></header>
 <div class="prose"><p><a id="weflow-harness-ch-03-3411-roletoolpruner-ast-merge-gates-0-token-sop-enforcement"></a></p>
 <span id="weflow-harness-which-tools-can-an-assistant-see"></span>
-<p data-kind="e" data-topic="Four available tools" data-for="Filtering the menu">Four test tools (clock, brief, scheduler and message sender) fit easily under the 20-tool cap, so a short-menu shortcut would expose write actions to a read-only reviewer.</p>
+<p data-kind="e" data-topic="Four available tools" data-for="Filtering the menu">Imagine a workspace configured with only four tools: a clock, an organization brief reader, a meeting scheduler, and a chat message sender. Because four tools sit far below the 20-tool prompt cap, a shortcut that skips menu pruning on short lists looks harmless. In practice, that early exit bypasses read-only filtering and exposes both scheduling and message-sending tools to an assistant that should only read.</p>
 <p><a id="1-roletoolpruner-34-11-prefix-cache-safe-tool-ordering"></a></p>
 <h2 id="which-check-has-to-run-first">Which check runs first</h2>
-<p data-kind="d" data-topic="Filtering the menu">WeFlow filters by the session’s <strong>tool allowlist</strong> first, preserving order for prefix caching and failing closed to an empty menu when no allowlist exists; only then can short lists skip the size cap.</p>
-<p data-kind="c" data-topic="Reading the diagram">The diagram pairs this tool-pruning check with a second zero-token guardrail: catching a Python call mismatch after a clean Git merge.</p>
+<p data-kind="d" data-topic="Filtering the menu">To prevent shortcuts from bypassing access rules, WeFlow filters candidates against the session’s <strong>tool allowlist</strong> before checking menu length. Surviving tools stay in their original order so prompt prefix caches remain warm, and a missing allowlist fails closed to an empty menu; only after filtering can a short list skip the size cap.</p>
+<p data-kind="c" data-topic="Reading the diagram">Figure 1 pairs this menu filter with a second zero-token guardrail: catching a broken Python function call across files right after a clean Git merge.</p>
 
 <figure class="kunling-figure" id="weflow-tool-pruner-ast-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-tool-pruner-ast-gate.svg"><img alt="Two independent test cases. In the first, the read-only filter reduces a four-tool list to two entries before the size check. In the second, a Git integration checks a Python call against the updated function signature before merging." decoding="async" loading="eager" src="figures/weflow-tool-pruner-ast-gate.svg"/></a></div>
@@ -24,12 +24,12 @@
 
 <p><a id="why-read_only_tools_only-must-run-before-any-tool-count-early-exit"></a></p>
 <h2 id="try-the-same-four-tools-twice">The same four tools with and without an approval list</h2>
-<p data-kind="t" data-topic="Two menu outcomes" data-for="Filtering the menu">Running the same four candidates (<code>get_current_time</code>, <code>forge_org_brief</code>, <code>schedule_create</code> and <code>weflow_wechat_send</code>) under a 20-tool cap produces two safe outcomes: supplying the read-only registry exposes only the clock and brief, while omitting it returns an empty list.</p>
+<p data-kind="t" data-topic="Two menu outcomes" data-for="Filtering the menu">Testing the exact same four candidates (<code>get_current_time</code>, <code>forge_org_brief</code>, <code>schedule_create</code>, and <code>weflow_wechat_send</code>) under a 20-tool cap reveals two safe behaviors. Supplying the verified read-only registry leaves only the clock and brief visible, whereas omitting the registry returns an empty list rather than guessing which tools might be safe.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Input Mode</th>
-<th>Returned Tools</th>
+<th>Input mode</th>
+<th>Returned tools</th>
 <th>Rule</th>
 </tr>
 </thead>
@@ -48,13 +48,13 @@
 </table></div>
 <p><a id="2-worked-example-catching-a-cross-file-breakage-at-zero-token-cost"></a></p>
 <h2 id="a-second-example-two-edits-that-break-each-other">Two edits that break each other</h2>
-<p data-kind="e" data-topic="A missing tax rate" data-for="Checking calls across files">In separate Git worktrees, one developer adds a required <code>tax</code> parameter to a price helper while another adds a new caller using the old two-argument signature elsewhere. Because the edits touch different files, Git rebases them cleanly.</p>
+<p data-kind="e" data-topic="A missing tax rate" data-for="Checking calls across files">A similar silent failure occurs when two contributors work in parallel Git worktrees on different files. Suppose Engineer A adds a required <code>tax</code> parameter to a shared pricing helper <code>calc(a, b)</code>, while Engineer B adds a new file calling the older two-argument form <code>calc(1, 2)</code>. Because the two commits never touch the same line, Git rebases them cleanly with zero merge conflict, yet the merged application crashes as soon as the new caller runs.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Branch Event</th>
-<th>Git Rebase</th>
-<th>Python AST Gate</th>
+<th>Branch event</th>
+<th>Git rebase</th>
+<th>Python AST gate</th>
 </tr>
 </thead>
 <tbody>
@@ -70,15 +70,15 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Checking calls across files">WeFlow parses Python into an abstract syntax tree (AST) and compares direct calls with updated definitions, rejecting the 2-vs-3 argument mismatch at zero token cost (runtime argument unpacking stays outside static checks).</p>
+<p data-kind="d" data-topic="Checking calls across files">Instead of paying an AI reviewer to guess whether branches still agree, WeFlow parses the merged Python files into an abstract syntax tree (AST) and compares direct function calls against updated definitions. That deterministic gate catches the 2-versus-3 argument mismatch before merge at zero token cost, while dynamic runtime argument unpacking remains a job for unit tests.</p>
 <h2 id="applied-in-my-project-weflow-harness">What the two local tests cover</h2>
-<p data-kind="c" data-topic="Project contributions">The original WeFlow contributors built the pruner and Git coordinator (11 of 34 MCP tools read-only at <code>6a967e3</code>). I built the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-pruner">interactive tool filter</a> and local menu and AST tests.</p>
+<p data-kind="c" data-topic="Project contributions">The original WeFlow contributors built the tool pruner and Git worktree coordinator (with 11 of 34 MCP tools classified as read-only at commit <code>6a967e3</code>). I built the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-pruner">interactive tool-pruning filter</a> in Systems Lab and the local verification tests for both the read-only menu and cross-file AST gate.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory
 
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
 
 </code></pre>
-<p data-kind="d" data-topic="Permission at execution">Hiding a tool is only the first check: a client can still request an unlisted tool by name, so the host must verify permission again at execution (<a href="blog-ac-02-security-relay.html">Agent Continue</a>).</p>
+<p data-kind="d" data-topic="Permission at execution">Hiding a tool from the assistant’s menu is still only the first line of defense. Because a misbehaving or tricked client can still call an unlisted tool by name, the execution host must re-verify permissions on every single call (<a href="blog-ac-02-security-relay.html">Agent Continue</a>).</p>
 <p data-kind="c" data-topic="Implementation references">See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/orchestration/context_cache.py#L110-L139"><code>context_cache.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/git_pool/concurrent_coordinator.py#L23-L109"><code>concurrent_coordinator.py</code></a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-02-rbac-ledger.html">Permissions before ranking</a> <a href="blog-weflow-04-production-ops.html">Two workers, one job</a> →</nav></article></main></body></html>
