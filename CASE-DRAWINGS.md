@@ -14,3 +14,9 @@ Open the drawing in Excalidraw to edit individual labels and shapes. The SVG pre
 | Fictional Blue Line, every 18 min | [SVG](renders/line-18.svg) | [Excalidraw](renders/line-18.excalidraw) |
 | Harbor Print Works Gate Blocked Print Manifest | [SVG](storefront/shell-unverified.svg) | [Excalidraw](storefront/shell-unverified.excalidraw) |
 | Harbor Print Works Slate-6 Pro Verified Print Shell | [SVG](storefront/shell-valid.svg) | [Excalidraw](storefront/shell-valid.excalidraw) |
+
+## Reader artwork
+
+The [cover illustration](notes/bookplate.svg) has an [editable drawing](notes/bookplate.excalidraw). Select the magnifier, pages or chart marks individually. The paper dots move as a group. The [navigation icon](notes/notebook.svg) has a separate [five-stroke drawing](notes/notebook.excalidraw).
+
+The reader displays the original SVGs. The editable versions approximate curves with short segments and use Excalidraw hatching. Keep the SVGs for exact reproduction.
