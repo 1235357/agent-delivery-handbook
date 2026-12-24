@@ -157,6 +157,9 @@
   // Keep the manuscript in source order. A line can span several paragraphs
   // and a list. A relationship exists only if the author named its target.
   const prose = main.querySelector('.prose')
+  // Capture authored links before the passage builder adds a #concept permalink
+  // to every chapter's idea heading. That permalink is not an inline definition.
+  const conceptLinks=main.querySelectorAll('.prose a[href="#concept"], #thought a[href="#concept"]')
   const kinds = {d:'Idea', e:'Example', t:'Comparison', c:'Note'}
   const passages = new Map()
   let group
@@ -206,8 +209,13 @@
   // in running text, once. Keep existing links, headings and code unchanged.
   if(current.concept) {
     const [name,,subject]=current.concept
-    const existingConceptLink=main.querySelector('.prose a[href="#concept"], #thought a[href="#concept"]')
-    if(!existingConceptLink) {
+    function attachDefinition(term) {
+      term.dataset.definition='true'
+      term.dataset.preview=subject
+      term.classList.add('wiki','term')
+    }
+    if(conceptLinks.length) conceptLinks.forEach(attachDefinition)
+    else {
       const nodes=document.createTreeWalker(main,NodeFilter.SHOW_TEXT)
       while(nodes.nextNode()){
         const node=nodes.currentNode
@@ -218,9 +226,7 @@
         const token=node.splitText(offset)
         token.splitText(name.length)
         const term=link(null,'#concept',token.data)
-        term.dataset.definition='true'
-        term.dataset.preview=subject
-        term.className='wiki term'
+        attachDefinition(term)
         token.replaceWith(term)
         break
       }
@@ -529,8 +535,7 @@
   const popup = $('aside','',document.body,'peek')
   popup.id='preview'
   popup.hidden=true
-  popup.setAttribute('role','tooltip')
-  popup.setAttribute('aria-label','Note preview')
+  popup.setAttribute('role','dialog')
   const body = $('div','',popup,'peek-body')
   const head = $('div','',body,'peek-head')
   const meta = $('span','',head,'peek-meta')
@@ -541,6 +546,10 @@
   close.setAttribute('aria-label','Close preview')
   const title = $('strong','',body,'peek-title')
   const snippet = $('p','',body,'peek-snippet')
+  title.id='preview-title'
+  snippet.id='preview-text'
+  popup.setAttribute('aria-labelledby',title.id)
+  popup.setAttribute('aria-describedby',snippet.id)
   const conceptBox = $('div','',body,'peek-concept')
   conceptBox.hidden=true
   const foot = $('div','',body,'peek-foot')
@@ -628,10 +637,11 @@
       jump.textContent='Open passage →'
     }
     jump.href=a.href
-    a.setAttribute('aria-describedby',popup.id)
+    a.setAttribute('aria-describedby',snippet.id)
     popup.style.width=''
     body.style.maxHeight=''
     popup.hidden=false
+    body.scrollTop=0
     const r=a.getBoundingClientRect()
     const rail=!narrow.matches && a.closest('.rail')
     const edge=document.documentElement.clientWidth
@@ -731,13 +741,14 @@
       clearTimeout(revealTimer)
       if(e.pointerType==='mouse') later()
     })
+    a.setAttribute('aria-keyshortcuts','Alt+ArrowDown')
     a.addEventListener('focus',()=>{if(!touch)show(a,true)})
     a.addEventListener('blur',later)
     a.addEventListener('click',e=>{
       if(touch && source!==a && (a.matches('.wiki,.relation,[data-definition]') || a.closest('.refs'))){
         e.preventDefault()
         show(a)
-      }
+      } else if(source===a) dismiss()
     })
   }
   popup.addEventListener('pointerenter',()=>clearTimeout(timer))
@@ -754,11 +765,14 @@
     }
   }
   close.addEventListener('click',returnToText)
+  jump.addEventListener('click',dismiss)
   document.addEventListener('keydown',e=>{
     touch=false
     if(e.key==='Escape' && source) returnToText()
-    if(e.key==='ArrowDown' && e.altKey && source && source===document.activeElement){
+    const trigger=document.activeElement
+    if(e.key==='ArrowDown' && e.altKey && trigger?.matches('.desk a[aria-keyshortcuts="Alt+ArrowDown"]')){
       e.preventDefault()
+      if(source!==trigger) show(trigger,true)
       jump.focus()
     } else if(e.key==='Tab' && source && popup.contains(document.activeElement) &&
             (e.shiftKey ? document.activeElement===close : document.activeElement===jump)){
