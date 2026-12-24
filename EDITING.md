@@ -46,3 +46,7 @@ Put the reader’s observation before the explanation. Use an ordered list for s
 Use an explicit fill on every SVG rectangle. Include a viewBox and size panels by the width of the reading column. Put the editable source under Diagram files. Give a long interactive figure its own anchor and a short heading. Use data-outline when the heading includes a status or other controls.
 
 Before publishing, revisit the middle of the first chapter at #current-architecture. Check both themes on a narrow screen, then leave the desktop view open and make sure the toolbar height stays fixed. Open a diagram, enlarge it, close it and check the return point. Check the chapter title against its source data and refresh the portfolio index after any change to a title or opening.
+
+### Check links between sites
+
+Run `python check_fragments.py /path/to/portfolio/dist /path/to/zebra/docs` with the built portfolio and the published Zebra archive. The checker follows static links with fragments on 1235357.github.io and requires one matching ID or named anchor. JavaScript redirects and live deployment behavior need a separate browser check.
