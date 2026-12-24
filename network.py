@@ -141,6 +141,10 @@ def validate_drawings():
     for chapter in ROOT.glob('*.html'):
         raw = chapter.read_text(encoding='utf8')
         for panel in re.findall(r'<svg\b.*?</svg>', raw, re.S):
+            if 'class="brush-underline"' in panel:
+                if 'viewBox=' not in panel:
+                    raise ValueError(f'{chapter.name} brush underline SVG is missing a viewBox')
+                continue
             if 'diagrams.css' not in raw or 'viewBox=' not in panel:
                 raise ValueError(f'{chapter.name} is missing responsive diagram styles or a viewBox')
             for rect in re.findall(r'<rect\b[^>]*>', panel):

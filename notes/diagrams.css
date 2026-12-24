@@ -5,8 +5,8 @@
   --letter: var(--ink,#181715);
   --caption: var(--muted,#585653);
   --rule: var(--line,#c7c4c0);
-  --pen: #002fa7;
-  --thread: #9e3b28;
+  --pen: var(--ikb,#002fa7);
+  --thread: var(--warm,#9e3b28);
   --wash: color-mix(in srgb,var(--pen) 7%,var(--sheet));
   --tint-warm: color-mix(in srgb,var(--thread) 8%,var(--sheet));
   color: var(--letter);
@@ -17,14 +17,6 @@
   padding: 1.1rem 0;
   container: plate / inline-size;
   break-inside: auto;
-}
-body.night .prose :is(.architecture-figure,.kunling-figure,.generation-trace,.hchart) {
-  --pen: #8ab0ff;
-  --thread: #e8957e;
-  --ikb: var(--pen);
-  --deep: var(--letter);
-  --caption: color-mix(in srgb,var(--letter) 79%,var(--sheet));
-  color: var(--letter);
 }
 body .prose :is(.architecture-figure,.kunling-figure,.generation-trace) :is(.figure-heading,figcaption) {
   color: var(--caption);
@@ -162,40 +154,6 @@ body .prose .diagram-reading {
   border-radius: .55rem;
   border: 1px solid color-mix(in srgb,var(--rule) 55%,transparent);
 }
-body.night .prose .kunling-figure img[src$=".svg"] {
-  border-radius: .65rem;
-  border: 1px solid var(--line);
-  background: #fbfaf8;
-  filter: brightness(.91) contrast(1.03);
-}
-body.night .prose .kunling-figure figcaption,
-body.night .prose .kunling-figure .figure-heading {
-  color: #cfd5df;
-}
-body.night .prose .kunling-figure figcaption a,
-body.night .prose .kunling-figure .download-links summary,
-body.night .prose .kunling-figure .download-links a {
-  color: #8ab0ff;
-}
-body.night .prose .kunling-figure figcaption a:hover,
-body.night .prose .kunling-figure .download-links a:hover {
-  color: #b7cfff;
-}
-body.night .prose .diagram-reading {
-  --pen: #8ab0ff;
-}
-body.night .prose .diagram-reading,
-body.night .prose .diagram-reading .figure-label,
-body.night .prose .diagram-reading .figure-annotation:first-child {
-  color: #e6e8ec;
-}
-body.night .prose .diagram-reading .figure-annotation {
-  color: #b8c0cc;
-}
-body.night .prose .diagram-reading summary,
-body.night .prose .diagram-reading .figure-path {
-  color: #8ab0ff;
-}
 @container plate (min-width: 32rem) {
   .figure-transcript .figure-label {grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr)}
   .figure-transcript .figure-label span {grid-column: 2}
@@ -257,6 +215,5 @@ body .prose .generation-trace :is(.trace-prompt,.trace-explanation) {color: var(
 .diagram-scroll-frame a[aria-haspopup="dialog"]{position:relative;text-decoration:none}
 .diagram-scroll-frame a[aria-haspopup="dialog"]::after{content:"⤢ Tap diagram to zoom";display:block;position:static;margin-top:.42rem;font:540 .82rem/1.35 var(--ui);background:transparent;color:var(--ikb,#002fa7);border:0;width:auto;text-align:right;border-radius:0;opacity:1}
 .diagram-scroll-frame a[aria-haspopup="dialog"]:hover::after{text-decoration:underline}
-body.night .diagram-scroll-frame a[aria-haspopup="dialog"]::after{background:transparent;color:#8ab0ff;border:0}
 @media(max-width:42rem){.diagram-scroll-frame a[aria-haspopup="dialog"]::after{margin-top:.35rem;font-size:.8rem;text-align:right;opacity:1}}
 @media print{.prose .download-links,.diagram-scroll-frame a[aria-haspopup="dialog"]::after{display:none}}

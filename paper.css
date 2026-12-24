@@ -6,13 +6,25 @@
 @font-face{font-family:Serif4;src:url("assets/typography/source-serif-4-latin-wght-italic.woff2") format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
 :root{
  color-scheme:light;
- --sheet-sunlit:#fbfaf8;--paper:#fbfaf8;--stock:#fffefa;--canvas:#f5f4f1;--ink:#181715;--body:#2b2926;--muted:#585653;
- --line:#c7c4c0;--hair:#d8d6d2;--inkline:#aba9a4;--ikb:#002fa7;--deep:#001f75;
+ --sheet-sunlit:#fbfaf8;--paper:#fbfaf8;--sheet:#fbfaf8;--elevated:#fffefa;--stock:#fffefa;--surface:#f5f4f1;--canvas:#f5f4f1;--surface-2:#f5f4f1;--ink:#181715;--body:#2b2926;--muted:#585653;--gray:#585653;
+ --line:#c7c4c0;--hair:#d8d6d2;--inkline:#aba9a4;--ikb:#002fa7;--blue:#002fa7;--deep:#001f75;
  --wash:#ebf0fc;--tint:#ebf0fc;--warm:#9e3b28;
  --burnt:#9e3b28;--olive:#155e4a;--ochre:#7d5612;--indigo:#334268;
  --ui:var(--font-reading);--mono:var(--font-code);
  --display:Newsreader,Georgia,serif;--book:Serif4,Georgia,serif;--rail:clamp(18px,4vw,48px);--measure:1120px;
 }
+html[data-paper="forest"]{
+ color-scheme:light;
+ --paper:#f8f9f5;--sheet-sunlit:#f8f9f5;--sheet:#f8f9f5;--elevated:#ffffff;--stock:#ffffff;--surface:#f3f6f0;--canvas:#eff3ec;--surface-2:#eff3ec;
+ --ink:#18261d;--body:#223529;--muted:#5b6d62;--gray:#5b6d62;--mute:#5b6d62;
+ --ikb:#1d3b2a;--blue:#1d3b2a;--green:#1d3b2a;--sea:#1d3b2a;--accent:#1d3b2a;--deep:#13281c;
+ --wash:#e8efe6;--tint:#eff3ec;--line:#dce3da;--rule:#dce3da;--hair:#e5ece3;--inkline:#c5d1c3;--warm:#9e3b28;--oxide:#9e3b28;--bg:#f8f9f5;
+}
+html[data-paper="forest"] [data-role=d]{--mark:#1f5378;--rule:#9bb8ce}
+html[data-paper="forest"] [data-role=e]{--mark:#9e3b28;--rule:#d99b8e}
+html[data-paper="forest"] [data-role=t]{--mark:#b86b1e;--rule:#d9b38c}
+html[data-paper="forest"] [data-role=c]{--mark:#4a5d52;--rule:#b5c2ba}
+html[data-paper="forest"] ::selection{background:#d5e5d8;color:#18261d}
 *{box-sizing:border-box}
 html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);background:var(--paper);font:500 18px/1.7 var(--ui)}
@@ -36,8 +48,15 @@ header.paperbar{display:block;position:relative;margin:0 auto;padding:0;border:0
 .paperbar .four i{display:none}
 .paperbar nav{margin:0;padding:0;border:none;display:flex;align-items:center;gap:clamp(.65rem,1.5vw,1.65rem);flex-wrap:nowrap;width:auto;max-width:100%;font-family:var(--ui)}
 .paperbar a:not(.identity){font:530 .94rem/1.25 var(--ui);color:var(--muted);white-space:nowrap}
-.paperbar nav a:last-child{color:var(--ikb)}
+.paperbar nav a:last-of-type{color:var(--ikb)}
 .paperbar nav a:hover{color:var(--ink)}
+header.paperbar button.paper-variant-btn{flex:0 0 auto;width:auto;min-width:0;min-height:2rem;padding:.28rem .58rem .28rem .46rem;display:inline-flex;align-items:center;gap:.38rem;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:540 .8rem/1.1 var(--ui);letter-spacing:.01em;white-space:nowrap;cursor:pointer;transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease}
+header.paperbar button.paper-variant-btn:hover,header.paperbar button.paper-variant-btn:focus-visible{background:var(--wash);border-color:color-mix(in srgb,var(--ikb) 42%,var(--line));color:var(--ikb)}
+header.paperbar button.paper-variant-btn[aria-pressed="true"]{background:var(--wash);border-color:color-mix(in srgb,var(--ikb) 46%,var(--line));color:var(--ikb)}
+header.paperbar button.paper-variant-btn .paper-variant-dot{width:9px;height:9px;border-radius:999px;flex:0 0 9px;background:#1d3b2a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+html[data-paper="forest"] header.paperbar button.paper-variant-btn .paper-variant-dot{background:#002fa7}
+h1 em.brush-accent,.cover h1 em{font-style:italic;font-weight:445;color:var(--ikb,#002fa7);position:relative;display:inline-block;white-space:nowrap}
+h1 em.brush-accent svg,.cover h1 em svg{position:absolute;left:-0.02em;bottom:-0.19em;width:103%;height:0.18em;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.55;stroke-linecap:round}
 .qmain{max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail);margin:0 auto;min-width:0}
 .eyebrow{color:var(--ikb);font:750 14px/1.5 var(--ui);letter-spacing:.035em}
 .qbtn{display:inline-flex;align-items:center;min-height:48px;background:var(--ikb);color:#fffefa;font:750 16px/1.45 var(--ui);padding:11px 20px;text-decoration:none;border:1px solid var(--ikb);border-radius:0}

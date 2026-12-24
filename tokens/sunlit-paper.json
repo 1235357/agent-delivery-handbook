@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Sunlit Paper 2.0 (light) and Midnight Ink 2.0 (dark) design tokens shared across the engineering portfolio, interactive browser labs, and field notes.",
+  "$description": "Sunlit Paper 2.0 (Klein default) and Sunlit Forest Ink design tokens shared across the engineering portfolio, interactive browser labs, and field notes.",
   "theme": {
     "light": {
       "$description": "Sunlit Paper 2.0 — archival paper ground with International Klein Blue and printmaking mineral accents.",
@@ -82,64 +82,68 @@
         "$description": "Soft slate-violet wash"
       }
     },
-    "dark": {
-      "$description": "Midnight Ink 2.0 — low-glare reading night theme paired with Sunlit Paper 2.0.",
+    "forest": {
+      "$description": "Sunlit Paper · Forest Ink — sunlit botanical paper ground paired with deep forest ink accents.",
       "$type": "color",
       "sheet": {
-        "$value": "#121417",
-        "$description": "Primary night page ground"
+        "$value": "#f8f9f5",
+        "$description": "Primary sunlit forest page ground"
       },
       "elevated": {
-        "$value": "#181b20",
-        "$description": "Elevated night card and reading surface"
+        "$value": "#ffffff",
+        "$description": "Elevated card and reading surface"
       },
       "surface": {
-        "$value": "#1c2027",
-        "$description": "Secondary night panel and rail canvas"
+        "$value": "#f3f6f0",
+        "$description": "Secondary panel surface"
+      },
+      "canvas": {
+        "$value": "#eff3ec",
+        "$description": "Workbench and sidebar rail canvas"
       },
       "ink": {
-        "$value": "#eceae4",
-        "$description": "Primary night display ink"
+        "$value": "#18261d",
+        "$description": "Primary forest display ink"
       },
       "body": {
-        "$value": "#d5d7dd",
-        "$description": "Long-form night reading prose ink"
+        "$value": "#223529",
+        "$description": "Long-form reading prose ink"
       },
       "muted": {
-        "$value": "#9ca3b0",
-        "$description": "Secondary night metadata and caption ink"
+        "$value": "#5b6d62",
+        "$description": "Secondary metadata and caption ink"
       },
       "line": {
-        "$value": "#2d323b",
-        "$description": "Primary night hairline rule and border"
+        "$value": "#dce3da",
+        "$description": "Primary hairline rule and border"
       },
       "lineSubtle": {
-        "$value": "#232830",
-        "$description": "Subtle night divider"
+        "$value": "#e5ece3",
+        "$description": "Subtle divider"
       },
       "accent": {
-        "$value": "#8ab0ff",
-        "$description": "Luminous Klein Blue accent on dark surfaces"
+        "$value": "#1d3b2a",
+        "$description": "Forest Ink primary interactive accent"
       },
       "accentHover": {
-        "$value": "#c2d6ff",
-        "$description": "Bright Klein Blue hover state on dark surfaces"
+        "$value": "#13281c",
+        "$description": "Deep Forest Ink hover state"
       },
       "accentSoft": {
-        "$value": "#212b3d",
-        "$description": "Soft blue night highlight wash"
+        "$value": "#e8efe6",
+        "$description": "Soft forest wash for highlights and callouts"
       },
       "ok": {
-        "$value": "#6fc7ae",
-        "$description": "Celadon green on dark surfaces"
+        "$value": "#1d3b2a",
+        "$description": "Forest green for verified and passing states"
       },
       "warn": {
-        "$value": "#e5be73",
-        "$description": "Warm ochre on dark surfaces"
+        "$value": "#b86b1e",
+        "$description": "Warm amber-ochre for comparison cues"
       },
       "danger": {
-        "$value": "#e8957e",
-        "$description": "Terracotta coral on dark surfaces"
+        "$value": "#9e3b28",
+        "$description": "Mineral terracotta for errors, refusals, and blocked states"
       }
     }
   },

@@ -2,6 +2,60 @@
 const input = document.querySelector('#q')
 const note = document.querySelector('[data-note]')
 const key = 'field-notes:reading'
+{
+  const variantKey = 'sunlit-paper-variant'
+  const legacyPrefix = 'engineering-notes:'
+  const variantTitle = 'Switch paper ink: Sunlit Klein / Forest Ink'
+  const readVariant = () => {
+    try { return localStorage.getItem(variantKey) === 'forest' ? 'forest' : 'klein' } catch { return 'klein' }
+  }
+  const scrubLegacy = () => {
+    try { localStorage.removeItem(legacyPrefix + 'night') } catch {}
+    document.documentElement.classList.remove('night')
+    document.body?.classList.remove('night')
+    document.documentElement.style.colorScheme = 'light'
+  }
+  let paperBtn = null
+  let paperLbl = null
+  const applyVariant = (variant, persist = false) => {
+    const forest = variant === 'forest'
+    scrubLegacy()
+    if (forest) document.documentElement.dataset.paper = 'forest'
+    else delete document.documentElement.dataset.paper
+    if (persist) {
+      try { localStorage.setItem(variantKey, forest ? 'forest' : 'klein') } catch {}
+    }
+    if (paperBtn && paperLbl) {
+      paperBtn.setAttribute('aria-pressed', String(forest))
+      paperBtn.setAttribute('aria-label', forest ? 'Switch paper ink to Sunlit Klein' : 'Switch paper ink to Forest Ink')
+      paperBtn.title = variantTitle
+      paperLbl.textContent = forest ? 'Klein' : 'Forest'
+    }
+  }
+  if (!note) {
+    const nav = document.querySelector('header.paperbar nav')
+    if (nav && !nav.querySelector('.paper-variant-btn')) {
+      paperBtn = document.createElement('button')
+      paperBtn.type = 'button'
+      paperBtn.className = 'paper-variant-btn'
+      paperBtn.title = variantTitle
+      const dot = document.createElement('span')
+      dot.className = 'paper-variant-dot'
+      dot.setAttribute('aria-hidden', 'true')
+      paperLbl = document.createElement('span')
+      paperLbl.className = 'paper-variant-label'
+      paperBtn.append(dot, paperLbl)
+      paperBtn.addEventListener('click', () => {
+        applyVariant(document.documentElement.dataset.paper === 'forest' ? 'klein' : 'forest', true)
+      })
+      nav.append(paperBtn)
+    }
+  }
+  applyVariant(readVariant(), false)
+  addEventListener('storage', e => {
+    if (!e.key || e.key === variantKey) applyVariant(readVariant(), false)
+  })
+}
 if (input) {
   const rows = [...document.querySelectorAll('[data-search]')]
   for(const row of rows){

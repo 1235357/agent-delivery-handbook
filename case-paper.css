@@ -12,6 +12,13 @@ body.case-lab{
  --display:Newsreader,Georgia,serif;--book:Serif4,Georgia,serif;
  background:var(--sheet-sunlit);color:var(--ink)
 }
+html[data-paper="forest"] body.case-lab{
+ --ink:#18261d;--body:#223529;--muted:#5b6d62;--paper:#ffffff;--sheet-sunlit:#f8f9f5;--canvas:#eff3ec;--surface:#f3f6f0;--surface-2:#eff3ec;--elevated:#ffffff;--gray:#5b6d62;
+ --line:#dce3da;--hair:#e5ece3;--inkline:#c5d1c3;
+ --ikb:#1d3b2a;--blue:#1d3b2a;--deep:#13281c;--wash:#e8efe6;--tint:#eff3ec;--warm:#9e3b28;
+ --burnt:#9e3b28;--olive:#1d3b2a;--ochre:#b86b1e;--oxide:var(--warm);--orange:var(--warm);--stock:var(--paper);--sheet:var(--wash);
+ --accent:var(--ikb);--rule:var(--line);--green:var(--ikb);--sea:var(--ikb);--mute:var(--muted);--bg:var(--sheet-sunlit);
+}
 .case-lab .paperbar{background:var(--sheet-sunlit);border-bottom:1px solid var(--line)}
 .case-lab .paperbar .qrow{max-width:100rem;padding:.52rem clamp(.9rem,2.4vw,3rem);min-height:3.9rem;gap:.45rem 1.25rem;flex-flow:row nowrap;align-items:center}
 .case-lab .qrow:before{display:none}
@@ -19,13 +26,16 @@ body.case-lab{
 .case-lab .four{display:block;width:1.75rem;height:1.75rem;flex:0 0 1.75rem;background:var(--ikb);-webkit-mask:url(notes/notebook.svg) no-repeat center/contain;mask:url(notes/notebook.svg) no-repeat center/contain}
 .case-lab .qrow nav{gap:clamp(.65rem,1.5vw,1.65rem);flex-wrap:nowrap}
 .case-lab .qrow nav a{font:530 .94rem/1.25 var(--ui);color:var(--muted)}
-.case-lab .qrow nav a:last-child{color:var(--ikb)}
+.case-lab .qrow nav a:last-of-type{color:var(--ikb)}
 .case-lab .qrow nav a:hover{color:var(--ink)}
+.case-lab header.paperbar button.paper-variant-btn{flex:0 0 auto;width:auto;min-width:0;min-height:2rem;padding:.28rem .58rem .28rem .46rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:540 .8rem/1.1 var(--ui)}
+.case-lab header.paperbar button.paper-variant-btn:hover,.case-lab header.paperbar button.paper-variant-btn:focus-visible,.case-lab header.paperbar button.paper-variant-btn[aria-pressed="true"]{background:var(--wash);border-color:color-mix(in srgb,var(--ikb) 46%,var(--line));color:var(--ikb)}
 .case-lab main :is(.kicker,.eyebrow,.caption,.number){font:650 .84rem/1.4 var(--ui);letter-spacing:.035em;text-transform:none}
 .case-lab main :is(.kicker,.eyebrow,.index .number){color:var(--ikb)}
 .case-lab main h1,.case-lab main h2,.case-lab main h3{font-family:var(--display);font-weight:550;letter-spacing:-.03em}
 .case-lab main h1{line-height:1.06;margin-block:1.05rem .78rem}
-.case-lab main h1 em{font-weight:430;font-style:italic;color:var(--ikb)}
+.case-lab main h1 em,.case-lab main h1 em.brush-accent{font-weight:445;font-style:italic;color:var(--ikb,#002fa7);position:relative;display:inline-block;white-space:nowrap}
+.case-lab main h1 em.brush-accent svg{position:absolute;left:-0.02em;bottom:-0.19em;width:103%;height:0.18em;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.55;stroke-linecap:round}
 .case-lab main :is(h1,h2,h3):lang(zh-CN){line-height:1.38;letter-spacing:0}
 .case-lab :is(.intro,.copy,.index,.story,.caseintro,.casebody,.proof,.explain) p,
 .case-lab :is(.read,.lede,.opening + .receipt,.proof b){font-family:var(--book)}
@@ -39,6 +49,7 @@ body.case-lab{
 .case-lab .press,.case-lab .controls button{background:var(--ikb);border-radius:.32rem}
 .case-lab .press:hover,.case-lab .controls button:hover{background:var(--deep)}
 .case-lab .opening + .receipt{background:var(--ink);border-radius:.4rem}
+.case-lab .receipt .slip,.case-lab .receipt .slip .row{border-color:color-mix(in srgb,var(--paper) 34%,transparent)}
 .case-lab .receipt .pick button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 .case-lab .receipt .slip dd{color:var(--paper)}
 .case-lab .receipt .slip dt,.case-lab .receipt .pick button,.case-lab .trail,.case-lab .read table{font-family:var(--ui)}

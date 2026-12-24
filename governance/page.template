@@ -4,17 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Who asked the agent to reply? · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css">
+<link rel="stylesheet" href="../paper.css?v=w12">
 <link rel="stylesheet" href="../handbook.css">
 <link rel="stylesheet" href="governance.css">
-<link rel="stylesheet" href="../case-paper.css?v=d907940"></head>
+<link rel="stylesheet" href="../case-paper.css?v=w12"><script src="../paper-theme.js?v=w12"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
 <div class="eyebrow">07 / Team chat · Simulation</div>
-<h1>Who asked the agent <em>to reply?</em></h1>
+<h1>Who asked the agent <em class="brush-accent">to reply?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
 <p>Clients and engineers share a chat with SignalDesk. Change the speaker or remove the mention to see when the assistant can answer without an invitation.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">3/22 presets pass all gates</span>

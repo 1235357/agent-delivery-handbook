@@ -264,18 +264,35 @@
     write('size',size)
   }
   setSize(size)
-  const dark=control(tools,'Night mode','☾',()=>setTheme(!document.body.classList.contains('night')))
-  function setTheme(on){
-    dark.setAttribute('aria-pressed',String(on))
-    dark.textContent=on?'☀':'☾'
-    dark.setAttribute('aria-label',on?'Light mode':'Night mode')
-    dark.title=on?'Switch to light mode':'Switch to night mode'
-    document.documentElement.style.colorScheme=on?'dark':'light'
-    document.documentElement.classList.toggle('night',on)
-    document.body.classList.toggle('night',on)
-    write('night',String(on))
+  try{localStorage.removeItem(setting+'night')}catch{}
+  document.documentElement.classList.remove('night')
+  document.body.classList.remove('night')
+  document.documentElement.style.colorScheme='light'
+  const variantKey='sunlit-paper-variant'
+  const variantTitle='Switch paper ink: Sunlit Klein / Forest Ink'
+  const readVariant=()=>{try{return localStorage.getItem(variantKey)==='forest'?'forest':'klein'}catch{return 'klein'}}
+  const paperBtn=$('button','',tools,'paper-variant-btn')
+  paperBtn.type='button'
+  paperBtn.title=variantTitle
+  const paperDot=$('span','',paperBtn,'paper-variant-dot')
+  paperDot.setAttribute('aria-hidden','true')
+  const paperLbl=$('span','',paperBtn,'paper-variant-label')
+  function setPaperVariant(variant,persist=false){
+    const forest=variant==='forest'
+    document.documentElement.classList.remove('night')
+    document.body.classList.remove('night')
+    document.documentElement.style.colorScheme='light'
+    if(forest) document.documentElement.dataset.paper='forest'
+    else delete document.documentElement.dataset.paper
+    paperBtn.setAttribute('aria-pressed',String(forest))
+    paperBtn.setAttribute('aria-label',forest?'Switch paper ink to Sunlit Klein':'Switch paper ink to Forest Ink')
+    paperBtn.title=variantTitle
+    paperLbl.textContent=forest?'Klein':'Forest'
+    if(persist){try{localStorage.setItem(variantKey,forest?'forest':'klein')}catch{}}
   }
-  setTheme(read('night')==='true')
+  paperBtn.addEventListener('click',()=>setPaperVariant(document.documentElement.dataset.paper==='forest'?'klein':'forest',true))
+  addEventListener('storage',e=>{if(!e.key||e.key===variantKey)setPaperVariant(readVariant(),false)})
+  setPaperVariant(readVariant(),false)
   const toggleFocus = () => {
     const active = page.classList.toggle('focusing')
     focusButton.setAttribute('aria-pressed', String(active))

@@ -268,12 +268,35 @@ def main():
         ET.fromstring(raw_svg)
         require(hashlib.sha256(raw_svg).hexdigest() == expected_hash, f"Governance SVG digest drift: {svg_name}")
 
+    forbidden_dark_patterns = (
+        ("prefers-color-scheme: dark", re.compile(r"prefers-color-scheme\s*:\s*dark", re.I)),
+        ("body.night", re.compile(r"body\.night\b", re.I)),
+        ("html.night", re.compile(r"html\.night\b", re.I)),
+        ("#100f0d", re.compile(r"#100f0d", re.I)),
+        ("#161513", re.compile(r"#161513", re.I)),
+        ("engineering-notes:night", re.compile(r"engineering-notes:night", re.I)),
+    )
+
     for page in pages:
         source = page.read_text(encoding="utf-8")
         require(source.count('class="paperbar"') == 1 and 'paper.css' in source, f"Theme or nav missing in {page.name}")
-        expected_scheme = 'name="color-scheme" content="light dark"' if page.parent == ROOT / "notes" else 'name="color-scheme" content="light"'
-        require(expected_scheme in source, f"Missing expected color-scheme meta in {page.name}")
+        require('name="color-scheme" content="light"' in source, f"Missing light-only color-scheme meta in {page.name}")
+        require('content="light dark"' not in source.lower(), f"Disallowed light dark color-scheme meta in {page.name}")
         require('#f6f5f0' not in source.lower(), f"Disallowed warm beige token in {page.name}")
+
+    for asset in ROOT.rglob("*"):
+        if (".git" in asset.parts or "__pycache__" in asset.parts or ".venv" in asset.parts
+                or not asset.is_file() or asset.suffix.lower() not in {".html", ".template", ".css", ".js"}):
+            continue
+        asset_text = asset.read_text(encoding="utf-8")
+        rel_asset = asset.relative_to(ROOT).as_posix()
+        if asset.suffix.lower() in {".html", ".template"}:
+            require('content="light dark"' not in asset_text.lower(), f"Disallowed light dark meta in {rel_asset}")
+        for label, rx in forbidden_dark_patterns:
+            require(not rx.search(asset_text), f"Disallowed dark-mode token {label!r} in {rel_asset}")
+        if asset.suffix.lower() == ".css":
+            require(not re.search(r"(^|[^\w-])\.night\b", asset_text), f"Disallowed .night selector in {rel_asset}")
+            require("color-scheme:dark" not in re.sub(r"\s+", "", asset_text.lower()), f"Disallowed dark color-scheme in {rel_asset}")
 
     style_links = 0
     for style in ROOT.rglob("*.css"):
