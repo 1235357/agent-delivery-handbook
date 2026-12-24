@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indexing a report once · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=55905ae717a3"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=33d17a94dc18"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=236e90bf4d19"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=55905ae717a3"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=33d17a94dc18"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=w11zoom2"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -84,12 +84,12 @@
 <h3 id="system-functional-decomposition-diagram-nodes-1-6">From the PDF to a draft in six steps</h3>
 <p data-kind="d" data-topic="Building and searching">Six ordered steps separate offline indexing from each online query:</p>
 <ol class="process">
-<li><strong>Parse sources</strong><span>Preserve page numbers and table layout. In JavaScript, text positions count <strong>UTF-16</strong> code units, so a single character can take two positions.</span></li>
-<li><strong>Save passage boundaries</strong><span>Keep table rows intact and record each passage’s range on the page. In <code>[start, end)</code>, the end marks the position immediately after the last character.</span></li>
-<li><strong>Save a snapshot</strong><span>Record the version of the embedding model (the encoder) and a <strong>SHA-256</strong> digest, a fingerprint of the indexed content.</span></li>
-<li><strong>Encode the question</strong><span>Use the same encoder that produced the passage vectors.</span></li>
-<li><strong>Rank the passages</strong><span>Keep each passage with its source as a <code>(text, source)</code> pair. If none clears the threshold, return <code>REFUSE</code>.</span></li>
-<li><strong>Draft a reply (optional)</strong><span>Give the model the qualifying passages and ask it to cite their identifiers.</span></li>
+<li><strong>Parse sources</strong> — <span>Preserve page numbers and table layout. In JavaScript, text positions count <strong>UTF-16</strong> code units, so a single character can take two positions.</span></li>
+<li><strong>Save passage boundaries</strong> — <span>Keep table rows intact and record each passage’s range on the page. In <code>[start, end)</code>, the end marks the position immediately after the last character.</span></li>
+<li><strong>Save a snapshot</strong> — <span>Record the version of the embedding model (the encoder) and a <strong>SHA-256</strong> digest, a fingerprint of the indexed content.</span></li>
+<li><strong>Encode the question</strong> — <span>Use the same encoder that produced the passage vectors.</span></li>
+<li><strong>Rank the passages</strong> — <span>Keep each passage with its source as a <code>(text, source)</code> pair. If none clears the threshold, return <code>REFUSE</code>.</span></li>
+<li><strong>Draft a reply (optional)</strong> — <span>Give the model the qualifying passages and ask it to cite their identifiers.</span></li>
 </ol>
 <p>Separating steps 1–3 from 4–6 lets every query search one frozen snapshot instead of reparsing the PDF.</p>
 <p data-kind="e" data-topic="A heading moves" data-for="A reusable snapshot">If a parser update moves a heading across a passage boundary, reparsing live could alter results between identical questions, whereas a frozen snapshot keeps every citation stable.</p>

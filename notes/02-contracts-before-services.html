@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A refusal and a timeout · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=55905ae717a3"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=33d17a94dc18"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=236e90bf4d19"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=55905ae717a3"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=33d17a94dc18"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=w11zoom2"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -28,12 +28,12 @@
 <h3 id="what-the-handler-checks">What the handler checks</h3>
 <p data-kind="d" data-topic="Request checks in order">Each <code>/v1/query</code> call runs six checks in order:</p>
 <ol class="process">
-<li><strong>Authenticate the caller</strong><span>The caller sends a bearer token in the <code>Authorization</code> header. A missing or invalid token returns <code>401</code>.</span></li>
-<li><strong>Check the question</strong><span>Accept one nonblank <code>question</code> of up to 500 characters. Extra fields such as <code>top_k</code> return <code>422</code>.</span></li>
-<li><strong>Keep the request ID</strong><span>Copy <code>X-Request-ID</code> into the response header and body so the dashboard and logs refer to the same request.</span></li>
-<li><strong>Run the search</strong><span>The query service retrieves and checks the passages. The HTTP handler keeps no state between requests.</span></li>
-<li><strong>Preserve earlier evidence</strong><span>If a later step fails, return <code>503</code> for an unavailable service or <code>504</code> for a timeout. Include any passages that already passed the checks.</span></li>
-<li><strong>Return the result</strong><span>The caller can read <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code> and <code>evidence</code> separately.</span></li>
+<li><strong>Authenticate the caller</strong> — <span>The caller sends a bearer token in the <code>Authorization</code> header. A missing or invalid token returns <code>401</code>.</span></li>
+<li><strong>Check the question</strong> — <span>Accept one nonblank <code>question</code> of up to 500 characters. Extra fields such as <code>top_k</code> return <code>422</code>.</span></li>
+<li><strong>Keep the request ID</strong> — <span>Copy <code>X-Request-ID</code> into the response header and body so the dashboard and logs refer to the same request.</span></li>
+<li><strong>Run the search</strong> — <span>The query service retrieves and checks the passages. The HTTP handler keeps no state between requests.</span></li>
+<li><strong>Preserve earlier evidence</strong> — <span>If a later step fails, return <code>503</code> for an unavailable service or <code>504</code> for a timeout. Include any passages that already passed the checks.</span></li>
+<li><strong>Return the result</strong> — <span>The caller can read <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code> and <code>evidence</code> separately.</span></li>
 </ol>
 <p>Validating before search, and returning checked passages when generation fails, keeps every failure state distinct.</p>
 <h2 id="failure-is-part-of-the-interface">What the dashboard should show</h2>

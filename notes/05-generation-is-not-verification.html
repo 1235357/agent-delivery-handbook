@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When the citation changes the answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=55905ae717a3"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=33d17a94dc18"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=236e90bf4d19"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=55905ae717a3"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=33d17a94dc18"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=w11zoom2"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -27,12 +27,12 @@
 <h3 id="system-functional-decomposition-diagram-nodes-1-6">How the browser checks a draft</h3>
 <p data-kind="d" data-topic="From passage to reply">Six ordered steps move retrieved passages into a checked draft:</p>
 <ol class="process">
-<li><strong>Label the passages</strong><span>Record a citation ID, page number and text positions in UTF-16 units for each passage.</span></li>
-<li><strong>Separate the quotations</strong><span>Give instructions, the question and source text separate places in the prompt.</span></li>
-<li><strong>Leave room for the answer</strong><span>Allow up to 1,920 input tokens and reserve 128 for the reply.</span></li>
-<li><strong>Request a structured reply</strong><span>Turn sampling off (<code>do_sample: false</code>) and ask for <code>answer</code>, <code>citations</code> and <code>insufficient_evidence</code>.</span></li>
-<li><strong>Check the response</strong><span>Look for the end-of-sequence signal (EOS), valid JSON and citation IDs that occur in the prompt.</span></li>
-<li><strong>Check the filing</strong><span>Check the row, duration, date and unit before using the figure.</span></li>
+<li><strong>Label the passages</strong> — <span>Record a citation ID, page number and text positions in UTF-16 units for each passage.</span></li>
+<li><strong>Separate the quotations</strong> — <span>Give instructions, the question and source text separate places in the prompt.</span></li>
+<li><strong>Leave room for the answer</strong> — <span>Allow up to 1,920 input tokens and reserve 128 for the reply.</span></li>
+<li><strong>Request a structured reply</strong> — <span>Turn sampling off (<code>do_sample: false</code>) and ask for <code>answer</code>, <code>citations</code> and <code>insufficient_evidence</code>.</span></li>
+<li><strong>Check the response</strong> — <span>Look for the end-of-sequence signal (EOS), valid JSON and citation IDs that occur in the prompt.</span></li>
+<li><strong>Check the filing</strong> — <span>Check the row, duration, date and unit before using the figure.</span></li>
 </ol>
 <p>Steps 1–5 validate format, not financial meaning, so step 6 remains required before quoting any figure.</p>
 <h2 id="recorded-run-d75-schema-passed-support-unestablished">What the browser recorded in run <code>d75</code></h2>
