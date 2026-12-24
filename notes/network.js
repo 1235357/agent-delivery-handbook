@@ -1252,7 +1252,7 @@ window.bookGraph = {
       ],
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "…browser prototype. Its eight writing checks flag passages for inspection. A flag still needs a writer’s judgment. In my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a fix.",
+          "quote": "…writing checks. A flag tells a writer where to look. Only the writer can decide whether to change the guide. In my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a fix.",
           "label": "individual CS 496 project"
         }
       ]
