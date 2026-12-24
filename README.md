@@ -33,6 +33,8 @@ Each case changes one part of a synthetic workflow. Compare the result on screen
 | [06 · Desktop CUA gate](cua/index.html) | Keep tall clipped bubbles (`y=-120, h=420`), inspect `last[-300:]` tail evidence, reject `Escape` tray hazards, stop `RelayBot` self-echoes, pack UTF-8 handoffs, and enforce tokens + `max_steps`. | [Gate code](cua/cua_gate.py) · [Tests](cua/test_cua_gate.py) · [Case guide](cua/guide.html) |
 | [07 · Governance & cost gate](governance/index.html) | Enforce `exec-room` / `dev-room` autonomy bounds, suppress `[Heartbeat]` / bloated briefs, block read-only pretend writes, fence `CloudEdge Pro` spend lag & seat attribution, and gate RSI updates on replay + `Lin` signoff. | [Gate code](governance/governance_gate.py) · [Tests](governance/test_governance_gate.py) · [Case guide](governance/guide.html) |
 
+[Compare ten case illustrations and download their editable Excalidraw drawings](CASE-DRAWINGS.md).
+
 ## Check the book and the examples
 
 Run these commands from the repository root with Python 3.10 or later and SQLite. After editing a chapter, run `python -B network.py` first to rebuild the reading graph and asset versions.
