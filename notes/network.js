@@ -573,7 +573,7 @@ window.bookGraph = {
       ],
       "blog-weflow-04-production-ops.html": [
         {
-          "quote": "…sends to PUBLISHED or flags them for manual review. I wrote local timeout tests covering each SQLite state transition; Chapter 14 explains how worker leases protect queue ownership upstream.",
+          "quote": "…PUBLISHED. If it is empty, the registry records AMBIGUOUS_MANUAL_CHECK. The local test exercises the missing-ID case. Chapter 14 explains how worker leases protect queue ownership upstream.",
           "label": "Chapter 14"
         }
       ]
@@ -770,13 +770,13 @@ window.bookGraph = {
           "label": "accepted the browser’s key"
         },
         {
-          "quote": "…cover loopback checks, while hosted relays need live tests. Next, trace a click requested after permissions changed and a key rejected after a restart.",
+          "quote": "The local regression test pauses the bridge, reads the result and checks that runtime identity still returns 423. A remote client needs a separate end-to-end check. Next, trace a click requested after permissions changed and a key rejected after a restart…",
           "label": "a key rejected after a restart"
         }
       ],
       "blog-ac-02-security-relay.html": [
         {
-          "quote": "…through one Windows policy module. Local tests cover loopback checks, while hosted relays need live tests. Next, trace a click requested after permissions changed and a key rejected after a restart.",
+          "quote": "The local regression test pauses the bridge, reads the result and checks that runtime identity still returns 423. A remote client needs a separate end-to-end check. Next, trace a click requested after permissions changed and a key rejected after a…",
           "label": "a click requested after permissions changed"
         }
       ]
@@ -849,7 +849,7 @@ window.bookGraph = {
       ],
       "blog-ac-04-rollback-evidence.html": [
         {
-          "quote": "…relays add their own network round trip. When the failure happens right after a software update rather than a reboot, two small pointer files decide which version boots next. See also the Agent Continue brief and 6-layer showcase.",
+          "quote": "…result leaves the remote relay untested. When the failure happens right after a software update rather than a reboot, two small pointer files decide which version boots next. See also the Agent Continue brief and 6-layer showcase.",
           "label": "two small pointer files decide which version boots"
         }
       ]

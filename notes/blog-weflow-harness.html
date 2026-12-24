@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=828d895e74e0"><script src="network.js?v=eed320f38a81" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=d14227de79cb"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=b105794e779b"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74dafc3c39d8"></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=828d895e74e0"><script src="network.js?v=d80660bb908b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=d14227de79cb"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=b105794e779b"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74dafc3c39d8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -167,12 +167,12 @@
 
 <p><a id="runnable-python-reference-pre-scoring-sqlite-fts5-rbac-provenance-lock"></a></p>
 <h2 id="applied-in-my-project-weflow-harness">How I tested the search</h2>
-<p data-kind="c" data-topic="Project contributions">The original WeFlow contributors built the core runtime (<code>6.3.0</code>, commit <code>6a967e3</code>). I built the test harness, diagrams, browser labs, and Windows/Ubuntu CI checks so anyone can reproduce this pricing issue locally.</p>
+<p data-kind="c" data-topic="Project contributions">The original contributors built the underlying WeFlow and Forge architecture. This chapter follows the <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/README.md">public WeFlow-Harness 6.3.0 snapshot</a> at <code>c94f446</code>. The four-document pricing example illustrates why the order of filtering matters. The repository tests use their own records.</p>
 <p data-kind="e" data-topic="Local search tests" data-for="Eligibility before ranking">Switch roles in the <a href="https://1235357.github.io/weflow-harness/">Five-Stage Lab</a> or <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC walkthrough</a>, or run this test for SQLite FTS5 pre-filtering and source conflicts.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_rbac_rag_4tier_and_provenance_lock
 
 </code></pre>
 <p data-kind="c" data-topic="Other test cases">Companion tests cover 16-to-4 turn compaction and five-way quota races (limit 2); proving external delivery timing still needs platform timestamps.</p>
-<p>See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/rag/rbac_hybrid_rag.py#L94-L139"><code>rbac_hybrid_rag.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/6a967e38926d50c0fdbeb7c9e00087419d0f7f5c/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a>.</p>
+<p>See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/rag/rbac_hybrid_rag.py#L94-L139"><code>rbac_hybrid_rag.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a>.</p>
 <p><a id="checkpoint-before-continuing"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="10-production-scalability.html">The cost of asking twice</a> <a href="blog-weflow-02-rbac-ledger.html">Permissions before ranking</a> →</nav></article></main></body></html>
