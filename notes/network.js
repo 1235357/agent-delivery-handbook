@@ -1252,7 +1252,7 @@ window.bookGraph = {
       ],
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "…57-case interactive archive, the December 8 decision brief, and the frozen Dec 2026 Vercel snapshot. Separately, in my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a fix.",
+          "quote": "…browser prototype. Its eight writing checks flag passages for inspection. A flag still needs a writer’s judgment. In my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a fix.",
           "label": "individual CS 496 project"
         }
       ]
@@ -1285,7 +1285,7 @@ window.bookGraph = {
       ],
       "blog-zebra-techdocs.html": [
         {
-          "quote": "In our Forge × Zebra practicum (published in the live 57-case interactive archive), our team wrote separately for developers and documentation writers because each side can settle a different half of the ticket.",
+          "quote": "In the Forge × Zebra practicum, our team wrote separately for developers and documentation writers. The case reader pairs each of the 54 reviewed questions with its source material. For this OCR question, the two readers can resolve different parts of…",
           "label": "Forge × Zebra practicum"
         }
       ]

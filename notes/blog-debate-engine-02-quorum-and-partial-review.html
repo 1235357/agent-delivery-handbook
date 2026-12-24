@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When a reviewer drops out · Zhentong Ye</title>
-<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=828d895e74e0"><script src="network.js?v=d80660bb908b" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=d14227de79cb"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=b105794e779b"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css"><link rel="stylesheet" href="read.css?v=828d895e74e0"><script src="network.js?v=81fa4acfea32" defer></script><script src="read.js?v=da892fd21c90" defer></script><link rel="stylesheet" href="desk.css?v=d14227de79cb"><script src="reader.js?v=0d185abcf5dd" defer></script><link rel="stylesheet" href="edition.css?v=b105794e779b"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -12,7 +12,7 @@
 
 <p data-kind="c" data-topic="Why a completed badge is incomplete">Multi-reviewer pipelines often continue after one timeout so a flaky API does not block every release. That convenience turns risky when the missing critic was the only one watching a tricky edge case.</p>
 <p data-kind="e" data-topic="The overnight shift" data-for="Review coverage">In this roster edit, one returning critic flags a date label, and the second worries that editing Tuesday’s schedule might drop the nurse’s final six hours after midnight. The midnight-boundary specialist never answers.</p>
-<p data-kind="d" data-topic="Review coverage">DebateEngine can still synthesize both returned notes into a neat summary, yet a passing status does not replace the missing check. I would edit Tuesday’s roster in a test run and inspect Wednesday’s schedule directly to confirm that midnight to 6 a.m. survived.</p>
+<p data-kind="d" data-topic="Review coverage">The <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/api/server.py#L371-L418">browser response</a> reports how many rounds finished, whether the reviewers met quorum and whether the result is partial. Even a complete one-round critique can omit the missing specialist’s check. I would edit Tuesday’s roster in a test run and inspect Wednesday’s schedule directly.</p>
 <h2 id="what-can-two-replies-tell-us">When two replies are enough to continue</h2>
 <p data-kind="d" data-topic="Counting qualifying calls">Before the judge model combines feedback into a final verdict, at least two of the three reviewer calls must qualify. That minimum headcount is a <strong>quorum</strong>, and it decides whether the workflow continues or stops early.</p>
 <div class="compare-pair">
@@ -53,8 +53,8 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-debateengine-quickcritiqueengine">A reply can count even when the program can’t read it</h2>
-<p data-kind="e" data-topic="A missing field" data-for="Counting qualifying calls">A timeout is easy to spot, yet a subtler gap appears when a reviewer answers on time with broken JSON missing a required field. Varying only that second call’s status across three local runs in <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a> (co-authored with <code>JerryshuaiwuDong</code>) shows how the quorum check behaves.</p>
-<p data-kind="c" data-topic="Running the example">You can run this check offline without an API key by installing the package from the repository root with <code>python -m pip install .</code> inside a Python 3.11+ virtual environment.</p>
+<p data-kind="e" data-topic="A missing field" data-for="Counting qualifying calls">A timeout is easy to spot, yet a subtler gap appears when a reviewer answers on time with broken JSON missing a required field. Varying only that second call’s status across three local runs in <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a> (co-authored with <code>JerryshuaiwuDong</code>) shows how the quorum check behaves.</p>
+<p data-kind="c" data-topic="Running the example">This example calls only the quorum function. It never invokes a judge or submits a debate job. You can run it offline without an API key by installing the package from the repository root with <code>python -m pip install .</code> inside a Python 3.11+ virtual environment.</p>
 <pre><code class="language-python">from debate_engine.orchestration.base import check_quorum
 
 from debate_engine.providers.llm_provider import CallResult
@@ -79,7 +79,7 @@ PARSE_FAILED True 2
 ROLE_FAILED False 1
 
 </code></pre>
-<p data-kind="t" data-topic="A counted but unreadable reply" data-for="Counting qualifying calls">Both <code>SUCCESS</code> and <code>PARSE_FAILED</code> count toward quorum. Although the <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/orchestration/quick_critique.py#L265-L305">collection loop</a> can retain a fallback comment after a failed parse, if parsing yields nothing the call still counts while the judge receives one fewer comment.</p>
-<p data-kind="d" data-topic="Readable comments">That is why I would report qualifying calls beside readable comments: two qualifying calls can still leave an empty list, which <a href="https://github.com/1235357/debate-engine/blob/6c3122fc5341af21d05b61772ae4acedbb8bdcf2/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects.</p>
+<p data-kind="t" data-topic="A counted but unreadable reply" data-for="Counting qualifying calls">Both <code>SUCCESS</code> and <code>PARSE_FAILED</code> count toward quorum. Although the <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/orchestration/quick_critique.py#L265-L305">collection loop</a> can retain a fallback comment after a failed parse, if parsing yields nothing the call still counts while the judge receives one fewer comment.</p>
+<p data-kind="d" data-topic="Readable comments">That is why I would report qualifying calls beside readable comments: two qualifying calls can still leave an empty list, which <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects when <code>partial_return</code> is true.</p>
 <p data-kind="c" data-topic="One more handoff">A comment that survives review can still <a href="blog-debate-engine.html">disappear on its way to a GitHub alert</a>.</p>
 <span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-debate-engine.html">The objection that disappeared</a> <a href="blog-reviewreceipt-blind.html">The same answers in reverse order</a> →</nav></article></main></body></html>
