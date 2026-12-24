@@ -168,7 +168,7 @@
 <p><a id="runnable-python-reference-pre-scoring-sqlite-fts5-rbac-provenance-lock"></a></p>
 <h2 id="applied-in-my-project-weflow-harness">How I tested the search</h2>
 <p data-kind="c" data-topic="Project contributions">The original contributors built the underlying WeFlow and Forge architecture. This chapter follows the <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/README.md">public WeFlow-Harness 6.3.0 snapshot</a> at <code>c94f446</code>. The four-document pricing example illustrates why the order of filtering matters. The repository tests use their own records.</p>
-<p data-kind="e" data-topic="Local search tests" data-for="Eligibility before ranking">Switch roles in the <a href="https://1235357.github.io/weflow-harness/">Five-Stage Lab</a> or <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC walkthrough</a>, or run this test for SQLite FTS5 pre-filtering and source conflicts.</p>
+<p data-kind="e" data-topic="Local search tests" data-for="Eligibility before ranking">Switch roles in the <a href="https://1235357.github.io/weflow-harness/?v=98ed0dc">Five-Stage Lab</a> or <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC walkthrough</a>, or run this test for SQLite FTS5 pre-filtering and source conflicts.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_rbac_rag_4tier_and_provenance_lock
 
 </code></pre>
