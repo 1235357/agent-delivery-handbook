@@ -2,8 +2,8 @@
 @font-face{font-family:Manrope;src:url("assets/typography/Manrope-Variable.ttf") format("truetype");font-weight:200 800;font-display:swap}
 :root{
  color-scheme:light;
- --sheet-sunlit:#fafaf8;--paper:#fafaf8;--canvas:#f3f3ef;--ink:#121417;--body:#252830;--muted:#555b68;
- --line:#d5d5ce;--hair:#e4e4df;--inkline:#9e9e96;--ikb:#002fa7;--deep:#001f75;
+ --sheet-sunlit:#fbfaf8;--paper:#fbfaf8;--canvas:#f5f4f1;--ink:#181715;--body:#2b2926;--muted:#585653;
+ --line:#c7c4c0;--hair:#d8d6d2;--inkline:#aba9a4;--ikb:#002fa7;--deep:#001f75;
  --wash:#ebf0fc;--tint:#ebf0fc;--warm:#9e3b28;
  --burnt:#9e3b28;--olive:#155e4a;--ochre:#7d5612;--indigo:#334268;
  --ui:var(--font-reading);--mono:var(--font-code);
@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 html{scroll-padding-top:1rem;-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);background:var(--paper);font:500 18px/1.7 var(--ui)}
-::selection{background:#dce6fa;color:#121417}
+::selection{background:#dce6fa;color:#181715}
 a{color:var(--ikb);text-decoration-thickness:1px;text-underline-offset:.21em;overflow-wrap:anywhere}
 a:hover{color:var(--deep);text-decoration-thickness:2px}
 button,input,select,textarea{color:inherit;font:inherit}
@@ -37,8 +37,8 @@ header.paperbar{display:block;position:relative;margin:0 auto;padding:0;border:0
 .paperbar nav{margin:0;padding:0;border:none;display:flex;align-items:center;gap:0 24px;flex-wrap:wrap;width:auto;max-width:100%;font-family:var(--ui)}
 .qmain{max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail);margin:0 auto;min-width:0}
 .eyebrow{color:var(--ikb);font:750 14px/1.5 var(--ui);letter-spacing:.035em}
-.qbtn{display:inline-flex;align-items:center;min-height:48px;background:var(--ikb);color:#fdfdfb;font:750 16px/1.45 var(--ui);padding:11px 20px;text-decoration:none;border:1px solid var(--ikb);border-radius:0}
-.qbtn:hover{background:var(--deep);color:#fdfdfb}
+.qbtn{display:inline-flex;align-items:center;min-height:48px;background:var(--ikb);color:#fffefa;font:750 16px/1.45 var(--ui);padding:11px 20px;text-decoration:none;border:1px solid var(--ikb);border-radius:0}
+.qbtn:hover{background:var(--deep);color:#fffefa}
 @media(max-width:760px){
  header.paperbar .qrow{min-height:0;padding-block:11px 5px;align-items:flex-start;flex-direction:column;gap:0}
  .paperbar .identity{font-size:14px}.paperbar .identity small{font-size:12px}
