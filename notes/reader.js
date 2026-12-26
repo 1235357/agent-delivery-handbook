@@ -49,10 +49,10 @@
     37: ['Caller reports|15.0', 'Test minimum|15.0.90'],
     39: ['Two clicks', 'One objection', 'No warning'],
     41: ['Reviewer 1|Clicks B (January)', 'Reviewer 2|Clicks A (January)'],
-    43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
+    43: ['Soap · clip 7|Right video', 'Salmon · clip 7|Wrong video'],
     44: ['All recordings|25,750', 'With step labels|9,986'],
     45: ['Rounded to 16 bins|Pooled votes (+2.40 pp)', 'Original times|Single best (+3.10 pp)'],
-    46: ['Matched questions|322', 'Image also in training|16 of 322'],
+    46: ['Validation set|322 questions', 'One shared image|16 questions'],
     48: ['4 pm|Market closes', '5:30 pm|Earnings news'],
     50: ['Title|“novel” removed', 'Checker|Warning cleared']
   }

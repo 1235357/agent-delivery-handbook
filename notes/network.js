@@ -7,6 +7,7 @@ window.bookGraph = {
     "out": [
       "10-production-scalability.html",
       "08-source-bound-startup.html",
+      "05-generation-is-not-verification.html",
       "07-operational-receipts.html",
       "blog-weflow-02-rbac-ledger.html",
       "blog-cs496-evidence-agent.html",
@@ -31,6 +32,12 @@ window.bookGraph = {
         {
           "quote": "When NVIDIA publishes a revised report, we can update the index. For each new question the search tool picks passages from that copy and gives them to the model before it writes. This is retrieval-augmented generation (RAG). It lets a model use figures…",
           "label": "revised report"
+        }
+      ],
+      "05-generation-is-not-verification.html": [
+        {
+          "quote": "Both tables say “revenue.” If the FY2024 passage ranks first, the model can copy $60,922 million and cite the right page even when the reader asked about FY2025. Putting both years on one page makes the mistake harder to catch.",
+          "label": "Putting both years on one page"
         }
       ],
       "07-operational-receipts.html": [
@@ -100,7 +107,7 @@ window.bookGraph = {
       "Separating retrieval from drafting gives reviewers a clear checkpoint: in Figure 4, each (text, source) pair appears at step 3 so a reader can verify the year before steps 4 and 5 prompt a large language model (LLM).",
       "My local /v1/query service returns retrieved passages with generation off by default. In an October 2026 run, a question left the reporting period unclear. The service returned REFUSE.",
       "The server loads the saved index once at startup and encodes each new question independently, so a small wording change can shift which passages rank first.",
-      "Both FY2024 and FY2025 tables repeat “revenue.” If FY2024 ranks first, the model can copy $60,922 million accurately and cite the right page while answering for the wrong year.",
+      "Both tables say “revenue.” If the FY2024 passage ranks first, the model can copy $60,922 million and cite the right page even when the reader asked about FY2025. Putting both years on one page makes the mistake harder…",
       "In NVIDIA Financial RAG, my server checks source manifests before indexing for /v1/query, while the Browser Inspector and interactive browser RAG notebook expose each stage locally.",
       "Figure 6 keeps clicks on the main thread while background workers parse and encode the PDF.",
       "Other stacks keep the same split: SQLite logs turns in a write-ahead log (WAL) for FTS5 search, while Ray Data shards large collections across workers. Either way, the application still decides what supports an answer.",
@@ -348,6 +355,7 @@ window.bookGraph = {
       "blog-strata-05-context-to-generation.html"
     ],
     "incoming": [
+      "01-two-lifecycles.html",
       "06-evaluation-labels-before-scores.html",
       "07-operational-receipts.html",
       "09-structured-data-rag.html",
@@ -391,7 +399,8 @@ window.bookGraph = {
       "If the prompt only supplied passages E1 through E5, a format check immediately rejects a fabricated citation like [E9]. A citation to E4 passes that check even if the draft uses the six-month total for a three-month…",
       "The browser checks the shape of the JSON and the citation IDs. Figure 3 takes claim verification further. For each statement, read the cited words and repeat the calculation from the source cells.",
       "An authority or effective-date rule resolves conflicting filings, while external code checks ratios (such as $1.5 million ÷ 10,000 orders = $150).",
-      "Ask for FY2025 revenue on an FY2024 index and every digit can match a real table while still answering for the wrong year.",
+      "A draft says “Revenue was $120 million” and cites page 1. The reader asked about FY2025. On our sample page, FY2024 revenue was $120 million and FY2025 revenue was $135 million. A search for “2025” and a search for…",
+      "Keep the page and the draft. Change the question to FY2024. Now $120 million answers it. The Python service checks the year, metric and amount together when the question asks for one annual figure and the cited text…",
       "NVIDIA Financial RAG can return the retrieved passages with generation off. Anyscale Generation Strategies and Liu et al. (TACL 2024) discuss prompting and passage order."
     ],
     "topics": [
@@ -407,6 +416,7 @@ window.bookGraph = {
       "Checking the claim",
       "Conflicts and calculations",
       "The wrong fiscal year",
+      "One row at a time",
       "Sources and implementation"
     ]
   },
@@ -1294,7 +1304,7 @@ window.bookGraph = {
     "n": 18,
     "part": "Memory and permissions",
     "title": "An empty score column",
-    "intro": "A sales report shows ten blank scores. The model wrote six complete entries before its reply cut off. How much of that work can the report save? The answer determines which companies need another review.",
+    "intro": "A sales team asks a model to score ten companies in one list. The reply cuts off midway through the seventh entry. Six entries are complete, yet all ten scores are blank in the report. Which companies need another review?",
     "out": [
       "blog-debate-engine-02-quorum-and-partial-review.html",
       "blog-strata-05-context-to-generation.html",
@@ -1306,7 +1316,7 @@ window.bookGraph = {
     "context": {
       "blog-debate-engine-02-quorum-and-partial-review.html": [
         {
-          "quote": "A sales report shows ten blank scores. The model wrote six complete entries before its reply cut off. How much of that work can the report save? The answer determines which companies need another review.",
+          "quote": "A sales team asks a model to score ten companies in one list. The reply cuts off midway through the seventh entry. Six entries are complete, yet all ten scores are blank in the report. Which companies need another review?",
           "label": "another review"
         }
       ],
@@ -1335,8 +1345,8 @@ window.bookGraph = {
     ],
     "keywords": "weflow A blank score and a zero mean different things. Find out whether the model ever ran the review. blog-weflow-08-qualify-one-record",
     "snippets": [
-      "In the WeFlow example, Forge compares prospective buyers with a product brief. An early version asked for ten scores in one list. The report waited for the parser to accept that entire list.",
-      "The reply opens with a bracket and stops halfway through company seven. The closing bracket is missing. A parser expecting a complete JSON list rejects all ten rows, including the six complete entries.",
+      "In the WeFlow example, Forge compares prospective buyers with a product brief. Why did the report lose the first six scores? An early version saved the ten results together, only after it could read the whole list.",
+      "The reply starts with [ and cuts off before the closing ]. The parser expects a complete JSON list. It rejects the whole reply before the report can save a single score.",
       "Sending one request per company repeats the instructions ten times. It also lets the report save each valid reply as it arrives. If only the seventh call fails, nine rows can still appear.",
       "Each reply records a buyer type, a reason and a fit_score from 0 to 1. A score of zero means the company fails the buyer screen. Selective retry gives another turn only to companies whose calls failed or returned no…",
       "The smaller example follows three companies. A salesperson can review C01, skip the restaurant supplier C02 and wait for C03.",
@@ -3034,7 +3044,7 @@ window.bookGraph = {
     "n": 43,
     "part": "Video, data and writing",
     "title": "Finding the clip behind a plan",
-    "intro": "You are following a salmon recipe. The assistant lists the next steps. You press play and a different recording opens. A useful video answer needs the right moment in the right recording.",
+    "intro": "A video assistant picked clip 7 for a soap tutorial and again for a salmon recipe. The soap clip showed the right moment. The salmon clip came from the wrong video.",
     "out": [
       "blog-osef-03-reference-sensitivity.html",
       "blog-osef-02-benchmark-audit.html"
@@ -3047,7 +3057,7 @@ window.bookGraph = {
     "context": {
       "blog-osef-03-reference-sensitivity.html": [
         {
-          "quote": "You are following a salmon recipe. The assistant lists the next steps. You press play and a different recording opens. A useful video answer needs the right moment in the right recording.",
+          "quote": "A video assistant picked clip 7 for a soap tutorial and again for a salmon recipe. The soap clip showed the right moment. The salmon clip came from the wrong video.",
           "label": "right moment"
         },
         {
@@ -3073,8 +3083,8 @@ window.bookGraph = {
     ],
     "keywords": "osef Several clips overlap. See how their scores combine when the model picks the part of the video that supports a step. blog-osef-video-evidence",
     "snippets": [
-      "As first author of the One-Step Evidence Fusion (OSEF) preprint, I worked with my co-authors to check whether a planner could describe the steps and find footage of them. Figure 4 shows two saved choices by a baseline…",
-      "We divided each recording into 16 equal intervals, numbered 0 through 15. For the soap tutorial and the salmon recipe, the planner selected the eighth interval. The saved pair [7, 7] gives the first and last intervals…",
+      "As first author of the One-Step Evidence Fusion (OSEF) preprint, I worked with my co-authors to check whether a planner could describe the steps and find footage of them. Both examples come from the single-clip baseline…",
+      "In each example the planner had four videos to choose from. We divided each video into 16 equal intervals, or bins, numbered 0 through 15. Both predictions read [7, 7] for the start and end of the clip. That puts the…",
       "For Make Soap, the highest orange score belongs to V1 (0.379), the reference recording. The selected interval covers half the reference window, just enough to pass. Now look at the blue bars. The planner gives the most…",
       "In Cross-Video Scene Procedure Planning (CVSPP), the model receives a written description of the start and goal, candidate recordings and a step count. For joint success, a single annotated example must support all…",
       "Figure 1 marks clips 2–3 of V2 as the requested stage of a laptop repair. The same clip numbers in V3 mark a decoy. Suppose a plan fits only that decoy. Pairing it with the green window in V2 would score zero under the…",
@@ -3250,7 +3260,7 @@ window.bookGraph = {
     "n": 46,
     "part": "Video, data and writing",
     "title": "A training image in the validation set",
-    "intro": "All 322 saved answers match a question. Sixteen questions refer to a single photograph that also appears in the training records. How many prompts use images outside that set?",
+    "intro": "Sixteen of the 322 validation questions in LLaVA-GI ask about a single photograph. Its image ID also appears in the training records. The other 306 questions refer to 18 image IDs absent from the training list.",
     "out": [
       "blog-llava-gi-02-question-through-inference.html"
     ],
@@ -3260,7 +3270,7 @@ window.bookGraph = {
     "context": {
       "blog-llava-gi-02-question-through-inference.html": [
         {
-          "quote": "All 322 saved answers match a question. Sixteen questions refer to a single photograph that also appears in the training records. How many prompts use images outside that set?",
+          "quote": "Sixteen of the 322 validation questions in LLaVA-GI ask about a single photograph. Its image ID also appears in the training records. The other 306 questions refer to 18 image IDs absent from the training list.",
           "label": "a single photograph"
         },
         {
@@ -3280,15 +3290,15 @@ window.bookGraph = {
     ],
     "keywords": "llava-gi If the same image appears in training and validation, how much of the test is new to the model? blog-llava-gi",
     "snippets": [
-      "Imagine seeing a photograph on Monday and counting the objects in it on Tuesday. A new question about a familiar photograph tests something different from a first look at the image.",
-      "This distinction mattered when I audited saved LLaVA-GI results from a Wenzhou-Kean University student–faculty study. We used Kvasir-VQA, a public set of questions about endoscopy images. How many validation questions…",
+      "Imagine a picture of a blue circle. During training, the model sees the picture and learns the answer to “What color is it?” Later we ask “What shape is it?” The question is new. The picture is familiar.",
+      "I checked for this pattern in the saved LLaVA-GI results from a Wenzhou-Kean University student–faculty study. We used Kvasir-VQA, a public set of questions about endoscopy images. I counted 19 image IDs in the…",
       "Our team adapted LLaVA-13B by training extra weights through low-rank adaptation (LoRA). Figure 1 shows the loss falling on the training examples. To learn whether the validation images were new to the model, we had to…",
       "Figure 2 shows the three files used to check image overlap. The training and validation records identify each image. The predictions log identifies each answered question.",
-      "Pairing predictions with validation questions requires both the image ID and the exact prompt, whereas intersecting image IDs alone across splits exposes repeated frames even when the questions differ.",
+      "To find the saved answer to a question, I matched the image ID and the exact wording of the question. To see whether the image appeared in both lists, I kept just the ID. That way, a change in wording could no longer…",
       "This Python 3 script reads the saved project archive from the folder containing data, where both splits store a dataset.json file and validation also holds the predictions.",
       "The first line, 322 19 0, counts 322 distinct image-and-prompt pairs and 19 validation image IDs. It finds zero exact image, question and answer repeats across the two sets. The assertions also check for duplicate…",
       "The second line, 1 16, finds one shared image ID tied to 16 validation prompts. That leaves 306 prompts across 18 image IDs absent from the training list. Identifying duplicate photographs under different IDs would take…",
-      "Even after separating out the 16 overlapping rows, the grading metric itself can still hide weak answers. When the reference answer is simply “yes,” both “yes” and a hedging reply like “yes or no” contain that required…",
+      "Once we know which question each answer belongs to, we can check the answer itself. Suppose the reference says “yes.” Both “yes” and “yes or no” contain the expected word. Only the first reply makes a choice.",
       "For yes-or-no questions I would define the accepted formats before scoring and inspect hedged replies separately. For descriptions, CIDEr can compare word sequences with the references. These scores measure agreement…",
       "The collaborative repository holds the training configuration, a companion trace follows one question into the model call, and the project overview summarizes the team effort."
     ],
