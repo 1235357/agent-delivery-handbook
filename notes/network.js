@@ -1742,20 +1742,21 @@ window.bookGraph = {
     "n": 35,
     "part": "Support and review",
     "title": "One scanner, two manuals",
-    "intro": "A scanner can photograph a shipping label. Can it also read the printed letters? Two editions of the manual list different options, so the first detail to check is the installed build.",
+    "intro": "Imagine a shipping label marked AB12. The operator can see those four characters in a photo. Can the scanner put them into an order form? A developer’s forum post names the manual they read. We still need the software version on the scanner.",
     "out": [
       "blog-cs496-evidence-agent.html",
       "blog-zebra-techdocs.html"
     ],
     "incoming": [
       "blog-zebra-techdocs.html",
-      "blog-zebra-03-rank-the-right-faq.html"
+      "blog-zebra-03-rank-the-right-faq.html",
+      "blog-cs496-evidence-agent.html"
     ],
     "context": {
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "A scanner can photograph a shipping label. Can it also read the printed letters? Two editions of the manual list different options, so the first detail to check is the installed build.",
-          "label": "the installed build"
+          "quote": "Imagine a shipping label marked AB12. The operator can see those four characters in a photo. Can the scanner put them into an order form? A developer’s forum post names the manual they read. We still need the software version on the scanner.",
+          "label": "the software version on the scanner"
         }
       ],
       "blog-zebra-techdocs.html": [
@@ -1773,9 +1774,10 @@ window.bookGraph = {
     "topics": [
       "Why the manual looks empty",
       "Pictures and text",
-      "Checking installed support",
-      "A borrowed scanner",
       "The missing build",
+      "Checking installed support",
+      "The same scanner",
+      "A borrowed scanner",
       "Saving a profile",
       "Evidence for instructions",
       "Two support tickets",
@@ -1841,9 +1843,10 @@ window.bookGraph = {
     "n": 37,
     "part": "Support and review",
     "title": "The right fix for a different device",
-    "intro": "A technician reports version 15.0, while the manual requires at least 15.0.90. Until the final patch component arrives, the support assistant holds the instructions rather than guessing.",
+    "intro": "In our Forge × Zebra review, a missing version left a support question open. I built a separate prototype for CS 496. One test sets a minimum version of 15.0.90. What should the assistant do when a caller reports only “15.0”?",
     "out": [
       "blog-zebra-techdocs.html",
+      "blog-zebra-02-versioned-triage.html",
       "blog-cs496-02-audit-the-receipt.html"
     ],
     "incoming": [
@@ -1855,18 +1858,24 @@ window.bookGraph = {
     "context": {
       "blog-zebra-techdocs.html": [
         {
-          "quote": "A technician reports version 15.0, while the manual requires at least 15.0.90. Until the final patch component arrives, the support assistant holds the instructions rather than guessing.",
-          "label": "manual"
+          "quote": "In our Forge × Zebra review, a missing version left a support question open. I built a separate prototype for CS 496. One test sets a minimum version of 15.0.90. What should the assistant do when a caller reports only “15.0”?",
+          "label": "Forge × Zebra review"
         },
         {
           "quote": "I built this prototype individually for Northwestern’s CS 496, separate from our team’s Forge × Zebra practicum.",
           "label": "Forge × Zebra practicum"
         }
       ],
+      "blog-zebra-02-versioned-triage.html": [
+        {
+          "quote": "In the shipping label example, neither manual tells us when Zebra first supported text recognition. Here, 15.0.90 is a sample value for testing the assistant’s decision.",
+          "label": "shipping label example"
+        }
+      ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "…end-to-end support accuracy on live tickets requires real device observations. Reviewers can also catch mistakes when every file matches yet the reply recommends the wrong connection.",
-          "label": "every file matches yet the reply recommends the wrong connection"
+          "quote": "The local tests cover rule selection, all three decisions and interrupted saves. To find out whether the advice works on a customer’s device, someone still has to try it there. Even when every file matches, a reply can recommend the wrong connection.",
+          "label": "every file matches, a reply can recommend the wrong connection"
         }
       ]
     },

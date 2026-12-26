@@ -25,6 +25,8 @@ const savedLinks = {
   'blog-universal-email-mcp.html': ['dual-transport-router-map-pillar-5-series-navigation', 'email-mcp-9stdio-27cloud-figure'],
   'blog-academic-writing-skill.html': ['1-architecture-four-zero-dependency-diagnostic-passes-before-revision', 'change-one-word'],
   'blog-ac-02-security-relay.html': ['quick-unseen-self-check', 'point-following-a-refusal'],
+  'blog-zebra-02-versioned-triage.html': ['which-edition-answers-the-ticket', 'point-why-the-manual-looks-empty'],
+  'blog-cs496-evidence-agent.html': ['2-worked-execution-trace-three-inputs-three-distinct-gate-decisions', 'three-valued-gate-unknown-unmet-and-met'],
 }
 {
   const {window}=new JSDOM(read('index.html'),{url:'https://example.test/notes/index.html#part-2', runScripts:'outside-only'})
@@ -86,6 +88,25 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       if(lines>4)assert.ok(/\S[^\n]*\n[^\n]*\S/.test(code),file+' has doubled line breaks')
       const drawer=pre.closest('details.listing')
       if(drawer)assert.ok(drawer.querySelector('summary').textContent.endsWith(' · '+lines+(lines===1?' line':' lines')))
+    }
+    if(file==='blog-zebra-02-versioned-triage.html'){
+      const article = document.querySelector('article')
+      assert.ok(article.querySelector('a[href="https://1235357.github.io/#forge-docs"]'))
+      assert.ok(article.querySelector('a[href="https://1235357.github.io/projects/zebra-techdocs.html#case-state-1"]'))
+      assert.ok(!article.textContent.includes('15.0.90'), 'The sample minimum does not establish OCR support')
+      const sources = [...article.querySelectorAll('tbody th[scope=row]')].map(cell=>cell.textContent)
+      assert.match(sources[1],/11\.2/)
+      assert.match(sources[2],/15\.0/)
+    }
+    if(file==='blog-cs496-evidence-agent.html'){
+      const lead=document.querySelector('#thought').textContent
+      assert.match(lead,/CS 496/)
+      assert.match(lead,/test[^.]*15\.0\.90/i)
+      assert.match(document.querySelector('.contrast').textContent,/Test minimum15\.0\.90/)
+      assert.ok(document.querySelector('.prose a[href="blog-zebra-02-versioned-triage.html"]'))
+      const verdicts=[...document.querySelectorAll('.adaptive-table tbody tr')].map(row=>
+        row.cells[1].querySelector('code').textContent)
+      assert.deepEqual(verdicts,['UNKNOWN','UNMET','MET'])
     }
     if(file==='blog-weflow-02-rbac-ledger.html'){
       assert.match(read('edition.css'), /\.experiment button\[aria-pressed\]\{transition-property:transform\}/)

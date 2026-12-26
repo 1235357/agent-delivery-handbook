@@ -56,13 +56,13 @@ body:has(.desk) .paperbar{position:sticky;top:0}
  @container matrix (max-width:32rem){
   .prose .table-layout{position:sticky;left:0;display:block;min-height:2.75rem;padding:0 .4rem;margin:0 0 .35rem;
     border:0;background:transparent;font:540 .9rem var(--ui);text-decoration:underline;text-underline-offset:.2em;color:var(--ikb)}
-  .desk .adaptive-table:not(.compare) :is(table,tbody,tr,td){display:block;min-inline-size:0;inline-size:100%}
+  .desk .adaptive-table:not(.compare) :is(table,tbody,tr,td,th[scope=row]){display:block;min-inline-size:0;inline-size:100%}
   .desk .adaptive-table:not(.compare) thead{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
   .desk .adaptive-table:not(.compare) tr{padding:.55rem .7rem;background:var(--paper);border-radius:.4rem}
   .desk .adaptive-table:not(.compare) tr+tr{margin-top:.7rem}
-  .desk .adaptive-table:not(.compare) td{padding:.35rem 0;border:0;text-align:left!important;white-space:normal;
+  .desk .adaptive-table:not(.compare) :is(td,th[scope=row]){padding:.35rem 0;border:0;text-align:left!important;white-space:normal;
     overflow-wrap:anywhere;font:440 .98rem/1.48 var(--ui)}
-  .desk .adaptive-table:not(.compare) td:first-child{border-bottom:1px solid var(--line);padding-bottom:.65rem;margin-bottom:.25rem;font-weight:580}
+  .desk .adaptive-table:not(.compare) :is(td,th[scope=row]):first-child{border-bottom:1px solid var(--line);padding-bottom:.65rem;margin-bottom:.25rem;font-weight:580}
   .adaptive-table:not(.compare) .column-label{display:block;color:var(--muted);font:480 .83rem/1.4 var(--ui);margin-bottom:.12rem}
  }
 }
