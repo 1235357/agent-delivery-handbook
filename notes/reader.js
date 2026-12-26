@@ -338,15 +338,41 @@
   selectPanel(0)
   const filter=$('div','',trail,'filters')
   const selected=new Set()
+  const byIdea=$('label','',trail,'by-idea')
+  const grouped=$('input','',byIdea)
+  grouped.type='checkbox'
+  byIdea.append('Group by idea')
+  const topics=[...passages.values()]
+  const families=new Map()
+  for(const p of topics) {
+    if(!p.to) continue
+    const members=families.get(p.to)||[]
+    members.push(p)
+    families.set(p.to,members)
+  }
+  function matches(p){return !selected.size || selected.has(p.kind)}
+  function refreshTrail(){
+    for(const p of topics){
+      const related = grouped.checked && families.get(p.topic)?.some(matches)
+      p.item.hidden = !matches(p) && !related
+      p.group.classList.toggle('lit',selected.has(p.kind))
+    }
+  }
+  grouped.addEventListener('change',()=>{
+    // Move the existing links. Recreating them loses the preview listeners.
+    for(const p of topics) {
+      if(grouped.checked && p.to) continue
+      trail.append(p.item)
+      if(grouped.checked) for(const child of families.get(p.topic)||[]) trail.append(child.item)
+    }
+    refreshTrail()
+  })
   for (const [key,name] of Object.entries(kinds)){
     const b=control(filter,name,name,()=>{
       if(selected.has(key))selected.delete(key)
       else selected.add(key)
       b.setAttribute('aria-pressed',String(selected.has(key)))
-      for(const p of passages.values()){
-        p.item.hidden=selected.size>0 && !selected.has(p.kind)
-        p.group.classList.toggle('lit',selected.has(p.kind))
-      }
+      refreshTrail()
     })
     b.setAttribute('aria-pressed','false')
     b.dataset.role=key
@@ -358,6 +384,7 @@
     p.item.dataset.preview=p.topic
     p.item.setAttribute('aria-label',kinds[p.kind]+' · '+p.topic)
     p.item.classList.toggle('nested',!!p.to)
+    p.item.dataset.label=kinds[p.kind]
   }
   const search=$('input','',terms)
   search.type='search'
@@ -444,55 +471,42 @@
   }
   related('Backlinks',current.incoming,true)
   related('Outgoing links',current.out,false)
-  const planetsByPart = {
-    'Reading financial reports': {
-      label: 'Planet · Financial RAG',
-      href: 'https://1235357.github.io/projects/financial-rag.html',
-      tone: 'rag'
-    },
-    'Memory and permissions': {
-      label: 'Planet · WeFlow-Harness',
-      href: 'https://1235357.github.io/projects/weflow-harness.html',
-      tone: 'weflow'
-    },
-    'Browser and email agents': {
-      label: 'Planet · Agent Continue',
-      href: 'https://1235357.github.io/projects/agent-continue.html',
-      tone: 'continue'
-    },
-    'Running models locally': {
-      label: 'Satellite · Local LLM Serving',
-      eyebrow: 'Related case study ↗',
-      href: 'https://1235357.github.io/projects/heterogeneous-systems.html',
-      tone: 'serving'
-    },
-    'Support and review': {
-      label: 'Planet · Forge × Zebra & DebateEngine',
-      href: 'https://1235357.github.io/projects/zebra-techdocs.html',
-      tone: 'triage'
-    },
-    'Video, data and writing': {
-      label: 'Planet · OSEF & Research',
-      href: 'https://1235357.github.io/projects/osef-video-evidence.html',
-      tone: 'research'
-    }
-  }
-  const planet = planetsByPart[current.part] || (
-    current.n <= 10 ? planetsByPart['Reading financial reports'] :
-    current.n <= 20 ? planetsByPart['Memory and permissions'] :
-    current.n <= 27 ? planetsByPart['Browser and email agents'] :
-    current.n <= 33 ? planetsByPart['Running models locally'] :
-    current.n <= 42 ? planetsByPart['Support and review'] :
-    planetsByPart['Video, data and writing']
-  )
+  // Reading sections span several projects. Link each chapter to its own
+  // evidence, keeping the independent sky route for the portfolio map.
+  const portfolio = 'https://1235357.github.io/'
+  const project = (label,slug,tone) => ({
+    label, href:portfolio+'projects/'+slug+'.html', tone, eyebrow:'Project case study ↗'
+  })
+  const financial = project('Financial RAG','financial-rag','rag')
+  const cases = [
+    [6, financial],
+    [7, project('Browser RAG Evidence Inspector','browser-rag-evidence-inspector','rag')],
+    [10, financial],
+    [20, project('WeFlow-Harness','weflow-harness','weflow')],
+    [24, project('Agent Continue','agent-continue','continue')],
+    [27, {label:'Universal Email MCP', href:portfolio+'figures/universal-email-mcp-router.svg',
+      tone:'continue', eyebrow:'Architecture diagram ↗'}],
+    [33, project('Local LLM serving','heterogeneous-systems','serving')],
+    [36, project('Forge × Zebra','zebra-techdocs','triage')],
+    [38, project('CS 496 Evidence Agent','cs496-support-evidence-gate','triage')],
+    [40, project('DebateEngine','debate-engine','triage')],
+    [42, project('ReviewReceipt','debate-engine','triage')],
+    [45, project('OSEF','osef-video-evidence','research')],
+    [47, project('LLaVA-GI','llava-gi','research')],
+    [49, project('NewsPulse','newspulse-cs310','research')],
+    [51, {label:'Academic Research & Writing', tone:'research', eyebrow:'Source code ↗',
+      href:'https://github.com/1235357/research-english-academic-paper-writing-guide'}]
+  ]
+  const planet = cases.find(([last])=>current.n<=last)?.[1] ||
+    {label:'Portfolio', href:portfolio, tone:'rag', eyebrow:'More projects ↗'}
   const orbitCard = $('section', '', right, 'orbit-card')
-  orbitCard.setAttribute('aria-label', 'Parent planet and 3D universe orbit')
+  orbitCard.setAttribute('aria-label', 'Project evidence and portfolio map')
   orbitCard.dataset.planet = planet.tone
   const planetLink = link(orbitCard, planet.href, '')
   planetLink.className = 'orbit-planet'
   $('span', '', planetLink, 'orbit-dot').setAttribute('aria-hidden', 'true')
   const planetMeta = $('span', '', planetLink, 'orbit-planet-meta')
-  $('small', planet.eyebrow || 'Parent case study ↗', planetMeta, 'orbit-eyebrow')
+  $('small', planet.eyebrow, planetMeta, 'orbit-eyebrow')
   $('strong', planet.label, planetMeta, 'orbit-badge')
   const orbitLink = link(orbitCard, 'https://1235357.github.io/#sky-' + current.n, 'Explore Ch. ' + two(current.n) + ' in 3D orbit ↗')
   orbitLink.className = 'orbit-action sky-entry'
@@ -590,6 +604,11 @@
     pill.textContent=text
     pill.dataset.role=role
   }
+  const excerptOf = entry => {
+    const excerpt=entry.group.querySelector('p:not(:has(>a:only-child:empty)),li')?.textContent?.trim()||''
+    const end=excerpt.slice(0,225).match(/^.*[.?!](?=\s)/)
+    return excerpt.length<=235 ? excerpt : (end?.[0] || excerpt.slice(0,225).replace(/\s+\S*$/,'')+'…')
+  }
   const show=(a,instant=false)=>{
     const entry=resolve(a)
     const preview=passages.get(a.dataset.preview)
@@ -634,10 +653,13 @@
       setPill(kinds[preview.kind],preview.kind)
       label.textContent='This chapter'
       title.textContent=preview.topic
-      const excerpt=preview.group.querySelector('p:not(:has(>a:only-child:empty)),li')?.textContent?.trim()||''
-      const end=excerpt.slice(0,225).match(/^.*[.?!](?=\s)/)
-      snippet.textContent=excerpt.length<=235 ? excerpt :
-        (end?.[0] || excerpt.slice(0,225).replace(/\s+\S*$/,'')+'…')
+      snippet.textContent=excerptOf(preview)
+      const idea=passages.get(preview.to)
+      if(idea){
+        $('span','Idea · '+idea.topic,conceptBox,'peek-concept-label')
+        $('span',excerptOf(idea),conceptBox,'peek-concept-def')
+        conceptBox.hidden=false
+      }
       if(a.dataset.definition){
         setPill('Idea','d')
         label.textContent='Concept · Ch. '+two(current.n)
@@ -651,7 +673,7 @@
       label.textContent='Ch. '+two(entry.n)+' · '+entry.part
       title.textContent=a.dataset.gloss || entry.title
       snippet.textContent=a.dataset.hint
-      jump.textContent='Open passage →'
+      jump.textContent=a.hash ? 'Open passage →' : 'Open note →'
     }
     jump.href=a.href
     a.setAttribute('aria-describedby',snippet.id)

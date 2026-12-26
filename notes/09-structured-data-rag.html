@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arithmetic on the wrong rows · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="9"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 09</small>
-<h1>Arithmetic on the wrong rows</h1><p id="thought">An analyst asks an AI assistant what share of Horizon Photonics’ fiscal 2025 revenue came from Data Center Compute. Adding the two rows returned by text search puts the share at 83.69%, yet when I <a class="wiki" href="05-generation-is-not-verification.html">checked the original table</a>, a third division sat on the next line. Including it lowered the share to 75.84%.</p></header>
+<h1>Arithmetic on the wrong rows</h1><p id="thought">One division’s share of revenue drops from 83.69% to 75.84% without a dollar of sales changing. In this sample report, <a class="wiki" href="05-generation-is-not-verification.html" data-hint="Checking which rows belong in a sum is like checking which months belong in a quarter. The same page can list both three and six months of earnings.">a third row</a> changes the denominator.</p></header>
 <figure class="experiment" aria-label="Horizon Photonics, fiscal year 2025. Figures in millions of dollars.">
 <div class="switch" role="group" aria-label="Rows included in the total" hidden><button type="button">Two rows</button><button type="button">All three rows</button></div>
 <div class="units">Horizon Photonics · FY2025 · $ millions</div>
@@ -16,7 +16,7 @@
 <div class="amounts" aria-hidden="true"><span>Compute $11,240</span><span>Networking $2,190</span><span>Cloud $1,390</span></div>
 <output aria-label="Compute’s share of revenue, in millions of dollars">$11,240 ÷ $14,820 = 75.84%</output></figure>
 <div class="prose"><span id="integrating-rag-with-structured-data"></span>
-<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">At first glance, the assistant’s arithmetic looked flawless. Text search retrieved Data Center Compute ($11,240 million) and Networking ($2,190 million), summed them accurately, and divided cleanly. What it dropped was the final division in this sample report: Sovereign Cloud Systems earned another $1,390 million.</p>
+<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">Search finds Data Center Compute ($11,240 million) and Networking ($2,190 million). Dividing $11,240 million by their sum gives 83.69%. The next line adds $1,390 million from Sovereign Cloud Systems. The same division now contributes $11,240 million out of $14,820 million, or 75.84%.</p>
 <p data-kind="d" data-topic="Choosing the denominator">Compute earned <strong>$11,240 million</strong> either way. What shifted the business conclusion by nearly eight percentage points was the <strong>denominator</strong>, the company total we divided by:</p>
 <ol>
 <li>The two rows returned by passage search added up to $13,430 million.</li>

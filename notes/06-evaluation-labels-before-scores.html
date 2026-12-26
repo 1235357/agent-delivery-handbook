@@ -3,14 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where a score hides a mistake · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="6"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 06</small>
-<h1>Where a score hides a mistake</h1><p id="thought">Imagine celebrating a 100% pass rate after reranking lifted all 48 test questions to green. Inspecting <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html">the individual results</a> revealed the catch: a search could find the right filing while the test left the quoted column unchecked.</p></header>
+<h1>Where a score hides a mistake</h1><p id="thought">All 48 search checks passed after reranking. Looking at <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html" data-hint="One search improves while another gets worse. Both runs still find two correct pages first, with a different reader losing out.">the individual results</a> raises a narrower question. Would a check that accepts the right filing also catch a number from the wrong column?</p></header>
 <div class="prose"><span id="labels-before-scores"></span>
-<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">Suppose an analyst asks for a 2023 figure. Search pulls the 2023 filing, yet the draft quotes a 2025 table on the same page; a test checking only which filing entered the prompt still passes.</p>
+<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">An analyst asks for 2023 revenue. Search finds the 2023 filing. Its annual table also shows 2022 for comparison, and the draft quotes that earlier figure. A test that checks only the filing would pass.</p>
 <p data-kind="d" data-topic="Defining a correct answer">Before searching, I write an <strong>evaluation label</strong> stating whether the question is answerable, which documents it requires, and the exact period, row, and column expected.</p>
 
 <p data-kind="t" data-topic="Cell and passage checks" data-for="Defining a correct answer">Figure 1 compares the target cell above with retrieved passages below, showing why a top-ranked passage can carry the wrong figure.</p>
@@ -21,7 +21,7 @@
 <figcaption>Figure 1 · The two paths let a reviewer check the selected cell independently of the search score. <a href="https://1235357.github.io/figures/structured-income-selection.archify.html?theme=light">Open full size →</a> · <a href="https://1235357.github.io/figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
-<p data-kind="e" data-topic="A missing filing" data-for="Defining a correct answer">If the 2023 filing is absent from the index, no amount of prompt tuning can supply the missing numbers.</p>
+<p data-kind="e" data-topic="A missing filing" data-for="Defining a correct answer">Remove the 2023 filing from this example. If the index contains no other record of that year’s revenue, the reader needs the missing source before it can cite the figure.</p>
 <h2 id="separate-the-failure-buckets-before-tuning">Where the answer went wrong</h2>
 <p data-kind="d" data-topic="Locating an error">Figure 2 separates four failure buckets: missing documents (A), the wrong reporting period ranking first (B), broken tables or misread figures (C) and mistaken decisions to answer or refuse (D) (<a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>).</p>
 

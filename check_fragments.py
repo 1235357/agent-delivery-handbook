@@ -86,12 +86,26 @@ if __name__ == "__main__":
     parser.add_argument("portfolio", type=Path, help="Portfolio dist directory")
     parser.add_argument("zebra", type=Path, help="Zebra archive docs directory")
     parser.add_argument("--zebra-tree", type=Path, help="Optional git ls-tree file list for a sparse docs checkout")
+    parser.add_argument("--scheduler", type=Path, help="Scheduler simulator published docs directory")
+    parser.add_argument("--weflow", type=Path, help="WeFlow published dist directory")
+    parser.add_argument("--debate", type=Path, help="DebateEngine published demo directory")
     args = parser.parse_args()
-    count, targets, errors, skipped = audit({
+    roots = {
         "/": args.portfolio,
         "/agent-delivery-handbook/": Path(__file__).resolve().parent,
         "/zebra-public-site-archive/": args.zebra,
-    }, zebra_tree=args.zebra_tree, external={"/weflow-harness/", "/debate-engine/"})
+    }
+    separate = set()
+    for prefix, site in (
+        ("/Interactive-Visual-Scheduler-Simulator/", args.scheduler),
+        ("/weflow-harness/", args.weflow),
+        ("/debate-engine/", args.debate),
+    ):
+        if site:
+            roots[prefix] = site
+        else:
+            separate.add(prefix)
+    count, targets, errors, skipped = audit(roots, zebra_tree=args.zebra_tree, external=separate)
     for path, number in sorted(skipped.items()):
         print(f"Separate deployment, not checked: {path} ({number} references)")
     print(f"{count} pages, {targets} distinct destinations, {len(errors)} errors")

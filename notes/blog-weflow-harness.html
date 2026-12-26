@@ -3,15 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="11"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 11</small>
-<h1>A missing public answer</h1><p id="thought">“What does the starter plan cost?” The answer sits on the public FAQ page. In this four-document example the assistant comes up empty because <a class="wiki" href="blog-weflow-02-rbac-ledger.html">three private memos outranked the public FAQ</a>.</p></header>
+<h1>A missing public answer</h1><p id="thought">“What does the starter plan cost?” The public FAQ gives the price. In this four-document example, <a class="wiki" href="blog-weflow-02-rbac-ledger.html" data-hint="Private records can occupy every place on a short list. Filtering first gives the public page a chance to rank.">three private memos outrank it</a> and the customer sees an empty result.</p></header>
 <div class="prose"><span id="when-a-public-question-disappears-from-a-shared-search-index"></span>
 <p><span id="designing-weflow-harness-v650-fail-closed-sql-rbac-rag-lossless-context-ledgers-and-production-ops-hardening"></span></p>
-<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">The search returns three results. Private memos about pricing occupy all three places. When the assistant removes the memos the customer cannot see, the results are empty. The FAQ came fourth, just outside the list.</p>
+<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">Search returns only three results. Pricing memos take all three places. Removing them protects the private information and leaves an empty list. The customer’s answer ranked fourth.</p>
 <p data-kind="t" data-topic="Reversing the checks" data-for="Eligibility before ranking">Checking permissions before ranking removes all three memos upfront and returns the public price immediately without leaking internal notes.</p>
 
 <figure class="kunling-figure" id="weflow-harness-architecture-figure">

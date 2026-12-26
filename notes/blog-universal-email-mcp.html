@@ -3,15 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A draft and a missing reply · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="25"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 25</small>
-<h1>A draft and a missing reply</h1><p id="thought">Letting an AI send real email is nerve-wracking because a stray message cannot be unsent. Suppose you approve a supplier reply right before your connection drops. The draft remains and Sent looks empty, yet as with <a class="wiki" href="blog-weflow-05-evidence-and-completion.html">a chat message that times out</a>, retrying could send it twice.</p></header>
+<h1>A draft and a missing reply</h1><p id="thought">The connection drops while a supplier reply is on its way. The draft remains and Sent looks empty. As with <a class="wiki" href="blog-weflow-05-evidence-and-completion.html" data-hint="A chat request can time out after the server saves a post. Look for the matching message in the intended room before repeating it.">a chat message that times out</a>, a second attempt could deliver a duplicate.</p></header>
 <div class="prose"><p><a id="universal-email-mcp-standardizing-multi-provider-inbox-read-draft-and-confirmation-boundaries-for-agents"></a></p>
 <span id="universal-email-mcp-when-does-a-draft-become-a-send"></span>
-<p data-kind="d" data-topic="Interrupted sends">When a connection drops mid-send, a remaining draft and empty Sent folder do not prove rejection; the provider may already have accepted the reply. Until a receipt settles delivery, the job sits in an unknown send outcome, and blind retries risk duplicates.</p>
+<p data-kind="d" data-topic="Interrupted sends">The provider could have accepted the message just before the connection dropped. It could also have received nothing. Record an <strong>unknown send outcome</strong> while checking the provider’s records. Retrying too early could send the same message twice.</p>
 <p data-kind="c" data-topic="The offline setup">The original developer built the core Universal Email MCP server; I worked on assistant integration and verified the send lifecycle against a local test outbox.</p>
 <p data-kind="e" data-topic="An editable recipient" data-for="Interrupted sends">Saving a draft leaves the outbox empty and recipients editable. Duplicate risk begins only when a worker attempts outbound delivery.</p>
 
@@ -45,10 +45,10 @@
 <td>Approval for one job or a matching <code>auto_send</code> grant</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p data-kind="e" data-topic="One more recipient" data-for="Cloud authorization">Suppose a team lets its cloud assistant send order updates to one supplier. A colleague adds another supplier to Cc. Can the assistant still send the update on its own?</p>
 <p data-kind="d" data-topic="Cloud authorization">The cloud worker can use approval for that job or an active grant that permits automatic sending. If the only grant covers the first supplier, adding the second takes the message outside its scope. Without separate approval, the worker leaves the job in the queue.</p>
-<details><summary>How does the worker check Cc?</summary><p>The worker in <code>jobs.ts</code> (<code>tryClaimRow</code>) combines To, Cc and Bcc. The grant check in <code>grants.ts</code> (<code>checkAuthorization</code>) looks for a single grant that permits this type of mail and covers every recipient. Passing that check still tells us nothing about delivery.</p></details></div>
+<details><summary>How does the worker check Cc?</summary><p>The worker in <code>jobs.ts</code> (<code>tryClaimRow</code>) combines To, Cc and Bcc. The grant check in <code>grants.ts</code> (<code>checkAuthorization</code>) looks for a single grant that permits this type of mail and covers every recipient. Passing that check still tells us nothing about delivery.</p></details>
 <p data-kind="e" data-topic="A replacement worker" data-for="Interrupted sends">After a cloud crash, the replacement worker sees only the last Postgres row and cannot know whether the provider already accepted the reply.</p>
 
 <figure class="kunling-figure" id="universal-email-mcp-oauth-and-modes-figure">

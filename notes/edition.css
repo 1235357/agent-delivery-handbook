@@ -331,3 +331,10 @@ h1 em.brush-accent svg,.cover h1 em svg{position:absolute;left:-0.02em;bottom:-0
 .timing-comparison small,.timing-comparison span{color:var(--muted);font-size:.9rem}
 .timing-comparison strong{color:var(--ink)}
 @media(max-width:32rem){.desk .timing-comparison{grid-template-columns:1fr}.timing-comparison>div{padding:.82rem .92rem}}
+
+/* Keep the name of each passage type available without relying on color. */
+.trail .by-idea{display:flex;align-items:center;gap:.5rem;min-height:2rem;margin-bottom:.6rem;color:var(--muted);font:480 .86rem/1.4 var(--ui);cursor:pointer}
+.trail .by-idea input{width:1rem;height:1rem;accent-color:var(--ikb);margin:0}
+.trail a[data-label]::before{display:block;content:attr(data-label);font:600 .74rem/1.45 var(--ui);margin-bottom:.08rem}
+.trail a[data-label]{overflow-wrap:anywhere}
+.trail:has(.by-idea input:checked) a[data-role=d]{font-weight:620}

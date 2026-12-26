@@ -28,3 +28,19 @@ class StaticLinks(unittest.TestCase):
         (self.root / "evidence.html").write_text('<section id="example"></section>')
         self.assertTrue(self.check('<a href="index.html#example">old</a>'))
         self.assertFalse(self.check('<a href="evidence.html#example">new</a>'))
+
+    def test_separate_deployment(self):
+        prefix = "/Interactive-Visual-Scheduler-Simulator/"
+        self.page.write_text(f'<a href="{prefix}">Simulator</a>', encoding='utf8')
+        roots = {"/": self.root}
+        _, _, errors, skipped = audit(roots, external={prefix})
+        self.assertEqual(skipped[prefix], 1)
+        self.assertFalse(errors)
+        self.assertTrue(audit(roots)[2])
+        with TemporaryDirectory() as deployed:
+            site = Path(deployed)
+            (site / "index.html").write_text('<p>Simulator</p>', encoding='utf8')
+            roots[prefix] = site
+            _, _, errors, skipped = audit(roots)
+            self.assertFalse(errors)
+            self.assertFalse(skipped)

@@ -3,14 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="32"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 32</small>
-<h1>The missing passage in a bad answer</h1><p id="thought">A customer asks your support assistant about the 2025 warranty. The assistant confidently answers “12 months,” yet <a class="wiki" href="05-generation-is-not-verification.html">the citation points to last year’s policy</a>. Most teams immediately blame the language model, but before swapping models or rewriting prompts, I would check whether the model ever saw the 2025 terms at all.</p></header>
+<h1>The missing passage in a bad answer</h1><p id="thought">A customer asks about the 2025 warranty. The assistant says “12 months” and <a class="wiki" href="05-generation-is-not-verification.html" data-hint="The citation identifies a page. To verify the answer, check the claim against the period and wording in the passage on that page.">cites last year’s policy</a>. Did search choose the wrong passage, or did the model ignore the right one?</p></header>
 <ol class="trace" aria-label="Sequence"><li>2025 question</li><li>2024 passage</li><li>Wrong warranty</li></ol><div class="prose"><span id="from-retrieved-evidence-to-a-routed-model"></span>
-<p data-kind="e" data-topic="Two warranty clauses" data-for="Search and selection">Suppose a company shortened its warranty in 2025 and shifted when coverage starts, leaving two conflicting clauses side by side in its document index:</p>
+<p data-kind="e" data-topic="Two warranty clauses" data-for="Search and selection">The company shortened its warranty in 2025 and changed the event that starts the clock. The index still holds both editions of the policy.</p>
 <ul>
 <li><strong>W24</strong> grants 12 months from delivery under the 2024 policy.</li>
 <li><strong>W25</strong> grants 8 months from the invoice date under the 2025 policy.</li>

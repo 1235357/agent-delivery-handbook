@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A training image in the validation set · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="46"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 46</small>
-<h1>A training image in the validation set</h1><p id="thought">In a medical visual question-answering study, all 322 saved answers matched their validation prompts cleanly. Checking image IDs told another story: 16 rows pointed to <a class="wiki" href="blog-llava-gi-02-question-through-inference.html">the exact same endoscopy photo</a>, which had already appeared in training.</p></header>
+<h1>A training image in the validation set</h1><p id="thought">All 322 saved answers lined up with their questions. Sixteen questions referred to <a class="wiki" href="blog-llava-gi-02-question-through-inference.html" data-hint="The same photograph can support several questions. Trace the actual question into the model before interpreting an answer.">one photograph</a> the model had seen during training. Which results tell us how it handled new images?</p></header>
 <div class="prose"><p><a id="fine-tuning-llava-gi-adapting-llava-13b-to-kvasir-vqa-with-pytorch-lora-under-non-clinical-scope-bounds"></a></p>
 <span id="llava-gi-what-counts-as-a-held-out-question"></span>
 <p data-kind="e" data-topic="Two questions about one picture" data-for="Checking image overlap">Ask a student about a photograph’s black border on Monday, then test them on Tuesday by counting objects in that exact same photo. The question changed, yet the image is no longer unseen.</p>
@@ -18,7 +18,7 @@
 <a id="2-system-functional-decomposition"></a>
 <a id="3-worked-data-trace-from-endoscopy-pixels-to-visual-tokens"></a></p>
 <h2 id="visual-walkthrough-lora-adaptation-and-audit">Two checks on the same set of files</h2>
-<p data-kind="c" data-topic="Reading the training curve">Our research team adapted LLaVA-13B by training a small set of extra adapter weights through low-rank adaptation (LoRA). The downward training loss curve in Figure 1 confirms that optimization worked on the training data, yet a smooth loss curve tells you nothing about whether training and validation stayed cleanly separated.</p>
+<p data-kind="c" data-topic="Reading the training curve">Our team adapted LLaVA-13B by training extra weights through low-rank adaptation (LoRA). Figure 1 shows the loss falling on the training examples. To learn whether the validation images were new to the model, we had to compare image identifiers across the two sets.</p>
 
 <figure class="kunling-figure" id="llava-gi-authentic-figure">
 <div class="diagram-scroll-frame"><a href="figures/llava-gi-authentic-pipeline-eval.png"><img alt="LLaVA-GI Kvasir-VQA example record, training loss curve, and sample predictions." decoding="async" loading="eager" src="figures/llava-gi-authentic-pipeline-eval.png"/></a></div>

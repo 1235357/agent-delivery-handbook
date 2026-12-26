@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping the column heading · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=f2ad2d7a94c8" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=53adc46cfdc6" defer></script><link rel="stylesheet" href="edition.css?v=97d0d0c62dc3"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="4"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 04</small>
-<h1>Keeping the column heading</h1><p id="thought">An analyst opens a search result showing net income of $5,310 and $3,020. Both <a class="wiki" href="03-ranking-is-not-confidence.html">year headings</a> are still visible, yet the unit line telling whether those figures are in thousands or millions has been cut in two.</p></header>
+<h1>Keeping the column heading</h1><p id="thought">The search result shows $5,310 and $3,020 under the right <a class="wiki" href="03-ranking-is-not-confidence.html" data-hint="Ranking can put the right quarterly table first. Its headings tell us whether a figure covers one division’s sales or total revenue.">year headings</a>. The line above them starts with <code>millions)</code>. Where did the rest of that line go?</p></header>
 <figure class="experiment" aria-label="The same table before and after a cut in the unit label">
 <div class="switch" role="group" aria-label="View of the report" hidden><button type="button" data-caption="The passage starts halfway through the unit label.">Passage 2</button><button type="button" data-caption="Both amounts are in millions.">Full row on page 1</button></div>
 <div class="report"><span class="cut">(In </span><mark>millions)</mark>
@@ -16,7 +16,7 @@
 <div><span>Net income</span><span>$5,310</span><span>$3,020</span></div></div>
 <output>Both amounts are in millions.</output></figure>
 <div class="prose"><span id="preserve-evidence-before-embedding"></span>
-<p data-kind="e" data-topic="A title cut short" data-for="Preserving table context">Before a search tool can index a PDF filing, it splits long pages into shorter passages. On page 1 of the Horizon Photonics sample report, the table header reads <strong>(In millions)</strong>. A fixed-length split slices straight through that line. Passage 1 keeps the opening words, leaving passage 2 to begin mid-phrase with <code>millions)</code> above the year columns, row label, and dollar amounts.</p>
+<p data-kind="e" data-topic="A title cut short" data-for="Preserving table context">On page 1 of the Horizon Photonics sample report, the line above the table reads <strong>(In millions)</strong>. The search tool splits the page into passages of equal length. The first passage ends with <code>(In</code>. The second starts with <code>millions)</code>, followed by the years and the dollar amounts.</p>
 <p>Saved character positions let the reader trace those missing words back to the original page. The harder problem is <a class="wiki" href="09-structured-data-rag.html">keeping the relationship between a number and its column</a> intact once a visual table is flattened into plain text.</p>
 <p><a id="trace-one-document-through-the-actual-code"></a></p>
 <h2 id="visual-walkthrough-spans-strategies-and-dual-stores">Keeping a way back to the page</h2>
