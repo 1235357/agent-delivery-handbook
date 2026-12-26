@@ -3,24 +3,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping the column heading · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=ce78f680175f" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=717bd2243b5b"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=9d228909cae4" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=6d012f565b18"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="4"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 04</small>
-<h1>Keeping the column heading</h1><p id="thought">The search result shows $5,310 and $3,020 under the right <a class="wiki" href="03-ranking-is-not-confidence.html" data-hint="Ranking can put the right quarterly table first. Its headings tell us whether a figure covers one division’s sales or total revenue.">year headings</a>. The line above them starts with <code>millions)</code>. Where did the rest of that line go?</p></header>
+<h1>Keeping the column heading</h1><p id="thought">The search result shows $5,310 and $3,020 under the right <a class="wiki" href="03-ranking-is-not-confidence.html" data-hint="A search can find the right table. Its row labels and year headings tell us which question each number answers.">year headings</a>. The line above them starts with <code>millions)</code>. Where did the rest of that line go?</p></header>
 <figure class="experiment" aria-label="The same table before and after a cut in the unit label">
-<div class="switch" role="group" aria-label="View of the report" hidden><button type="button" data-caption="The passage starts halfway through the unit label.">Passage 2</button><button type="button" data-caption="Both amounts are in millions.">Full row on page 1</button></div>
-<div class="report"><span class="cut">(In </span><mark>millions)</mark>
+<div class="switch" role="group" aria-label="View of the report" hidden><button type="button" data-caption="Passage 2 starts just after the word “In”. Both years are still visible.">Passage 2</button><button type="button" data-caption="The heading on page 1 gives the unit for both years.">Heading and row on page 1</button></div>
+<div class="report"><span class="cut">(Synthetic Demo, In </span><mark>millions)</mark>
 <div><span></span><b>FY2025</b><b>FY2024</b></div>
 <div><span>Net income</span><span>$5,310</span><span>$3,020</span></div></div>
 <output>Both amounts are in millions.</output></figure>
 <div class="prose"><span id="preserve-evidence-before-embedding"></span>
-<p data-kind="e" data-topic="A title cut short" data-for="Preserving table context">On page 1 of the Horizon Photonics sample report, the line above the table reads <strong>(In millions)</strong>. The search tool splits the page into passages of equal length. The first passage ends with <code>(In</code>. The second starts with <code>millions)</code>, followed by the years and the dollar amounts.</p>
+<p data-kind="e" data-topic="A title cut short" data-for="Preserving table context">On page 1 of the <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/sample-financial-pdf.mjs#L15-L23">Horizon Photonics sample PDF</a>, the heading reads “Condensed Consolidated Statements of Income (Synthetic Demo, In millions)”. Passage 1 keeps that whole line. Passage 2 starts in the space after “In” and goes far enough to include the Net income row. The two passages overlap.</p>
 <p>Saved character positions let the reader trace those missing words back to the original page. The harder problem is <a class="wiki" href="09-structured-data-rag.html">keeping the relationship between a number and its column</a> intact once a visual table is flattened into plain text.</p>
 <p><a id="trace-one-document-through-the-actual-code"></a></p>
 <h2 id="visual-walkthrough-spans-strategies-and-dual-stores">Keeping a way back to the page</h2>
-<p data-kind="d" data-topic="Preserving table context">Record each passage’s exact offsets alongside its title, headings, and rows, linking short snippets to larger tables stored separately.</p>
+<p data-kind="d" data-topic="Preserving table context">A search result needs a way back to the page. The Inspector saves the positions of the text it copied. A reader can then check the heading and row together, even when the result shows only part of the heading.</p>
 <p data-kind="c" data-topic="Counting text positions">Figure 1 measures positions in <strong>UTF-16 code units</strong> to match JavaScript strings. A symbol can occupy two units. If a cut lands between them, the splitter moves it. In <code>[448, 960)</code>, the passage starts at 448 and stops just before 960.</p>
 
 <figure class="kunling-figure" id="utf16-span-chunking-figure">
@@ -33,44 +33,44 @@
 
 <p><a id="the-browser-variant-uses-a-different-explicit-chunking-contract"></a></p>
 <h3 id="three-offset-spaces-on-one-real-cut">One line, three ways to locate it</h3>
-<p data-kind="e" data-topic="From item to passage" data-for="Preserving table context">In my Browser Inspector, Mozilla’s PDF.js library extracts text items from the page, joins them with newlines, and slices them into 512-unit passages with 64 units of overlap. On the Horizon Photonics sample, passage 2 spans <code>[448, 960)</code>; the table below traces one line across item, page, and passage coordinates.</p>
+<p data-kind="e" data-topic="From item to passage" data-for="Preserving table context">PDF.js extracts the heading as item 8. The <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/chunking.mjs#L76-L90">Inspector joins nonempty text items</a> with newlines. Item 8 starts at position 385 on that page and ends just before 458. The <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/chunking.mjs#L135-L161">first window</a> covers <code>[0, 512)</code>. With 64 units of overlap, the next one starts at <code>512 − 64 = 448</code>. That is <code>448 − 385 = 63</code> units into item 8.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Evidence on page 1</th>
 <th>Extracted PDF item</th>
-<th>Joined-page and item offset</th>
-<th>What survives in passage 2</th>
+<th>Position on the joined page</th>
+<th>Position in passage 2</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Table title &amp; scale (<code>In millions</code>)</td>
-<td>Item 8</td>
-<td>Item <code>[63, 73)</code> → Chunk <code>[0, 10)</code></td>
-<td>Only suffix <code>millions)</code> survives; full title sits in <code>#1 [0, 512)</code></td>
+<td>Item 8, last ten units <code>[63, 73)</code></td>
+<td>Full heading <code>[385, 458)</code></td>
+<td><code>[0, 10)</code> includes a space followed by <code>millions)</code></td>
 </tr>
 <tr>
 <td>Column headers (<code>FY2025</code>, <code>FY2024</code>)</td>
 <td>Items 12, 14</td>
-<td>Mapped spans in <code>[448, 960)</code></td>
-<td>Both year headers preserved</td>
+<td><code>[471, 477)</code> and <code>[480, 486)</code></td>
+<td><code>[23, 29)</code> and <code>[32, 38)</code></td>
 </tr>
 <tr>
 <td>Row label (<code>Net income</code>)</td>
 <td>Item 54</td>
-<td>Mapped span in <code>[448, 960)</code></td>
-<td>Full row label preserved</td>
+<td><code>[729, 739)</code></td>
+<td><code>[281, 291)</code></td>
 </tr>
 <tr>
 <td>Values (<code>$5,310</code>, <code>$3,020</code>)</td>
 <td>Items 56, 58</td>
-<td>Mapped spans in <code>[448, 960)</code></td>
-<td>Both values preserved with exact source offsets</td>
+<td><code>[742, 748)</code> and <code>[751, 757)</code></td>
+<td><code>[294, 300)</code> and <code>[303, 309)</code></td>
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="Overlap and structure" data-for="Preserving table context">A 64-unit overlap misses 16 units of a title starting 80 units before the cut. Sentence breaks help prose but rarely divide tables cleanly. Figure 2 ends with a method that preserves whole tables.</p>
+<p data-kind="t" data-topic="Overlap and structure" data-for="Preserving table context">Keep the PDF and the 512-unit window fixed. In a local run with PDF.js 6.4.299, increasing the overlap from 64 to 66 moved the start of passage 2 back to 446. The word “In” came back. At 127 units, passage 2 began at 385 and included the whole heading. That setting works for this page. Another table may start farther back.</p>
 
 <figure class="kunling-figure" id="chunking-strategies-comparison-figure">
 <div class="diagram-scroll-frame">
@@ -116,7 +116,7 @@
 </figure>
 
 <h2 id="applied-in-my-project">Finding the cut in the sample PDF</h2>
-<p data-kind="e" data-topic="Locating the split" data-for="Preserving table context">In my <a href="https://1235357.github.io/browser-rag/inspector.html">Browser PDF Inspector</a>, clicking <strong>Try sample financial PDF</strong> and <strong>Build source-linked chunks</strong> reveals passage <code>#2 · p1 · [448, 960)</code>, whose clipped opening traces to item 8 at <code>[63, 73)</code>. Switching splitting modes in the <a href="https://1235357.github.io/browser-rag/notebook.html#cell-chunking">chunking step of the interactive browser RAG notebook</a> moves that cut, while Contextual Headers carries the unit title forward.</p>
+<p data-kind="e" data-topic="Locating the split" data-for="Preserving table context">In the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser PDF Inspector</a>, <strong>Try sample financial PDF</strong> and <strong>Build source-linked chunks</strong> lead to passage <code>#2 · p1 · [448, 960)</code>. Its first ten units come from item 8 at <code>[63, 73)</code>. The <a href="https://1235357.github.io/browser-rag/notebook.html#cell-chunking">interactive notebook</a> compares splitting strategies on a separate set of sample documents. The positions above belong to the Inspector’s PDF.</p>
 <p data-kind="c" data-topic="Current browser support">Today the Inspector runs 512-unit windows with 64 units of overlap on selectable PDF text, while OCR and separate structured table storage remain planned extensions (<a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> and <a href="https://docs.anyscale.com/rag/quality-improvement/data-ingestion-strategies">Anyscale Ingestion Strategies</a>).</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a> <a href="05-generation-is-not-verification.html">When the citation changes the answer</a> →</nav></article></main></body></html>

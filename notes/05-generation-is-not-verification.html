@@ -3,14 +3,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When the citation changes the answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=ce78f680175f" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=717bd2243b5b"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=9d228909cae4" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=6d012f565b18"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="5"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 05</small>
 <h1>When the citation changes the answer</h1><p id="thought">NVIDIA reports two net income figures for periods ending July 28, 2024. The <a class="wiki" href="blog-cs496-02-audit-the-receipt.html" data-hint="A footnote can identify a real source and still leave a claim unsupported. A scanner manual can describe USB while the reply promises Bluetooth.">footnote</a> leads to the right page. Does <a class="wiki" href="blog-strata-05-context-to-generation.html" data-hint="Inspect the passage sent to the model. An older warranty can reach the prompt even when the current policy is indexed.">the passage the model saw</a> include the words “three months”?</p></header>
 <div class="prose"><span id="generation-is-not-verification"></span>
-<p data-kind="e" data-topic="Two reporting periods" data-for="Checking the claim">The reader cites page 4 of NVIDIA’s Form 10-Q. The figure of <strong>$16,599 million</strong> covers three months. The neighboring $31,480 million covers six. A check on the page number alone would accept either answer.</p>
+<p data-kind="e" data-topic="Two reporting periods" data-for="Checking the claim">A draft cites page 4 of NVIDIA’s Form 10-Q and gives <strong>$16,599 million</strong>. The same row also shows $31,480 million. Both columns say July 28, 2024. Look one line higher and the difference appears.</p>
+<div aria-label="NVIDIA net income on printed page 4, in millions of US dollars" class="reading-table" role="region" tabindex="0"><table>
+<thead><tr><th scope="col">Net income ($ millions)</th><th scope="col">Three months ended</th><th scope="col">Six months ended</th></tr></thead>
+<tbody>
+<tr><td>July 28, 2024</td><td><strong>16,599</strong></td><td><strong>31,480</strong></td></tr>
+<tr><td>July 30, 2023</td><td>6,188</td><td>8,232</td></tr>
+</tbody>
+</table></div>
+<p>This comparison groups the four cells by date. In the <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/docs/acceptance-2026-10-11/native-pdfjs-full-geometry.json#L5599-L6336">saved page layout</a>, the first two columns cover three months and the next two cover six. A question about the quarter uses the first column. A question about the first half uses the third. The date, page and citation can stay the same.</p>
 
 <h2 id="read-the-prompt-as-a-contract-proposal">What went into the prompt</h2>
 <p data-kind="t" data-topic="Two different runs" data-for="Allocating prompt space">The interactive browser RAG notebook models prompt size on sample filings, whereas the archived WebGPU run below inspects NVIDIA’s real Form 10-Q.</p>
@@ -65,7 +73,7 @@
 <p class="trace-legend"><span><i aria-hidden="true" class="trace-solid-key"></i>Solid arrows: recorded processing</span><span><i aria-hidden="true" class="trace-dashed-key"></i>Dashed link: unresolved evidence relationship, not a running verifier</span></p>
 <p>The diagram draws on the <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-native-raw.json">saved prompt, E4 and output</a> and <a href="https://github.com/1235357/1235357.github.io/blob/main/docs/acceptance-2026-10-11/public-d75-independent-archive-audit.md">independent archive audit</a>.</p>
 </figure>
-<p data-kind="e" data-topic="Reading across the row" data-for="Checking the claim">Inspecting printed page 4 of <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s Form 10-Q on EDGAR</a> confirms the draft: the Net income row reports $16,599 million under <strong>three months</strong> and $31,480 million under <strong>six months</strong>.</p>
+<p data-kind="e" data-topic="Reading across the row" data-for="Checking the claim">On printed page 4 of <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s Form 10-Q on EDGAR</a>, follow <strong>Three Months Ended</strong> down through July 28, 2024 to Net income. The cell reads 16,599 and the heading gives the unit in millions. The draft answers the quarterly question. For the six-month question, the same citation would need a different answer, $31,480 million.</p>
 <h2 id="reordering-for-the-u-shaped-attention-curve">Moving a passage to the end of the prompt</h2>
 <p data-kind="d" data-topic="Position in a prompt">Passage order also matters: in <a href="https://aclanthology.org/2024.tacl-1.9/">Lost in the Middle</a>, models recalled facts near either end of a prompt more reliably than facts buried in the middle.</p>
 <p data-kind="e" data-topic="Five passages rearranged" data-for="Position in a prompt">In the first five-passage scenario of the interactive browser RAG notebook (478 tokens), reordering <code>[E1, E2, E3, E4, E5]</code> to <code>[E1, E3, E5, E4, E2]</code> puts the top two hits at opposite edges with zero extra tokens.</p>

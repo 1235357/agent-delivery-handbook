@@ -153,25 +153,26 @@ window.bookGraph = {
     "n": 3,
     "part": "Reading financial reports",
     "title": "The top hit had the wrong year",
-    "intro": "A search for quarterly revenue at the fictional Horizon Photonics ranks an annual sales note first. Even with the right table in view, one column heading separates a division’s sales from the company total.",
+    "intro": "How did first-quarter revenue change from fiscal 2025 to fiscal 2026 for Horizon Photonics and its Compute division? Search turns up an annual note first. Even after we find the right quarter, the row label still matters.",
     "out": [
       "04-preserve-evidence-before-embedding.html",
       "blog-weflow-02-rbac-ledger.html",
       "07-operational-receipts.html"
     ],
     "incoming": [
-      "04-preserve-evidence-before-embedding.html"
+      "04-preserve-evidence-before-embedding.html",
+      "09-structured-data-rag.html"
     ],
     "context": {
       "04-preserve-evidence-before-embedding.html": [
         {
-          "quote": "A search for quarterly revenue at the fictional Horizon Photonics ranks an annual sales note first. Even with the right table in view, one column heading separates a division’s sales from the company total.",
-          "label": "one column heading"
+          "quote": "How did first-quarter revenue change from fiscal 2025 to fiscal 2026 for Horizon Photonics and its Compute division? Search turns up an annual note first. Even after we find the right quarter, the row label still matters.",
+          "label": "row label"
         }
       ],
       "blog-weflow-02-rbac-ledger.html": [
         {
-          "quote": "For local PDFs, WebGPU in the Browser Inspector displays 384-dimensional MiniLM scores beside the text. WeFlow permissions, Chapter 12 and NVIDIA Financial RAG filter eligible sources before ranking.",
+          "quote": "WeFlow permissions, Chapter 12 shows why the order of filtering matters. The browser demo searches only documents the customer can read. In the Python hybrid search, the keyword query takes up to 40 matches from the shared index and then checks their IDs…",
           "label": "WeFlow permissions, Chapter 12"
         }
       ],
@@ -470,9 +471,10 @@ window.bookGraph = {
     "n": 9,
     "part": "Reading financial reports",
     "title": "Arithmetic on the wrong rows",
-    "intro": "One division’s share of revenue drops from 83.69% to 75.84% without a dollar of sales changing. In this sample report, a third row changes the denominator.",
+    "intro": "How much of Horizon Photonics’ revenue came from Data Center Compute in fiscal 2025? With two divisions in view, the answer looks like 83.69%. Include a third row and it falls to 75.84%. Every sale in this fictional report stays the same.",
     "out": [
       "05-generation-is-not-verification.html",
+      "03-ranking-is-not-confidence.html",
       "08-source-bound-startup.html"
     ],
     "incoming": [
@@ -482,8 +484,14 @@ window.bookGraph = {
     "context": {
       "05-generation-is-not-verification.html": [
         {
-          "quote": "One division’s share of revenue drops from 83.69% to 75.84% without a dollar of sales changing. In this sample report, a third row changes the denominator.",
+          "quote": "How much of Horizon Photonics’ revenue came from Data Center Compute in fiscal 2025? With two divisions in view, the answer looks like 83.69%. Include a third row and it falls to 75.84%. Every sale in this fictional report stays the same.",
           "label": "a third row"
+        }
+      ],
+      "03-ranking-is-not-confidence.html": [
+        {
+          "quote": "A colleague asks how much Compute’s sales grew from Q1 FY2025 to Q1 FY2026. We need two numbers from the same quarterly row. The denominator for growth is the division’s own sales a year earlier.",
+          "label": "same quarterly row"
         }
       ],
       "08-source-bound-startup.html": [
@@ -501,6 +509,7 @@ window.bookGraph = {
     "topics": [
       "The omitted division",
       "Choosing the denominator",
+      "Changing the year",
       "Paragraph, cell or table",
       "Quarterly revenue shares",
       "Checking the period",

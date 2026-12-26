@@ -3,33 +3,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arithmetic on the wrong rows · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=ce78f680175f" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=717bd2243b5b"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=9d228909cae4" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=6d012f565b18"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="9"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 09</small>
-<h1>Arithmetic on the wrong rows</h1><p id="thought">One division’s share of revenue drops from 83.69% to 75.84% without a dollar of sales changing. In this sample report, <a class="wiki" href="05-generation-is-not-verification.html" data-hint="Checking which rows belong in a sum is like checking which months belong in a quarter. The same page can list both three and six months of earnings.">a third row</a> changes the denominator.</p></header>
+<h1>Arithmetic on the wrong rows</h1><p id="thought">How much of Horizon Photonics’ revenue came from Data Center Compute in fiscal 2025? With two divisions in view, the answer looks like 83.69%. Include <a class="wiki" href="05-generation-is-not-verification.html" data-hint="A total depends on which rows it includes. A quarterly figure depends on which months it covers. Both checks start at the source table.">a third row</a> and it falls to 75.84%. Every sale in this fictional report stays the same.</p></header>
 <figure class="experiment" aria-label="Horizon Photonics, fiscal year 2025. Figures in millions of dollars.">
 <div class="switch" role="group" aria-label="Rows included in the total" hidden><button type="button">Two rows</button><button type="button">All three rows</button></div>
 <div class="units">Horizon Photonics · FY2025 · $ millions</div>
 <div class="share" aria-hidden="true"><span></span><span></span></div>
 <div class="amounts" aria-hidden="true"><span>Compute $11,240</span><span>Networking $2,190</span><span>Cloud $1,390</span></div>
-<output aria-label="Compute’s share of revenue, in millions of dollars">$11,240 ÷ $14,820 = 75.84%</output></figure>
+<output aria-label="Compute revenue divided by the selected revenue total, expressed as a percentage">$11,240 ÷ $14,820 = 75.84%</output></figure>
 <div class="prose"><span id="integrating-rag-with-structured-data"></span>
-<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">Search finds Data Center Compute ($11,240 million) and Networking ($2,190 million). Dividing $11,240 million by their sum gives 83.69%. The next line adds $1,390 million from Sovereign Cloud Systems. The same division now contributes $11,240 million out of $14,820 million, or 75.84%.</p>
-<p data-kind="d" data-topic="Choosing the denominator">Compute earned <strong>$11,240 million</strong> either way. Only the <strong>denominator</strong> changed. It measures all the sales we count toward the company total.</p>
-<ol>
-<li>The two rows returned by passage search added up to $13,430 million.</li>
-<li>Including Sovereign Cloud Systems raised the company total to $14,820 million.</li>
-<li>Dividing the exact same Compute sales by that complete total brought its share down to <strong>75.84%</strong>.</li>
-</ol>
-<p>That is why I verify which rows entered the total before checking a single digit of arithmetic.</p>
+<p data-kind="e" data-topic="The omitted division" data-for="Choosing the denominator">The <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-app.mjs#L2108-L2126">notebook in version 466bf45</a> shows two matching rows. Data Center Compute brought in $11,240 million and Networking brought in $2,190 million. Add those rows and you get <strong>$13,430 million</strong>. Of every $100 those two divisions brought in together, about $83.69 came from Compute.</p>
+<p>Page 2 lists a third division, Sovereign Cloud Systems. Its $1,390 million brings the total to $14,820 million. The company’s income statement on page 1 gives the same total.</p>
+<p data-kind="d" data-topic="Choosing the denominator">The <strong>denominator</strong> is the amount we divide by. To find Compute’s share of company revenue, divide its sales by the sales of the whole company for the same year. For fiscal 2025, <strong>11,240 ÷ 14,820 ≈ 75.84%</strong>.</p>
+<p>The first three rows below come from the <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-corpus.mjs#L239-L269">sample segment table on page 2</a>. The last row is a separate check against <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-corpus.mjs#L272-L281">consolidated revenue on page 1</a>. All amounts are in millions of US dollars.</p>
+<div aria-label="Horizon Photonics sample revenue in millions of US dollars" class="reading-table" role="region" tabindex="0"><table>
+<thead><tr><th scope="col">Revenue source</th><th scope="col">FY2025 ($M)</th><th scope="col">FY2024 ($M)</th></tr></thead>
+<tbody>
+<tr><td>Data Center Compute</td><td>11,240</td><td>6,530</td></tr>
+<tr><td>Edge and Campus Networking</td><td>2,190</td><td>1,810</td></tr>
+<tr><td>Sovereign Cloud Systems</td><td>1,390</td><td>1,070</td></tr>
+<tr><td><strong>Consolidated revenue</strong></td><td><strong>14,820</strong></td><td><strong>9,410</strong></td></tr>
+</tbody>
+</table></div>
+<p data-kind="t" data-topic="Changing the year" data-for="Choosing the denominator">Now ask the same question for <strong>FY2024</strong>. Both numbers move one column to the right. Compute brought in $6,530 million. Adding the three rows gives <code>6,530 + 1,810 + 1,070 = 9,410</code> million dollars. Compute’s share was <strong>6,530 ÷ 9,410 ≈ 69.39%</strong>.</p>
+<p>In a local replay of <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-corpus.mjs#L4505-L4512">the notebook question</a>, changing only the year to FY2024 still produced <strong>75.84%</strong>. The table contains both years. Why did the answer stay put?</p>
+<p>The <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-engine.mjs#L1725-L1741">older calculation</a> summed all three rows in the first numeric column, FY2025. Only afterward did it select two rows whose labels shared words with the question. The two-row button above illustrates what happens if someone adds just the visible matches. The old engine included Cloud but <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-engine.mjs#L1880-L1891">used FY2025 for both questions</a>.</p>
+<p>In <a href="https://github.com/1235357/1235357.github.io/blob/982297f89e27c223540b95943dbf66d4be7db196/browser-rag/notebook-engine.mjs#L1726-L1762">version 982297f</a>, the lookup first finds the column headed <strong>FY2024 ($M)</strong>. It returns all three divisions, so a reader can check the sum. The same question now gives <strong>69.39%</strong>. The table still has FY2025 in its name because that is the year of the report. The column tells us which year the numbers cover.</p>
+<p>The table in this chapter places both years side by side and adds the company total from page 1. For a single year, the revised notebook <a href="https://github.com/1235357/1235357.github.io/blob/982297f89e27c223540b95943dbf66d4be7db196/browser-rag/notebook-app.mjs#L2105-L2126">shows the requested column</a> and the three division rows from page 2. The total appears in the formula above them.</p>
 
 <h2 id="routing-between-unstructured-text-and-structured-tables">Where to look for each kind of answer</h2>
 <p data-kind="t" data-topic="Paragraph, cell or table" data-for="Choosing the denominator">Three questions about one report led me to different places.</p>
 <ul>
 <li><strong>Why did margins rise?</strong> Management’s explanation.</li>
-<li><strong>How much did Compute earn?</strong> One cell.</li>
+<li><strong>How much revenue did Compute bring in?</strong> One cell under the requested year.</li>
 <li><strong>What share of sales came from Compute?</strong> All the divisions in the table.</li>
 </ul>
 <p>Figure 1 shows where to check the company, period and currency before combining the answers (<a href="https://docs.anyscale.com/rag/structured-data">Anyscale Structured Data</a>).</p>
@@ -43,45 +53,45 @@
 </figure>
 
 <h2 id="the-limits-of-unstructured-chunk-similarity">A second search, this time for quarterly sales</h2>
-<p data-kind="e" data-topic="Quarterly revenue shares" data-for="Choosing the denominator">A second question asks how Compute grew from Q1 FY2025 to Q1 FY2026. Passage search finds two operations notes and a product’s 14% share. The notebook also lets us read the tables directly. Keep the full year and the quarter separate.</p>
+<p data-kind="e" data-topic="Quarterly revenue shares" data-for="Choosing the denominator">A colleague asks how much Compute’s sales grew from Q1 FY2025 to Q1 FY2026. We need two numbers from the <a href="03-ranking-is-not-confidence.html#why-top-1-cosine-still-misses-the-target-period">same quarterly row</a>. The denominator for growth is the division’s own sales a year earlier.</p>
 <ul>
-<li><strong>FY2025 share.</strong> In <code>tbl-segment-fy2025</code>, the amounts are in millions of dollars. The share is <code>11,240 / (11,240 + 2,190 + 1,390) = 11,240 / 14,820 ≈ 75.84%</code>.</li>
-<li><strong>Q1 FY2026 share and growth.</strong> In <code>tbl-q1-fy2026</code>, the share is <code>3,560 / (3,560 + 560 + 360) = 3,560 / 4,480 ≈ 79.46%</code>. The division’s revenue grew by <code>(3,560 − 2,410) / 2,410 ≈ 47.72%</code> from the same quarter a year earlier.</li>
+<li><strong>Growth over one year.</strong> Compute’s sales rose from $2,410 million to $3,560 million. The increase was <code>(3,560 − 2,410) ÷ 2,410 ≈ 47.72%</code>.</li>
+<li><strong>Share of quarterly sales.</strong> The same $3,560 million accounts for <code>3,560 ÷ 4,480 ≈ 79.46%</code> of the company’s Q1 FY2026 revenue.</li>
 </ul>
-<p data-kind="c" data-topic="Checking the period">Even structured lookup needs strict period matching. In the third row below, modifying the fiscal-year revenue question to ask for FY2023 still returned <code>matched: true</code> against a table labeled FY2025 because soft topic overlap let the wrong year slip through.</p>
-<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<p data-kind="c" data-topic="Checking the period">Back at the annual table, the earlier lookup could return <code>matched: true</code> even for FY2023. The revised lookup stops because the table has no FY2023 column. Both versions still leave currency conversion to the reader. The following results come from running the same annual question locally with each wording.</p>
+<div aria-label="Annual revenue lookup in two versions of the notebook" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Question wording tested</th>
-<th>Structured lookup output</th>
-<th>Required verification</th>
+<th>Earlier lookup · 466bf45</th>
+<th>Revised lookup · 982297f</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>FY 2025</code> (spaced)</td>
-<td>Matches <code>tbl-segment-fy2025</code> (<code>USD millions</code>)</td>
-<td>Spaced full-year recognizer succeeds.</td>
+<td><code>FY 2025</code> or <code>FY25</code></td>
+<td>75.84% with two rows shown</td>
+<td>75.84% with all three rows shown</td>
 </tr>
 <tr>
-<td><code>FY25</code> (shorthand)</td>
-<td>Matches <code>tbl-segment-fy2025</code> by topic overlap</td>
-<td>Shorthand not parsed; verify <code>fiscalPeriod</code> explicitly.</td>
+<td><code>FY2024</code> or <code>FY24</code></td>
+<td>75.84% from the FY2025 column</td>
+<td>69.39% from the FY2024 column</td>
 </tr>
 <tr>
-<td><code>FY2023</code> (wrong year)</td>
-<td>Returns <code>tbl-segment-fy2025</code> with <code>matched: true</code></td>
-<td><strong>Reject:</strong> soft scoring returned the wrong fiscal year.</td>
+<td><code>FY2023</code></td>
+<td>75.84% from the FY2025 column</td>
+<td>No result. The table covers FY2025 and FY2024.</td>
 </tr>
 <tr>
-<td><code>USD billions</code></td>
-<td>Values stay in <code>USD millions</code></td>
-<td>Divide by <code>1,000</code> explicitly; keep raw unit in trace.</td>
+<td><code>FY2025 in USD billions</code></td>
+<td>Compute revenue stays in USD millions.</td>
+<td>Still in USD millions. Divide 11,240 by 1,000 to report $11.24 billion.</td>
 </tr>
 <tr>
-<td><code>FY2027</code> or <code>Japanese yen</code></td>
-<td><code>matched: false</code>, empty rows and metrics</td>
-<td>Guardrail caught known out-of-scope token; still check scope.</td>
+<td><code>FY2027</code> or <code>FY2025 in Japanese yen</code></td>
+<td>No rows or calculated amounts</td>
+<td>No rows or calculated amounts</td>
 </tr>
 </tbody>
 </table></div>
@@ -108,7 +118,7 @@
 <figcaption>Figure 2 · A read-only database role bounds both which tables a query can access and how many rows or milliseconds it can consume.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/09b-text-to-sql-tool-loop.excalidraw" download>Excalidraw ↓</a><a href="figures/09b-text-to-sql-tool-loop.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Checking the total locally" data-for="Choosing the denominator">This Node.js check runs my browser notebook engine (<code>browser-rag/notebook-engine.mjs</code>) directly to reproduce both the 75.84% share and the FY2023 soft-match trap.</p>
+<p data-kind="e" data-topic="Checking the total locally" data-for="Choosing the denominator">This Node.js example runs <a href="https://github.com/1235357/1235357.github.io/tree/466bf456b225d842d229483ec2151a3d667e6162/browser-rag">the notebook engine at version 466bf45</a> from the site repository root. It records the answer the engine gives for FY2024, then independently computes the share from that year’s three cells.</p>
 <pre><code class="language-js">import assert from 'node:assert/strict';
 import { PRESET_QUESTIONS, STRUCTURED_TABLES } from './browser-rag/notebook-corpus.mjs';
 import { runStructuredTableLookup } from './browser-rag/notebook-engine.mjs';
@@ -119,11 +129,20 @@ const run = text =&gt; runStructuredTableLookup(STRUCTURED_TABLES, text);
 const annual = run(q);
 assert.deepEqual([annual.tableId, annual.matchedRows.length, annual.unit], ['tbl-segment-fy2025', 2, 'USD millions']);
 assert.deepEqual(annual.computedMetrics.slice(0, 2).map(m =&gt; m.value), ['$14,820M', '75.84%']);
-assert.equal(run(q.replace('FY2025', 'FY2023')).fiscalPeriod, 'FY2025'); // soft match trap!
+const prior = run(q.replace('FY2025', 'FY2024'));
+const table = STRUCTURED_TABLES.find(t =&gt; t.id === prior.tableId);
+const values = table.rows.map(r =&gt; r['FY2024 ($M)']);
+const total = values.reduce((sum, value) =&gt; sum + value, 0);
+const share = (100 * values[0] / total).toFixed(2) + '%';
+assert.deepEqual([prior.fiscalPeriod, prior.computedMetrics[1].value], ['FY2025', '75.84%']);
+assert.deepEqual([values[0], total, share], [6530, 9410, '69.39%']);
+assert.notEqual(prior.computedMetrics[1].value, share);
+assert.equal(run(q.replace('FY2025', 'FY2023')).fiscalPeriod, 'FY2025');
 assert.equal(run(q.replace('FY2025', 'FY2027')).matched, false);
 </code></pre>
 <h2 id="applied-in-my-project">What runs in the notebook</h2>
-<p data-kind="t" data-topic="JavaScript and SQL preview" data-for="Selecting rows with SQL">In the <a href="https://1235357.github.io/browser-rag/notebook.html#cell-structured">structured-table lookup step of the interactive browser RAG notebook</a>, my local JavaScript engine computes division totals directly while showing the equivalent SQL query, and <code>runStructuredTableLookup</code> returns <code>tableId</code>, <code>fiscalPeriod</code>, and <code>unit</code> beside every number.</p>
+<p data-kind="t" data-topic="JavaScript and SQL preview" data-for="Selecting rows with SQL">The <a href="https://1235357.github.io/browser-rag/notebook.html#cell-structured">notebook’s structured lookup</a> runs in JavaScript. In version 466bf45 the <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-engine.mjs#L1923-L1940">SQL preview</a> described two matching rows even though the calculation included three. The <a href="https://github.com/1235357/1235357.github.io/blob/982297f89e27c223540b95943dbf66d4be7db196/browser-rag/notebook-engine.mjs#L1959-L1985">revised preview</a> names the selected column and counts all three source rows. It illustrates a query. The notebook runs no database here.</p>
+<p>The code sample above preserves the earlier failure. The <a href="https://github.com/1235357/1235357.github.io/blob/982297f89e27c223540b95943dbf66d4be7db196/browser-rag/tests/notebook-engine.test.mjs#L596-L636">revised tests</a> check the selected period, the three amounts and what happens when the requested column is missing.</p>
 <p data-kind="c" data-topic="Related filing checks">For real SEC filings, <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> verifies declared periods at startup (<a href="08-source-bound-startup.html">Chapter 08</a>), and the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> separates direct cell lookup from drafting an answer (<a href="https://docs.anyscale.com/rag/structured-data">Anyscale Structured Data</a>).</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="08-source-bound-startup.html">A familiar filename, a different report</a> <a href="10-production-scalability.html">The cost of asking twice</a> →</nav></article></main></body></html>

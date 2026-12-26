@@ -3,19 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The top hit had the wrong year · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=ce78f680175f" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=717bd2243b5b"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=9d228909cae4" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=6d012f565b18"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="3"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 03</small><a class="work" href="https://1235357.github.io/#nvidia-rag">View the project ↗</a>
-<h1>The top hit had the wrong year</h1><p id="thought">A search for quarterly revenue at the fictional Horizon Photonics ranks an annual sales note first. Even with the right table in view, <a class="wiki" href="04-preserve-evidence-before-embedding.html" data-hint="A search tool splits a table into pieces. If a number loses its heading, the reader still has to guess what the figure measures.">one column heading</a> separates a division’s sales from the company total.</p></header>
+<h1>The top hit had the wrong year</h1><p id="thought">How did first-quarter revenue change from fiscal 2025 to fiscal 2026 for Horizon Photonics and its Compute division? Search turns up an annual note first. Even after we find the right quarter, the <a class="wiki" href="04-preserve-evidence-before-embedding.html" data-hint="A row label identifies the business. A column heading identifies the period. The next chapter shows what can disappear when a search tool splits a table.">row label</a> still matters.</p></header>
 <ol class="trace" aria-label="Sequence"><li>Quarterly question</li><li>Annual note</li><li>Missing numbers</li></ol><div class="prose"><span id="ranking-is-not-confidence"></span>
-<p data-kind="e" data-topic="A sales limit" data-for="What similarity measures">The notebook searches 64 sample filings for Horizon Photonics. The question asks how first-quarter revenue changed from fiscal 2025 to 2026. The first result described a 6% cap on sales to any one customer. It gave neither quarter’s revenue.</p>
-<p data-kind="d" data-topic="What similarity measures">Why did a sales limit come first? The search compares two lists of numbers, one representing the question and one representing the passage. Their alignment gives a cosine score of <strong>0.631381</strong>. Shared sales terms can raise that score even when the passage covers a different period.</p>
+<p data-kind="e" data-topic="A sales limit" data-for="What similarity measures">Horizon Photonics is fictional. Its <a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-corpus.mjs#L877-L878">annual note</a> says no single non-cloud enterprise or regional sovereign deployment accounted for more than 6% of fiscal 2025 revenue. Two cloud customers each exceeded that share. The 6% figure describes a specific group and tells us nothing about either quarter’s sales.</p>
+<p data-kind="d" data-topic="What similarity measures">Why did the annual note come first? The search compares two lists of numbers, one representing the question and one representing the passage. Their alignment gives a cosine score of <strong>0.631381</strong>. Shared sales terms can raise that score even when the passage covers a different period.</p>
 
 <p><a id="first-understand-the-exact-calculation"></a></p>
 <h2 id="why-top-1-cosine-still-misses-the-target-period">How the annual note lost first place</h2>
-<p data-kind="e" data-topic="Four controlled searches" data-for="What similarity measures">I ran four controlled searches across those 64 filings (1,204 passages of 360 characters with 64-character overlap). Stepping from plain vectors to hybrid reciprocal rank fusion (RRF) and reranking, I kept the top five hits per run.</p>
+<p data-kind="e" data-topic="Four controlled searches" data-for="What similarity measures">The four searches below use the <a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-corpus.mjs#L4452-L4460">same quarterly question</a>. In this version of the notebook, 15 of the 64 sample documents cover finance. Splitting by section and table with size 360 and overlap 64 produces 1,204 passages. Each search rewrites the question and keeps five results. The table shows which one came first.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -28,7 +28,7 @@
 <tr>
 <td style="text-align: left;"><strong>Dense, all periods</strong></td>
 <td style="text-align: left;"><code>fin-fy2025-ops::p2::u16-651-772</code> · cos <strong>0.631381</strong></td>
-<td style="text-align: left;">Full-year FY2025 6% customer cap (wrong period and metric).</td>
+<td style="text-align: left;">The 6% figure covers specific customers and deployments over all of FY2025.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Dense, Q1 FY2026 filter</strong></td>
@@ -48,7 +48,7 @@
 </tbody>
 </table></div>
 <p data-kind="t" data-topic="Three different leaders" data-for="What similarity measures">Filtering to <code>Q1 FY2026</code> cut 1,204 passages to 18 and lifted the runner-up to rank 1 at <code>0.603122</code>, still citing a 14% product ramp.</p>
-<p>Hybrid search with reranking promoted Data Center Compute ($3,560 million vs. $2,410 million), while full company totals ($4,480 million and $3,180 million) remained in <code>fin-q1-fy2026::p1::u16-161-305</code>.</p>
+<p>After reranking, the <a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-corpus.mjs#L984-L995">quarterly table</a> came first. Its Data Center Compute row shows $3,560 million in Q1 FY2026 and $2,410 million in Q1 FY2025. For the whole company, the fourth result gives $4,480 million and $3,180 million in the same order. That passage starts at position 161 on page 1.</p>
 
 <figure class="kunling-figure" id="ranking-vs-threshold-figure">
 <div class="diagram-scroll-frame">
@@ -60,7 +60,7 @@
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="what-each-retrieval-lever-controls">Four decisions that change the result</h3>
-<p data-kind="d" data-topic="Selecting relevant evidence">The search narrows the field four times before a passage reaches the model.</p>
+<p data-kind="d" data-topic="Selecting relevant evidence">Four decisions shape which figures reach a reader. The last one still needs someone to check the source.</p>
 <ol>
 <li><strong>Rephrase the question.</strong> Expand abbreviations into filing terminology.</li>
 <li><strong>Limit the search.</strong> Filter by company, period and access before ranking so ineligible rows cannot fill the shortlist.</li>
@@ -135,8 +135,9 @@ print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 r
 </figure>
 
 <h2 id="applied-in-my-project">Following the rankings in the notebook</h2>
-<p data-kind="e" data-topic="Notebook and PDF calculations" data-for="Combining ranked lists">In the retrieval step of the <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">interactive browser RAG notebook</a>, my scoring engine fuses 64-dimensional vectors with BM25 keywords across all 64 filings before reranking (<a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145">notebook-engine.mjs</a>).</p>
-<p>For local PDFs, WebGPU in the <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> displays 384-dimensional MiniLM scores beside the text. <a href="blog-weflow-02-rbac-ledger.html">WeFlow permissions, Chapter 12</a> and <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> filter eligible sources before ranking.</p>
+<p data-kind="e" data-topic="Notebook and PDF calculations" data-for="Combining ranked lists">The <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-period-drift-q1#cell-retrieval">interactive browser RAG notebook</a> can combine 64-dimensional vectors with BM25 keyword rankings. The figures above use <a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L936-L1145">version a6b103a</a>. Repeating the first search on <a href="https://github.com/1235357/1235357.github.io/blob/466bf456b225d842d229483ec2151a3d667e6162/browser-rag/notebook-corpus.mjs#L4515-L4523">version 466bf45</a> gives 1,207 passages and a score of 0.636404. The same annual note still comes first.</p>
+<p>The <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a> uses 384-dimensional MiniLM vectors for local PDFs. The <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> project searches a separate collection of filings.</p>
+<p><a href="blog-weflow-02-rbac-ledger.html">WeFlow permissions, Chapter 12</a> shows why the order of filtering matters. The browser demo searches only documents the customer can read. In the Python hybrid search, the keyword query takes up to 40 matches from the shared index and then checks their IDs against the permitted set. Private memos can fill those 40 places and leave a public notice out. The vector search starts with permitted documents and can still find it.</p>
 
 <figure aria-label="Browser lab for the similarity walkthrough" class="architecture-figure" id="browser-ranking-lab">
 <div class="figure-heading"><span class="figure-status">COMPUTATION NOTEBOOK</span><h2>Inside a passage score</h2></div>
