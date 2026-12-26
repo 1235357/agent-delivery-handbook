@@ -240,6 +240,7 @@ dialog.zoom-sheet{max-width:none;max-height:none;width:min(96vw,110rem);height:9
  header.paperbar .four{width:1.32rem;height:1.32rem;flex:0 0 1.32rem}
  body:has(.desk) .paperbar nav{width:auto;flex:0 1 auto;justify-content:flex-end;flex-wrap:wrap;gap:.2rem;margin-left:auto}
  body:has(.desk) .paperbar nav>a{display:none}
+ body:has(.desk) .paperbar nav>a:last-of-type{display:inline-flex;margin-left:.45rem;padding-inline:.15rem}
  body:has(.cover) .paperbar nav{width:100%;flex:1 0 100%;justify-content:flex-start;flex-wrap:wrap;gap:.1rem .9rem}
  .paperbar nav a:not(.identity){font-size:.86rem;min-height:40px}
  .type-tools{gap:.08rem}
