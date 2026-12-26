@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The last headline before the cutoff · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -122,7 +122,7 @@ print(before, after)
 assert before == after == 2.0
 
 </code></pre>
-<p data-kind="c" data-topic="What the test covers">Both calls return <code>2.0</code>, whereas slicing over <code>values[:]</code> would pull Tuesday into the baseline and trip the assertion. Checking Monday’s exact article arrival timestamps still requires a separate guard.</p>
+<p data-kind="c" data-topic="What the test covers">Both calls return <code>2.0</code>, whereas slicing over <code>values[:]</code> leaks Tuesday’s score into the baseline and trips the assertion. Enforcing the intraday 4:00 p.m. New York cutoff on Monday’s headlines operates upstream of this window check using each article’s arrival timestamp.</p>
 <p><a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
 <a id="4-concrete-stage-to-stage-json-contracts-op-1-op-2-op-3"></a></p>
 <h2 id="json-contract-and-denominator-guards">Why 270 articles produce 20 predictions</h2>

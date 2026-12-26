@@ -39,7 +39,7 @@ window.bookGraph = {
           "label": "Chapter 07"
         },
         {
-          "quote": "Figure 6 · In this design, the main thread passes data between the PDF parser and the worker that prepares the search index. Open full-size → · Editable JSON · Worker contracts →.",
+          "quote": "Figure 6 · In this worker topology, the main thread coordinates handoffs between the PDF parser and the indexing worker. Open full-size → · Editable JSON · Worker contracts →.",
           "label": "Worker contracts →"
         },
         {
@@ -566,7 +566,7 @@ window.bookGraph = {
     "n": 11,
     "part": "Memory and permissions",
     "title": "A missing public answer",
-    "intro": "“What does the starter plan cost?” The public FAQ gives the price. In this four-document example, three private memos outrank it and the customer sees an empty result.",
+    "intro": "“What does the starter plan cost?” The public FAQ has the answer, yet in a four-document index three private memos outrank it and the customer sees an empty result.",
     "out": [
       "blog-weflow-02-rbac-ledger.html",
       "blog-weflow-03-mcp-pruner-ast.html"
@@ -578,7 +578,7 @@ window.bookGraph = {
     "context": {
       "blog-weflow-02-rbac-ledger.html": [
         {
-          "quote": "“What does the starter plan cost?” The public FAQ gives the price. In this four-document example, three private memos outrank it and the customer sees an empty result.",
+          "quote": "“What does the starter plan cost?” The public FAQ has the answer, yet in a four-document index three private memos outrank it and the customer sees an empty result.",
           "label": "three private memos outrank it"
         }
       ],
@@ -851,7 +851,7 @@ window.bookGraph = {
     "n": 17,
     "part": "Memory and permissions",
     "title": "A reply moves into a group chat",
-    "intro": "“Thursday approved” sounds like good news for Packaging. In this example, the room that supplied the answer belongs to a different project.",
+    "intro": "“Thursday approved” sounds like good news for Packaging, except the room that supplied that message belongs to another project.",
     "out": [
       "blog-weflow-09-project-hint-and-scope.html",
       "blog-weflow-05-evidence-and-completion.html"
@@ -863,11 +863,11 @@ window.bookGraph = {
     "context": {
       "blog-weflow-09-project-hint-and-scope.html": [
         {
-          "quote": "“Thursday approved” sounds like good news for Packaging. In this example, the room that supplied the answer belongs to a different project.",
-          "label": "the room that supplied the answer"
+          "quote": "“Thursday approved” sounds like good news for Packaging, except the room that supplied that message belongs to another project.",
+          "label": "the room that supplied that message"
         },
         {
-          "quote": "…scenarios modeled on those rules. You can compare access filters interactively in the Systems Lab RBAC walkthrough, and Chapter 19 explains why a project preference guides ranking without ever granting access.",
+          "quote": "…worked multi-room scenarios. You can compare access filters interactively in the Systems Lab RBAC walkthrough, and Chapter 19 explains why a project preference guides ranking without ever granting access.",
           "label": "Chapter 19"
         }
       ],
@@ -1158,7 +1158,7 @@ window.bookGraph = {
       ],
       "blog-ac-04-rollback-evidence.html": [
         {
-          "quote": "…result leaves the remote relay untested. When the failure happens right after a software update rather than a reboot, two small pointer files decide which version boots next. See also the Agent Continue brief and 6-layer showcase.",
+          "quote": "…bridge stays distinct from checking the remote relay. When the failure follows a software update rather than a reboot, two small pointer files decide which version boots next. See also the Agent Continue brief and 6-layer showcase.",
           "label": "two small pointer files decide which version boots"
         }
       ]
@@ -1438,7 +1438,7 @@ window.bookGraph = {
     "n": 30,
     "part": "Running models locally",
     "title": "A fast reply from the standby model",
-    "intro": "In this example, local-default streams 55 tokens a second. The next question waits half a minute for its first word. Before comparing speeds, check which model answered each request.",
+    "intro": "local-default streams at 55 tokens a second, yet the next question waits half a minute for its first word. Before comparing speeds, check which model answered each request.",
     "out": [
       "blog-strata-06-serving-identity.html",
       "blog-strata-01-moe-offload.html",
@@ -1455,7 +1455,7 @@ window.bookGraph = {
     "context": {
       "blog-strata-06-serving-identity.html": [
         {
-          "quote": "In this example, local-default streams 55 tokens a second. The next question waits half a minute for its first word. Before comparing speeds, check which model answered each request.",
+          "quote": "local-default streams at 55 tokens a second, yet the next question waits half a minute for its first word. Before comparing speeds, check which model answered each request.",
           "label": "which model answered"
         }
       ],
@@ -1584,20 +1584,20 @@ window.bookGraph = {
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that dated record to a specific customer answer still requires request-level history.",
+          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply depends on per-request logs.",
           "label": "the answering worker"
         }
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that dated record to a specific customer answer still requires request-level history.",
+          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply depends on per-request logs.",
           "label": "slot wait"
         }
       ],
       "blog-strata-06-serving-identity.html": [
         {
-          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that dated record to a specific customer answer still requires request-level history.",
-          "label": "dated record"
+          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply depends on per-request logs.",
+          "label": "engine snapshot"
         }
       ]
     },
@@ -1791,14 +1791,14 @@ window.bookGraph = {
       ],
       "blog-zebra-02-versioned-triage.html": [
         {
-          "quote": "…Even when the prototype ranks the right FAQ first, people still write the final reply, and a top result can point to the wrong manual or a passage that never supports the advice.",
+          "quote": "…when search ranks the right FAQ first, a human still verifies the final reply because a top hit can still belong to the wrong manual or a passage that stops short of supporting the fix.",
           "label": "the wrong manual"
         }
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "…prototype ranks the right FAQ first, people still write the final reply, and a top result can point to the wrong manual or a passage that never supports the advice.",
-          "label": "a passage that never supports the advice"
+          "quote": "…the right FAQ first, a human still verifies the final reply because a top hit can still belong to the wrong manual or a passage that stops short of supporting the fix.",
+          "label": "a passage that stops short of supporting the fix"
         }
       ]
     },
@@ -1826,7 +1826,7 @@ window.bookGraph = {
     "n": 37,
     "part": "Support and review",
     "title": "The right fix for a different device",
-    "intro": "A technician reports version 15.0. In this example, the manual requires at least 15.0.90. Until the technician supplies the last number, the support assistant cannot tell whether the instructions apply.",
+    "intro": "A technician reports version 15.0, while the manual requires at least 15.0.90. Until the final patch component arrives, the support assistant holds the instructions rather than guessing.",
     "out": [
       "blog-zebra-techdocs.html",
       "blog-cs496-02-audit-the-receipt.html"
@@ -1840,7 +1840,7 @@ window.bookGraph = {
     "context": {
       "blog-zebra-techdocs.html": [
         {
-          "quote": "A technician reports version 15.0. In this example, the manual requires at least 15.0.90. Until the technician supplies the last number, the support assistant cannot tell whether the instructions apply.",
+          "quote": "A technician reports version 15.0, while the manual requires at least 15.0.90. Until the final patch component arrives, the support assistant holds the instructions rather than guessing.",
           "label": "manual"
         },
         {
@@ -1850,7 +1850,7 @@ window.bookGraph = {
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "My local tests verify rule selection, all three outcomes, and interrupted saves, though live accuracy still requires real device observations. Reviewers can also catch mistakes when every file matches yet the reply recommends the wrong connection.",
+          "quote": "…end-to-end support accuracy on live tickets requires real device observations. Reviewers can also catch mistakes when every file matches yet the reply recommends the wrong connection.",
           "label": "every file matches yet the reply recommends the wrong connection"
         }
       ]
@@ -2327,7 +2327,7 @@ window.bookGraph = {
           "label": "the same blue circle"
         },
         {
-          "quote": "Reading the code alone cannot settle how a saved spreadsheet was produced, whereas the repository artifacts let me audit whether a training image appeared in validation.",
+          "quote": "Static code review traces the intended call path, while the saved repository artifacts let me audit whether a training image appeared in validation directly.",
           "label": "whether a training image appeared in validation"
         }
       ]

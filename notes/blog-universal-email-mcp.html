@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A draft and a missing reply · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -48,7 +48,7 @@
 </table></div>
 <p data-kind="e" data-topic="One more recipient" data-for="Cloud authorization">Suppose a team lets its cloud assistant send order updates to one supplier. A colleague adds another supplier to Cc. Can the assistant still send the update on its own?</p>
 <p data-kind="d" data-topic="Cloud authorization">The cloud worker can use approval for that job or an active grant that permits automatic sending. If the only grant covers the first supplier, adding the second takes the message outside its scope. Without separate approval, the worker leaves the job in the queue.</p>
-<details><summary>How does the worker check Cc?</summary><p>The worker in <code>jobs.ts</code> (<code>tryClaimRow</code>) combines To, Cc and Bcc. The grant check in <code>grants.ts</code> (<code>checkAuthorization</code>) looks for a single grant that permits this type of mail and covers every recipient. Passing that check still tells us nothing about delivery.</p></details>
+<details><summary>How does the worker check Cc?</summary><p>The worker in <code>jobs.ts</code> (<code>tryClaimRow</code>) aggregates To, Cc, and Bcc into one recipient list, and <code>grants.ts</code> (<code>checkAuthorization</code>) requires a single active grant covering both the message type and every recipient. Passing authorization admits the job for dispatch; confirming delivery still depends on the mail provider’s acceptance receipt.</p></details>
 <p data-kind="e" data-topic="A replacement worker" data-for="Interrupted sends">After a cloud crash, the replacement worker sees only the last Postgres row and cannot know whether the provider already accepted the reply.</p>
 
 <figure class="kunling-figure" id="universal-email-mcp-oauth-and-modes-figure">

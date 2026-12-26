@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The question that reached the model · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -53,8 +53,8 @@ What shape? -&gt; 'What shape?'
 
 </code></pre>
 <p data-kind="c" data-topic="Reading the two columns">The left column prints the loop’s label while the right shows what the child actually received, so two empty strings expose the dropped questions immediately.</p>
-<h2 id="where-to-look-in-a-real-model-call">How I’d check a model run</h2>
+<h2 id="where-to-look-in-a-real-model-call">How to verify a live model run</h2>
 <p data-kind="d" data-topic="Checking the model inputs"><a href="https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/llava/eval/model_vqa.py#L36-L81">The separate batch evaluator</a> reads <code>text</code>, inserts an image marker, and encodes the conversation into token IDs while converting the image into a numeric tensor, passing both into <code>model.generate</code> through <code>input_ids</code> and <code>images</code>.</p>
 <p data-kind="e" data-topic="One circle twice" data-for="Checking the model inputs">Before generation starts, “What color?” and “What shape?” should yield distinct token IDs paired with identical image tensors, while expected answers (“blue” and “circle”) stay with the scorer outside the prompt.</p>
-<p data-kind="c" data-topic="Limits of the trace">Reading the code alone cannot settle how a saved spreadsheet was produced, whereas the repository artifacts let me audit <a href="blog-llava-gi.html">whether a training image appeared in validation</a>.</p>
+<p data-kind="c" data-topic="Limits of the trace">Static code review traces the intended call path, while the saved repository artifacts let me audit <a href="blog-llava-gi.html">whether a training image appeared in validation</a> directly.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-llava-gi.html">A training image in the validation set</a> <a href="blog-newspulse-cs310.html">The last headline before the cutoff</a> →</nav></article></main></body></html>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A training image in the validation set · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -102,7 +102,7 @@ print(len(shared), sum(r["id"] in shared for r in valid))
 
 </code></pre>
 <p data-kind="e" data-topic="The first output line" data-for="Checking image overlap">The first line, <code>322 19 0</code>, confirms 322 distinct image-and-prompt pairs, 19 validation image IDs, and zero exact image–question–answer repeats across splits, while the assertions catch duplicates that could hide missing predictions.</p>
-<p data-kind="e" data-topic="The shared image" data-for="Checking image overlap">The second line, <code>1 16</code>, flags one shared image ID covering 16 validation questions, leaving <strong>306 questions across 18 unseen image IDs</strong> to score separately. Whether the model memorized that frame remains an open question.</p>
+<p data-kind="e" data-topic="The shared image" data-for="Checking image overlap">The second line, <code>1 16</code>, isolates one shared image ID covering 16 validation prompts, separating <strong>306 prompts across 18 genuinely held-out images</strong> for clean reporting rather than mixing seen and unseen frames.</p>
 <p><a id="4-why-rouge-1-recall-alone-lies-and-how-paired-cider-catches-it"></a></p>
 <h2 id="would-you-give-yes-or-no-full-credit">When “yes or no” earns full credit</h2>
 <p data-kind="t" data-topic="Two replies to one question" data-for="Matching the answer">Even after separating out the 16 overlapping rows, the grading metric itself can still hide weak answers. When the reference answer is simply “yes,” both “yes” and a hedging reply like “yes or no” contain that required word, yet only one actually answers the question.</p>
@@ -119,7 +119,7 @@ print(len(shared), sum(r["id"] in shared for r in valid))
 </div>
 </div>
 <h2 id="applied-in-llava-gi">Which answers to count</h2>
-<p data-kind="d" data-topic="Matching the answer">Before scoring, I would define accepted yes/no formats up front and review hedged answers separately, while pairing longer descriptions with CIDEr to compare word sequences against references. Because this benchmark evaluates dataset question answering rather than diagnosis, clinical accuracy stays outside the study’s scope.</p>
+<p data-kind="d" data-topic="Matching the answer">Before scoring, I would define accepted yes/no formats up front and review hedged answers separately, while pairing longer descriptions with CIDEr to compare word sequences against references. As a dataset VQA study on Kvasir-VQA rather than a diagnostic tool, the evaluation measures benchmark answer alignment rather than clinical accuracy.</p>
 <p data-kind="c" data-topic="Project records">The <a href="https://github.com/Lareina2441/LLaVA-GI/tree/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a">collaborative repository</a> holds the training configuration, a <a href="blog-llava-gi-02-question-through-inference.html">companion trace</a> follows one question into the model call, and the <a href="https://1235357.github.io/projects/llava-gi.html">project overview</a> summarizes the team effort.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-03-reference-sensitivity.html">Different scores for the same clips</a> <a href="blog-llava-gi-02-question-through-inference.html">The question that reached the model</a> →</nav></article></main></body></html>

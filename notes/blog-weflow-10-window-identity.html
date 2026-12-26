@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The wrong chat after a restart · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -65,9 +65,9 @@
 </tbody>
 </table></div>
 <h2 id="applied-in-my-project-grass-desktop-adapter">What changed on December 11</h2>
-<p data-kind="c" data-topic="Simulating a restart">The December 11 change stops the window worker when the live identity differs from the saved one. Two local simulations cover a reused handle and a chat that closes and never reopens.</p>
+<p data-kind="c" data-topic="Simulating a restart">The December 11 update halts the window worker whenever live UIA identity diverges from the saved binding, backed by two local test harnesses covering handle reuse and permanently closed chats.</p>
 <h2 id="what-if-the-window-changes-while-the-worker-starts">The gap between finding a window and pasting</h2>
-<p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">Even careful rediscovery leaves a brief timing window while a fresh worker boots up. In this Python sketch, all three open windows share the expected window class: <code>found</code> captures what the scan saw initially, and <code>now</code> reflects the live window state a moment later right before pasting.</p>
+<p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">Even careful rediscovery leaves a brief race window while a fresh worker initializes. In the Python check below, all three open windows share the expected window class: <code>found</code> records the initial scan, and <code>now</code> reflects the live window state a moment later right before pasting.</p>
 <pre><code class="language-python">found = {101: "B", 102: "B", 103: "A"}
 
 now = found.copy()

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Behind a connected badge · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -111,7 +111,7 @@
 <tr>
 <td>No public endpoint configured</td>
 <td><code>publicDiscovery.skipped</code></td>
-<td>Local checks make no claim about remote relays</td>
+<td>Remote relay skipped when no public endpoint is configured</td>
 </tr>
 </tbody>
 </table></div>
@@ -176,7 +176,7 @@
 <ol>
 <li><code>GET /readyz</code> returns <code>200</code>, confirming the bridge is running (L2).</li>
 <li><code>GET /ext/status</code> returns <code>200</code>, confirming the browser’s key still passes (L4).</li>
-<li><a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/streamable-http-server.mjs#L5226-L5243"><code>POST /ext/self-test</code> returns a report</a> with HTTP <code>200</code>. In this example, <code>checks.loopbackToolRoundTrip.error</code> reads <code>bridge_paused</code> and <code>failingLayer</code> reads <code>L6_revocation</code>.</li>
+<li><a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/streamable-http-server.mjs#L5226-L5243"><code>POST /ext/self-test</code> returns a report</a> with HTTP <code>200</code>. Here <code>checks.loopbackToolRoundTrip.error</code> reports <code>bridge_paused</code> and <code>failingLayer</code> pinpoints <code>L6_revocation</code>.</li>
 </ol>
 <p>The operator had paused the bridge before the test. Leave that choice intact. Even a healthy, active bridge can report <code>423</code> <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/streamable-http-server.mjs#L1793-L1855">inside the pause check</a>. The test briefly holds execution to see whether Windows blocks a tool and rejects a request for runtime identity.</p>
 <p data-kind="t" data-topic="Shell and desktop access" data-for="Six separate checks">A successful <code>echo</code> and <code>windows_status</code> round trip covers two tools. The bridge has 18 core tools and <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/mcp-security.mjs#L17-L26">eight desktop controls</a>. The client’s grant and the current Windows policy determine which ones it may use.</p>
@@ -192,7 +192,7 @@
 <figure class="kunling-figure" id="agent-continue-session-handoff-figure">
 <div class="diagram-scroll-frame"><a href="figures/agent-continue-session-handoff.svg"><img width="1160" height="640" alt="A diagnostic handoff records which local, transport, identity and tool checks completed, the observed pause state, and the next check for the operator." decoding="async" loading="eager" src="figures/agent-continue-session-handoff.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Agent Continue v6.3.0 | What to Record After Diagnosis</div><div class="figure-annotation">A diagnostic handoff carries the observed result and the next check to another operator.</div><div class="figure-annotation">Diagnose the local bridge, transport, identity and tools</div><div class="figure-annotation">Record what was checked and what still needs evidence</div><div class="figure-annotation">Retain a deliberate operator pause. Verify untested channels or tools independently.</div><div class="figure-label"><b>L1-L2 / Browser and Device</b><span>01 Extension permissions Local bridge readiness</span><span class="figure-path">inspect → L3-L4 / Transport and Identity</span></div><div class="figure-label"><b>L3-L4 / Transport and Identity</b><span>02 Selected channel Accepted pairing or authorization</span><span class="figure-path">inspect → L5-L6 / Tools and Revocation</span></div><div class="figure-label"><b>L5-L6 / Tools and Revocation</b><span>03 Loopback tool results Operator pause state</span><span class="figure-path">record the observation → Record the Observation</span></div><div class="figure-label"><b>Record the Observation</b><span>04 Which channel and probe? What result did it report?</span><span class="figure-path">note → Pass On the Next Check</span></div><div class="figure-label"><b>Pass On the Next Check</b><span>05 Identify the unanswered question. Keep any active operator pause.</span><span class="figure-path">carry forward → Mark What Is Untested</span></div><div class="figure-label"><b>Mark What Is Untested</b><span>06 A successful local result leaves the remote route open.</span></div></div></details>
-<figcaption>A handoff tells the next engineer where to start and which checks are still open.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/agent-continue-session-handoff.excalidraw" download>Excalidraw ↓</a><a href="figures/agent-continue-session-handoff.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>A handoff tells the next engineer what passed locally and which remote checks remain.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/agent-continue-session-handoff.excalidraw" download>Excalidraw ↓</a><a href="figures/agent-continue-session-handoff.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p data-kind="e" data-topic="The remote server" data-for="Six separate checks">A private Linux host can still refuse commands over a healthy tunnel, so I verify routing, tunnel, MCP framing, and policy separately without exposing the host publicly.</p>
@@ -209,6 +209,6 @@
 <p data-kind="c" data-topic="Project references">See the <a href="https://1235357.github.io/projects/agent-continue.html">Agent Continue brief</a>, <a href="https://1235357.github.io/agent-continue.html">6-layer showcase</a>, <a href="https://1235357.github.io/agent-continue/index.html">portal</a>, and <a href="https://1235357.github.io/agent-continue/privacy.html">privacy policy</a>.</p>
 <p><a id="quick-unseen-self-check"></a></p>
 <h2 id="what-if-an-upgrade-runs-while-paused">A pause survives an upgrade</h2>
-<p data-kind="e" data-topic="Restart while paused" data-for="Six separate checks">Suppose an operator pauses the bridge before an upgrade. On restart, check the operator setting and the tool result together. A passing temporary pause check alone cannot tell you whether the upgrade preserved the earlier choice.</p>
+<p data-kind="e" data-topic="Restart while paused" data-for="Six separate checks">When an operator pauses the bridge before an upgrade, verify both the persisted pause flag and a live tool call after restart, because the self-test’s temporary pause probe exercises only the pause mechanism itself.</p>
 </div>
 <nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-10-window-identity.html">The wrong chat after a restart</a> <a href="blog-ac-02-security-relay.html">Two routes to one desktop</a> →</nav></article></main></body></html>

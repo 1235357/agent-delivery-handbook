@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A healthy service with a queue · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -27,13 +27,13 @@
 </div>
 </div>
 <h2 id="2-queue-math-incident-log-replay">How a request can start and still time out</h2>
-<p data-kind="e" data-topic="Two tenths left" data-for="Waiting for a slot">Even getting off the waiting list does not guarantee an answer if almost no deadline remains. Follow one short request with a two-second timeout:</p>
+<p data-kind="e" data-topic="Two tenths left" data-for="Waiting for a slot">Clearing the queue still ends in a timeout if almost none of the caller’s budget remains. Follow one short request with a two-second deadline:</p>
 <ol>
 <li>The short chat arrives behind a long document with a two-second budget.</li>
 <li>It waits 1.8 seconds for admission time, leaving just 0.2 seconds before the caller gives up.</li>
 <li>Because reading the prompt needs 0.4 seconds before the first word appears, the caller times out halfway through active work.</li>
 </ol>
-<p>Without admission timestamps, that late start looks identical to a slow model. The table below records what our November 8 and December 11 logs actually captured, and what still required a controlled mixed-workload replay.</p>
+<p>Without admission timestamps, that late start looks identical to a slow model. The table below separates what our November 8 and December 11 logs recorded directly from the mixed-workload replays needed to compare both builds.</p>
 <div class="math-formula"><code>time to first token = wait for a slot + time from admission to the first token</code></div>
 <p data-kind="c" data-topic="Two dated observations">On November 8, the model list returned Hypertext Transfer Protocol (HTTP) 200 in 35 milliseconds while short chats timed out. December’s build advertised the same 262,144-token ceiling, so comparing the two builds requires replaying the mixed workload under identical admission logs.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
@@ -41,7 +41,7 @@
 <tr>
 <th>Observation</th>
 <th>What we recorded</th>
-<th>What I’d check next</th>
+<th>What to check next</th>
 </tr>
 </thead>
 <tbody>
@@ -99,7 +99,7 @@ for (const slotFree of [1, 2.6, 2.8, 8]) {
 </tr>
 <tr>
 <td>2.6 s</td>
-<td>The first token arrives exactly at the deadline. This simulation counts it as on time.</td>
+<td>The first token arrives right at the deadline (counted as on time under the inclusive <code>&lt;=</code> cutoff).</td>
 </tr>
 <tr>
 <td>2.8 s</td>
