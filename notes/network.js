@@ -1982,6 +1982,8 @@ window.bookGraph = {
       "A gap between operations",
       "The third reviewer",
       "One round in the browser",
+      "An explicit request",
+      "Keep the code, change the task",
       "A separate debate job",
       "Two bug reports",
       "An actionable critique",
@@ -2043,6 +2045,7 @@ window.bookGraph = {
       "Running the example",
       "A counted but unreadable reply",
       "Readable comments",
+      "Keep one suggestion in view",
       "One more handoff"
     ]
   },
