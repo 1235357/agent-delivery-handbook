@@ -15,9 +15,9 @@
 <section class="intro">
 <div class="eyebrow">05 / Sales email · Simulation</div>
 <h1>Was the email address <em class="brush-accent">wrong?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>A buyer never gets a message from Northbay Valve Works. In one run the relay times out before reaching the mailbox. In another, the receiving server says “No such user.” Only the second run gives the team a reason to stop using that address.</p>
+<p>A buyer never gets the email. Did the sender’s relay time out, or did the receiving server say “No such user”? Northbay Valve Works checks the address, the delivery attempt and the reply separately.</p>
 <div class="summary-strip">
-<span class="pill" id="overall-pill" aria-live="polite">3/17 presets pass all release gates</span>
+<span class="pill" id="overall-pill" aria-live="polite" aria-atomic="true" data-kind="blocked" style="font:650 1rem/1.4 var(--ui);text-transform:none;letter-spacing:normal">Keep the address. The sending relay timed out. Check it before retrying.</span>
 <a href="guide.html" class="textlink">Read the walkthrough →</a>
 </div>
 </section>
@@ -47,7 +47,7 @@
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-2-title">
-<div class="gate-head"><h2 id="gate-2-title">2 · Mail delivery</h2><span class="badge" id="badge-2">PASS</span></div>
+<div class="gate-head"><h2 id="gate-2-title">2 · Mail delivery</h2><span class="badge" id="badge-2">DEFER</span></div>
 <div class="toggle-group" id="smtp-group" role="group" aria-label="SMTP egress and pacing mode">
 <button type="button" data-s="smtp_250">250 OK within hourly pacing</button>
 <button type="button" data-s="socks_450">450 · Sender’s proxy timed out</button>
@@ -59,13 +59,13 @@
 <dl class="kv">
 <div><dt>Disposition</dt><dd id="g2-disp"></dd></div>
 <div><dt>Fault layer</dt><dd id="g2-layer"></dd></div>
-<div><dt>Recipient suppressed</dt><dd id="g2-suppress"></dd></div>
-<div><dt>Resend / retry safe</dt><dd id="g2-resend"></dd></div>
+<div><dt>Suppressed by delivery</dt><dd id="g2-suppress"></dd></div>
+<div><dt>Safe to retry at this step</dt><dd id="g2-resend"></dd></div>
 </dl>
 </article>
 
 <article class="gate-card gate-top" aria-labelledby="gate-3-title">
-<div class="gate-head"><h2 id="gate-3-title">3 · Incoming reply</h2><span class="badge" id="badge-3">PASS</span></div>
+<div class="gate-head"><h2 id="gate-3-title">3 · Incoming reply</h2><span class="badge" id="badge-3">REVIEW</span></div>
 <div class="toggle-group" id="reply-group" role="group" aria-label="Inbound reply triage mode">
 <button type="button" data-r="buyer_spec">CW511L &lt;0.25% Pb OEM spec inquiry</button>
 <button type="button" data-r="ndr_554">postmaster@ 554 5.4.14 NDR (quotes specs)</button>
@@ -80,7 +80,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-4-title">
-<div class="gate-head"><h2 id="gate-4-title">4 · 72-hour sample</h2><span class="badge" id="badge-4">PASS</span></div>
+<div class="gate-head"><h2 id="gate-4-title">4 · 72-hour sample</h2><span class="badge" id="badge-4">PROMOTE</span></div>
 <div class="toggle-group" id="cohort-group" role="group" aria-label="72-hour copy-iteration (RSI) cohort snapshot mode">
 <button type="button" data-c="cohort_pass">72h frozen, n=42, bounce 2.4%, spec 9.5%</button>
 <button type="button" data-c="cohort_open_36h">Open 36h snapshot (not frozen)</button>
@@ -96,7 +96,7 @@
 </article>
 
 <article class="gate-card gate-bottom" aria-labelledby="gate-5-title">
-<div class="gate-head"><h2 id="gate-5-title">5 · Approval to quote</h2><span class="badge" id="badge-5">PASS</span></div>
+<div class="gate-head"><h2 id="gate-5-title">5 · Approval to quote</h2><span class="badge" id="badge-5">APPROVED</span></div>
 <div class="toggle-group" id="signoff-group" role="group" aria-label="Outbound commitment human signoff mode">
 <button type="button" data-g="safe_followup">Pure intro follow-up (no quote/cert/spec)</button>
 <button type="button" data-g="unsigned_quote_spec">Draft quoting CW511L + USD FOB, unsigned</button>
@@ -110,21 +110,21 @@
 </article>
 </div>
 
-<div class="verdict" id="verdict-box" aria-live="polite" aria-atomic="true">
-<h2 id="verdict-title">RELEASE ALLOWED</h2>
+<div class="verdict" id="verdict-box" data-kind="blocked">
+<h2 id="verdict-title">Keep the address. The sending relay timed out. Check it before retrying.</h2>
 <p id="verdict-note"></p>
 </div>
 
 <div class="inspect-row">
 <div class="preview-box">
 <figure>
-<figcaption><span id="svg-caption">Outreach gate diagram</span><code id="svg-file">outreach-safe.svg</code></figcaption>
-<img id="gate-img" src="outreach-safe.svg" alt="Northbay Valve Works outreach gate schematic">
+<figcaption><span id="svg-caption">Outreach gate diagram</span><code id="svg-file">outreach-blocked.svg</code></figcaption>
+<img id="gate-img" src="outreach-blocked.svg" alt="Northbay Valve Works outreach gate schematic">
 </figure>
 </div>
 <div class="trace-box">
 <h3>Details of this run</h3>
-<p class="fine">These results come from a saved run of <code>outreach_gate.py</code>.</p>
+<p class="fine">Each check uses a separate sample from <code>outreach_gate.py</code>.</p>
 <details open>
 <summary>Inspect JSON gate payloads</summary>
 <pre id="raw-json"></pre>
@@ -159,16 +159,16 @@ const state = {
   s: "smtp_250",
   r: "buyer_spec",
   c: "cohort_pass",
-  g: "signed_quote_spec",
-  note: ""
+  g: "signed_quote_spec"
 };
 
 const selectEl = $("preset");
-const passCount = fixture.presets.filter(p => p.all_pass).length;
 for (const p of fixture.presets) {
-  selectEl.add(new Option(p.title, p.id));
+  selectEl.add(new Option(p.id === "egress_socks_450" ? "04 Sending relay timed out (450)" : p.title, p.id));
 }
-selectEl.add(new Option("Custom toggle combination", "custom"));
+const custom = new Option("Custom selection", "custom");
+custom.disabled = true;
+selectEl.add(custom);
 
 function syncPresetSelect() {
   const match = fixture.presets.find(p =>
@@ -213,7 +213,7 @@ function render() {
   $("g1-asset").textContent = String(p.is_static_asset);
   $("g1-mx").textContent = p.mx_hosts.length ? p.mx_hosts[0] : "none";
 
-  $("badge-2").textContent = s.allowed ? "SENT" : (s.resend_safe ? "DEFER" : "BLOCKED");
+  $("badge-2").textContent = s.allowed ? "ACCEPTED" : (s.resend_safe ? "DEFER" : "BLOCKED");
   $("badge-2").dataset.ok = s.allowed ? "true" : (s.resend_safe ? "warn" : "false");
   $("g2-disp").textContent = s.disposition;
   $("g2-layer").textContent = s.fault_layer;
@@ -240,30 +240,56 @@ function render() {
   $("g5-signoff").textContent = g.signoff_id || (g.requires_human_signoff ? "missing (blocked)" : "not required");
 
   const blockers = [];
-  if (!p.allowed) blockers.push(`Gate 1 (${p.status})`);
-  if (!s.allowed) blockers.push(`Gate 2 (${s.disposition})`);
-  if (r.suppress_recipient) blockers.push(`Gate 3 (${r.intent})`);
-  if (!c.allow_promotion) blockers.push(`Gate 4 (${c.status})`);
-  if (!g.allowed) blockers.push(`Gate 5 (${g.status})`);
+  const passed = [];
+  if (p.allowed) passed.push("The address format and mail server record check out.");
+  else blockers.push(p.is_static_asset
+    ? `Skip ${p.email}. It looks like a file name.`
+    : "Skip this address. The domain has no mail server record.");
 
-  $("verdict-box").dataset.kind = allPass ? "ready" : "blocked";
-  $("verdict-title").textContent = allPass ? "ALL PIPELINE GATES CLEAR" : "ISOLATED OR BLOCKED BY GATE";
-  $("verdict-note").textContent = allPass
-    ? (state.note || "MX verified, pacing within ceiling, no recipient suppression, 72h n>=30 cohort healthy, and signoff verified.")
-    : `Stopped by ${blockers.join(" · ")}. ${state.note || ""}`.trim();
+  if (s.allowed) passed.push("The server accepted the sample message.");
+  else blockers.push({
+    transient_egress_defer: "The sending relay timed out.",
+    permanent_suppress: "Stop using this address. The mail server reported no such user.",
+    pre_acceptance_throttle: "Pause sending. The mail provider asked for a slower rate.",
+    blocked_pacing: `Pause sending. All ${s.ceiling} hourly slots are taken.`,
+    send_unknown: "Do not resend. The connection closed before the server confirmed acceptance."
+  }[s.disposition] || s.reason);
 
-  $("overall-pill").dataset.kind = allPass ? "ready" : "blocked";
-  $("overall-pill").textContent = `${passCount}/${fixture.presets.length} presets clear · Current: ${allPass ? "ALLOW" : "ISOLATE/BLOCK"}`;
+  if (r.suppress_recipient) blockers.push(r.intent === "unsubscribe"
+    ? "Stop emailing this buyer. They unsubscribed."
+    : "Stop emailing this address. The reply is a bounce notice.");
+  else passed.push(r.route_to_review
+    ? "The buyer’s question goes to a reviewer."
+    : "The automated reply skips review.");
+
+  if (c.allow_promotion) passed.push(`The 72-hour sample passed with ${c.delivered_n} deliveries.`);
+  else blockers.push({
+    hold_snapshot_open: "Wait to adopt the draft. Only 36 of 72 hours have passed.",
+    hold_insufficient_n: `Wait to adopt the draft. Only ${c.delivered_n} of 30 required deliveries are recorded.`,
+    stopped_rule_breach: `Stop the campaign. Permanent bounces reached ${(c.permanent_bounce_rate * 100).toFixed(1)}%, above 5%.`
+  }[c.status] || c.reason);
+
+  if (g.allowed) passed.push(g.requires_human_signoff
+    ? "A person approved the quote."
+    : "This introduction needs no signoff.");
+  else blockers.push("Hold the quote. It needs human approval.");
+
+  const relayOnly = blockers.length === 1 && s.disposition === "transient_egress_defer"
+    && !s.suppressed_recipient && s.resend_safe;
+  const decision = allPass ? "All five checks passed. The server accepted the sample message."
+    : relayOnly ? `Keep the address. ${blockers[0]} Check it before retrying.`
+    : blockers.join(" ");
+  $("overall-pill").dataset.kind = $("verdict-box").dataset.kind = allPass ? "ready" : "blocked";
+  $("overall-pill").textContent = $("verdict-title").textContent = decision;
+  $("verdict-note").textContent = passed.join(" ") || "None of the five checks passed.";
 
   const svgFile = allPass ? "outreach-safe.svg" : "outreach-blocked.svg";
   $("gate-img").src = svgFile;
   $("gate-img").alt = allPass
-    ? "Verified Northbay Valve Works outreach release flow schematic"
-    : `Blocked or isolated Northbay Valve Works outreach gate schematic (${blockers.join(", ")})`;
+    ? "Example of a signed quote with a server acceptance and a complete 72-hour sample"
+    : "Examples of separate delivery, address and approval failures";
   $("svg-file").textContent = svgFile;
-  $("svg-caption").textContent = allPass
-    ? "All 5 gates cleared for variant promotion & send"
-    : `Fault isolated: ${blockers[0] || "gate hold"}`;
+  $("svg-caption").textContent = allPass ? "Example of an approved quote" : "Examples of delivery and approval holds";
 
   $("raw-json").textContent = JSON.stringify({
     gate_1_prospect: p,
@@ -276,14 +302,11 @@ function render() {
 
 function applyPreset(id) {
   const p = fixture.presets.find(item => item.id === id) || fixture.presets[0];
-  selectEl.value = p.id;
-  $("selection-name").textContent = selectEl.selectedOptions[0]?.textContent || "";
   state.p = p.prospect_mode;
   state.s = p.smtp_mode;
   state.r = p.reply_mode;
   state.c = p.cohort_mode;
   state.g = p.signoff_mode;
-  state.note = p.note;
   render();
 }
 
@@ -296,19 +319,19 @@ $("next-preset").addEventListener("click", () => {
   applyPreset(fixture.presets[next].id);
 });
 for (const b of document.querySelectorAll("[data-p]")) {
-  b.addEventListener("click", () => { state.p = b.dataset.p; state.note = ""; render(); });
+  b.addEventListener("click", () => { state.p = b.dataset.p; render(); });
 }
 for (const b of document.querySelectorAll("[data-s]")) {
-  b.addEventListener("click", () => { state.s = b.dataset.s; state.note = ""; render(); });
+  b.addEventListener("click", () => { state.s = b.dataset.s; render(); });
 }
 for (const b of document.querySelectorAll("[data-r]")) {
-  b.addEventListener("click", () => { state.r = b.dataset.r; state.note = ""; render(); });
+  b.addEventListener("click", () => { state.r = b.dataset.r; render(); });
 }
 for (const b of document.querySelectorAll("[data-c]")) {
-  b.addEventListener("click", () => { state.c = b.dataset.c; state.note = ""; render(); });
+  b.addEventListener("click", () => { state.c = b.dataset.c; render(); });
 }
 for (const b of document.querySelectorAll("[data-g]")) {
-  b.addEventListener("click", () => { state.g = b.dataset.g; state.note = ""; render(); });
+  b.addEventListener("click", () => { state.g = b.dataset.g; render(); });
 }
 
 applyPreset("egress_socks_450");

@@ -36,7 +36,7 @@ body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top
 <p>A clip enters review. The editor has a receipt for the email and the team chat entry still says <code>unknown</code>. Sending another chat message could interrupt the team twice. Waiting could leave the clip unseen. The first useful question is what the provider recorded for this request.</p>
 <p>The <a href="index.html">two-channel replay</a> opens on step 5 of “Lost reply.” The examples use synthetic providers and a temporary SQLite database.</p>
 <h2>1. One local log, two different crashes</h2>
-<p>At restart the worker can read the two local columns. The simulation adds two columns from the provider so the reader can see what happened before the connection dropped.</p>
+<p>Rewind to the crash, before the worker tries email. Both rows below start with email still pending. The receipt in the opening scene comes later. At restart the worker can read the two local columns. The simulation adds two columns from the provider so the reader can see what happened before the connection dropped.</p>
 <div class="wide"><table>
 <thead>
 <tr>

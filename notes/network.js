@@ -197,7 +197,7 @@ window.bookGraph = {
   "03-ranking-is-not-confidence.html": {
     "n": 3,
     "part": "Reading financial reports",
-    "title": "The top hit had the wrong year",
+    "title": "Two percentages and four missing amounts",
     "intro": "An analyst needs two years of first-quarter revenue for a company and its Compute division. The first search result says 6%. A second search finds the right quarter and says 14%. Where are the four dollar amounts, and which row belongs to the division?",
     "out": [
       "04-preserve-evidence-before-embedding.html",
@@ -959,7 +959,7 @@ window.bookGraph = {
     "n": 13,
     "part": "Memory and permissions",
     "title": "The tools an assistant can see",
-    "intro": "The meeting assistant may read a brief and check the time. Its menu also offers Send. The list is short enough to take a shortcut past the permission check.",
+    "intro": "The meeting assistant may read a brief and check the time. A shortcut for short menus also shows a Send button. Can the menu safely skip the permission check?",
     "out": [
       "blog-ac-02-security-relay.html"
     ],
@@ -970,7 +970,7 @@ window.bookGraph = {
     "context": {
       "blog-ac-02-security-relay.html": [
         {
-          "quote": "The meeting assistant may read a brief and check the time. Its menu also offers Send. The list is short enough to take a shortcut past the permission check.",
+          "quote": "The meeting assistant may read a brief and check the time. A shortcut for short menus also shows a Send button. Can the menu safely skip the permission check?",
           "label": "the permission check"
         },
         {
@@ -991,7 +991,7 @@ window.bookGraph = {
     ],
     "keywords": "weflow Remove tools a user cannot call, then check the code for callers that still try to use them. blog-weflow-03-mcp-pruner-ast",
     "snippets": [
-      "The workspace offers four tools. Two read the clock and the brief. Two can schedule a meeting or send a message. A 20-tool limit leaves room for all four. The assistant’s role allows only the first two.",
+      "Seeing Send tells us which tools the menu listed. We haven’t tried to send anything. The workspace offers four tools. Two read the clock and the brief. Two can schedule a meeting or send a message. A 20-tool limit…",
       "WeFlow checks the session’s tool allowlist before counting the remaining tools. If the list of permissions is missing, it returns an empty menu. Otherwise it keeps approved tools in their original order so a repeated…",
       "The two halves of Figure 1 pose the same question. After a change, can a caller still use the old instructions? The lower half follows a Python function whose arguments changed.",
       "With a read-only registry in place, the clock and brief survive. Remove the registry and the menu is empty. Both runs start from the same four tools under the same 20-tool cap.",
@@ -3309,8 +3309,8 @@ window.bookGraph = {
   "blog-llava-gi-02-question-through-inference.html": {
     "n": 47,
     "part": "Video, data and writing",
-    "title": "The question that reached the model",
-    "intro": "A spreadsheet pairs “What color?” and “What shape?” with the same blue circle. Both rows look complete. To find out what the model received, follow the question past the program that wrote the spreadsheet.",
+    "title": "What did the second program receive?",
+    "intro": "A spreadsheet pairs “What color?” and “What shape?” with the same blue circle. Both rows look complete. The program that wrote those rows starts a second program to answer each question. How much of the question makes it across?",
     "out": [
       "blog-llava-gi.html"
     ],
@@ -3320,7 +3320,7 @@ window.bookGraph = {
     "context": {
       "blog-llava-gi.html": [
         {
-          "quote": "A spreadsheet pairs “What color?” and “What shape?” with the same blue circle. Both rows look complete. To find out what the model received, follow the question past the program that wrote the spreadsheet.",
+          "quote": "A spreadsheet pairs “What color?” and “What shape?” with the same blue circle. Both rows look complete. The program that wrote those rows starts a second program to answer each question. How much of the question makes it across?",
           "label": "the same blue circle"
         },
         {

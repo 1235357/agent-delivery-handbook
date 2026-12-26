@@ -53,6 +53,7 @@ With jsdom 26.1.0 installed outside this tree and its module directory on <code>
 ~~~sh
 node check-reader.cjs
 node check-return.cjs
+node check-decisions.cjs
 ~~~
 
 Open [index.html](index.html) locally to read offline. The [editing guide](EDITING.md) covers chapter links, figures and the portfolio map. To update the map after a chapter changes, run `python refresh_sky.py PATH_TO_HANDBOOK` from the portfolio repository.
