@@ -60,6 +60,7 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       if(drawer)assert.ok(drawer.querySelector('summary').textContent.endsWith(' · '+lines+(lines===1?' line':' lines')))
     }
     if(file==='blog-weflow-02-rbac-ledger.html'){
+      assert.match(read('edition.css'), /\.experiment button\[aria-pressed\]\{transition-property:transform\}/)
       const scan=document.querySelector('.notice-scan')
       assert.equal(scan.querySelectorAll('.scan-grid i').length,40)
       assert.ok(!scan.querySelector('.switch').hidden)

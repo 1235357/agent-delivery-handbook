@@ -131,6 +131,8 @@ html[data-paper="forest"] .peek-pill[data-role="c"]{background:color-mix(in srgb
 .desk .switch button{font-weight:530;line-height:1.35;min-height:2.6rem}
 @media(prefers-reduced-motion:no-preference){
  .desk :is(.experiment button,.modes button,.type-tools button:not(:disabled),.orbit-planet,.orbit-action){transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 140ms ease,border-color 140ms ease}
+ /* Keep a pressed control's foreground and background in sync. */
+ .desk .experiment button[aria-pressed]{transition-property:transform}
  .desk :is(.experiment button,.modes button,.type-tools button:not(:disabled)):active{transform:scale(.97)}
 }
 .desk .turn{padding-top:1.7rem;border-top:1px solid var(--line);flex-wrap:nowrap;font:550 1rem/1.35 var(--ui);color:var(--ikb)}
