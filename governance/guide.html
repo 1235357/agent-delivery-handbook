@@ -4,124 +4,65 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Who can ask the assistant to act? · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <div class="wrap">
 <main id="main" class="read">
 <div class="kicker">07 / Team chat · Case notes</div>
 <h1>Who can ask the assistant to act?</h1>
-<p>Lin runs SignalDesk in two rooms. Customers and vendors can read the shared room. Only the development team uses the other one. The same request can lead to a different reply depending on who asked and where.</p>
+<p>A customer writes “check the server” in a room shared with vendors. A developer repeats the request in a private room. SignalDesk decides whether to join the conversation before it checks which tools it can use.</p>
 <p><a href="index.html">Open the simulation →</a></p>
 <section>
-<h2>Does the same message earn a reply in a different room?</h2>
-<p>Lin operates the synthetic ops assistant SignalDesk across two rooms: customers and vendors read <code>exec-room</code>, while only the engineering team uses <code>dev-room</code>. <a href="governance_gate.py">The governance gate</a> inspects room visibility, speaker role, and whether the assistant was explicitly mentioned before deciding how to answer.</p>
-<h3>Who can invite the assistant to reply — and where?</h3>
-<p>Gate 1 ties reply authority to both the room boundary and the speaker’s verified role:</p>
-<ul>
-<li><strong>Explicit mentions with unknown-role caution:</strong> Mentioning <code>@SignalDesk</code> allows a reply, but an unverified speaker inside a mixed external room downgrades the response to a read-only safe reply with no write paths or internal details exposed.</li>
-<li><strong>No aggressive autonomy in client rooms:</strong> Without an explicit mention in <code>exec-room</code>, aggressive mode is blocked outright, conservative mode stays quiet, and balanced mode answers only whitelisted owners or engineers who mention a registered tool.</li>
-<li><strong>Scoped triggers in internal rooms:</strong> Inside <code>dev-room</code>, unmentioned questions matching registered engineering keywords are permitted to answer directly.</li>
-</ul>
-<p>By gating replies on audience and role first, the assistant stays helpful to engineers without speaking out of turn in front of customers.</p>
-
-<h3>Which status updates deserve to interrupt the owner?</h3>
-<p>Proactive status pings quickly train operators to mute alerts, so Gate 2 filters every outbound brief before posting:</p>
-<ul>
-<li><strong>Drop boilerplate pings:</strong> Routine updates tagged <code>[Event Notice]</code>, <code>[Routine Status]</code>, or <code>[Heartbeat]</code> are suppressed automatically.</li>
-<li><strong>Require a concrete decision ask:</strong> Updates that need no owner action or omit a clear who/what/ask structure are held back instead of interrupting Lin.</li>
-<li><strong>Enforce length and burst caps:</strong> Briefs over <code>900</code> characters or two chunks must be compacted first, and exceeding the rolling send limit defers delivery into cooldown.</li>
-</ul>
-<p>Only short, decision-ready updates cross the channel boundary.</p>
-
-<h3>Did the assistant actually change the record?</h3>
-<p>Gate 3 separates checking a setting from mutating it so the assistant never blurs permission denials with transient errors:</p>
-<ul>
-<li><strong>Keep read-only roles honest:</strong> Read-only inspections pass directly, whereas attempting a write tool without a write grant fails closed immediately (<code>blocked_read_only_role</code>) so the assistant reports the lack of permission instead of pretending to retry.</li>
-<li><strong>Block blind retries when receipts vanish:</strong> If an attempted write returns no structured receipt, Gate 3 marks the outcome unverified with <code>retry_safe=False</code> and requires inspecting live target state and audit logs before any second attempt.</li>
-</ul>
-<p>A claimed mutation therefore requires both an explicit write grant and a matching receipt.</p>
-
-<h3>When billing lags behind usage, how much budget is left?</h3>
-<p>Because <strong>CloudEdge Pro</strong> metering reports arrive after jobs run, Gate 4 guards against silent overspend and misattributed bills:</p>
-<ul>
-<li><strong>Hold 20% headroom for metering lag:</strong> The soft spending cap may not exceed <code>80%</code> of the hard cap (and non-positive hard caps are rejected safely without division by zero); otherwise the configuration fails closed before traffic starts.</li>
-<li><strong>Require manual resume after a pause:</strong> Once a project is paused, raising the spending ceiling alone never restarts work; Lin must explicitly confirm resume before metered traffic resumes, and hitting the soft cap throttles usage.</li>
-<li><strong>Separate fixed seats from metered usage:</strong> Fixed seat fees and metered spend are reported independently, and usage is attributed to the agent only when an agent job ran within the last <code>24h</code>, keeping an idle assistant from absorbing recurring seat charges.</li>
-</ul>
-<p>That split keeps delayed invoices from turning a routine cap adjustment into an unplanned restart.</p>
-
-<h3>When can a new policy replace the live one?</h3>
-<p>Any routing or autonomy update goes through replay-gated policy iteration (often called recursive self-improvement, or RSI) over historical transcripts before going live. Replay windows smaller than <code>20</code> messages (including safe zero handling) hold automatically, any missed direct <code>@mention</code> or false-interrupt rate above <code>5%</code> rejects the candidate, and even a clean replay still requires Lin’s explicit sign-off reference (<code>operator_signoff_ref</code>) before promotion.</p>
+<h2>Who can bring the assistant into a conversation?</h2>
+<p>Lin runs SignalDesk in two rooms. Vendors and clients can see <code>exec-room</code>. Engineers use <code>dev-room</code> for internal work. The <a href="governance_gate.py">reply policy</a> reads the room, speaker role and mention before it considers a tool call.</p>
+<h3>The same question from two speakers</h3>
+<p>In the shared room, a developer asks about a registered tool without tagging the assistant. Under the balanced policy, an engineer or owner can get a reply this way. Change just the role to client and the assistant stays quiet.</p>
+<p>Now add <code>@SignalDesk</code>. The assistant can respond. If it cannot verify the speaker’s role, the reply in the shared room stays read-only and omits internal details. An invitation to speak still leaves a separate decision about changing a setting.</p>
+<h3>Permission to change a rule</h3>
+<p>A tool can report current usage with read access. Changing a routing rule needs write access. If that call loses its receipt, the agent has to inspect the current rule and the audit log. Repeating the call could apply a change twice.</p>
+<h3>When Lin needs to hear about it</h3>
+<p>Routine heartbeats stay out of the chat. A useful update names the decision, who owns it and what the owner needs to do. The example asks the agent to shorten messages over 900 characters or two chunks. A burst of messages can also delay the next update.</p>
+<h3>A delayed bill</h3>
+<p>The provider posts charges after a job runs. With a $100 hard cap, the example allows a soft cap of at most $80. Setting it to $95 leaves too little room for late charges. Setting it to $75 and recording $78.40 of usage slows new work.</p>
+<p>After a pause, raising the hard cap to $200 still leaves the job paused. Lin must approve a restart. A fixed seat fee appears separately from metered usage. The example uses recent agent activity as a clue to attribution.</p>
+<h3>Changing the policy</h3>
+<p>Before replacing the rule, the simulation replays messages against the candidate. Twelve messages leave too little evidence. With 40 messages, one unnecessary interruption is 2.5%. That falls within the example’s 5% ceiling. A single missed direct mention still rejects the change. Lin signs off on a candidate that passes.</p>
 </section>
 
-<h2>How the checks work</h2>
+<h2>Where the agent makes each decision</h2>
 <div class="wide">
 <table>
-<thead>
-<tr>
-<th>Boundary</th>
-<th>Ungoverned failure mode</th>
-<th>Deterministic gate behavior</th>
-<th>Proof in code</th>
-</tr>
-</thead>
+<thead><tr><th>Step</th><th>Observation</th><th>Decision in the simulation</th><th>Function or class</th></tr></thead>
 <tbody>
-<tr>
-<td><strong>1. Room Autonomy</strong></td>
-<td>Replies uninvited in mixed client rooms or exposes write paths to unknown speakers</td>
-<td>Blocks unmentioned aggressive mode, scopes balanced mode to owner/engineer, forces <code>read_only_safe_reply</code> on unknown mentions</td>
-<td><code>evaluate_reply_trigger</code></td>
-</tr>
-<tr>
-<td><strong>2. Brief Anti-Entropy</strong></td>
-<td><code>[Heartbeat]</code> spam, status dumps with no owner ask, 4-chunk walls, or rapid bursts</td>
-<td>Suppresses boilerplate &amp; non-actionable noise, enforces <code>&lt;= 900</code> chars / <code>&lt;= 2</code> chunks, defers burst sends</td>
-<td><code>evaluate_proactive_brief</code></td>
-</tr>
-<tr>
-<td><strong>3. Tool Receipt Contract</strong></td>
-<td>Read-only agent pretends to retry writes; failed-receipt write gets blindly re-issued</td>
-<td>Separates <code>read_only_ok</code>, <code>blocked_read_only_role</code>, <code>write_outcome_unverified</code> (<code>retry_safe=False</code>), and <code>write_receipt_verified</code></td>
-<td><code>evaluate_tool_mutation</code></td>
-</tr>
-<tr>
-<td><strong>4. Cloud Spend &amp; Lag</strong></td>
-<td>Soft cap leaves no metering lag headroom; cap bump unpauses silently; idle agent blamed for seat fees</td>
-<td>Requires <code>soft &lt;= 80% hard</code>, enforces <code>manual_resume_confirmed</code>, separates seat vs. metered USD, sets <code>agent_attributed</code> at <code>&lt;= 24h</code></td>
-<td><code>evaluate_spend_guardrail</code></td>
-</tr>
-<tr>
-<td><strong>5. Replay-Gated Policy Iteration (RSI)</strong></td>
-<td>Small or noisy prompt edits ship unverified, miss direct @mentions, or lack owner signoff</td>
-<td>Holds <code>n &lt; 20</code> (div-by-zero safe), rejects missed mentions &amp; <code>&gt;5%</code> false interrupts, requires <code>operator_signoff_ref</code></td>
-<td><code>evaluate_policy_update</code></td>
-</tr>
+<tr><td><strong>Reply</strong></td><td>A client mentions a tool in a shared room.</td><td>Under the balanced policy, wait for a direct mention.</td><td><code>evaluate_reply_trigger</code></td></tr>
+<tr><td><strong>Alert</strong></td><td>The proposed update is a routine heartbeat.</td><td>Keep it out of the owner’s chat.</td><td><code>evaluate_proactive_brief</code></td></tr>
+<tr><td><strong>Change</strong></td><td>A write returns no receipt.</td><td>Inspect the current setting before trying again.</td><td><code>evaluate_tool_mutation</code></td></tr>
+<tr><td><strong>Budget</strong></td><td>A project was paused before the cap rose.</td><td>Wait for Lin to approve a restart.</td><td><code>evaluate_spend_guardrail</code></td></tr>
+<tr><td><strong>Revision</strong></td><td>The candidate misses a direct mention.</td><td>Keep the current policy.</td><td><code>evaluate_policy_update</code></td></tr>
 </tbody>
 </table>
 </div>
 
-<h2>Primary engineering references</h2>
-<p>These primary engineering guides and open-source harnesses informed the conservative autonomy boundaries, context anti-entropy budgets, human signoff gates, and replay-driven iteration patterns distilled into this local simulation:</p>
+<h2>Further reading</h2>
 <ul>
-<li><a href="https://github.com/Tencent/LoopForge">Tencent/LoopForge</a> — explicit <code>Agent</code> vs. deterministic <code>Script</code> vs. <code>Human gate</code> boundaries and auditable rerun controls.</li>
-<li><a href="https://github.com/aliyun/ai-agent-handbook">aliyun/ai-agent-handbook</a> — production agent architecture, permission boundaries, and operational governance guardrails.</li>
-<li><a href="https://github.com/oceanbase/powercontext">oceanbase/powercontext</a> — structured context budgets and anti-entropy compaction across agent workflows.</li>
-<li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: Effective context engineering for AI agents</a> — keeping tool contracts, room context, and proactive updates high-signal and minimal.</li>
+<li><a href="https://github.com/Tencent/LoopForge">Tencent/LoopForge</a></li>
+<li><a href="https://github.com/aliyun/ai-agent-handbook">aliyun/ai-agent-handbook</a></li>
+<li><a href="https://github.com/oceanbase/powercontext">oceanbase/powercontext</a></li>
+<li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents · Anthropic</a></li>
 </ul>
 
-<h2>Scope &amp; limits</h2>
-<p>All code in <code>governance/</code> runs strictly offline on Python 3.10+ stdlib only using synthetic <strong>SignalDesk</strong>, <strong>CloudEdge Pro</strong>, <strong>Lin</strong>, <code>exec-room</code>, and <code>dev-room</code> fixtures. This local simulation verifies deterministic gate transitions, division-by-zero fences, and policy invariants offline; live chat platform webhook ACLs, real cloud provider metering APIs, and production audit log storage require integration tests in the target runtime.</p>
+<h2>What the replay covers</h2>
+<p>These thresholds belong to the SignalDesk example. It replays synthetic messages, tool results and billing records. A deployment would also need current room membership, permissions and provider statements.</p>
 
 <h2>Reproduce offline</h2>
 <pre><code>python -B governance/build_governance.py
 python -B -m unittest discover -v -s governance</code></pre>
 
 <div class="trail">
-<a class="press" href="index.html">Open the simulation →</a>
 <div class="actions"><a href="governance_gate.py">Inspect governance_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>

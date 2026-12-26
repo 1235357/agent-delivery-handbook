@@ -1,28 +1,19 @@
 <!doctype html>
-<html lang="en"><head><link rel="stylesheet" href="paper.css?v=2b6511c4d130">
+<html lang="en"><head><link rel="stylesheet" href="paper.css?v=de2b07de0215">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>When can an agent claim success? · Engineering notes</title>
-<link rel="stylesheet" href="handbook.css?v=a6913f1c61bd"><link rel="stylesheet" href="case-paper.css?v=1b6511ed79bb"><script src="paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="handbook.css?v=a6913f1c61bd"><link rel="stylesheet" href="case-paper.css?v=8f80a60b0bbf"><script src="paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="cases.html">Case Labs</a><a class="extra" href="notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
+<nav aria-label="Main"><a href="cases.html">Case Labs</a><a class="extra" href="notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
 <main id="main">
 <section class="caseintro">
 <div class="kicker">Engineering case study</div>
 <h1>When can an agent <em class="brush-accent">claim success?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>Two files share a name. Two crashes leave the same log. Five orders add up to the wrong sales figure. In each simulation, one extra record changes what the agent can report.</p>
-<div class="actions" style="margin-top:18px"><a class="textlink" href="#reading-method">Follow a missing reply ↓</a></div>
+<p>A worker restarts with one unanswered question. Did the team get the message? Follow the request number through a crash, then compare the records behind six other decisions.</p>
+<div class="actions" style="margin-top:18px"><a class="textlink" href="notices/index.html?case=lost_reply&amp;step=restart">Replay the crash →</a></div>
 </section>
-<div class="proof">
-<section><div class="caption">01 &nbsp; Order records</div><b>600 → 120</b><p>Five synthetic orders total 600. One payment worth 120 remains to reconcile with the provider. The actual payout is still unknown.</p><a href="payments/index.html">Inspect orders →</a></section>
-<section><div class="caption">02 &nbsp; A missing reply</div><b>0 or 1 call</b><p>Two crashes leave the same local record. In one replay, the provider never received a call. In the other, it processed the request.</p><a href="notices/guide.html">Compare histories →</a></section>
-<section><div class="caption">03 &nbsp; Version review</div><b>12 → 18 min</b><p>The filename stays the same when the timetable changes. A review covers a particular file, caption, workflow version and audience.</p><a href="renders/index.html">Compare posters →</a></section>
-<section><div class="caption">04 &nbsp; Phone cases</div><b>Slate-6 or 7?</b><p>The printer has a template for an older phone. A matching order number tells the shop nothing about the camera opening.</p><a href="storefront/index.html">Open simulation →</a></section>
-<section><div class="caption">05 &nbsp; Sales email</div><b>450 or 550?</b><p>In these examples, the relay times out with 450. A separate 550 reply says the mailbox does not exist.</p><a href="outreach/index.html">Open simulation →</a></section>
-<section><div class="caption">06 &nbsp; Desktop chat</div><b>210 pixels</b><p>The message ends at pixel 300. The header covers the first 90 pixels, leaving 210 visible.</p><a href="cua/index.html">Open simulation →</a></section>
-<section><div class="caption">07 &nbsp; Team chat</div><b>20% in reserve</b><p>The bill arrives after the work runs. Lin leaves a buffer for usage the cloud provider has yet to report.</p><a href="governance/index.html">Open simulation →</a></section>
-</div>
 <section id="reading-method" aria-labelledby="reading-method-title">
 <div class="casebody">
 <section><h2 id="reading-method-title">The worker loses a reply</h2>
@@ -30,12 +21,12 @@
 <section><h2 id="reading-arc-title">What the provider saw</h2>
 <p>In the <a href="notices/guide.html">two simulated crashes</a>, the provider sees either zero or one request. A receipt matching the original request number resolves the second case. The first stays open until someone can establish what happened. In both runs the separate email can proceed.</p></section>
 </div>
-<h3 id="glossary-title">What each record tells us</h3>
+<h2 id="glossary-title">What each record tells us</h2>
 <div class="wide">
 <table>
 <thead>
 <tr>
-<th>Case &amp; walkthrough</th>
+<th>Simulation</th>
 <th>Record</th>
 <th>What it establishes</th>
 </tr>
@@ -44,35 +35,35 @@
 <tr>
 <td><a href="payments/index.html">01 &middot; Payments &rarr;</a></td>
 <td><strong>Order or payment</strong></td>
-<td>An order records a purchase attempt. The provider’s statement shows which payments settled. The remaining 120 still needs that check.</td>
+<td>Five orders total 600. One payment worth 120 survives the checks. Finance still needs the provider’s settlement statement.</td>
 </tr>
 <tr>
-<td><a href="notices/guide.html">02 &middot; Notifications &rarr;</a></td>
+<td><a href="notices/index.html">02 &middot; Notifications &rarr;</a></td>
 <td><strong>Request number</strong></td>
 <td>The worker saves a unique identifier before sending. After a restart it can use that identifier to match a receipt to the original request.</td>
 </tr>
 <tr>
 <td><a href="renders/index.html">03 &middot; Poster review &rarr;</a></td>
 <td><strong>File contents</strong></td>
-<td>A content hash changes when the artwork changes. The review also covers the caption, destination and workflow version.</td>
+<td>The interval changes from 12 to 18 minutes under the same filename. The saved review ties the original file to a caption, a destination and a workflow version.</td>
 </tr>
 <tr>
-<td><a href="storefront/guide.html">04 &middot; Phone cases &rarr;</a></td>
+<td><a href="storefront/index.html">04 &middot; Phone cases &rarr;</a></td>
 <td><strong>Signed order event</strong></td>
 <td>The shop verifies the sender’s signature and saves the event number. A repeat delivery of that event should start no extra job.</td>
 </tr>
 <tr>
-<td><a href="outreach/guide.html">05 &middot; Sales email &rarr;</a></td>
+<td><a href="outreach/index.html">05 &middot; Sales email &rarr;</a></td>
 <td><strong>Mail server reply</strong></td>
 <td>A 450 timeout leaves the address untested. A 550 “No such user” reply identifies a mailbox problem. A separate review covers prices and specifications.</td>
 </tr>
 <tr>
-<td><a href="cua/guide.html">06 &middot; Desktop chat &rarr;</a></td>
+<td><a href="cua/index.html">06 &middot; Desktop chat &rarr;</a></td>
 <td><strong>Message position</strong></td>
-<td>The bottom edge tells the reader whether part of the message remains visible. The sender and text help identify a copy of the agent’s own message.</td>
+<td>The message ends at pixel 300 and the header covers the first 90 pixels. The remaining 210 pixels keep the reply in view.</td>
 </tr>
 <tr>
-<td><a href="governance/guide.html">07 &middot; Ops governance &rarr;</a></td>
+<td><a href="governance/index.html">07 &middot; Team chat &rarr;</a></td>
 <td><strong>Tool receipt</strong></td>
 <td>Permission allows the assistant to try a change. A matching receipt records the outcome. Lin must separately approve a restart after a budget pause.</td>
 </tr>

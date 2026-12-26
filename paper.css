@@ -75,3 +75,7 @@ h1 em.brush-accent svg,.cover h1 em svg{position:absolute;left:-0.02em;bottom:-0
 @media(max-width:23rem){.paperbar .identity .four{display:none}.paperbar .qrow{padding-inline:.53rem}.paperbar .identity{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html,body{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 @media print{header.paperbar .qrow{min-height:0;padding:8px 0}header.paperbar nav,.skip{display:none}body{background:white}h1,h2,h3{break-after:avoid}figure,table{break-inside:avoid}}
+body .skip{z-index:200}
+body a.reading-return{display:flex;align-items:center;grid-column:1/-1;width:fit-content;max-width:100%;min-height:2.75rem;margin:0 0 .65rem;padding:.1rem 0;font:550 .93rem/1.35 var(--ui);text-transform:none;letter-spacing:0;color:var(--ikb);text-decoration:underline;text-underline-offset:.23em;overflow-wrap:anywhere}
+body a.reading-return:focus-visible{outline:3px solid var(--ikb);outline-offset:3px}
+@media print{body a.reading-return{display:none}}

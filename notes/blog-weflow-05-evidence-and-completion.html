@@ -3,17 +3,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing delivery confirmation · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="15"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 15</small>
-<h1>The missing delivery confirmation</h1><p id="thought">You post a corrected total to <a class="wiki" href="blog-weflow-10-window-identity.html" data-hint="Find the right conversation before checking for delivery. Two windows can have the same title, and Windows can reuse a number after a restart.">the team chat</a> and the request times out. Did the team get the correction? <a class="wiki" href="blog-universal-email-mcp.html" data-hint="The mail provider might already have accepted the reply. Check its records before trying again.">Email</a> poses the same problem when a reply goes missing.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Team report</li><li>Send requested</li><li>Receipt missing</li></ol><div class="prose"><span id="when-can-a-delivery-count-as-complete"></span>
-<p data-kind="e" data-topic="A request to resend" data-for="Matching a delivery">A teammate asks you to repost the correction. That message confirms one reader missed the update, not whether the chat server already recorded the original post.</p>
-<p>Suppose the server saved your correction just before the connection dropped. A second send could post it twice. Move the interruption back a moment, before the save, and the team may still be reading the old total. The timeout looks the same either way.</p>
+<h1>The missing delivery confirmation</h1><p id="thought">You send a corrected total to <a class="wiki" href="blog-weflow-10-window-identity.html" data-hint="Find the right conversation before checking for delivery. Two windows can have the same title, and Windows can reuse a number after a restart.">the team chat</a>. The connection drops. A teammate asks you to post it again. Could the first copy already be there? An <a class="wiki" href="blog-universal-email-mcp.html" data-hint="The mail provider might already have accepted the reply. Check its records before trying again.">email reply</a> can go missing in the same way.</p></header>
+<div class="prose">
+<figure id="post-ids" class="evidence paths" data-outline="Two rows in the Amber room" aria-labelledby="post-ids-name">
+<figcaption><strong id="post-ids-name">Two rows in the Amber room</strong> Both searches return two matching rows for the same correction. The event IDs reveal how many posts the room holds.</figcaption>
+<dl>
+<div><dt>Repeated row</dt><dd><span class="chunks"><i>event-17</i><i>event-17</i></span><span class="reading-result">1 post</span></dd></div>
+<div><dt>Second copy</dt><dd><span class="chunks"><i>event-17</i><i>event-18</i></span><span class="reading-result">2 posts</span></dd></div>
+</dl>
+</figure>
+<span id="when-can-a-delivery-count-as-complete"></span>
+<p data-kind="e" data-topic="A request to resend" data-for="Matching a delivery">The chat window shows a timeout. A teammate still sees the old total. Neither observation tells us whether the server saved the correction.</p>
+<p>Imagine the connection drops just before the save. The room has no new post. Move the interruption to just after the save and a second attempt could leave two copies. The worker needs to look in the room.</p>
 <h2 id="look-in-the-room-where-the-report-should-appear">Finding the correction in the right room</h2>
-<p data-kind="d" data-topic="Matching a delivery"><strong>Delivery reconciliation</strong> resolves that uncertainty by comparing what the worker intended to post against what actually appeared at the destination. In this worked example, the worker saves four details before dispatching a message. They are the project name, the destination room ID, a unique operation key, and the SHA-256 fingerprint of the UTF-8 message body. Giving every correction its own operation key prevents an earlier report from masquerading as the new post.</p>
+<p data-kind="d" data-topic="Matching a delivery">Delivery reconciliation starts with a record of what the worker tried to send. In this example the project is <code>demo</code>, the room is <code>amber</code> and the operation is <code>correction-2</code>. The worker also saves a SHA-256 fingerprint of the exact message text. It can now recognize the correction even when an earlier post used the same words.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -40,9 +48,9 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Counting distinct events">Matching message text alone is never safe, because identical text can sit in another room or belong to an earlier run. The worker therefore requires all four saved fields to agree before counting how many distinct event IDs the room returned.</p>
+<p data-kind="d" data-topic="Counting distinct events">The worker first checks the project, room, operation and text fingerprint. For the rows that pass all four checks, it counts distinct event IDs.</p>
 <h2 id="two-rows-can-describe-one-post">Two rows can describe one post</h2>
-<p data-kind="t" data-topic="Repeated and distinct IDs" data-for="Counting distinct events">When the room answers the readback query, the worker counts unique identifiers rather than raw rows. If pagination or a retried fetch returns two rows that both carry <code>event-17</code>, they still represent one posted correction. Seeing two different identifiers such as <code>event-17</code> and <code>event-18</code>, however, warns that two separate copies landed and stops automatic completion so a person can inspect the duplicate.</p>
+<p data-kind="t" data-topic="Repeated and distinct IDs" data-for="Counting distinct events">A second page of results can repeat the last post from the first page. The worker counts <code>event-17</code> once even if both pages include it. A second ID for the same correction sends the case to a person for review.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -58,7 +66,7 @@
 <td><code>AMBIGUOUS_MANUAL_CHECK</code></td>
 </tr>
 <tr>
-<td>Identical text in wrong room (<code>room-blue</code> ≠ <code>room-amber</code>)</td>
+<td>Identical text in wrong room (<code>blue</code> ≠ <code>amber</code>)</td>
 <td style="text-align: center;"><code>0</code></td>
 <td><code>AMBIGUOUS_MANUAL_CHECK</code></td>
 </tr>
@@ -75,7 +83,7 @@
 </tbody>
 </table></div>
 <h2 id="try-the-four-cases-in-python">How the local example counts posts</h2>
-<p data-kind="e" data-topic="Four simulated replies" data-for="Counting distinct events">The Python helper below exercises all four reconciliation outcomes directly. Empty replies, wrong-room matches, and two distinct matching IDs all stay in <code>AMBIGUOUS_MANUAL_CHECK</code>, while duplicate rows sharing one verified ID resolve cleanly to <code>PUBLISHED</code>; an earlier <code>operation="original"</code> post never matches at all.</p>
+<p data-kind="e" data-topic="Four simulated replies" data-for="Counting distinct events">The helper runs four searches. Only the last one finds exactly one distinct matching post. Change the operation on that post to <code>original</code> and the match disappears.</p>
 <pre><code class="language-python">from hashlib import sha256
 
 expected = dict(project="demo", room="amber", operation="correction-2",
@@ -94,7 +102,7 @@ print(classify([post, dict(post, event_id="event-18")]))
 print(classify([post, post]))
 </code></pre>
 <h2 id="applied-in-my-project-weflow-harness">What the delivery record establishes</h2>
-<p data-kind="c" data-topic="Local timeout tests">The WeFlow contributors built a narrower check in <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L273-L285">the distribution registry</a>. The caller supplies a remote post ID. If that value is present, the registry records <code>PUBLISHED</code>. If it is empty, the registry records <code>AMBIGUOUS_MANUAL_CHECK</code>. The <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/tests/test_v630_context_ledger_and_growth_engine.py#L106-L115">local test</a> exercises the missing-ID case. <a href="blog-weflow-04-production-ops.html">Chapter 14</a> explains how worker leases protect queue ownership upstream.</p>
-<p data-kind="c" data-topic="What publication means">The reconciliation helper above adds an extra readback check before trusting a remote ID, requiring exactly one distinct event matching project, room, operation, and body digest. Keeping the readback window wide enough catches delayed duplicates, while confirming that a colleague actually read the message belongs to read-receipt tracking rather than delivery state.</p>
+<p data-kind="c" data-topic="Local timeout tests">In WeFlow, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L273-L285">the distribution registry</a> records <code>PUBLISHED</code> when the caller supplies a remote post ID. An empty ID produces <code>AMBIGUOUS_MANUAL_CHECK</code>. The <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/tests/test_v630_context_ledger_and_growth_engine.py#L106-L115">registry test</a> covers the empty ID. <a href="blog-weflow-04-production-ops.html">Chapter 14</a> follows the worker that owns the job.</p>
+<p data-kind="c" data-topic="What publication means">The helper adds a check at the destination. Its answer covers the events in the search window. A duplicate can arrive later, and a reader can miss a visible post. Confirming that someone read it takes a separate acknowledgment.</p>
 <p>See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L249-L289"><code>growth_registry.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/tests/test_v630_context_ledger_and_growth_engine.py#L84-L115"><code>test_v630_context_ledger_and_growth_engine.py</code></a>.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-04-production-ops.html">Two workers, one job</a> <a href="blog-weflow-06-durable-draft.html">A draft survives a restart</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-weflow-04-production-ops.html" rel="prev"><span aria-hidden="true">←</span> Two workers, one job</a> <a href="blog-weflow-06-durable-draft.html" rel="next">A draft survives a restart <span aria-hidden="true">→</span></a></nav></article></main></body></html>

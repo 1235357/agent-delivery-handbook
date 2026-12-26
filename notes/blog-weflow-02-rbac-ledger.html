@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Permissions before ranking · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="12"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 12</small>
-<h1>Permissions before ranking</h1><p id="thought">Imagine a customer who can open a delivery notice from a link. They copy the word “Wednesday” into search. The <a class="wiki" href="blog-weflow-harness.html" data-hint="A shorter example follows a public price through a search that stops after three private memos.">results are empty</a>. Where did the notice go?</p></header>
+<h1>Permissions before ranking</h1><p id="thought">A customer opens a delivery notice from a link and copies “Wednesday” into search. The notice contains that word. Why are <a class="wiki" href="blog-weflow-harness.html" data-hint="A shorter example follows a public price through a search that stops after three private memos.">the results empty</a>?</p></header>
 <figure class="experiment notice-scan" data-view="0" aria-labelledby="notice-caption">
 <figcaption id="notice-caption">One delivery notice and a stack of internal memos. Every document says “Wednesday.” Only the notice is public.</figcaption>
 <div class="switch" role="group" aria-label="Documents saved before the notice" hidden>
@@ -29,12 +29,12 @@
 </div>
 </div>
 <div class="scan-key" aria-hidden="true"><span>Internal memo</span><span>Delivery notice</span></div>
-<output aria-live="polite">The notice made it into the batch. The customer sees one result.</output>
+<output aria-label="Public notices in the customer’s search results" aria-live="polite" aria-atomic="true">The notice made it into the batch. The customer sees one result.</output>
 </figure>
 <div class="prose"><p><a id="weflow-harness-ch-02-pre-scoring-4-tier-sql-rbac-4-scope-lossless-context-ledger"></a></p>
 <span id="weflow-harness-what-can-the-search-return"></span>
-<p data-kind="e" data-topic="Match forty-one" data-for="Applying a result limit">In a local test with made-up documents, a customer could find the notice when 39 internal memos came before it. With one more memo, the notice disappeared. Asking for 50 results instead of one still brought back nothing.</p>
-<p>To see where the search lost it, follow the notice’s ID through two lists. The first contains the IDs of all the documents the customer can read in this project. It has just one entry, <code>notice</code>. The second comes from a search for “Wednesday” across the entire index. The database sends back at most 40 matches.</p>
+<p data-kind="e" data-topic="Match forty-one" data-for="Applying a result limit">In a local test with sample documents, the notice appeared after 39 internal memos. Add one more memo and the notice disappears. Asking to see 50 results still leaves the list empty.</p>
+<p>Follow the notice ID through two lists. The customer’s list of readable documents contains one entry, <code>notice</code>. A separate search for “Wednesday” covers the whole index and returns at most 40 matches. Where does the notice land in that list?</p>
 <p>With 41 matches, one document had to stay behind. In this run it was the notice. The search checked each of the 40 IDs against the first list and found no overlap. It had nothing left to show.</p>
 <p data-kind="d" data-topic="Applying a result limit">A search can limit how many matches it <strong>checks</strong> and how many results it <strong>shows</strong>. Raising the second limit can’t recover a match the first one left out. <strong>Pre-filtering</strong> gives those 40 places to documents the customer can read.</p>
 <p data-kind="t" data-topic="The same notice saved first" data-for="Applying a result limit">Saving the notice first and then the same 40 memos brought it back. The database query has no <code>ORDER BY</code>, so it promises no particular order. The missing notice tells us which records came back in this run. It tells us nothing about how relevant they were.</p>
@@ -52,7 +52,7 @@
 
 <p><a id="exact-role-to-domain-matrix-worked-rrf-score"></a></p>
 <h2 id="who-can-read-the-page-and-where-does-it-rank">Which documents can enter the results?</h2>
-<p data-kind="c" data-topic="The customer’s role">The test used the <code>client</code> role. A sales rep searching the same project can read all 40 internal memos as well as the notice.</p>
+<p data-kind="c" data-topic="The customer’s role">Keep the 40 memos and switch from a customer to a sales representative. All 40 memos now belong in the readable set. The same search limit can still hide the public notice.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -105,7 +105,7 @@
 </tbody>
 </table></div>
 <p data-kind="c" data-topic="From score to result">WeFlow then adjusts each score for its source. If the strongest matches fall below the confidence thresholds, it can still return an empty list.</p>
-<p data-kind="d" data-topic="Priority among sources">A score helps decide which message to show. To settle a disagreement about what someone said, it helps to keep the original message. WeFlow gives a customer’s own statement more weight than a system record or an automated suggestion.</p>
+<p data-kind="d" data-topic="Priority among sources">When a summary and a customer disagree, a reviewer needs the original words. WeFlow gives a customer’s statement more weight than a system record or an automated suggestion.</p>
 <p><a id="2-four-scope-lossless-context-ledger-stopping-multi-session-context-rot"></a></p>
 <h2 id="what-if-a-summary-gets-the-policy-wrong">When 30 days becomes 30 months</h2>
 <p data-kind="e" data-topic="Days become months" data-for="Priority among sources">Suppose a summary promises a refund within 30 months. The customer remembers 30 days. A support agent who can read the original exchange can check the unit in the message itself.</p>
@@ -122,4 +122,4 @@
 <p data-kind="c" data-topic="Shared word frequencies">The index also tracks how common a word is across documents. Even when a search only returns public documents, adding private memos can change that count and affect keyword scores.</p>
 <p>Explore the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness project</a>, compare roles in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab</a> or follow <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/memory/context_ledger.py#L136-L280">a message into the ledger</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-harness.html">A missing public answer</a> <a href="blog-weflow-03-mcp-pruner-ast.html">The tools an assistant can see</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-weflow-harness.html" rel="prev"><span aria-hidden="true">←</span> A missing public answer</a> <a href="blog-weflow-03-mcp-pruner-ast.html" rel="next">The tools an assistant can see <span aria-hidden="true">→</span></a></nav></article></main></body></html>

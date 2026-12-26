@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<head><link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -47,18 +47,19 @@ body main .hero{padding-top:28px}
 body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail)}
 @media(max-width:520px){body main h1{font-size:clamp(31px,8.2vw,43px)}}
 body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top:0}body main h1{letter-spacing:0}</style>
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main">
 <section class="hero">
 <div><div class="kicker">02 / Team notice · Replay</div><h1>The notice went out, and the receipt <em class="brush-accent">vanished<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1></div>
-<p>A short clip enters review. Both the team chat and email should receive one alert. The worker crashes mid-run. Switch to “Lost reply” to watch how many times each channel actually fired.</p>
+<p>A video is ready for review. The worker owes the team a chat message and the editor an email. At Restart, “Stopped before call” and “Lost reply” leave the same chat record. The provider’s call count reveals where the two runs diverged.</p>
 </section>
 <section class="workspace" aria-label="Six replays across two notification channels">
 <div class="bar"><b><span class="number">01—06</span> Choose a scenario</b><span class="caption">Every step comes from an actual Python and SQLite run</span></div>
 <div class="grid"><nav class="choices" id="choices" aria-label="Select failure scenario"></nav>
-<section class="lab" aria-live="polite">
+<section class="lab" aria-labelledby="headline">
+<output class="replay-status" id="replay-status" aria-label="Replay result" aria-live="polite" aria-atomic="true"></output>
 <h2 id="headline"></h2><p id="story"></p>
 <div class="lanes">
 <div class="lane"><div class="status"><strong><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3H3V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg>Team chat</strong><small>GROUP</small></div>
@@ -66,7 +67,7 @@ body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top
 <div class="lane"><div class="status"><strong><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email</strong><small>MAIL</small></div>
 <div class="state" id="mail"></div><div class="counter">Simulated provider calls<b id="mailCount"></b></div></div>
 </div>
-<div class="stage" id="stage" aria-label="Jump to replay step"></div>
+<div class="stage" id="stage" role="group" aria-label="Jump to replay step"></div>
 <div class="stepper"><small id="step"></small><button id="prev" type="button">Previous</button><button class="primary" id="next" type="button">Next →</button></div>
 <details><summary>Inspect the raw record for this step</summary><pre id="raw"></pre></details>
 </section></div>
@@ -74,9 +75,9 @@ body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top
 </section>
 <div class="ref">
 <section><h3>Same local log, two different realities</h3>
-<p>Both buttons below jump to the exact same moment right after restart. Team chat reads “Unknown” in both runs, yet the simulated provider call count differs by one. A real system must reconcile the original request with the provider instead of guessing and resending.</p>
+<p>Both buttons return to the moment of restart. Team chat reads “Unknown” in both runs. Follow each run to Reconcile to see which request has a matching receipt.</p>
 <div class="compare"><button type="button" id="compare0">Stopped before call ↗</button><button type="button" id="compare1">Lost reply ↗</button></div>
-<p>“Simulated provider calls” comes from the harness’s external counter. It lets you see ground truth, which the restarting worker cannot observe on its own.</p>
+<p>The simulation shows the provider’s call counter alongside the local log. The restarting worker can see only the log.</p>
 </section>
 <section><h3>How to look up the original request after restart</h3>
 <p>Commit the business fact and both channel intents together, assigning each channel its own request ID. Once a channel enters “Unknown”, preserve that request ID. A new revision receives its own identity so a late receipt for revision 1 can only update revision 1.</p>
@@ -102,10 +103,13 @@ const steps=["Commit","Interrupt","Restart","Reserve","Confirm","Reconcile"];
 const hint=["Business transaction commits","Fault or state change occurs","Reload the committed event","Claim only pending items","Confirm new requests","Reconcile original request"];
 const states={pending:"Pending",unknown:"Unknown",accepted:"Channel accepted",confirmed:"Receipt verified",superseded:"Superseded",retired:"Binding retired",silent:"Silent only",no_route:"No route",expired:"Expired",rejected:"Rejected"};
 const $=id=>document.getElementById(id);
-let selected=2, current=4;
+const arrival=new URLSearchParams(location.search);
+const initialCase=cases.findIndex(row=>row[0]===arrival.get("case"));
+const initialStep=steps.findIndex(name=>name.toLowerCase()===arrival.get("step"));
+let selected=initialCase>=0?initialCase:2, current=initialStep>=0?initialStep:4;
 function button(target,name,select,id) {
  const b=document.createElement("button"); b.type="button";
- if(id){const label=document.createElement("span");label.textContent=String(id).padStart(2,"0");b.appendChild(label)}
+ if(id){const label=document.createElement("span");label.setAttribute("aria-hidden","true");label.textContent=String(id).padStart(2,"0");b.appendChild(label)}
  b.appendChild(document.createTextNode(name));b.addEventListener("click",select);$(target).appendChild(b);
 }
 function render() {
@@ -118,6 +122,8 @@ function render() {
    $(ch).className="state"+(codes.length>1?" dual":"")+(codes.includes("unknown")?" warn":codes.at(-1)==="confirmed"?" ok":"");
    $(ch+"Count").textContent=row.calls[ch];
  }
+ $("replay-status").textContent=[cases[selected][1],steps[current],"Chat "+$("group").textContent,
+  "Chat calls "+row.calls.group,"Email "+$("mail").textContent,"Email calls "+row.calls.mail].join(". ");
  $("step").textContent=(current+1)+"/6 · "+hint[current];$("raw").textContent=JSON.stringify(row,null,2);
  $("prev").disabled=current===0;$("next").textContent=current===5?"Replay ↺":"Next →";
  for (const [n,el] of Array.from($("choices").children).entries())el.setAttribute("aria-pressed",n===selected);

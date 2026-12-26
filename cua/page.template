@@ -4,21 +4,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Did the agent miss a message? · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
 <link rel="stylesheet" href="cua.css?v=97e3425dd8c0">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
 <div class="eyebrow">06 / Desktop chat · Simulation</div>
 <h1>Did the agent <em class="brush-accent">miss a message?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>The first line of a long message scrolls out of sight. DeskRelay, a simulated desktop computer-use agent (CUA), can still see the last 210 pixels. Switch between the two ways of reading the screen to see why one drops the whole message.</p>
+<p>Mina scrolls a message under the header of DeskRelay, a simulated chat app. RelayBot still has 210 pixels of text in view. Counting only messages whose first line is visible would drop the whole reply.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">4/16 presets pass all gates</span>
-<a href="guide.html" class="textlink">Case notes →</a>
+<a href="guide.html" class="textlink">Read the walkthrough →</a>
 </div>
 </section>
 
@@ -151,11 +151,11 @@
 <h2>Reproduce offline</h2>
 <pre>python -B cua/build_cua.py
 python -B -m unittest discover -v -s cua</pre>
-<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests (36)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
+<p><a href="cua_gate.py">Gate implementation (Python)</a> · <a href="test_cua_gate.py">Unit tests</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">DeskRelay, ops-desk, ops-backup, RelayBot, and Mina are synthetic teaching fixtures with zero external UI automation or network calls.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="guide.html">Engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>

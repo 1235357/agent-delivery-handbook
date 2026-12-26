@@ -34,55 +34,37 @@
     12: ['Search by words', 'Search by meaning', 'Merge visible hits'],
     13: ['Allowed|Read the brief', 'Blocked|Send a message'],
     14: ['Worker A stalls', 'B takes over', 'A returns late'],
-    15: ['Team report', 'Request timed out', 'Delivery unclear'],
-    16: ['Save draft', 'App restarts', 'Same campaign ID'],
-    17: ['Packaging chat', 'Other project note', 'Check room scope'],
-    18: ['Raw model log|6 valid scores', 'Lead report|10 blank cells'],
     19: ['Rank 1 · Packaging|Thursday', 'Rank 2 · Training|Tuesday (private)'],
     20: ['Before restart|101 · Packaging', 'After restart|101 · Other team'],
     21: ['Browser tab', 'Windows bridge', 'Linux tool'],
     22: ['9 am|Access granted', 'Noon|Access revoked', '1 pm|Check again'],
     23: ['Bridge|200 · Ready', 'Browser key|403 · Rejected'],
-    24: ['Update fails', 'Restore binary', 'Same fallback pointer'],
     25: ['Reply approved', 'Connection lost', 'Delivery unclear'],
     26: ['Approved|At noon', 'Edited|At one'],
     27: ['Test draft|Preview database', 'Test draft|Live database'],
     28: ['Model file|163.3 GB', 'Graphics card|24 GiB'],
     29: ['Long log', 'Short follow-up', 'Long history'],
     30: ['First reply|55 tokens/s', 'Next request|Which model?'],
-    31: ['Model list|35 ms', 'Short chat|Timed out'],
-    32: ['Question|2025 warranty', 'Cited passage|2024 policy'],
-    33: ['Report A|200 tokens', 'Report B|270 tokens'],
     34: ['On the screen|Destination', 'In the manual|Source file'],
-    35: ['Guide 11.2|Photo listed', 'Guide 15.0|Photo and text', 'Scanner|Build unknown'],
-    36: ['NFC query|Moved to #1', 'Reboot guide|Dropped to #2', 'First-try total|Still 2 of 3'],
     37: ['Caller reports|15.0', 'Test minimum|15.0.90'],
-    38: ['Draft reply|Bluetooth', 'Cited manual|USB cable'],
     39: ['Two clicks', 'One objection', 'No warning'],
-    40: ['Two critics|Replied', 'Midnight specialist|Timed out'],
     41: ['Reviewer 1|Clicks B (January)', 'Reviewer 2|Clicks A (January)'],
-    42: ['Two drafts|Both abstain', 'Naive check|Agreement: true'],
     43: ['Soap · Bin 7|All steps correct', 'Salmon · Bin 7|Wrong recording'],
     44: ['All recordings|25,750', 'With step labels|9,986'],
     45: ['Rounded to 16 bins|Pooled votes (+2.40 pp)', 'Original times|Single best (+3.10 pp)'],
     46: ['Matched questions|322', 'Image also in training|16 of 322'],
-    47: ['Spreadsheet|All cells filled', 'Vision model|Question never arrived'],
     48: ['4 pm|Market closes', '5:30 pm|Earnings news'],
-    49: ['News sentiment|90 days', 'Price window|30 days'],
-    50: ['Title|“novel” removed', 'Checker|Warning cleared'],
-    51: ['Old checker|5.8 words (5 sent.)', 'New checker|5.3 words (6 sent.)']
+    50: ['Title|“novel” removed', 'Checker|Warning cleared']
   }
   const pair = contrasts[current.n]
   const values = {
     1: [130497, 60922],
     5: [16599, 31480],
     9: [83.69, 75.84],
-    33: [200, 270],
     44: [25750, 9986],
     46: [322, 16],
-    49: [90, 30]
   }[current.n]
-  if(pair && !main.querySelector('.trace,.requests,.experiment,.timing-comparison')) {
+  if(pair && !main.querySelector('.trace,.requests,.experiment,.timing-comparison,.evidence')) {
     const compare = pair.some(s=>s.includes('|'))
     const figure = $('div','',null,compare?'contrast':'contrast flow')
     // These repeat the same data in the lead for sighted readers.
@@ -119,6 +101,10 @@
           const left = demo.querySelector('.tickets>div:first-child span')
           left.classList.toggle('chosen',i===1)
           left.nextElementSibling.classList.toggle('chosen',i===0)
+          for (const card of demo.querySelectorAll('.tickets span')) {
+            if (card.classList.contains('chosen')) card.setAttribute('aria-current','true')
+            else card.removeAttribute('aria-current')
+          }
         }
         display.textContent=buttons[i].dataset.caption
       }
@@ -147,6 +133,12 @@
   for(const [panel,other] of [[list,nav],[nav,list]]) {
     panel.addEventListener('toggle',()=>{
       if(narrow.matches && panel.open) other.open = false
+    })
+    // A collapsed compact rail must never leave keyboard focus under a floating menu.
+    panel.addEventListener('focusout',e=>{
+      if (!narrow.matches || !panel.open || !e.relatedTarget ||
+          panel.contains(e.relatedTarget) || e.relatedTarget.closest('#preview')) return
+      panel.open=false
     })
     panel.addEventListener('click',e=>{
       const a=e.target.closest('a')
@@ -323,8 +315,7 @@
   })
   const shortcuts=$('div','',right,'mobile-quick')
   link(shortcuts,'../cases.html','Case Labs')
-  link(shortcuts,'https://1235357.github.io/#universe','3D Universe')
-  link(shortcuts,'https://1235357.github.io/','Portfolio →')
+  if (current.n <= 42) link(shortcuts,'https://1235357.github.io/#universe','Agent map')
   document.querySelector('.paperbar nav').prepend(tools)
 
   const modes=$('div','',left,'modes')
@@ -333,8 +324,8 @@
   const lookup=$('label','',left,'lookup')
   const find=$('input','',lookup)
   find.type='search'
-  find.placeholder='Search this book'
-  find.setAttribute('aria-label','Search chapters, ideas and passage headings')
+  find.placeholder='Search a project or idea'
+  find.setAttribute('aria-label','Search projects, chapters, ideas and passage headings')
   const resultCount=$('span','',lookup)
   resultCount.setAttribute('role','status')
   const chapters=$('div','',left,'chapter-list')
@@ -442,32 +433,31 @@
     const item = link(sections.get(entry.part),url,entry.title)
     item.dataset.number = two(entry.n)
     if (file === url) item.setAttribute('aria-current','page')
-    const hit=link(hits,url,entry.title)
-    hit.dataset.number=two(entry.n)
-    const caption=$('small','',hit)
-    results.push({url,entry,hit,caption})
+    const links = [entry,entry.section].filter(Boolean).map(()=>{
+      const hit=link(hits,url,entry.title)
+      hit.dataset.number=two(entry.n)
+      $('small','',hit)
+      return hit
+    })
+    results.push({url,entry,links})
   }
   function searchBook() {
-    const query=find.value.trim().toLowerCase()
+    const query=find.value.trim()
+    if (source?.closest('.chapter-hits')) dismiss()
     chapters.hidden=!!query
     hits.hidden=!query
     resultCount.textContent=''
-    if(!query)return
-    let count=0
-    for(const {url,entry,hit,caption} of results){
-      const has=text=>text.toLowerCase().includes(query)
-      const exact=entry.topics.find(name=>name.toLowerCase()===query)
-      const concept=exact ? exact===entry.concept[2] : entry.concept.slice(0,2).some(has)
-      const topic=exact || (concept ? entry.concept[2] : entry.topics.find(has))
-      hit.hidden=!topic && ![two(entry.n),entry.title,entry.part,entry.intro,url].some(has)
-      if(hit.hidden)continue
-      count++
-      hit.href=topic ? url+'#'+passageId(entry,topic) : url
-      caption.textContent=concept ? entry.concept[0] : topic || entry.part
-      hit.dataset.topic=topic||''
+    let count=0,additional=0
+    for(const {url,entry,links} of results){
+      const found=query ? window.bookSearch.results(entry,url,query) : []
+      if(found.length) count++
+      if(found.length>1) additional++
+      links.forEach((a,i)=>window.bookSearch.apply(a,url,entry,found[i],found.length>1))
     }
     hits.scrollTop=0
-    resultCount.textContent=count ? count+(count===1?' chapter':' chapters') : 'No matches. Try a shorter phrase.'
+    if(query)resultCount.textContent=count ?
+      (additional ? (count+additional)+' results in ' : '')+count+(count===1?' chapter':' chapters')
+      : 'No matches. Try a project name or a shorter phrase.'
   }
   find.addEventListener('input',searchBook)
   find.addEventListener('keydown',e=>{
@@ -482,7 +472,7 @@
       hits.querySelector('a:not([hidden])')?.focus()
     }
   })
-  const active = left.querySelector('[aria-current]')
+  const active = chapters.querySelector('[aria-current]')
   function positionChapter(){
     if(!active || !list.open || chapters.hidden || !chapters.clientHeight) return
     const top = el=>el.getBoundingClientRect().top-chapters.getBoundingClientRect().top+chapters.scrollTop
@@ -519,7 +509,8 @@
         cell.prepend(field)
       }
     }
-    const layout=$('button','Compare columns',null,'table-layout')
+    if(frame.dataset.layout==='compare')frame.classList.add('compare')
+    const layout=$('button',frame.classList.contains('compare')?'Read by row':'Compare columns',null,'table-layout')
     layout.type='button'
     table.before(layout)
     layout.addEventListener('click',()=>{
@@ -529,7 +520,7 @@
     })
   }
   $('h2','On this page',right)
-  const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id], .architecture-figure[id], .kunling-figure[data-outline][id]')]
+  const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id], .architecture-figure[id], figure[data-outline][id]')]
   const outline = headings.map(h=>{
     const a=link(right,'#'+encodeURIComponent(h.id),h.dataset.outline || (h.querySelector('.figure-heading :is(h2,h3)')||h).textContent.trim().slice(0,110))
     if (h.matches('h3,figure')) a.className = 'subheading'
@@ -561,8 +552,8 @@
   // Reading sections span several projects. Link each chapter to its own
   // evidence, keeping the independent sky route for the portfolio map.
   const portfolio = 'https://1235357.github.io/'
-  const project = (label,slug,tone) => ({
-    label, href:portfolio+'projects/'+slug+'.html', tone, eyebrow:'Project case study ↗'
+  const project = (label,slug,tone,section='') => ({
+    label, href:portfolio+'projects/'+slug+'.html'+section, tone, eyebrow:'Project case study ↗'
   })
   const financial = project('Financial RAG','financial-rag','rag')
   const cases = [
@@ -577,7 +568,7 @@
     [36, project('Forge × Zebra','zebra-techdocs','triage')],
     [38, project('CS 496 Evidence Agent','cs496-support-evidence-gate','triage')],
     [40, project('DebateEngine','debate-engine','triage')],
-    [42, project('ReviewReceipt','debate-engine','triage')],
+    [42, project('ReviewReceipt','debate-engine','triage','#reviewreceipt-blind')],
     [45, project('OSEF','osef-video-evidence','research')],
     [47, project('LLaVA-GI','llava-gi','research')],
     [49, project('NewsPulse','newspulse-cs310','research')],
@@ -589,15 +580,21 @@
   const orbitCard = $('section', '', right, 'orbit-card')
   orbitCard.setAttribute('aria-label', 'Project evidence and portfolio map')
   orbitCard.dataset.planet = planet.tone
-  const planetLink = link(orbitCard, planet.href, '')
-  planetLink.className = 'orbit-planet'
-  $('span', '', planetLink, 'orbit-dot').setAttribute('aria-hidden', 'true')
-  const planetMeta = $('span', '', planetLink, 'orbit-planet-meta')
-  $('small', planet.eyebrow, planetMeta, 'orbit-eyebrow')
-  $('strong', planet.label, planetMeta, 'orbit-badge')
-  const orbitLink = link(orbitCard, 'https://1235357.github.io/#sky-' + current.n, 'Explore Ch. ' + two(current.n) + ' in 3D orbit ↗')
+  const evidence = [planet]
+  if (current.section) evidence.push(project('Qwen Tool-Call Controller · CS 461','qwen-tool-call-controller','serving'))
+  for (const study of evidence) {
+    const planetLink = link(orbitCard, study.href, '')
+    planetLink.className = 'orbit-planet'
+    $('span', '', planetLink, 'orbit-dot').setAttribute('aria-hidden', 'true')
+    const planetMeta = $('span', '', planetLink, 'orbit-planet-meta')
+    $('small', study.eyebrow, planetMeta, 'orbit-eyebrow')
+    $('strong', study.label, planetMeta, 'orbit-badge')
+  }
+  const featured = current.n <= 42
+  const orbitLink = link(orbitCard, portfolio + (featured ? '#sky-' + current.n : '#universe'),
+    featured ? 'Explore Ch. ' + two(current.n) + ' in 3D orbit ↗' : 'Agent map ↗')
   orbitLink.className = 'orbit-action sky-entry'
-  orbitLink.setAttribute('aria-label', 'See this note in orbit · Explore Ch. ' + two(current.n) + ' in 3D orbit')
+  if (featured) orbitLink.setAttribute('aria-label', 'Explore Ch. ' + two(current.n) + ' in 3D orbit')
   const resolve = a => a?.origin===location.origin && a.pathname.split('/').slice(0,-1).join('/')===location.pathname.split('/').slice(0,-1).join('/') && graph[a.pathname.split('/').pop()]
   const mentions = new Map()
   for(const a of main.querySelectorAll('#thought a, .prose a[href]')) {
@@ -627,12 +624,13 @@
     return blocks.nextNode() || blocks.previousNode()
   }
   const restore = () => {
-    const fragment = location.hash.slice(1)
+    let fragment = location.hash.slice(1)
+    try {fragment=decodeURIComponent(fragment)} catch {return}
     const mark = document.getElementById(fragment)
     if(!mark || !main.contains(mark)) return
     const citation=/^ref-\d+(?:-\d+)?$/.test(fragment)
     // Focus the enclosing paragraph for citations so a preview stays closed.
-    const target=citation ? mark.closest('p,li,figcaption,td') || mark : bookmarkBlock(mark)
+    const target=citation ? mark.closest('p,li,figcaption,td') || mark : bookmarkBlock(mark) || mark
     if(!target)return
     for(let el=target.parentElement;el;el=el.parentElement)
       if(el.tagName==='DETAILS')el.open=true
@@ -644,6 +642,15 @@
   }
   restore()
   addEventListener('hashchange',restore)
+  // Visiting the current hash a second time emits no hashchange.
+  page.addEventListener('click',e=>{
+    const anchor=e.target.closest('a[href]')
+    if (!e.defaultPrevented && anchor?.hash && anchor.href===location.href &&
+        !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault()
+      restore()
+    }
+  })
   addEventListener('load',restore,{once:true})
   let queued=false
   const update = ()=>{
@@ -688,12 +695,14 @@
   const foot = $('div','',body,'peek-foot')
   const jump = link(foot,'','Open note →')
   jump.className='peek-jump'
+  $('span','Alt + ↓ to enter · Esc to close',foot,'peek-keys')
   let source, timer, revealTimer, touch=false, corridor, warmUntil=0
   const dismiss=()=>{
     clearTimeout(revealTimer)
     clearTimeout(timer)
     if(!popup.hidden) warmUntil=performance.now()+350
     source?.removeAttribute('aria-describedby')
+    source?.setAttribute('aria-expanded','false')
     source=null
     corridor=null
     delete popup.dataset.side
@@ -721,7 +730,10 @@
     const wasVisible=!popup.hidden
     clearTimeout(revealTimer)
     clearTimeout(timer)
-    if(source && source!==a) source.removeAttribute('aria-describedby')
+    if(source && source!==a) {
+      source.removeAttribute('aria-describedby')
+      source.setAttribute('aria-expanded','false')
+    }
     source=a
     corridor=null
     if(instant || wasVisible) popup.dataset.instant='true'
@@ -750,6 +762,7 @@
       jump.textContent='Open passage →'
     } else if (entry!==current && a.dataset.topic) {
       title.textContent=a.dataset.topic
+      snippet.textContent=entry.snippets?.[entry.topics.indexOf(a.dataset.topic)] || entry.intro
       label.textContent='Ch. '+two(entry.n)+' · '+entry.title
       setPill('Passage','chapter')
     } else if (entry!==current && !a.dataset.quote && !a.dataset.hint && entry.concept) {
@@ -785,15 +798,18 @@
       jump.textContent=a.hash ? 'Open passage →' : 'Open note →'
     }
     jump.href=a.href
+    jump.searchHit=a.searchHit
+    jump.dataset.origin=a.previousElementSibling?.matches('.citation') ? a.previousElementSibling.id : ''
     a.setAttribute('aria-describedby',snippet.id)
+    a.setAttribute('aria-expanded','true')
     popup.style.width=''
     body.style.maxHeight=''
     popup.hidden=false
     body.scrollTop=0
     const r=a.getBoundingClientRect()
     const rail=!narrow.matches && a.closest('.rail')
-    const edge=document.documentElement.clientWidth
-    const vh=innerHeight
+    const edge=document.documentElement.clientWidth || innerWidth
+    const vh=Math.min(innerHeight,window.visualViewport?.height || innerHeight)
     const pad=12
     const gap=8
     // Anchor sidebar links beside their rail toward the reading column without covering the row.
@@ -823,7 +839,7 @@
     const placeAbove=below<h+16 && above>below
     const room=(placeAbove ? above : below)-gap-pad
     if (h>room) {
-      body.style.maxHeight=Math.max(110,Math.floor(room))+'px'
+      body.style.maxHeight=Math.min(Math.max(110,Math.floor(room)),Math.max(80,vh-2*pad-2))+'px'
       h=popup.offsetHeight
     }
     const mainBox=!narrow.matches ? main.getBoundingClientRect() : null
@@ -890,9 +906,12 @@
       if(e.pointerType==='mouse') later()
     })
     a.setAttribute('aria-keyshortcuts','Alt+ArrowDown')
-    a.addEventListener('focus',()=>{if(!touch)show(a,true)})
+    a.setAttribute('aria-haspopup','dialog')
+    a.setAttribute('aria-controls','preview')
+    a.addEventListener('focus',()=>{if(!touch && !a.dataset.restoring)show(a,true)})
     a.addEventListener('blur',later)
     a.addEventListener('click',e=>{
+      if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button)return
       if(touch && source!==a && (a.matches('.wiki,.relation,[data-definition]') || a.closest('.refs'))){
         e.preventDefault()
         show(a)
@@ -920,7 +939,11 @@
   document.addEventListener('keydown',e=>{
     touch=false
     if(e.key==='Escape'){
-      if(source)return returnToText()
+      if(source || revealTimer){
+        clearTimeout(revealTimer)
+        revealTimer=null
+        if(source)return returnToText()
+      }
       if(narrow.matches && !document.querySelector('dialog[open]')){
         const panel=[list,nav].find(el=>el.open)
         if(panel){
@@ -956,5 +979,6 @@
     dismiss()
   },{passive:true,capture:true})
   addEventListener('resize',dismiss)
+  window.visualViewport?.addEventListener('resize',dismiss)
   addEventListener('pagehide',dismiss)
 })()

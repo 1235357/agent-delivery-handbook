@@ -56,6 +56,9 @@ body:has(.desk) .paperbar{position:sticky;top:0}
  @container matrix (max-width:32rem){
   .prose .table-layout{position:sticky;left:0;display:block;min-height:2.75rem;padding:0 .4rem;margin:0 0 .35rem;
     border:0;background:transparent;font:540 .9rem var(--ui);text-decoration:underline;text-underline-offset:.2em;color:var(--ikb)}
+  .desk .adaptive-table.compare[data-layout=compare] table{inline-size:100%;min-inline-size:0;font-variant-numeric:tabular-nums}
+  .desk .adaptive-table.compare[data-layout=compare] :is(th,td){padding:.55rem .24rem;white-space:nowrap;text-align:right}
+  .desk .adaptive-table.compare[data-layout=compare] :is(th,td):nth-child(-n+2){text-align:left}
   .desk .adaptive-table:not(.compare) :is(table,tbody,tr,td,th[scope=row]){display:block;min-inline-size:0;inline-size:100%}
   .desk .adaptive-table:not(.compare) thead{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
   .desk .adaptive-table:not(.compare) tr{padding:.55rem .7rem;background:var(--paper);border-radius:.4rem}
@@ -417,3 +420,73 @@ h1 em.brush-accent svg,.cover h1 em svg{position:absolute;left:-0.02em;bottom:-0
 .notice-scan[data-view="1"] .beyond-scan .after-limit{color:var(--ikb)}
 .notice-scan:not([data-view="0"]) .at-limit,.notice-scan:not([data-view="1"]) .after-limit,.notice-scan:not([data-view="2"]) .reordered{display:none}
 @media(max-width:34rem){.notice-scan .scan-grid{gap:.22em}.desk .notice-scan .switch button{font-size:.9rem;padding-inline:.35em}}
+
+/* Small worked comparisons stay readable when the page is printed or scripts are off. */
+.prose .evidence{
+ container:example / inline-size;margin:1.5rem 0 2rem;padding:.9rem 0 .25rem;
+ border:0;border-block:1px solid var(--inkline);background:transparent;
+ font:430 max(.96rem,.9em)/1.45 var(--ui);font-variant-numeric:tabular-nums;
+ color:var(--ink);break-inside:avoid
+}
+.evidence figcaption{margin:0 0 .75rem;font-size:1em;line-height:1.5;color:var(--body)}
+.evidence figcaption strong{display:block;font:580 1.32em/1.25 var(--display);letter-spacing:-.014em;margin-bottom:.32rem}
+.evidence dl,.evidence dd{margin:0}
+.evidence dl>div{
+ display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);
+ gap:.2em 1.1em;align-items:baseline;border-top:1px solid var(--line);padding-block:.78em
+}
+.evidence dt{font-weight:580}
+.evidence dd{display:grid;gap:.35em;min-width:0}
+.evidence .path,.evidence .chunks{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em .5em}
+.evidence .path>span,.evidence .chunks i{min-width:0;overflow-wrap:anywhere}
+.evidence .path>span:last-child,.evidence .chunks i{
+ background:var(--wash);color:var(--deep);padding:.13em .38em;
+ font:500 1em/1.45 var(--ui);font-variant-numeric:tabular-nums
+}
+.evidence .chunks i:has(s){background:transparent;color:var(--warm);text-decoration-thickness:2px}
+.evidence .reading-result{color:var(--muted)}
+.evidence .strip{display:flex;background:var(--line);height:.8em;align-self:center;margin:.25em 0}
+.evidence .strip i{width:var(--amount);background:var(--ikb)}
+.evidence .strip i+i{background:var(--warm)}
+.evidence.aligned .strip{justify-content:flex-end}
+.evidence .missing{color:var(--warm)}
+.evidence:is(.hours,.counts) .chunks{gap:.24em;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.evidence:is(.hours,.counts) .chunks i{text-align:center;padding:.2em 0}
+@container example (max-width:26rem){
+ .evidence dl>div{grid-template-columns:minmax(0,1fr);gap:.4em}
+}
+@media(forced-colors:active){
+ .evidence .strip i{background:Highlight;forced-color-adjust:none}
+ .evidence .strip i+i{background:CanvasText}
+}
+/* Reader controls and fallback text for figures that fail to load. */
+body .peek-foot{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center;justify-content:space-between}
+body .peek-keys{font:500 .79rem/1.3 var(--ui);color:var(--muted)}
+body .contents .match-note:not([hidden]){display:block;margin-top:.24rem;font:460 .9rem/1.38 var(--ui);color:var(--muted);overflow-wrap:anywhere}
+.desk .passage:focus-visible,.desk :is(h2,h3,p,figcaption,li,td,figure)[tabindex]:focus-visible{outline:2px solid var(--ikb);outline-offset:.25rem}
+.desk .turn{justify-content:space-between;gap:1.5rem}
+.desk .turn a{display:flex;align-items:center;gap:.6em;min-height:2.75rem;max-width:49%;overflow-wrap:anywhere}
+.desk .turn a[rel=next]{margin-left:auto;text-align:right}
+.desk .turn a[rel=prev]{text-align:left}
+.desk .turn a span{flex:none}
+.prose .diagram-scroll-frame.missing-image img{display:none}
+.prose .diagram-scroll-frame.missing-image a{display:inline-flex;align-items:center;min-height:2.75rem}
+.prose .diagram-scroll-frame.missing-image a::before{content:"Open diagram and transcript"}
+.prose .diagram-scroll-frame.missing-image a[aria-haspopup="dialog"]::after{display:none}
+@media(hover:none){body .peek-keys{display:none}}
+@media(max-width:44rem){
+ .desk .turn{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+ .desk .turn a{max-width:100%}
+ .desk :is(.modes,.switch) button,.desk .rail summary,.type-tools button,.type-tools button.paper-variant-btn{min-height:2.75rem}
+ .desk .rail:focus-within{z-index:25}
+}
+
+/* One chapter can explain two different projects. Keep both destinations
+   separately clickable when a search finds the two passages together. */
+.contents li.paired-results{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:.2rem;align-items:baseline}
+.contents li.paired-results a{grid-column:2;position:relative;display:block;min-height:44px;padding:.5rem .2rem;overflow-wrap:anywhere}
+.contents li.paired-results .section-result{border-top:1px solid var(--line)}
+.contents li.paired-results a:hover,.contents li.paired-results a:focus-visible{text-decoration:underline}
+.contents li a[hidden],.chapter-hits a[hidden]{display:none}
+.rail.here .orbit-card .orbit-planet{min-height:44px}
+.rail.here .orbit-planet+.orbit-planet{border-top:1px solid var(--line);border-radius:0;margin-top:.25rem;padding-top:.6rem}

@@ -3,31 +3,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping a backtest together · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="49"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 49</small>
-<h1>Keeping a backtest together</h1><p id="thought">An analyst scores 90 days of Apple news, then switches to 30 days before loading prices. The edit changes <a class="wiki" href="blog-newspulse-cs310.html" data-hint="An article published after the market closes can share the same date as the closing price. A timestamp tells us when the story became available.">which stories belong in the backtest</a>. What should the dashboard keep?</p></header>
-<ol class="trace" aria-label="Sequence"><li>Analyze 90 days</li><li>Switch to 30 days</li><li>Reset or restore 90</li></ol><div class="prose"><span id="when-does-one-newspulse-run-end"></span>
+<h1>Keeping a backtest together</h1><p id="thought">An analyst scores 90 days of Apple news and then selects 30 days for prices. The ticker still says AAPL. Changing the dates changes <a class="wiki" href="blog-newspulse-cs310.html" data-hint="An article published after the market closes can share the same date as the closing price. A timestamp tells us when the story became available.">which headlines belong in the comparison</a>.</p></header>
+<div class="prose">
+<figure id="lookback" class="evidence timeline aligned" data-outline="One end date, two windows" aria-labelledby="lookback-name">
+<figcaption><strong id="lookback-name">One end date, two windows</strong> This is the pairing the console prevents. Both windows end on the right. Only the most recent third of the news window has matching price dates.</figcaption>
+<dl>
+<div><dt>AAPL news</dt><dd><span aria-hidden="true" class="strip"><i style="--amount:100%"></i></span><span class="reading-result">90 days analyzed</span></dd></div>
+<div><dt>Price request</dt><dd><span aria-hidden="true" class="strip"><i style="--amount:33.3333%"></i></span><span class="reading-result">30 days requested</span></dd></div>
+</dl>
+</figure>
+<span id="when-does-one-newspulse-run-end"></span>
 
-<p data-kind="c" data-topic="Why multi-step dashboards drift">The first chart can show three months of news while the second shows one month of prices. Both charts can be accurate in isolation. To compare them, the analyst needs to know which dates each step used.</p>
-<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">Line up the two AAPL charts at the right edge. The latest month matches. Scroll left and the price series stops while the headlines keep going for another 60 days.</p>
+<p data-kind="c" data-topic="Why multi-step dashboards drift">A news chart can be accurate for three months and a price chart accurate for one. Align the right edges. Which observations still have a partner?</p>
+<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">In this example only the latest 30 days overlap. The extra 60 days of news have no prices to pair with them. The console catches the change before it builds that comparison.</p>
 <h2 id="pin-normalized-inputs-across-stages">What the console remembers</h2>
-<p data-kind="d" data-topic="Comparing the run settings">To stop silent drift across stages, Analyze saves a normalized fingerprint of four run settings: ticker, lookback days, sample or live mode, and server address. The console verifies all four before allowing the next stage to run.</p>
-<div class="compare-pair">
-<div class="compare-card is-negative">
-<p class="compare-badge">Comparing the ticker alone</p>
-<p class="compare-title">AAPL matches</p>
-<p>The two cards would pair 90 days of headlines with 30 days of price comparisons.</p>
-</div>
-<div class="compare-card is-positive">
-<p class="compare-badge">Comparing all four inputs</p>
-<p class="compare-title">The date ranges differ</p>
-<p>Reset to start a 30-day run or restore 90 days to continue.</p>
-</div>
-</div>
-<p data-kind="e" data-topic="Three edits to a request" data-for="Comparing the run settings">The Node.js example trims spaces and capitalizes the ticker, so “ aapl ” preserves the run. A different date range or server changes the result.</p>
+<p data-kind="d" data-topic="Comparing the run settings">Analyze saves four settings together. It records a normalized ticker, the number of days, the sample or live mode and the server address. The console checks all four before the next step.</p>
+
+<p data-kind="e" data-topic="Three edits to a request" data-for="Comparing the run settings">The Node.js example trims spaces and capitalizes the ticker. The first edit preserves the run. A change in dates or servers creates a different request.</p>
 <pre><code class="language-js">const key = r =&gt; JSON.stringify([
   r.ticker.trim().toUpperCase(), r.days, r.mode, r.endpoint
 ]);
@@ -37,7 +34,7 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
   console.log(key({...first, ...edit}) === saved ? "Continue" : "Reset first");
 }
 </code></pre>
-<p data-kind="e" data-topic="Which edits trigger resets" data-for="Comparing the run settings">The first edit prints <strong>Continue</strong> while the other two print <strong>Reset first</strong>; restoring the 90-day window keeps the original analysis alive, whereas resetting clears it.</p>
+<p data-kind="e" data-topic="Which edits trigger resets" data-for="Comparing the run settings">The script prints “Continue” once and “Reset first” twice. An analyst can restore the original 90 days to continue or reset and start a fresh 30-day analysis.</p>
 <h2 id="replay-import-provenance">What changes when someone pastes a result</h2>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -61,14 +58,14 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="A pasted result" data-for="Comparing the run settings">Pasting skips the comparison. Both <code>days</code> values are positive integers, yet 30 days of news appear alongside 90 days of prices.</p>
+<p data-kind="t" data-topic="A pasted result" data-for="Comparing the run settings">Pasting a result skips the check. Here the mismatch runs in the other direction. The pasted record pairs 30 days of news with 90 days of prices.</p>
 <pre><code class="language-json">{"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
 </code></pre>
 <h2 id="applied-in-newspulse-cs-310">Matching dates can still hide a change</h2>
-<p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response: not independently verified</strong>. Even two 90-day windows could contain different articles if the server fetched an update between calls.</p>
-<p data-kind="d" data-topic="Matching data revisions">To close that gap, each response should carry its <strong>data revision</strong>. Matching request parameters only keep a run coherent when the underlying records stay frozen across <a href="blog-newspulse-cs310.html">all three calls</a> (the <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> maps where each handler runs).</p>
+<p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels a pasted result as an unverified import. Even two 90-day windows could cover different articles if the server fetched an update between calls.</p>
+<p data-kind="d" data-topic="Matching data revisions">One possible improvement is a data revision on each reply. A shared revision would let the analyst check whether <a href="blog-newspulse-cs310.html">all three steps</a> read the same snapshot. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where the requests run.</p>
 <h2 id="try-it-on-two-monthly-reports">Three employees, four rows on the dashboard</h2>
-<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">This snapshot problem shows up far beyond stock backtests whenever two business tools report the same month. Suppose payroll and an operations dashboard both show three active employees in March, so a manager assumes the numbers agree, yet their underlying employee ID lists actually differ.</p>
+<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">A payroll report and a dashboard both show three active employees in March. Compare the employee IDs and the agreement disappears.</p>
 <pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
 const dashboard = {revision: 7, ids: ["A", "B", "C"]};
 function compare(a, b) {
@@ -79,8 +76,8 @@ console.log(JSON.stringify(compare(payroll, dashboard)));
 console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
 </code></pre>
 <p data-kind="e" data-topic="Two missing names" data-for="Matching data revisions">The first line prints <code>[false,["D"],["C"]]</code>, showing D only in payroll and C only on the dashboard.</p>
-<p>Relabeling the revision flips the first flag to <code>true</code> without fixing either gap; you still need a shared definition of “active” and one March cutoff before rebuilding both lists from the same snapshot.</p>
-<p data-kind="e" data-topic="Two teams for D" data-for="Counting each payment once">Even when all three IDs match, joining on team membership can inflate totals: if every employee receives $100 for March and D belongs to two teams while A and B belong to one each, adding team names duplicates D’s row.</p>
+<p>Relabeling the revision changes the first flag to <code>true</code>. The names still differ. Rebuilding both lists requires one definition of “active,” one cutoff and one data snapshot.</p>
+<p data-kind="e" data-topic="Two teams for D" data-for="Counting each payment once">Now suppose both lists include A, B and D. Each employee receives $100. A and B belong to one team apiece. D belongs to two. Joining payments to team memberships gives D two rows.</p>
 <pre><code class="language-js">const payments = [["A", 100], ["B", 100], ["D", 100]];
 const teams = {A: ["Sales"], B: ["Support"], D: ["Sales", "Support"]};
 const rows = payments.flatMap(([id, amount]) =&gt;
@@ -91,6 +88,6 @@ for (const report of [payments, rows]) {
               report.reduce((sum, r) =&gt; sum + r[1], 0));
 }
 </code></pre>
-<p data-kind="e" data-topic="An extra hundred dollars" data-for="Counting each payment once">The totals jump from <code>3 300</code> to <code>3 400</code> because D’s payment appears under both Sales and Support, while counting distinct employee IDs masks the extra $100.</p>
-<p data-kind="d" data-topic="Counting each payment once">I would total original payments companywide and verify who funds D’s allowance before splitting it across teams: an equal split gives each team $150, and if D receives $120, each team reports $160, matching payroll’s $320 total.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-newspulse-cs310.html">The last headline before the cutoff</a> <a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a> →</nav></article></main></body></html>
+<p data-kind="e" data-topic="An extra hundred dollars" data-for="Counting each payment once">The program prints <code>3 300</code> and then <code>3 400</code>. The count of distinct people stays at three while D’s payment enters the total twice.</p>
+<p data-kind="d" data-topic="Counting each payment once">Total the original payments first. If the teams agree to split D’s $100 equally, each team accounts for $150. Raise D’s payment to $120 and each team accounts for $160, matching the $320 payroll total.</p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-newspulse-cs310.html" rel="prev"><span aria-hidden="true">←</span> The last headline before the cutoff</a> <a href="blog-academic-writing-skill.html" rel="next">A shorter title, a harder choice <span aria-hidden="true">→</span></a></nav></article></main></body></html>

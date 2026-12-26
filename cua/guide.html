@@ -4,124 +4,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>The reply that scrolled behind the header · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <div class="wrap">
 <main id="main" class="read">
 <div class="kicker">06 / Desktop chat · Case notes</div>
 <h1>The reply that scrolled behind the header</h1>
-<p>RelayBot, a simulated desktop computer-use agent (CUA), posts updates to a chat window that Mina also uses. A missing reply can prompt the bot to send again, interrupt Mina, or even answer its own message. The sequence starts with a single screen measurement.</p>
+<p>Mina scrolls up in DeskRelay. A long reply disappears from RelayBot’s message log while most of it is still on the screen. The simulated desktop agent checks the position of the first line. A second measurement shows why that rule drops the reply.</p>
 <p><a href="index.html">Open the simulation →</a></p>
 <section>
-<h2>How did a long message disappear from the screen log?</h2>
-<p>In the synthetic desktop client DeskRelay, Mina and RelayBot share one chat window. Traffic normally goes to the primary channel <code>ops-desk</code>, with <code>ops-backup</code> as fallback. <a href="cua_gate.py">The gate module</a> inspects visible screen state first before deciding whether to act.</p>
-<h3>When the top of a message scrolls off-screen, how much is still readable?</h3>
-<p>To verify that a reply actually landed, Gate 1 reads the accessibility tree through three safeguards rather than trusting the top edge of each bubble:</p>
-<ul>
-<li><strong>Bottom-edge visibility check:</strong> A legacy rule that checks only the top 40 pixels drops a tall bubble (<code>y=-120, h=420</code>) even though <code>210px</code> still sit below the header. Filtering on the bottom edge (keeping bubbles where <code>y + h &gt; frame_y + 90</code> and <code>y &lt;= input_y - 2</code>) retains partially scrolled messages while still skipping truly off-screen history.</li>
-<li><strong>Delta IDs and collapsed previews:</strong> Comparing visible IDs against <code>before_ids</code> prevents an older bubble from passing as a new receipt, while prefix matching recognizes long messages collapsed with <code>...More</code>.</li>
-<li><strong>Fresh tail evidence on timeout:</strong> When verification times out, Gate 1 inspects <code>last[-300:]</code> (the newest 300 characters) instead of <code>last[:300]</code>, which captures only stale text at the top of the thread.</li>
-</ul>
-<p>Together, those checks keep long replies visible without mistaking old chat history for fresh confirmation.</p>
-
-<h3>Once Mina takes over the window, who can press keys?</h3>
-<p>Sharing a live window with a human operator means modal dismissal and channel routing both have to yield to the person at the keyboard:</p>
-<ul>
-<li><strong>Dismiss overlays without risking the tray:</strong> Pressing <code>Escape</code> in desktop chat apps can hide the whole window to the system tray. Gate 2 blocks <code>Escape</code> and clicks a neutral titlebar point (<code>(240, 18)</code>) instead.</li>
-<li><strong>Pause cleanly whenever the operator is active:</strong> If Mina has manual control or an unsent draft in the composer, DeskRelay pauses in place and never switches to <code>ops-backup</code> or steals focus. Durable queuing or backup routing is allowed only when the window is lost or <code>ops-desk</code> is unreachable with no human conflict, and an uncertain receipt always halts retries.</li>
-</ul>
-<p>That boundary guarantees automation steps back the moment a human starts typing.</p>
-
-<h3>How does the bot recognize its own outgoing message?</h3>
-<p>A desktop bridge reads back the same chat stream it writes to, so Gate 3 pairs a durable SQLite outbox with content hashing to stop both crash duplicates and reply loops:</p>
-<ul>
-<li><strong>Idempotent outbox transitions:</strong> SQLite in WAL mode deduplicates enqueues by <code>request_id</code>, moves rows strictly along <code>pending → sending → sent | unknown | paused | failed</code>, and backs off monotonically (<code>5s → 10s → 20s</code>) on retryable errors.</li>
-<li><strong>Cross-restart unknown fence:</strong> If the worker crashes mid-send, restart recovers in-flight rows as <code>unknown</code> and blocks resending until screen readback reconciles them via <code>reconcile_unknown</code>.</li>
-<li><strong>Self-echo suppression:</strong> Recording a normalized SHA-256 hash of every outbound message lets <code>is_self_echo</code> catch <code>RelayBot</code>’s own rendered bubbles (including collapsed <code>...More</code> text) so the agent never replies to itself.</li>
-</ul>
-<p>With state and echo hashes persisted locally, neither a crash nor a screen poll can trigger an uncontrolled loop.</p>
-
-<h3>How much context fits into a strict UTF-8 handoff budget?</h3>
-<p><code>pack_handoff_context</code> packs <code>constraints</code>, <code>open_blockers</code>, <code>decisions</code>, and <code>recent_chat</code> under a hard UTF-8 byte ceiling (such as <code>1200</code> or <code>220</code> bytes). High-priority constraints and open blockers are preserved first while noisy chat history is shed first. When truncating multi-byte UTF-8 characters (such as CJK glyphs, typographic punctuation, or emoji), <code>truncate_utf8_safe</code> backs off cleanly to character boundaries so no invalid byte sequence is emitted, returning both the trimmed list and exact byte usage.</p>
-
-<h3>Who authorizes the next action?</h3>
-<p>Before an agent reports completion or touches sensitive controls, Gate 5 splits execution into explicit checkpoints and caps runaway loops:</p>
-<ul>
-<li><strong>Five separate actionability states:</strong> Window detection, keyboard focus, click dispatch, receipt verification, and human approval are tracked independently so firing a click never counts as verified delivery.</li>
-<li><strong>Signed tokens for high-impact actions:</strong> Publishing externally, changing billing, granting credentials, or bulk sending all require a valid, non-expired, action-matched <code>PermissionToken</code>; anything missing or expired fails closed.</li>
-<li><strong>Anti-entropy step cap:</strong> Once <code>step_count &gt; max_steps</code>, the gate halts the loop immediately instead of burning more clicks on a stuck screen.</li>
-</ul>
-<p>Separating visibility, authorization, and verification ensures a desktop agent claims success only when every required checkpoint holds.</p>
+<h2>Where the message ends</h2>
+<p>The top of the bubble sits at −120 pixels, above the window. Its height is 420 pixels. The first 40 pixels of the message end at −80, so a check near the top misses the reply entirely.</p>
+<p>The bottom edge reaches −120 + 420 = 300. The chat header covers the first 90 pixels of the window. That leaves <strong>300 − 90 = 210 visible pixels</strong>. The <a href="cua_gate.py">DeskRelay simulation</a> keeps the bubble because its bottom falls below the header and its top lies above the input box.</p>
+<h3>Was it a new reply?</h3>
+<p>A second run leaves an older copy in view. The geometry stays the same. This time its identifier was already on screen before the send, so it cannot confirm the new request. For collapsed messages the code checks the visible prefix. If the clock runs out, it saves the last 300 characters of the thread for review.</p>
+<h3>Mina starts typing</h3>
+<p>RelayBot normally posts in <code>ops-desk</code>. When the room is unavailable, it can try <code>ops-backup</code>. An unsent draft changes the decision. The agent pauses and leaves Mina in control of the window. In the separate overlay example, a click on the simulated title bar closes the overlay. Escape would hide the entire window.</p>
+<h3>The worker restarts after a click</h3>
+<p>The outbox saves a request number before sending. If the worker stops mid-send, the next worker reads <code>unknown</code> and looks for the reply on screen. A matching receipt settles the request. A stored fingerprint also helps the agent recognize its own outgoing message when it appears in the chat.</p>
+<h3>What the next agent needs</h3>
+<p>Reduce the handoff from 1,200 to 220 bytes. The program keeps constraints and unresolved problems ahead of decisions and old chat. If it has to shorten a line, it stops at a complete UTF-8 character. A smaller budget can leave too little room even for the required instructions.</p>
+<p>The last check follows the action through the window, focus, dispatch, a receipt and any required human confirmation. A click alone leaves the outcome open. High-impact operations in this example also need a current permission token.</p>
 </section>
 
-<h2>How the checks work</h2>
+<h2>Where the agent makes each decision</h2>
 <div class="wide">
 <table>
-<thead>
-<tr>
-<th>Boundary</th>
-<th>Naive failure mode</th>
-<th>Deterministic gate behavior</th>
-<th>Proof in code</th>
-</tr>
-</thead>
+<thead><tr><th>Step</th><th>Observation</th><th>Decision in the simulation</th><th>Function or class</th></tr></thead>
 <tbody>
-<tr>
-<td><strong>1. Viewport &amp; Tail</strong></td>
-<td><code>y + min(h,40) &lt; frame_y + 90</code> drops tall bubbles; <code>last[:300]</code> reads stale head</td>
-<td>Keep <code>y + h &gt; frame_y + 90</code> &amp; <code>y &lt;= input_y - 2</code>; match <code>before_ids</code> + <code>...More</code>; return <code>last[-300:]</code></td>
-<td><code>parse_visible_bubbles</code> &amp; <code>verify_ui_receipt</code></td>
-</tr>
-<tr>
-<td><strong>2. Modal &amp; Manual</strong></td>
-<td><code>Escape</code> hides window to tray; fallback steals focus while Mina types</td>
-<td>Require neutral titlebar click; pause fail-closed on manual/draft with zero backup fallback</td>
-<td><code>plan_ui_dispatch</code></td>
-</tr>
-<tr>
-<td><strong>3. WAL &amp; Self-Echo</strong></td>
-<td>Restart resends <code>unknown</code>; agent replies to its own rendered bubble</td>
-<td>WAL state machine + monotonic backoff + cross-restart <code>unknown</code> fence + SHA-256 <code>is_self_echo</code></td>
-<td><code>CuaOutboxStore</code> &amp; <code>is_self_echo</code></td>
-</tr>
-<tr>
-<td><strong>4. Handoff Budget</strong></td>
-<td>Noisy chat evicts constraints or byte slicing corrupts multi-byte CJK</td>
-<td>Pack constraints &amp; blockers first under UTF-8 <code>max_bytes</code> with boundary-safe slicing</td>
-<td><code>pack_handoff_context</code></td>
-</tr>
-<tr>
-<td><strong>5. Action &amp; Token Fence</strong></td>
-<td>"Dispatched" claims success; billing/publish runs unapproved or loops forever</td>
-<td>Separate 5 states, require valid non-expired token for high-impact ops, enforce <code>max_steps</code></td>
-<td><code>evaluate_cua_action</code></td>
-</tr>
+<tr><td><strong>Visibility</strong></td><td>The first line has scrolled away.</td><td>Keep the 210 visible pixels and check the message ID.</td><td><code>parse_visible_bubbles</code></td></tr>
+<tr><td><strong>Control</strong></td><td>Mina has a draft open.</td><td>Pause in the current room.</td><td><code>plan_ui_dispatch</code></td></tr>
+<tr><td><strong>Recovery</strong></td><td>The worker stopped while sending.</td><td>Look for a matching receipt before retrying.</td><td><code>CuaOutboxStore</code></td></tr>
+<tr><td><strong>Handoff</strong></td><td>The history exceeds the byte budget.</td><td>Keep constraints and open issues first.</td><td><code>pack_handoff_context</code></td></tr>
+<tr><td><strong>Result</strong></td><td>The agent clicked a control.</td><td>Check the receipt and required approval. Stop when the step limit is exceeded.</td><td><code>evaluate_cua_action</code></td></tr>
 </tbody>
 </table>
 </div>
 
-<h2>Primary engineering references</h2>
-<p>These primary open-source repositories informed the viewport clipping, byte-budgeted context compaction, step-cap anti-entropy, and delivery harness patterns distilled into this standalone simulation:</p>
+<h2>Further reading</h2>
 <ul>
-<li><a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a> — computer-use execution harness, sandboxed desktop interaction, and verification boundaries.</li>
-<li><a href="https://github.com/oceanbase/powercontext">oceanbase/powercontext</a> — structured cross-agent context handoff and strict token/byte budget management.</li>
-<li><a href="https://github.com/Tencent/LoopForge">Tencent/LoopForge</a> — explicit <code>Agent</code> vs. deterministic <code>Script</code> ("No AI where AI is not needed") vs. <code>Human gate</code> nodes, artifact dependencies, and manual retry/rerun controls.</li>
-<li><a href="https://github.com/aliyun/ai-agent-handbook">aliyun/ai-agent-handbook</a> — production agent architecture, human-in-the-loop permission boundaries, and operational guardrails.</li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a></li>
+<li><a href="https://github.com/oceanbase/powercontext">oceanbase/powercontext</a></li>
+<li><a href="https://github.com/Tencent/LoopForge">Tencent/LoopForge</a></li>
+<li><a href="https://github.com/aliyun/ai-agent-handbook">aliyun/ai-agent-handbook</a></li>
 </ul>
 
-<h2>Scope &amp; limits</h2>
-<p>All code in <code>cua/</code> runs strictly offline on Python 3.10+ stdlib and <code>sqlite3</code> using synthetic <strong>DeskRelay</strong> fixtures (<code>ops-desk</code>, <code>ops-backup</code>, <code>RelayBot</code>, <code>Mina</code>). Simulated accessibility coordinates, modal states, and permission tokens verify state isolation offline; live desktop accessibility APIs (AT-SPI2 / UIA), OS window managers, and real cryptographic token issuers still require integration tests in the target environment.</p>
+<h2>What the replay covers</h2>
+<p>The examples use stored window coordinates, a local SQLite outbox and simulated permissions. A real chat client would need its own checks for focus, message identifiers and confirmation after a restart.</p>
 
 <h2>Reproduce offline</h2>
 <pre><code>python -B cua/build_cua.py
 python -B -m unittest discover -v -s cua</code></pre>
 
 <div class="trail">
-<a class="press" href="index.html">Open the simulation →</a>
 <div class="actions"><a href="cua_gate.py">Inspect cua_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>

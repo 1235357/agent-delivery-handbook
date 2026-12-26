@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en"><head><link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<html lang="en"><head><link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Two independent channels · Engineering notes</title>
-<link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd"><link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd"><link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
 <main id="main" class="read"><div class="kicker">02 / Notifications</div><h1>Should the worker send the notice again?</h1>
-<p>A video is ready for review. The team expects a chat message and the editor expects an email. After a crash, the chat record says <code>unknown</code>. The worker might have stopped before it sent the message, or the provider might have accepted the message just before the connection dropped.</p>
+<p>The video editor gets an email. The team chat still says <code>unknown</code>. A crash before the call and a lost reply after the call both produce that record. The worker needs the original request number to check for a receipt.</p>
 <p>In the <a href="index.html">interactive simulation</a>, compare <strong>Stopped before call</strong> and <strong>Lost reply</strong>. Use <strong>Previous</strong> and <strong>Next</strong> to step back and forward. The email can go out in either case.</p>
 <p><a href="traces.json">Six recorded runs</a> · <a href="engineering-note.html">Engineering notes</a></p>
 <h2>Reproduce</h2>
@@ -68,7 +68,7 @@ python -B -m unittest discover -v
 </table></div>
 <p>The external counters are part of the simulator. They are deliberately unavailable to the reservation logic. The example never interprets “unknown” as permission to repeat an external action.</p>
 <h2>What to inspect in the code</h2>
-<p>Start with the outbox store and replay harness below to trace how each write boundary holds across crashes and restarts:</p>
+<p>The outbox keeps the request number. The replay script decides exactly when to interrupt the worker.</p>
 <ul>
 <li><a href="notice_outbox.py">notice_outbox.py</a> stores a fact and its channel intents under one write transaction. Source, job and revision identify a business observation. The channel distinguishes requests.</li>
 <li>The reservation step persists a possible attempt before returning control. This can leave a genuine omission unresolved. Production recovery needs an authoritative lookup, an applicable provider idempotency guarantee or human review.</li>
@@ -76,8 +76,8 @@ python -B -m unittest discover -v
 <li><a href="replay.py">replay.py</a> simulates failure at specific boundaries. <a href="test_notice_outbox.py">Tests</a> inject rollback, concurrency, changed content, late evidence and stale routes.</li>
 </ul>
 <h2>Scope</h2>
-<p>A trusted producer supplies immutable synthetic facts and verified route versions. No system authenticates real senders or recipients here. An actual implementation must verify both, persist enough provider context for reconciliation and handle the gap between reservation and a remote call. A local database transaction cannot make the remote side effect atomic. The reference includes no integration code or data from any private service. A successful replay says nothing about a live deployment, customer delivery or sales.</p>
-<p>The companion <a href="engineering-note.html">engineering notes (HTML)</a> mirror <a href="engineering-note.md">the source Markdown note</a>. Use this standalone example as a design and review artifact.</p>
+<p>The simulation supplies a trusted sender, a destination and a revision number. SQLite can save the event and both intended notices together. The provider receives each call later. A live integration would also need to verify the sender, account and recipient before matching a receipt.</p>
+<p>The <a href="engineering-note.md">Markdown note</a> includes the original implementation discussion.</p>
 
 <div class="trail"><a class="press" href="index.html">Open the interactive replay →</a>
 <a href="../cases.html#chapters">All cases</a></div></main>

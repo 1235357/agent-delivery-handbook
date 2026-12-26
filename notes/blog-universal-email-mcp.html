@@ -3,19 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A draft and a missing reply · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="25"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 25</small>
-<h1>A draft and a missing reply</h1><p id="thought">The connection drops while a supplier reply is on its way. The draft remains and Sent looks empty. As with <a class="wiki" href="blog-weflow-05-evidence-and-completion.html" data-hint="A chat request can time out after the server saves a post. Look for the matching message in the intended room before repeating it.">a chat message that times out</a>, a second attempt could deliver a duplicate.</p></header>
+<h1>A draft and a missing reply</h1><p id="thought">The network drops while a reply to a supplier is on its way. The draft remains visible. Sent looks empty. As with <a class="wiki" href="blog-weflow-05-evidence-and-completion.html" data-hint="A chat request can time out after the server saves a post. Look for the matching message in the intended room before repeating it.">a missing chat confirmation</a>, sending again could deliver a second copy.</p></header>
 <div class="prose"><p><a id="universal-email-mcp-standardizing-multi-provider-inbox-read-draft-and-confirmation-boundaries-for-agents"></a></p>
 <span id="universal-email-mcp-when-does-a-draft-become-a-send"></span>
-<p data-kind="d" data-topic="Interrupted sends">The provider could have accepted the message just before the connection dropped. It could also have received nothing. Record an <strong>unknown send outcome</strong> while checking the provider’s records. Retrying too early could send the same message twice.</p>
-<p data-kind="c" data-topic="The offline setup">The original developer built the core Universal Email MCP server; I worked on assistant integration and verified the send lifecycle against a local test outbox.</p>
+<p data-kind="d" data-topic="Interrupted sends">The provider could have accepted the message just before the connection dropped. It could also have received nothing. An <strong>unknown send outcome</strong> keeps both possibilities open while the caller checks the provider’s records.</p>
+<p data-kind="c" data-topic="The offline setup">I connected an assistant to Universal Email MCP and used a local outbox to follow a message from draft to send. That let me examine a lost reply without mailing a supplier.</p>
 <p data-kind="e" data-topic="An editable recipient" data-for="Interrupted sends">Saving a draft leaves the outbox empty and recipients editable. Duplicate risk begins only when a worker attempts outbound delivery.</p>
 
-<figure class="kunling-figure" id="universal-email-mcp-figure"><a href="https://1235357.github.io/figures/universal-email-mcp-router.svg">Email routing diagram and attribution ↗</a></figure>
+<figure class="kunling-figure" id="universal-email-mcp-figure"><a href="https://1235357.github.io/figures/universal-email-mcp-router.svg">Email routing diagram ↗</a></figure>
 
 <p><a id="dual-transport-architecture-9-local-stdio-tools-vs-27-cloud-streamable-http-tools"></a></p>
 <h2 id="where-does-the-draft-live">Where the draft lives</h2>
@@ -125,7 +125,7 @@
 <p><a id="cross-provider-semantics-mapping-gmail-rest-vs-standard-imapsmtp"></a></p>
 <h2 id="applied-in-my-project-universal-email-mcp">What to check before another attempt</h2>
 <p data-kind="d" data-topic="Evidence of acceptance">Before retrying an unknown job, match the recipient, timestamp, and content against a provider receipt or Sent folder copy; if neither confirms what happened, automatic retries stay paused.</p>
-<p data-kind="c" data-topic="Supported mail services">The revision I reviewed ran live mail over the Internet Message Access Protocol (IMAP) and SMTP, while Gmail and Microsoft Graph stubs returned <code>PROVIDER_NOT_IMPLEMENTED</code>.</p>
+<p data-kind="c" data-topic="Supported mail services">This revision uses the Internet Message Access Protocol (IMAP) and SMTP for live mail. Its Gmail and Microsoft Graph stubs return <code>PROVIDER_NOT_IMPLEMENTED</code>.</p>
 <p><a id="dual-transport-router-map-pillar-5-series-navigation"></a></p>
 
 <figure class="kunling-figure" id="email-mcp-9stdio-27cloud-figure">
@@ -136,4 +136,4 @@
 
 <p data-kind="c" data-topic="Related mail cases">The <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a> links approval to a draft. Related cases cover <a href="blog-email-02-sha256-approval.html">a one-word edit after approval</a> and <a href="blog-email-03-oauth-cloud-deploy.html">a cloud sign-in that succeeds against the wrong setup</a>.</p>
 
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-ac-04-rollback-evidence.html">The version that boots tomorrow</a> <a href="blog-email-02-sha256-approval.html">One word after approval</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-ac-04-rollback-evidence.html" rel="prev"><span aria-hidden="true">←</span> The version that boots tomorrow</a> <a href="blog-email-02-sha256-approval.html" rel="next">One word after approval <span aria-hidden="true">→</span></a></nav></article></main></body></html>

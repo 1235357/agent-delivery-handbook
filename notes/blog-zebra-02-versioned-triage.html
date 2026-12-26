@@ -3,16 +3,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One scanner, two manuals · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="35"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 35</small><a class="work" href="https://1235357.github.io/#forge-docs">Compare the guides ↗</a>
-<h1>One scanner, two manuals</h1><p id="thought">Imagine a shipping label marked <code>AB12</code>. The operator can see those four characters in a photo. Can the scanner put them into an order form? A developer’s forum post names the manual they read. We still need <a class="wiki" href="blog-cs496-evidence-agent.html" data-hint="In a separate CS 496 project, I tested how a support assistant handles a partial version number. Two complete versions can lead to different advice.">the software version on the scanner</a>.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Photo or text?</li><li>Which version?</li><li>Which app?</li></ol><div class="prose"><span id="which-edition-answers-the-ticket"></span>
+<h1>One scanner, two manuals</h1><p id="thought">A scanner takes a clear photo of <code>AB12</code>. The order form stays empty. The developer wants the four characters to appear there automatically. Their forum post names a manual. Which <a class="wiki" href="blog-cs496-evidence-agent.html" data-hint="In a separate CS 496 project, I tested how a support assistant handles a partial version number. Two complete versions can lead to different advice.">software build</a> is on the scanner?</p></header>
+<div class="prose">
+<figure id="guide-editions" class="evidence paths" data-outline="One label, two editions of Set Config" aria-labelledby="guide-editions-name">
+<figcaption><strong id="guide-editions-name">One label, two editions of Set Config</strong> The entries describe the workflows listed in each manual. The forum post leaves the installed build unknown in both rows.</figcaption>
+<dl>
+<div><dt>Guide 11.2</dt><dd><span class="path"><span>AB12</span><span class="arrow" aria-hidden="true">→</span><span>Photo listed</span></span><span class="reading-result">Text option absent from table</span></dd></div>
+<div><dt>Guide 15.0</dt><dd><span class="path"><span>AB12</span><span class="arrow" aria-hidden="true">→</span><span>Photo and OCR listed</span></span><span class="reading-result">Text option listed</span></dd></div>
+</dl>
+</figure>
+<span id="which-edition-answers-the-ticket"></span>
 <p data-kind="c" data-topic="Why the manual looks empty">A developer in this <a href="https://github.com/1235357/zebra-public-site-archive/blob/8b089e413172c3c60d4cd3fdd84922f3c07242f8/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/pages/6567dc8a6927a17ef7fe6efb.html">archived thread</a> wanted an app to receive text. They cited the 11.2 guide for DataWedge, the software that passes scanner input to an app. The guide lists a setting for taking pictures.</p>
-<p data-kind="t" data-topic="Pictures and text" data-for="Checking installed support">Look at what reaches the form. With photo capture, the app gets an image and the operator still has to type <code>AB12</code>. With optical character recognition (OCR), the app gets the characters it can put in the field.</p>
-<p data-kind="c" data-topic="The missing build">Keep the scanner on the desk and change only the manual. Look for <code>selected_workflow_name</code> in the <a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">11.2 Set Config table</a> and then in the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">15.0 table</a>. That row lists the tasks the app can request.</p>
+<p data-kind="t" data-topic="Pictures and text" data-for="Checking installed support">A photograph lets the operator read and type <code>AB12</code>. Optical character recognition (OCR) gives the app text it can place in the field.</p>
+<p data-kind="c" data-topic="The missing build">Hold the scanner fixed and open two manuals. In the <a href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">11.2 Set Config table</a> and the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#workflowinputparameters">15.0 table</a>, the row called <code>selected_workflow_name</code> lists tasks the app can request.</p>
 <div aria-label="What the developer reported and what the two manuals list" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -36,8 +44,8 @@
 </tbody>
 </table></div>
 
-<p data-kind="d" data-topic="Checking installed support">A build number identifies the exact software release on the scanner. The 11.2 manual might have left out a setting that already worked, or a later release might have introduced it. Either way, opening the 15.0 manual leaves the installed build unknown.</p>
-<p data-kind="t" data-topic="The same scanner" data-for="Checking installed support">In the <a href="https://1235357.github.io/projects/zebra-techdocs.html#case-state-1">interactive comparison</a>, switch from Guide 15.0 to Guide 11.2. The text setting disappears from the table. The scanner’s version is still the first thing to ask for.</p>
+<p data-kind="d" data-topic="Checking installed support">A build number identifies the installed release. An omitted row could mean the earlier manual overlooked a working feature. The feature could also have arrived later. The documentation alone leaves those possibilities open.</p>
+<p data-kind="t" data-topic="The same scanner" data-for="Checking installed support">In the <a href="https://1235357.github.io/projects/zebra-techdocs.html#case-state-1">interactive comparison</a>, switch from Guide 15.0 to Guide 11.2. The text option disappears from the table while the device details stay the same.</p>
 <h2 id="compare-the-same-field-across-editions">What happens when the next person picks up the scanner?</h2>
 <p data-kind="e" data-topic="A borrowed scanner" data-for="Saving a profile">Now suppose you have confirmed that the scanner supports OCR. The first app fills in <code>AB12</code>. A coworker opens a second app on the same scanner and gets a photo of the same label. In this example the second app loads a different profile, a saved set of scanner settings.</p>
 <p data-kind="d" data-topic="Saving a profile"><a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/">Switch Data Capture</a> changes the active mode until the next profile change. To keep a choice for an app, use <code>Set Config</code> to update the profile that app uses. Another app can still load its own settings.</p>
@@ -52,7 +60,7 @@
 </div>
 </div>
 <h2 id="try-routing-the-ticket">When to send the saved profile instructions</h2>
-<p data-kind="d" data-topic="Evidence for instructions">Suppose the developer wants the app to remember the choice. A support writer needs the full build number, a setting in the matching manual and confirmation that the build supports it. This example takes the writer’s observations as inputs. It can’t inspect a scanner or read the release notes.</p>
+<p data-kind="d" data-topic="Evidence for instructions">Before sending instructions for a saved profile, the writer needs a full build number, a matching manual and confirmation that the build supports the setting. The helper takes these checks as inputs. It relies on the writer to make them.</p>
 <pre><code class="language-python">def triage_ticket(build, field_listed, build_confirmed):
     if not build:
         return "Ask for the installed build"
@@ -70,9 +78,9 @@ print(triage_ticket("15.0.68", True, False))
 <ol><li>The 11.2 table omits the setting. The program asks for the installed build.</li>
 <li>The 15.0 table lists the setting. The program still asks for the build.</li>
 <li>Supply <code>15.0.68</code> and leave the table unchanged. Now the program asks for the patch release notes. It still has no evidence that this particular build supports the setting.</li></ol>
-<p>What if a writer marks both checks complete too soon? <code>triage_ticket("15.0", True, True)</code> returns “Share the saved profile instructions.” The first check only asks whether the writer entered something. My separate CS 496 example checks whether the version has all the parts the rule needs.</p>
+<p>The helper accepts any nonempty build string. With <code>triage_ticket("15.0", True, True)</code> it would offer instructions even though the patch number is missing. The separate CS 496 example checks how many version components the rule needs.</p>
 <h2 id="applied-in-zebra-versioned-triage">Who can settle the missing row?</h2>
 <p data-kind="c" data-topic="Two readers">In the <a href="blog-zebra-techdocs.html">Forge × Zebra practicum</a>, our team wrote separately for developers and documentation writers. The <a href="https://1235357.github.io/zebra-public-site-archive/cases.html">case reader</a> pairs each of the 54 reviewed questions with its source material. For this OCR question, the two readers can resolve different parts of the uncertainty.</p>
 <p data-kind="e" data-topic="The device question" data-for="Checking installed support">I would ask <strong>the developer</strong>, “Which DataWedge build does the scanner show? The 15.0 guide lists <code>free_form_ocr</code> for text and <code>free_form_capture</code> for images.”</p>
 <p data-kind="e" data-topic="The release history" data-for="Checking installed support">I would ask <strong>the writer</strong>, “Can engineering confirm the first build that supported <code>free_form_ocr</code>?” If 11.2 supported it, the table needs a row. Otherwise, readers need a pointer to the later release.</p>
-<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-zebra-techdocs.html">From a forum report to a documentation change</a> <a href="blog-zebra-03-rank-the-right-faq.html">An unchanged total hid a regression</a> →</nav></article></main></body></html>
+<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-zebra-techdocs.html" rel="prev"><span aria-hidden="true">←</span> From a forum report to a documentation change</a> <a href="blog-zebra-03-rank-the-right-faq.html" rel="next">An unchanged total hid a regression <span aria-hidden="true">→</span></a></nav></article></main></body></html>

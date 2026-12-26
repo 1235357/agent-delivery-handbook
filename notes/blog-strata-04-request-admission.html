@@ -3,39 +3,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A healthy service with a queue · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="31"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 31</small>
-<h1>A healthy service with a queue</h1><p id="thought">The model list loads in 35 milliseconds. A short chat <a class="wiki" href="02-contracts-before-services.html" data-hint="A blank response can mean the search lacked evidence or that a reply took too long. Each outcome calls for a different next step.">times out</a>. The logs show when the question arrived and when the client gave up. When did a worker start reading it?</p></header>
-<ol class="trace" aria-label="Sequence"><li>Long request</li><li>Waiting in line</li><li>First token delayed</li></ol><div class="prose"><span id="local-inference-when-a-healthy-service-cannot-take-a-chat-request"></span>
-<p data-kind="d" data-topic="Waiting for a slot">Listing available models (<code>GET /v1/models</code>) requires a lookup. Generating text requires a free slot. On a single-slot server, a long document can keep every later question waiting. Record the <strong>admission time</strong>, the moment the worker takes a request from the queue, to separate waiting from processing.</p>
-<p data-kind="c" data-topic="Missing start times">Our November 8 logs recorded when short chats arrived and when they timed out, yet omitted admission times. Without that middle timestamp, we could not tell how much of each user’s deadline vanished waiting in line.</p>
+<h1>A healthy service with a queue</h1><p id="thought">The model list loads in 35 milliseconds. A short chat <a class="wiki" href="02-contracts-before-services.html" data-hint="A blank response can mean the search lacked evidence or that a reply took too long. Each outcome calls for a different next step.">times out</a>. The log shows when the question arrived and when the caller gave up. The missing timestamp is when the worker started reading.</p></header>
+<div class="prose">
+<figure id="slot-timing" class="evidence timeline" data-outline="Where the two seconds go" aria-labelledby="slot-timing-name">
+<figcaption><strong id="slot-timing-name">Where the two seconds go</strong> In this simulation the caller allows two seconds. Each worker needs 0.4 seconds for its first token. Each bar starts with the wait and ends with the work completed by the deadline.</figcaption>
+<dl>
+<div><dt>Slot at 2.6 s</dt><dd><span aria-hidden="true" class="strip"><i style="--amount:80%"></i><i style="--amount:20%"></i></span><span class="reading-result">1.6 s waiting + 0.4 s working. Token arrives on time.</span></dd></div>
+<div><dt>Slot at 2.8 s</dt><dd><span aria-hidden="true" class="strip"><i style="--amount:90%"></i><i style="--amount:10%"></i></span><span class="reading-result">1.8 s waiting + 0.2 s working. Caller times out.</span></dd></div>
+</dl>
+</figure>
+<span id="local-inference-when-a-healthy-service-cannot-take-a-chat-request"></span>
+<p data-kind="d" data-topic="Waiting for a slot">A server can list available models while its only worker reads a long document. Generating a reply needs a free slot. The admission time tells us when a worker takes the next question out of the queue.</p>
+<p data-kind="c" data-topic="Missing start times">The November 8 logs include arrival times and timeouts. Without worker start times, the waiting and processing portions of each delay remain unknown.</p>
 <h2 id="1-visual-contrast-control-plane-vs-single-slot-queue">Two requests reach the same server</h2>
-<p data-kind="t" data-topic="A list and a chat" data-for="Waiting for a slot">To expose that blind spot, send a model-list probe alongside a short chat behind a long document and log arrival, admission, first token, and timeout side by side.</p>
-<div class="compare-pair">
-<div class="compare-card is-negative">
-<p class="compare-badge">Listing models</p>
-<p class="compare-title">GET /v1/models → 200 (35 ms)</p>
-<p>This request can finish while the only execution slot is busy.</p>
-</div>
-<div class="compare-card is-positive">
-<p class="compare-badge">Starting a chat</p>
-<p class="compare-title">A short question behind a long document</p>
-<p>Record when the request arrives, when the worker takes it and when the caller gets the first token.</p>
-</div>
-</div>
+<p data-kind="t" data-topic="A list and a chat" data-for="Waiting for a slot">A useful replay would put a short chat behind a long document and request the model list at the same time. The log needs a request ID for each call, together with its arrival, worker start, first token and timeout where applicable.</p>
+
 <h2 id="2-queue-math-incident-log-replay">How a request can start and still time out</h2>
-<p data-kind="e" data-topic="Two tenths left" data-for="Waiting for a slot">Clearing the queue still ends in a timeout if almost none of the caller’s budget remains. Follow one short request with a two-second deadline:</p>
-<ol>
-<li>The short chat arrives behind a long document with a two-second budget.</li>
-<li>It waits 1.8 seconds for admission time, leaving just 0.2 seconds before the caller gives up.</li>
-<li>Because reading the prompt needs 0.4 seconds before the first word appears, the caller times out halfway through active work.</li>
-</ol>
-<p>Without admission timestamps, that late start looks identical to a slow model. The table below separates what our November 8 and December 11 logs recorded directly from the mixed-workload replays needed to compare both builds.</p>
+<p data-kind="e" data-topic="Two tenths left" data-for="Waiting for a slot">In the second replay, the worker starts with 0.2 seconds left. It needs 0.4 seconds to produce its first token. The caller leaves halfway through that work.</p>
+<p>A late start and slow processing can produce the same timeout. A worker timestamp would separate them.</p>
 <div class="math-formula"><code>time to first token = wait for a slot + time from admission to the first token</code></div>
-<p data-kind="c" data-topic="Two dated observations">On November 8, the model list returned Hypertext Transfer Protocol (HTTP) 200 in 35 milliseconds while short chats timed out. December’s build advertised the same 262,144-token ceiling, so comparing the two builds requires replaying the mixed workload under identical admission logs.</p>
+<p data-kind="c" data-topic="Two dated observations">A long input fit in November. In December a different build advertised the same input limit. To compare response times, both builds would need the same mix of long and short requests and the same timing records.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -63,7 +55,7 @@
 </tbody>
 </table></div>
 <h3 id="single-slot-replay-arrival1-work04s-deadline2s">Four requests with a two-second deadline</h3>
-<p data-kind="e" data-topic="Four opening times" data-for="Waiting for a slot">Below, a chat arrives at second 1 with a cutoff at second 3 and 0.4 seconds of work, so the slot must open by second 2.6.</p>
+<p data-kind="e" data-topic="Four opening times" data-for="Waiting for a slot">In the replay a chat arrives at second 1 and expires at second 3. With 0.4 seconds of work, a slot opening at 2.6 seconds is just early enough. The example counts a token at the cutoff as on time.</p>
 <pre><code class="language-js">function firstToken({ arrival, slotFree, work, deadline }) {
   const admit = Math.max(arrival, slotFree), cutoff = arrival + deadline;
   if (admit &gt; cutoff) return { outcome: 'timeout_awaiting_slot' };
@@ -101,8 +93,8 @@ for (const slotFree of [1, 2.6, 2.8, 8]) {
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Counting unanswered requests">The two completed calls averaged 1.2 seconds. The other <strong>two of four callers</strong> timed out. Reporting the average alone would hide the entire experience of half the callers.</p>
+<p data-kind="d" data-topic="Counting unanswered requests">The two callers who got a token waited 0.4 and 2 seconds, an average of 1.2 seconds. The other two timed out. Reporting both numbers keeps half the callers from disappearing from the result.</p>
 <p data-kind="c" data-topic="Measurement references">See <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server slots</a> and <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM benchmark metrics</a> for slot and queue counters.</p>
 <h2 id="3-applied-in-my-project">What happens when the queue fills up</h2>
-<p data-kind="c" data-topic="Planning for a standby">My collaborator and I worked on Strata’s admission checks and standby routing, pairing a short chat probe with remaining-headroom checks. A <a href="qwen-serving-cutover.html">request ID identifies the answering worker</a>; the <a href="https://1235357.github.io/projects/heterogeneous-systems.html">systems brief</a> maps the standby, and next we check <a href="blog-strata-05-context-to-generation.html">which passages reached the prompt</a>.</p>
-<span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="qwen-serving-cutover.html">A fast reply from the standby model</a> <a href="blog-strata-05-context-to-generation.html">The missing passage in a bad answer</a> →</nav></article></main></body></html>
+<p data-kind="c" data-topic="Planning for a standby">For Strata, I paired a short chat request with a check of the capacity still available on the standby machine. A <a href="qwen-serving-cutover.html">request ID identifies the answering worker</a>. The <a href="https://1235357.github.io/projects/heterogeneous-systems.html">systems brief</a> shows the standby setup. The next chapter checks <a href="blog-strata-05-context-to-generation.html">which passages reached the prompt</a>.</p>
+<span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="qwen-serving-cutover.html" rel="prev"><span aria-hidden="true">←</span> A fast reply from the standby model</a> <a href="blog-strata-05-context-to-generation.html" rel="next">The missing passage in a bad answer <span aria-hidden="true">→</span></a></nav></article></main></body></html>

@@ -3,17 +3,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The three words the checker skipped · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="51"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 51</small>
-<h1>The three words the checker skipped</h1><p id="thought">The same paragraph averages 5.8 words per sentence in one <a class="wiki" href="blog-academic-writing-skill.html" data-hint="A title checker can identify a word worth reconsidering. Deciding how far the research claim should reach takes a look at the evidence.">writing checker</a> and 5.3 in the next. One version skips the closing sentence, “Transfer was weak.”</p></header>
-<ol class="trace" aria-label="Sequence"><li>5 sentences · 5.8 words on average</li><li>“Transfer was weak.”</li><li>6 sentences · 5.3 words on average</li></ol><div class="prose"><span id="why-did-the-sentence-count-change-when-the-draft-stayed-the-same"></span>
+<h1>The three words the checker skipped</h1><p id="thought">A <a class="wiki" href="blog-academic-writing-skill.html" data-hint="A title checker can identify a word worth reconsidering. Deciding how far the research claim should reach takes a look at the evidence.">writing checker</a> reports 5.8 words per sentence. A later version reads the same paragraph and reports 5.3. The difference comes down to three words at the end. “Transfer was weak.”</p></header>
+<div class="prose">
+<figure id="word-cutoff" class="evidence counts" data-outline="Which sentences enter the average?" aria-labelledby="word-cutoff-name">
+<figcaption><strong id="word-cutoff-name">Which sentences enter the average?</strong> Each number is a sentence length in words. The final three-word sentence passes the lower cutoff.</figcaption>
+<dl>
+<div><dt>4-word minimum</dt><dd><span class="chunks"><i>6</i><i>5</i><i>6</i><i>7</i><i>5</i><i><s>3</s></i></span><span class="reading-result">29 ÷ 5 = 5.8</span></dd></div>
+<div><dt>1-word minimum</dt><dd><span class="chunks"><i>6</i><i>5</i><i>6</i><i>7</i><i>5</i><i>3</i></span><span class="reading-result">32 ÷ 6 ≈ 5.3</span></dd></div>
+</dl>
+</figure>
+<span id="why-did-the-sentence-count-change-when-the-draft-stayed-the-same"></span>
 
-<p data-kind="c" data-topic="Why a diagnostic moved on its own">A writer comparing drafts wants to know whether the rhythm changed. Here the text stayed fixed, so we can isolate what the counter did by tracing the same sentences through both versions.</p>
+<p data-kind="c" data-topic="Why a diagnostic moved on its own">The writer wants to compare two drafts. Before crediting an edit for the shorter average, run both counters on a single paragraph and inspect the sentences they kept.</p>
 <h2 id="read-the-draft">The paragraph both versions read</h2>
-<p data-kind="c" data-topic="Spotting the short ending">Look at the six short sentences in this LaTeX sample, paying close attention to the final three-word finding right before the closing tag:</p>
+<p data-kind="c" data-topic="Spotting the short ending">The example ends with a short finding immediately before the closing LaTeX command.</p>
 <pre><code class="language-tex">\begin{document}
 \section{Related Work}
 The model retrieves a candidate paragraph.
@@ -25,8 +33,8 @@ Transfer was weak.
 \end{document}
 </code></pre>
 <h2 id="count-the-words-in-the-last-line">Why the last sentence disappeared</h2>
-<p data-kind="d" data-topic="Which sentences count">The earlier script split sentences on spaces and enforced a four-word minimum, so its <strong>sentence filter</strong> silently threw away the three-word conclusion “Transfer was weak.” The later revision lowered that floor to one word so short findings stayed visible in the count.</p>
-<p data-kind="e" data-topic="One unchanged paragraph" data-for="Which sentences count">To prove the script change alone caused the jump, I saved that exact paragraph as <code>example.tex</code> and ran the identical command against both revisions of the writing guide.</p>
+<p data-kind="d" data-topic="Which sentences count">The earlier sentence filter kept sentences with at least four words. It dropped “Transfer was weak.” The later version lowered the minimum to one word and kept all six sentences.</p>
+<p data-kind="e" data-topic="One unchanged paragraph" data-for="Which sentences count">The comparison uses the same file, <code>example.tex</code>, and the same command at two revisions of the writing guide.</p>
 <pre><code class="language-sh">python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex
 </code></pre>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
@@ -56,8 +64,8 @@ Transfer was weak.
 </tbody>
 </table></div>
 <p data-kind="t" data-topic="Five sentences or six" data-for="Which sentences count">The first five sentences contain 29 words. That gives 29 ÷ 5 = 5.8. Count “Transfer was weak” and both numbers change. We now have 32 words across six sentences, or about 5.3 words each.</p>
-<p>Because the coefficient of variation (CV) divides the population standard deviation by the mean, keeping that short final sentence raised the relative spread from 0.129 to 0.234.</p>
+<p>The coefficient of variation (CV) divides the population standard deviation by the mean. Including one short sentence increases this measure of relative spread from 0.129 to 0.234.</p>
 <h2 id="applied-in-academic-writing-guide-skill">How to compare two drafts reliably</h2>
-<p data-kind="d" data-topic="Holding the tool fixed">Whenever you compare metrics before and after revising a document, pin one script revision first and inspect which sentences its rules keep or discard. Holding the paragraph fixed here is what revealed that the tool changed rather than the writing.</p>
-<p data-kind="c" data-topic="The setting to inspect">Both the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117">earlier sentence filter</a> and the <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118">later splitter</a> name that cutoff <code>min_words</code>. Counting “Transfer was weak” fixes the measurement, while leaving the author to check <a href="blog-academic-writing-skill.html">whether the evidence supports that finding</a>.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a> </nav></article></main></body></html>
+<p data-kind="d" data-topic="Holding the tool fixed">For a comparison between drafts, keep the script version fixed. To investigate a tool change, keep the paragraph fixed. In either case the list of sentence lengths makes the average easier to interpret.</p>
+<p data-kind="c" data-topic="The setting to inspect">The <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/036777d921b528f922df5fb74a6bdb07ec8aafbd/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L98-L117">earlier filter</a> and <a href="https://github.com/1235357/research-english-academic-paper-writing-guide/blob/ee478d93b3d9bee5979c0cd8e6163231b802b3e2/skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py#L53-L118">later splitter</a> both call the cutoff <code>min_words</code>. The counter can now include the finding. The author still has to decide <a href="blog-academic-writing-skill.html">whether the evidence supports it</a>.</p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-academic-writing-skill.html" rel="prev"><span aria-hidden="true">←</span> A shorter title, a harder choice</a></nav></article></main></body></html>

@@ -23,10 +23,13 @@ class Passages(HTMLParser):
         self.links = []
         self.label = None
         self.segments = []
+        self.snippets = []
+        self.capture = None
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
         if 'data-kind' in data:
+            self.capture = (tag, [])
             self.segments.append((data['data-kind'], data.get('data-topic'), data.get('data-for')))
         if tag in {'p', 'li', 'blockquote', 'tr', 'figcaption', 'h2', 'h3', 'div'}:
             self.units.append([])
@@ -35,6 +38,12 @@ class Passages(HTMLParser):
             self.links.append((url, self.units[-1], len(''.join(self.units[-1])), self.label))
 
     def handle_endtag(self, tag):
+        if self.capture and self.capture[0] == tag:
+            words = ' '.join(''.join(self.capture[1]).split())
+            if len(words) > 220:
+                words = words[:220].rsplit(' ', 1)[0] + '…'
+            self.snippets.append(words)
+            self.capture = None
         if tag == 'td':
             self.units[-1].append('  ·  ')
         if tag == 'a':
@@ -43,6 +52,8 @@ class Passages(HTMLParser):
             self.units.pop()
 
     def handle_data(self, data):
+        if self.capture:
+            self.capture[1].append(data)
         self.units[-1].append(data)
         if self.label is not None:
             self.label.append(data)
@@ -84,8 +95,55 @@ def validate_segments(path, segments, concept):
             raise ValueError(f'Unresolved relationship in {path}: {topic} to {target}')
 
 
+# Each group follows a project card in the reader. Project names can differ
+# from chapter titles and from the file slugs used by earlier editions.
+PROJECTS = [
+    (6, 'Financial RAG', ['NVIDIA Financial RAG']),
+    (7, 'Browser RAG Evidence Inspector', ['Browser RAG', 'WebGPU PDF Lab']),
+    (10, 'Financial RAG', ['NVIDIA Financial RAG']),
+    (20, 'WeFlow-Harness', ['WeFlow', 'We Flow']),
+    (24, 'Agent Continue', ['AgentContinue']),
+    (27, 'Universal Email MCP', ['Email MCP']),
+    (33, 'Strata', ['Local LLM serving', 'Heterogeneous Systems']),
+    (36, 'Forge × Zebra', ['Forge', 'Northwestern Forge', 'Zebra', 'Zebra TechDocs', 'DataWedge']),
+    (38, 'CS 496 Evidence Agent', ['CS 496', 'Support Evidence Gate']),
+    (40, 'DebateEngine', ['Debate Engine']),
+    (42, 'ReviewReceipt', ['Review Receipt']),
+    (45, 'OSEF', ['Video evidence']),
+    (47, 'LLaVA-GI', ['LLaVA GI']),
+    (49, 'NewsPulse', ['News Pulse', 'CS 310']),
+    (51, 'Academic Research & Writing', ['Academic writing']),
+]
+CONTROLLER = 'worked-trace-frozen-qwen25-3b-0-7-7-7'
+
+
+def search_fields(n, raw, keywords):
+    _, project, aliases = next(group for group in PROJECTS if n <= group[0])
+    fields = dict(project=project, aliases=aliases, keywords=keywords)
+    if n == 30:
+        heading = re.search(r'<h[23] id="' + CONTROLLER + r'">(.*?)</h[23]>', raw, re.S)
+        if not heading or 'projects/qwen-tool-call-controller.html' not in raw:
+            raise ValueError('Check the controller passage and case link in Chapter 30')
+        first = re.search(r'<p\b[^>]*data-kind="[^"]+"[^>]*>(.*?)</p>', raw[heading.end():], re.S)
+        if not first:
+            raise ValueError('The controller example needs a preview paragraph')
+        fields['aliases'] = [*aliases, 'Qwen serving']
+        fields['section'] = dict(
+            id=CONTROLLER, title=plain(heading[1]), summary=plain(first[1]),
+            label='Qwen Tool-Call Controller · CS 461',
+            names=['Qwen Tool-Call Controller', 'Qwen Tool Controller', 'Tool-Call Controller',
+                   'Tool controller', 'Qwen2.5', 'Qwen2.5-3B', 'Qwen2.5-3B Tool-Call Controller',
+                   'Qwen 2.5', 'CS 461', 'Northwestern CS 461', 'Qwen controller'],
+        )
+    return fields
+
+
 def render():
     concepts = json.loads((ROOT/'concepts.json').read_text(encoding='utf8'))
+    # Give the book rail the same curated terms as the contents page.
+    contents = (ROOT/'index.html').read_text(encoding='utf8')
+    terms = {url: plain(words) for words, url in re.findall(
+        r'<li data-search="([^"]*)"><small>\d+</small><a href="([^"]+)"', contents)}
     notes = {}
     citations = []
     for path in ROOT.glob('*.html'):
@@ -119,6 +177,10 @@ def render():
         if not targets or 'class="wiki"' not in body:
             raise ValueError(f'Add a meaningful inline link in {path.name}')
         notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[], context=context, concept=concepts[str(n)])
+        if len(passages.snippets) != len(passages.segments) or not all(passages.snippets):
+            raise ValueError(f'Check passage excerpts in {path.name}')
+        notes[path.name].update(search_fields(n, raw, terms[path.name]))
+        notes[path.name]['snippets'] = passages.snippets
         notes[path.name]['topics'] = [topic for _,topic,_ in passages.segments]
     ordered = dict(sorted(notes.items(),key=lambda pair:pair[1]['n']))
     if {str(p['n']) for p in notes.values()} != set(concepts):
@@ -164,7 +226,7 @@ def validate_drawings():
 def version_assets(check):
     # Keep old visits from mixing a cached outline with a newly published chapter.
     project = ROOT.parent
-    assets = [*project.glob('*.css'), *project.glob('[!.]*/*.css'), *ROOT.glob('*.js')]
+    assets = [*project.glob('*.css'), *project.glob('[!.]*/*.css'), *ROOT.glob('*.js'), project/'reading-position.js', project/'paper-theme.js']
     versions = {
         asset: hashlib.sha256(asset.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
         for asset in assets

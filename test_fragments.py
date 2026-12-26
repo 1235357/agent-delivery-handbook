@@ -3,6 +3,22 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from check_fragments import audit
+from check import _PRODUCT_HOME, _PRODUCT_OWNER, scan_text
+
+
+class ProductLinks(unittest.TestCase):
+    def test_only_exact_public_links_in_product_chapters(self):
+        chapter = "notes/agent-continue-blog.html"
+        def anchor(url):
+            return f'<a href="{url}" rel="noreferrer">Guide</a>'
+        for url in (_PRODUCT_HOME, _PRODUCT_HOME + "privacy.html"):
+            self.assertNotIn(_PRODUCT_OWNER, scan_text(chapter, anchor(url)))
+            self.assertIn(_PRODUCT_OWNER, scan_text("notes/other.html", anchor(url)))
+            self.assertIn(_PRODUCT_OWNER, scan_text(chapter, anchor(url) + _PRODUCT_OWNER))
+            for extra in ("?q=user", "#private", "private", ".example"):
+                self.assertIn(_PRODUCT_OWNER, scan_text(chapter, anchor(url + extra)))
+        self.assertIn(_PRODUCT_OWNER, scan_text(chapter, anchor(_PRODUCT_HOME.replace("https", "http"))))
+        self.assertIn(_PRODUCT_OWNER, scan_text(chapter, _PRODUCT_OWNER.upper()))
 
 
 class StaticLinks(unittest.TestCase):

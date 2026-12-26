@@ -3,21 +3,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>From a forum report to a documentation change · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="34"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 34</small>
-<h1>From a forum report to a documentation change</h1><p id="thought">The scanner asks where to send a file. The manual describes the same field as the source. Before proposing a correction, a writer needs to <a class="wiki" href="blog-zebra-02-versioned-triage.html" data-hint="An earlier manual lists image capture while a later one also lists text recognition. The software build decides which instructions apply.">match the manual to the software</a> and trace the file’s journey.</p></header>
+<h1>From a forum report to a documentation change</h1><p id="thought">The scanner calls a field “Target URI.” The manual calls it a source file. A writer investigating the discrepancy needs to <a class="wiki" href="blog-zebra-02-versioned-triage.html" data-hint="An earlier manual lists image capture while a later one also lists text recognition. The software build decides which instructions apply.">match the manual to the software</a> and follow one upload from start to finish.</p></header>
 <div class="prose"><p><a id="northwestern-forge-zebra-techdocs-separating-retrospective-forum-audit-from-human-verified-live-findings"></a></p>
 <span id="when-should-a-zebra-techdocs-page-change"></span>
-<p data-kind="c" data-topic="Why wording splits stall developers">The file starts on the scanner and ends on the server. A developer needs to know which end the field describes. A writer proposing a correction needs the exact label on screen and the sentence that contradicts it.</p>
-<p data-kind="e" data-topic="An upload destination" data-for="Matching the edition">In Zebra’s StageNow tool, the setup screen labels the upload box <strong>Target URI</strong>. Yet the <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 guide</a> documents a handheld-to-server upload while calling that same field a source file.</p>
+<p data-kind="c" data-topic="Why wording splits stall developers">The file travels from the scanner to a server. A developer filling in the field needs to know which end it names. A writer proposing a correction needs both the label on the screen and the sentence in the manual.</p>
+<p data-kind="e" data-topic="An upload destination" data-for="Matching the edition">In Zebra’s StageNow setup screen the upload box reads <strong>Target URI</strong>. The <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 guide</a> describes a handheld-to-server upload and calls that field a source file. Following the file gives us a concrete way to compare those descriptions.</p>
 <p>With our Northwestern Forge practicum team, I helped build review checks that flag wording conflicts like this for Zebra’s technical writers. Hardware engineers still confirm which address formats a scanner actually accepts.</p>
 <p><a id="1-architecture-two-track-separation-sha-256-live-snapshot-pinning"></a></p>
 <h2 id="keep-forum-questions-and-document-findings-separate">What we counted in each review</h2>
 <p data-kind="t" data-topic="Posts and passages" data-for="Units of review">Our team read 54 forum posts and verified nine wording conflicts in the manuals. The <a href="https://1235357.github.io/zebra-public-site-archive/">December 26 archive</a> covers a wider search. It lists 682 forum threads, 599 of them confirmed as Mobile Computing software discussions. A separate scan found 3,887 merge markers across 104 TechDocs pages.</p>
-<p data-kind="d" data-topic="Units of review">One page can contain many markers left by an editing tool. A writer still has to check the words around each one. Several threads can describe the same confusing sentence, too. Dividing a count of markers by a count of threads would tell us little about how often a reader gets stuck.</p>
+<p data-kind="d" data-topic="Units of review">One manual page can carry several leftover editing marks. Several forum threads can point to one confusing sentence. A writer can count the marks to plan cleanup. Measuring how often a reader gets stuck takes a count of readers and their attempts.</p>
 
 <figure class="kunling-figure" id="forge-docs-workflow-figure">
 <div class="diagram-scroll-frame"><a href="figures/forge-docs-workflow.svg"><img width="1160" height="740" alt="Two tracks: historical forum questions versus direct versioned TechDocs observations leading to pinned artifacts." decoding="async" loading="eager" src="figures/forge-docs-workflow.svg"/></a></div>
@@ -53,7 +53,7 @@
 </table></div>
 <p><a id="2-micro-trace-verbatim-16-character-offset-verification-browser-harness"></a></p>
 <h2 id="work-the-same-check-on-two-real-cases">Two developers need different kinds of help</h2>
-<p data-kind="t" data-topic="Two starting points" data-for="Matching the edition">Keeping those two tracks apart changes what happens when a real question arrives. Some conflicts are visible right on the manual page, as in the upload wording above, while a task like removing a web shortcut depends on which software release sits on the scanner.</p>
+<p data-kind="t" data-topic="Two starting points" data-for="Matching the edition">A writer can compare the upload instructions with the labels on the same page. For a question about removing a web shortcut, the first step is to identify the software release on the scanner.</p>
 
 <figure class="kunling-figure" id="zebra-source-pinned-audit-figure">
 <div class="diagram-scroll-frame"><a href="figures/zebra-source-pinned-audit.svg"><img width="1160" height="660" alt="Forum questions route to clarification checks; versioned TechDocs sections route to human wording comparison." decoding="async" loading="eager" src="figures/zebra-source-pinned-audit.svg"/></a></div>
@@ -73,7 +73,7 @@
 <pre><code class="language-powershell">Get-FileHash .\Zebra_Client_Decision_Brief.pdf -Algorithm SHA256
 # Compare the hex digest against DELIVERY.md in the pinned release commit
 </code></pre>
-<p data-kind="d" data-topic="Matching the edition">That checksum identifies the report, yet the online manual can change independently. Verifying version-specific evidence means returning to the cited edition and section before editing a line.</p>
+<p data-kind="d" data-topic="Matching the edition">The checksum identifies the saved report. A publisher can revise the online manual afterward. Checking <strong>version-specific evidence</strong> means reopening the cited edition and finding the passage that supports the advice.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -113,4 +113,4 @@
 </tbody></table></div>
 <p data-kind="c" data-topic="Checking a draft">The <a href="https://github.com/1235357/zebra-public-site-archive/blob/9f1f3a41c0b6a58c5a67fd80f28639a97217a5b9/plugin/README.md">extension</a> also runs eight local writing checks. A flag tells a writer where to look. Only the writer can decide whether to change the guide. In my <a href="blog-cs496-evidence-agent.html">individual CS 496 project</a>, I explored when a support assistant should ask for the device version before proposing a fix.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
-<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> <a href="blog-zebra-02-versioned-triage.html">One scanner, two manuals</a> →</nav></article></main></body></html>
+<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-strata-06-serving-identity.html" rel="prev"><span aria-hidden="true">←</span> Two servers sharing a model name</a> <a href="blog-zebra-02-versioned-triage.html" rel="next">One scanner, two manuals <span aria-hidden="true">→</span></a></nav></article></main></body></html>

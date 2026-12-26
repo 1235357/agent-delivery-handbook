@@ -4,21 +4,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Who asked the agent to reply? · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
 <link rel="stylesheet" href="governance.css?v=ef7e9bfaccd3">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
 <div class="eyebrow">07 / Team chat · Simulation</div>
 <h1>Who asked the agent <em class="brush-accent">to reply?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>Clients and engineers share a chat with SignalDesk. Change the speaker or remove the mention to see when the assistant can answer without an invitation.</p>
+<p>An engineer asks SignalDesk to check a server. A customer can ask the same question in the shared room. The chat policy checks who spoke, where they spoke and whether they addressed the assistant.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">3/22 presets pass all gates</span>
-<a href="guide.html" class="textlink">Case notes →</a>
+<a href="guide.html" class="textlink">Read the walkthrough →</a>
 </div>
 </section>
 
@@ -156,11 +156,11 @@
 <h2>Reproduce offline</h2>
 <pre>python -B governance/build_governance.py
 python -B -m unittest discover -v -s governance</pre>
-<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests (40)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
+<p><a href="governance_gate.py">Gate implementation (Python)</a> · <a href="test_governance_gate.py">Unit tests</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">SignalDesk, CloudEdge Pro, Lin, exec-room, and dev-room are synthetic teaching fixtures with zero live messaging, cloud billing, or model endpoints.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="guide.html">Engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>

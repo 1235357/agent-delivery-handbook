@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<html lang="en"><head><link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -46,14 +46,14 @@ body main button{border-radius:0}body main button:focus-visible{outline-color:va
 body main .hero{padding-top:28px}
 body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail)}
 @media(max-width:520px){body main h1{font-size:clamp(31px,8.2vw,43px)}}
-</style><link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+</style><link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
 <main id="main">
 <section class="hero">
 <div class="copy"><div class="mono kicker">01 / Payments · Simulation</div>
 <h1>Five orders. <br><em class="brush-accent">One payment<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em> <br>to check.</h1>
-<p>The order journal adds up to 600. Select <strong>Check payments</strong> to see which purchases still count after cancellations and refunds.</p>
+<p>Five customers place orders worth 600 in total. <strong>Check payments</strong> follows the money through test orders, cancellations and refunds. The surviving payment still needs a match on the provider’s statement.</p>
 <p class="note">The orders and currency units are fictional.</p>
 </div>
 <div class="receipt">
@@ -62,21 +62,21 @@ body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0
 <button id="nom" aria-pressed="true">Order value</button>
 <button id="match" aria-pressed="false">Check payments</button></div>
 <div id="rows"></div>
-<div class="cross" aria-live="polite"><strong id="what">Nominal total</strong><output id="total">600.00</output></div>
+<div class="cross" aria-live="polite"><strong id="what">Nominal total</strong><output id="total" aria-labelledby="what">600.00</output></div>
 <div id="why">Each row has the same face value, regardless of payment status.</div>
 </div></section>
 <section class="story">
 <div><div class="mono kicker">01 / The accounting decision</div><h2>A refund changes two balances.</h2>
 <p>For the surviving order, assume nonrefundable costs of 73 and a partner share of 10% of retained sales. A refund reduces both the amount retained and the commission owed.</p>
 <p>The resulting figure is contribution before advertising, taxes and overhead. A refunded order can still consume inventory, packing and shipping.</p></div>
-<div class="calculator"><div class="range"><label for="refund">Refund on the fifth order</label><output id="back">20.00</output></div>
+<div class="calculator"><div class="range"><label for="refund">Refund on the fifth order</label><output id="back" aria-label="Selected refund">20.00</output></div>
 <input type="range" id="refund" min="0" max="120" step="1" value="20">
 <div class="labels"><span>0</span><span>120 returned in full</span></div>
 <div class="calcbody">
-<div class="range"><span>Retained sales</span><output id="remaining"></output></div>
-<div class="range"><span>Partner share</span><output id="fee"></output></div>
+<div class="range"><span>Retained sales</span><output id="remaining" aria-label="Retained sales"></output></div>
+<div class="range"><span>Partner share</span><output id="fee" aria-label="Partner share"></output></div>
 <div class="range"><span>Fixed costs</span><span>73.00</span></div>
-<div class="range"><b>Contribution</b><output class="out" id="margin" aria-live="polite"></output></div></div></div>
+<div class="range"><b>Contribution</b><output class="out" id="margin" aria-label="Contribution" aria-live="polite"></output></div></div></div>
 </section>
 <section class="story" id="replay"><div><div class="mono kicker">02 / Reproduction</div><h2>Replay a lost response and a duplicate refund.</h2>
 <p>Python 3.10+ and the standard library are sufficient. Run these commands from the <code>payments</code> directory. The ledger writes to a temporary local database.</p>
@@ -89,7 +89,7 @@ python -B -m unittest discover -s examples/delivery-ledger</pre>
 <a href="guide.html">Read the implementation notes ↗</a>
 </div></section>
 </main>
-<footer><span class="mono">Offline simulation · Synthetic data · Zhentong Ye</span><span><a href="guide.html">Implementation guide</a> · <a href="lesson.html">Weekly report analysis ↗</a></span></footer>
+<footer><span class="mono">Offline simulation · Synthetic data · Zhentong Ye</span><span><a href="lesson.html">Weekly report analysis ↗</a></span></footer>
 </div>
 <script type="application/json" id="fixture">{"fixture": true, "items": [{"id": 1, "state": "pending", "category": "unpaid", "nominal": 12000, "candidate": 0}, {"id": 2, "state": "cancelled", "category": "unpaid", "nominal": 12000, "candidate": 0}, {"id": 3, "state": "complete", "category": "test", "nominal": 12000, "candidate": 0}, {"id": 4, "state": "returned", "category": "returned", "nominal": 12000, "candidate": 0}, {"id": 5, "state": "complete", "category": "candidate", "nominal": 12000, "candidate": 12000}], "nominal": 60000, "candidate": 12000}</script>
 <script>
@@ -117,6 +117,7 @@ function show(filter) {
 }
 function update(){
  const refund=Number(el('refund').value)*100,keep=12000-refund,fee=Math.floor((keep*1000+5000)/10000);
+ el('refund').setAttribute('aria-valuetext',money(refund)+' refunded');
  el('back').textContent=money(refund);el('remaining').textContent=money(keep);el('fee').textContent=money(fee);el('margin').textContent=money(keep-7300-fee);
 }
 el('nom').onclick=()=>show(false);el('match').onclick=()=>show(true);el('refund').oninput=update;show(false);update();

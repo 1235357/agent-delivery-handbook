@@ -3,38 +3,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Following a sentence back to its source · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="38"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 38</small>
-<h1>Following a sentence back to its source</h1><p id="thought">A draft tells a technician to recover a scanner over Bluetooth. The source file passes the integrity checks. Reading <a class="wiki" href="05-generation-is-not-verification.html" data-hint="A citation should settle the exact claim. A financial report can contain two valid numbers for the same date, each covering a different period.">the cited step</a> reveals a USB cable.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Support reply</li><li>Manual page</li><li>Matching sentence</li></ol><div class="prose"><span id="cs-496-how-to-audit-an-evidence-handoff"></span>
-<p data-kind="c" data-topic="Why green file checks are not enough">A matching checksum tells us that a file still contains the bytes we recorded. To decide whether a technician can follow the proposed instructions, we need to read the line that describes the connection.</p>
-<p data-kind="e" data-topic="Choosing a connection" data-for="Three checks in order">Suppose the caller owns hardware module X and passes every prerequisite check. Before sending the reply, the reviewer compares the draft’s connection step against the quoted manual sentence:</p>
+<h1>Following a sentence back to its source</h1><p id="thought">The technician reads “Recover over Bluetooth.” The file checks all pass. Then the reviewer opens <a class="wiki" href="05-generation-is-not-verification.html" data-hint="A citation should settle the exact claim. A financial report can contain two valid numbers for the same date, each covering a different period.">the cited instruction</a> and finds a USB cable.</p></header>
+<div class="prose">
+<figure id="one-word" class="evidence paths" data-outline="Change the connection in the draft" aria-labelledby="one-word-name">
+<figcaption><strong id="one-word-name">Change the connection in the draft</strong> Keep the cited sentence fixed. It tells someone with module X to connect by USB before recovery.</figcaption>
+<dl>
+<div><dt>First wording</dt><dd><span class="path"><span>Bluetooth</span><span class="arrow" aria-hidden="true">→</span><span>Source says USB</span></span><span class="reading-result">Needs another source</span></dd></div>
+<div><dt>Revised wording</dt><dd><span class="path"><span>USB</span><span class="arrow" aria-hidden="true">→</span><span>Source says USB</span></span><span class="reading-result">Supported for module X</span></dd></div>
+</dl>
+</figure>
+<span id="cs-496-how-to-audit-an-evidence-handoff"></span>
+<p data-kind="c" data-topic="Why green file checks are not enough">A matching checksum tells the reviewer that the file still contains the recorded bytes. Deciding which cable to use requires opening the file and reading the instruction.</p>
+<p data-kind="e" data-topic="Choosing a connection" data-for="Three checks in order">Suppose the technician has module X and meets the other hardware requirements. Here are the two sentences in the sample folder.</p>
 <blockquote>
 <p><strong>Draft:</strong> Recovery works over Bluetooth with module X.</p>
 <p><strong>Manual:</strong> On devices with module X, connect by USB before recovery.</p>
 </blockquote>
-<p>Every file in the folder matches its SHA-256 fingerprint, which proves only that the draft’s Bluetooth line reached the reviewer unaltered, not that the manual authorizes wireless recovery.</p>
+<p>Both sentences can survive a file transfer perfectly. Their disagreement survives too.</p>
 <h2 id="what-does-a-passing-receipt-tell-you">What arrived in the folder</h2>
-<p data-kind="c" data-topic="Inside the handoff">To separate intact packaging from supported advice, it helps to see what sits inside the handoff folder: <code>handoff.html</code> displays the records saved in <code>handoff.json</code>, while <code>COMPLETE.json</code> lists every expected file and its fingerprint.</p>
-<div class="compare-pair">
-<div class="compare-card is-negative">
-<p class="compare-title">What the files establish</p>
-<p>The draft arrived intact. Its author wrote “Bluetooth.”</p>
-</div>
-<div class="compare-card is-positive">
-<p class="compare-title">What the passage establishes</p>
-<p>The manual says to connect by USB before recovery. Whether Bluetooth also works remains open.</p>
-</div>
-</div>
-<p data-kind="d" data-topic="Three checks in order">To verify a handoff end to end, I trace the recommendation back to its source in three ordered steps and stop at the first mismatch:</p>
+<p data-kind="c" data-topic="Inside the handoff">The reviewer opens <code>handoff.html</code> to see the records in <code>handoff.json</code>. The file <code>COMPLETE.json</code> lists the expected files and their fingerprints.</p>
+
+<p data-kind="d" data-topic="Three checks in order">The reviewer can follow the proposed connection step back to the manual in three checks.</p>
 <ol><li><strong>Files.</strong> Compare every filename, byte count, and SHA-256 hash against <code>COMPLETE.json</code>; even one stray file breaks the check.</li>
 <li><strong>Excerpt.</strong> Confirm that each entry in <code>selected_passages</code> maps to exactly one saved source. <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/retrieval_review.py#L23-L68">The selection code</a> repeats the lookup using the <code>lane</code>, URL, anchor, text fingerprint (<code>text_sha256</code>), and stored copy (<code>capture_blob</code>).</li>
 <li><strong>Claim.</strong> Judge whether the draft’s conclusion follows from the quoted wording, a relation reviewers call <em>entailment</em>. Here the manual supports advising a USB cable while leaving Bluetooth unresolved.</li></ol>
-<p>The folder passes the first two checks. On the third, the reviewer has to point to a sentence that permits Bluetooth. The quoted line mentions only USB.</p>
-<p data-kind="e" data-topic="A revised manual" data-for="Three checks in order">If the manual changes at the same URL, its text fingerprint changes too, signaling that the reviewer must inspect the fresh copy before approving anything.</p>
+<p>The folder passes the file and excerpt checks. The manual supports a USB connection. A Bluetooth recommendation needs another source.</p>
+<p data-kind="e" data-topic="A revised manual" data-for="Three checks in order">A manual can change at the same URL. A new text fingerprint sends the reviewer back to the updated passage.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -68,8 +67,8 @@
 </table></div>
 <h2 id="applied-in-the-cs-496-handoff-verifier">Where my offline verifier stops</h2>
 <p data-kind="c" data-topic="The reviewer’s decision">I built this offline verifier for my individual CS 496 project. <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/reviewer_handoff.py#L44-L59">The handoff writer</a> leaves <code>answer_approved</code> set to <code>false</code> in <code>handoff.json</code> so a human reviewer still confirms both the publisher and how well the passage supports each claim.</p>
-<p>In <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/test_reviewer_handoff.py#L26-L43">test_reviewer_handoff.py</a>, one unit test recomputes the lookup and another confirms that stale captures are rejected; both run from the project root.</p>
+<p>Two tests in <a href="https://github.com/1235357/cs496-evidence-agent/blob/1d1479b95f28fdc1db6be34d74118c67f960fff5/test_reviewer_handoff.py#L26-L43">test_reviewer_handoff.py</a> exercise the lookup and reject a stale capture. Run them from the project root.</p>
 <pre><code class="language-text">python -B -m unittest -v test_reviewer_handoff.HandoffTests.test_selected_recomputed test_reviewer_handoff.HandoffTests.test_stale_rejected
 </code></pre>
 <p data-kind="c" data-topic="The device check">The program first <a href="blog-cs496-evidence-agent.html">checks whether the instructions apply to the caller’s device</a>. The <a href="https://1235357.github.io/projects/cs496-support-evidence-gate.html">CS 496 project brief</a> covers both stages.</p>
-<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-cs496-evidence-agent.html">The right fix for a different device</a> <a href="blog-debate-engine.html">The objection that disappeared</a> →</nav></article></main></body></html>
+<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-cs496-evidence-agent.html" rel="prev"><span aria-hidden="true">←</span> The right fix for a different device</a> <a href="blog-debate-engine.html" rel="next">The objection that disappeared <span aria-hidden="true">→</span></a></nav></article></main></body></html>

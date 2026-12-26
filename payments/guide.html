@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en"><head><link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<html lang="en"><head><link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Payment replay guide · Engineering notes</title>
-<link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd"><link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd"><link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><div class="wrap">
 <main id="main" class="read"><div class="kicker">01 / Payments</div><h1>How five orders became one payment to check</h1>
-<p>The five orders total 600. Remove the unpaid, cancelled, test and refunded purchases and just 120 remains. The payment provider still has to confirm what settled.</p>
+<p>The order journal totals 600. A cancelled purchase, a test order, an unpaid order and a refund leave 120 to reconcile. The provider’s statement would tell finance how much actually settled.</p>
 <p><a href="index.html">Open the simulated order journal</a> · <a href="lesson.html">Weekly report analysis</a> · <a href="examples/delivery-ledger/README.md">Implementation notes</a></p>
 <h2>Reproduce the report</h2>
 <p>Run these commands from <code>payments</code> with Python 3.10 or newer. They use synthetic records and the standard SQLite library.</p>
@@ -18,10 +18,10 @@ python -B examples/delivery-ledger/compare.py examples/delivery-ledger/windows.j
 python -B -m unittest discover -v -s examples/delivery-ledger
 </code></pre>
 <h3>What the results mean</h3>
-<p>Five purchase records have a combined face value of 600. Only one record, worth 120, matches a single payment with no refund in the first fixture. A second fixture assigns a partner 10% of retained sales. It reverses a full refund and ignores a duplicate notification for the same partial refund. A third fixture shows why a constant aggregate throughput can mask a change in interactive latency or missing report evidence.</p>
+<p>The first example follows the payment worth 120. The second gives a partner 10% of retained sales. A refund of 20 leaves 100 in sales and 10 for the partner. Subtract 73 in costs and the contribution comes to 17. Receiving the same refund notice again leaves that amount unchanged.</p>
 <h3>Scope</h3>
-<p>All code in <code>payments/</code> runs strictly offline on Python 3.10+ standard library modules and <code>sqlite3</code> using synthetic order and refund fixtures. It contains no live payment endpoints, user data, or deployment credentials. In production, confirming a settled payout still requires an authoritative provider statement and verified authorization, and a local database reservation cannot by itself guarantee exactly-once delivery across a network.</p>
-<p>External engineering references are linked at the point of use for background and are not bundled in this repository.</p>
+<p>The third example moves from payments to the worker queue. Two schedules finish the same number of jobs. The completion times and the records attached to each job show which results a customer can use.</p>
+<p>The calculations use synthetic orders in a local SQLite database. A provider statement would be needed to confirm a payout.</p>
 
 <div class="trail"><a class="press" href="index.html">Open the payment replay →</a>
 <a href="../cases.html#chapters">All cases</a></div></main>

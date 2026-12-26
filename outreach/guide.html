@@ -4,122 +4,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Two reasons an email never arrived · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <div class="wrap">
 <main id="main" class="read">
 <div class="kicker">05 / Sales email · Case notes</div>
 <h1>Two reasons an email never arrived</h1>
-<p>A timeout at the sender’s proxy leaves the buyer’s mailbox untested. A reply saying “No such user” tells a different story. The distinction matters when the next campaign uses the same address list.</p>
+<p>Two buyers appear in the failed-mail log. In one example the sender’s relay times out. In the other the receiving server rejects the mailbox. Removing both addresses would cost the sales team a possible lead.</p>
 <p><a href="index.html">Open the simulation →</a></p>
 <section>
-<h2>When an email fails to leave, should you suppress the buyer’s address?</h2>
-<p>The synthetic manufacturer Northbay Valve Works emails procurement leads. Delivery logs contain two very different failure types, and <a href="outreach_gate.py">the gate code</a> suppresses a buyer’s address on only one of them.</p>
-<h3>First check which layer timed out</h3>
-<p>When the proxy path returns <code>450 4.0.0 ... socks-server(/192.0.2.10:1080) connection timed out</code>, the fault sits in the sender’s egress tunnel, not the buyer’s mailbox. Treating every send error as a permanent bounce permanently blacklists qualified OEM prospects.</p>
-<ul>
-<li><code>classify_smtp_outcome</code> separates failures by <code>fault_layer</code>: an <code>egress_proxy</code> error (<code>450 socks-server</code> timeout) returns <code>transient_egress_defer</code> with <code>suppress_recipient=False</code> and allows retry;</li>
-<li>Only genuine permanent rejections (such as <code>550 5.1.1 No Such User</code> or <code>554 5.4.14</code>) map to <code>recipient_mailbox</code> and write to SQLite’s <code>suppressed_recipients</code> table.</li>
-</ul>
-<p>Separating proxy faults from mailbox rejections keeps a transient network outage from erasing valid buyers.</p>
-
-<h3>Filenames on web pages can look like email addresses</h3>
-<p>Scrapers routinely ingest frontend bundle names and static assets into CRM tables: addresses like <code>asset@16.14.0.js</code>, <code>bundle@app.css</code>, <code>logo@header.svg</code>, or <code>badge@icon.png</code>. Sending to them burns <code>SMTP_MAX_SENDS_PER_HOUR</code> quota, inflates failure counts, and poisons copy-iteration (recursive self-improvement, or RSI) cohort denominators.</p>
-<ul>
-<li><code>validate_prospect_address</code> rejects static-asset suffixes (<code>.js</code>, <code>.css</code>, <code>.svg</code>, <code>.png</code>) and all-numeric pseudo-TLDs before any hourly slot is reserved;</li>
-<li>Next it verifies the target domain’s MX record against the deterministic offline MX table; domains without MX immediately return <code>rejected_no_mx</code> with zero outbound attempts.</li>
-</ul>
-<p>Filtering invalid targets up front protects both hourly send pacing and downstream conversion metrics.</p>
-
-<h3>Why does a bounce notice look like buying intent?</h3>
-<p>Many non-delivery reports (NDRs) and automated helpdesk receipts quote the full original outreach pitch at the bottom. A classifier that scores the raw body sees <code>CW511L</code>, <code>quote</code>, and <code>OEM spec</code> in the quoted footer and routes a hard bounce straight into the hot-lead queue.</p>
-<ol>
-<li><strong>Authoritative NDR priority (full-body scan only for authoritative senders):</strong> Check authoritative bounce senders (<code>postmaster@</code>, <code>mailer-daemon@</code>) and <code>multipart/report</code> / <code>delivery-status</code> MIME types first. Only those authoritative NDRs scan unstripped bodies so permanent 5xx bounces always classify as <code>bounce</code> (suppressing the recipient and skipping sales review) even when quoting product specs;</li>
-<li><strong>Automated helpdesk and CSAT filtering:</strong> <code>no-reply@</code> auto-acknowledgments like <code>ticket #4012</code> or CSAT surveys classify as <code>automated</code> with <code>skip_review_queue=True</code>, keeping sales noise-free without blacklisting real customer domains;</li>
-<li><strong>Strip quoted threads before scoring buyer intent:</strong> Remove <code>On ... wrote:</code> and <code>&gt;</code> quote blocks before scoring fresh reply text. A real buyer asking about <code>CW511L &lt;0.25% Pb</code> low-lead brass OEM specs cleanly hits <code>request_specs</code> (confidence <code>&gt;= 0.80</code>) and enters the human review queue.</li>
-</ol>
-<p>Running structural bounce and auto-reply checks before intent scoring ensures sales reviews only fresh buyer messages.</p>
-
-<h3>After a dropped connection, can the next email still go out?</h3>
-<p>This extends Case 02’s transactional outbox strictly into B2B mail pacing:</p>
-<ul>
-<li><strong>Pre-reserve hourly quota:</strong> Counting sends only after connecting lets concurrent workers burst past caps. <code>OutreachSendGate.reserve_send</code> counts <code>reserved + sent_confirmed + send_unknown</code> inside a SQLite <code>BEGIN IMMEDIATE</code> transaction and refuses new connections once <code>SMTP_MAX_SENDS_PER_HOUR</code> is reached;</li>
-<li><strong><code>451 MI:SFQ</code> vs. <code>UNCERTAIN_RESULT</code>:</strong> <code>451 MI:SFQ</code> is a pre-<code>DATA</code> rate throttle that releases the quota slot and leaves retries safe (<code>resend_safe=True</code>). By contrast, a disconnect after <code>DATA</code> (<code>UNCERTAIN_RESULT</code>) means the server may already have accepted the mail: the slot enters the <code>send_unknown</code> fence and blocks retries under the same or new <code>send_id</code> until <code>reconcile_send_unknown</code> resolves it.</li>
-</ul>
-<p>Reserving slots before connecting prevents bursts while keeping post-<code>DATA</code> disconnects fenced until reconciled.</p>
-
-<h3>What evidence governs copy changes vs. customer quotes?</h3>
-<p>Automated copy iteration (RSI) fails when it picks winners on open windows or tiny samples, so Gate 4 and Gate 5 separate statistical readiness from commercial commitments:</p>
-<ul>
-<li><strong>72-hour frozen snapshot + <code>n &gt;= 30</code> valid denominator:</strong> Excluding static-asset rejections, proxy timeouts, and 451 defers, wait until the 72-hour observation window closes and delivered denominator <code>delivered_n &gt;= 30</code> before evaluating promotion;</li>
-<li><strong>Pre-registered stop rules:</strong> Breaching permanent bounce rate (&gt; 5%), unsubscribe/complaint rate (&gt; 2%), or uncertain-send share (&gt; 3%) immediately halts the campaign with <code>stopped_rule_breach</code>;</li>
-<li><strong>Mandatory human sign-off on commercial commitments:</strong> Any outbound draft stating pricing (USD/FOB/MOQ), compliance certifications (ISO 9001/EN 12165/RoHS), or alloy tolerances (<code>CW511L &lt;0.25% Pb</code>) without a valid <code>human_signoff_id</code> is blocked in <code>evaluate_outbound_signoff</code>.</li>
-</ul>
-<p>Even when a draft clears its 72-hour cohort metrics, pricing and technical specifications still require a human signature.</p>
+<h2>Which system answered?</h2>
+<p>Northbay Valve Works sends a sales message. In the first run, the sending relay records <code>450</code> and a proxy timeout. The message never reaches the buyer’s server. The <a href="outreach_gate.py">delivery classifier</a> keeps the address and defers another attempt.</p>
+<p>In the second run the receiving server answers <code>550 5.1.1 No Such User</code>. This reply identifies the mailbox. The simulation removes the address from future sends. The number, the text and the system that produced the error all matter.</p>
+<h3>Before an address enters the queue</h3>
+<p>A page can contain <code>asset@16.14.0.js</code> next to a real contact. A search for an @ sign will find both. The example checks file endings and a saved list of mail servers before it reserves space in the hourly sending limit.</p>
+<h3>The receipt quotes the sales pitch</h3>
+<p>A notice from the mail service includes the original request for alloy CW511L. A keyword search would count that as a buyer inquiry. The classifier checks the sender and message type, removes quoted text and inspects the new reply. It also respects requests to stop sending.</p>
+<h3>A timeout after the message body</h3>
+<p>Two workers share one hourly allowance. Each reserves a slot in SQLite before it starts. A temporary refusal before acceptance can free the slot. If the connection drops after the body leaves, the outcome becomes <code>send_unknown</code>. The worker waits for a record of what happened before it retries.</p>
+<h3>When the sales team can use the result</h3>
+<p>After 36 hours the example has only 18 deliveries. It holds the copy change. At 72 hours the team freezes the records, checks for at least 30 deliveries and reviews the failure and uncertainty rates. Even a promising result leaves prices, certificates and product specifications for a person to approve.</p>
 </section>
 
-<h2>How the checks work</h2>
+<h2>Where the agent makes each decision</h2>
 <div class="wide">
 <table>
-<thead>
-<tr>
-<th>Boundary</th>
-<th>Corrupted naive behavior</th>
-<th>Deterministic gate behavior</th>
-<th>Proof in code</th>
-</tr>
-</thead>
+<thead><tr><th>Step</th><th>Observation</th><th>Decision in the simulation</th><th>Function or class</th></tr></thead>
 <tbody>
-<tr>
-<td><strong>1. Egress vs. Mailbox</strong></td>
-<td><code>450 socks-server(/192.0.2.10:1080)</code> blacklists valid buyer</td>
-<td><code>fault_layer="egress_proxy"</code>, <code>suppress_recipient=False</code>, retry allowed</td>
-<td><code>classify_smtp_outcome</code></td>
-</tr>
-<tr>
-<td><strong>2. Scraper Hygiene &amp; MX</strong></td>
-<td><code>asset@16.14.0.js</code> / <code>.svg</code> / no-MX burns quota &amp; poisons stats</td>
-<td>Static suffix &amp; MX check reject pre-send before quota reservation</td>
-<td><code>validate_prospect_address</code></td>
-</tr>
-<tr>
-<td><strong>3. Hybrid Reply Triage</strong></td>
-<td><code>postmaster@ 554 5.4.14</code> quoting CW511L enters lead queue; CSAT floods team</td>
-<td>NDR bounce &amp; <code>no-reply@</code> ticket/CSAT guards run before stripped-body scoring</td>
-<td><code>triage_inbound_reply</code></td>
-</tr>
-<tr>
-<td><strong>4. Pacing &amp; <code>send_unknown</code></strong></td>
-<td>Concurrent workers exceed <code>SMTP_MAX_SENDS_PER_HOUR</code>; post-DATA drop resends</td>
-<td>SQLite <code>BEGIN IMMEDIATE</code> pre-reserve; <code>451 MI:SFQ</code> releases vs <code>send_unknown</code> fence</td>
-<td><code>OutreachSendGate</code></td>
-</tr>
-<tr>
-<td><strong>5. 72h Copy Iteration (RSI) &amp; Signoff</strong></td>
-<td>36h / <code>n=18</code> promotes noisy prompt; agent sends unapproved FOB quote/spec</td>
-<td>Requires 72h frozen <code>n &gt;= 30</code>, stop-rule checks, and <code>human_signoff_id</code></td>
-<td><code>evaluate_rsi_cohort</code> &amp; <code>evaluate_outbound_signoff</code></td>
-</tr>
+<tr><td><strong>Address</strong></td><td>A filename contains an @ sign.</td><td>Check the file ending and the domain’s mail records.</td><td><code>validate_prospect_address</code></td></tr>
+<tr><td><strong>Delivery</strong></td><td>The sender’s proxy times out.</td><td>Keep the buyer’s address available.</td><td><code>classify_smtp_outcome</code></td></tr>
+<tr><td><strong>Reply</strong></td><td>A delivery report quotes a product code.</td><td>Read the new message before counting interest.</td><td><code>triage_inbound_reply</code></td></tr>
+<tr><td><strong>Retry</strong></td><td>The final acknowledgment is missing.</td><td>Keep the send unresolved.</td><td><code>OutreachSendGate</code></td></tr>
+<tr><td><strong>Review</strong></td><td>The observation period has closed.</td><td>Check delivery counts and stop rules. Require separate approval for a quote.</td><td><code>evaluate_rsi_cohort</code></td></tr>
 </tbody>
 </table>
 </div>
 
-<h2>Quoted-bounce boundary (Gate 3)</h2>
-<p>Quoted thread text and informal mentions of SMTP codes from non-authoritative senders must never trigger permanent bounce suppression. Only authoritative NDRs (<code>postmaster@</code>, <code>mailer-daemon@</code>, or <code>multipart/report</code> / <code>delivery-status</code>) scan the unstripped body so real bounces still outrank quoted pitch keywords. For ordinary senders, <code>triage_inbound_reply</code> never scans unstripped body text for bounce markers: an inline NDR fires only when the message is neither automated nor an explicit opt-out and carries structural DSN headers (<code>Diagnostic-Code:</code>, <code>Action: failed</code>) in the fresh reply or explicit NDR subject phrases (<code>Undeliverable</code>, <code>Delivery Status Notification</code>, <code>Delivery has failed</code>). A buyer quoting <code>&gt; 550 5.1.1</code> or pasting that code while asking for a quote stays routed to human review, a helpdesk auto-ack quoting <code>550</code> stays <code>automated</code> without suppression, and an opt-out quoting <code>550</code> stays recorded as <code>opt_out</code>.</p>
+<h2>When a customer quotes an error</h2>
+<p>A buyer may write “Please try again” above a copy of last week’s failure. The code separates the fresh text from the quoted thread. A delivery report from a recognized automated sender follows a different path. A quoted <code>550</code> alone leaves the address available.</p>
 
-<h2>Scope &amp; limits</h2>
-<p>All files in <code>outreach/</code> run strictly offline on Python 3.10+ standard library modules (<code>dataclasses</code>, <code>sqlite3</code>, <code>re</code>, <code>json</code>, <code>hashlib</code>) using fictional <strong>Northbay Valve Works</strong> records and RFC 5737 documentation IP <code>192.0.2.10</code>. Offline MX lookup tables and simulated SMTP outcomes test state isolation and contract boundaries; live DNS MX resolution, TLS/SPF/DKIM alignment, and real CRM/ESP webhooks require operational verification at deployment.</p>
+<h2>What the replay covers</h2>
+<p>The test uses fictional contacts, saved domain records and simulated mail replies. It can show why the example retained or removed an address. Actual delivery would need records from the mail provider.</p>
 
 <h2>Reproduce offline</h2>
 <pre><code>python -B outreach/build_outreach.py
 python -B -m unittest discover -v -s outreach</code></pre>
 
 <div class="trail">
-<a class="press" href="index.html">Open the simulation →</a>
 <div class="actions"><a href="outreach_gate.py">Inspect outreach_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>

@@ -90,6 +90,24 @@ class Document(HTMLParser):
             self.active = None
 
 
+# Only these chapters cite the public product. Keep the owner name on the
+# blocklist in all other contexts, including link labels, queries and paths.
+_PRODUCT_CHAPTERS = {
+    "notes/agent-continue-blog.html",
+    "notes/blog-ac-02-security-relay.html",
+    "notes/blog-ac-03-l1-l6-recovery.html",
+}
+_PRODUCT_OWNER = base64.b64decode("c3BhcnRpbmE=").decode("ascii")
+_PRODUCT_HOME = f"https://{_PRODUCT_OWNER}-technology.github.io/agent-continue/"
+
+
+def scan_text(relative, text):
+    if relative in _PRODUCT_CHAPTERS:
+        for url in (_PRODUCT_HOME, _PRODUCT_HOME + "privacy.html"):
+            text = text.replace(f'<a href="{url}" rel="noreferrer">', "<a>")
+    return text.lower()
+
+
 def check_sanitization():
     tokens = [base64.b64decode(item).decode("ascii") for item in _ENCODED_BLOCKLIST]
     leaks = []
@@ -99,7 +117,7 @@ def check_sanitization():
                 or not path.is_file() or path.suffix.lower() in _BINARY_SUFFIXES):
             continue
         scanned += 1
-        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        text = scan_text(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8", errors="ignore"))
         for token in tokens:
             if token in text:
                 leaks.append(f"{path.relative_to(ROOT)} matched forbidden token ({len(token)} chars)")

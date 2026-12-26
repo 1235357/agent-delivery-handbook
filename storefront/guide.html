@@ -4,95 +4,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Shipping, payment and the wrong camera cutout · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <div class="wrap">
 <main id="main" class="read">
 <div class="kicker">04 / Phone cases · Case notes</div>
 <h1>Shipping, payment and the wrong camera cutout</h1>
-<p>The shop promises two-day delivery in Europe using a local warehouse estimate. Then the same payment event arrives twice. Even if the shop fixes both problems, the older camera cutout still belongs to a different phone.</p>
+<p>A customer pays for a Slate-7 case and the shop receives two copies of the payment event. One order should start at most one print job. Even that job has to wait until the shop can match the camera cutout to the new phone.</p>
 <p><a href="index.html">Open the simulation →</a></p>
 <section>
-<h2>Can an older phone-case template cover a new model?</h2>
-<p>A buyer in Europe orders a Slate-7 case from the synthetic merchant Harbor Print Works. Even when checkout reports success, three distinct defects can still reach production.</p>
-<h3>Will it actually arrive in two days?</h3>
-<p>Open <code>evaluate_fulfillment</code>. Even when storefront copy hardcodes a plausible warehouse name and delivery window, Gate A blocks the claim unless a matching <code>SupplierProvenance</code> record satisfies every condition:</p>
-<ol>
-<li>The supplier record is verified (<code>verified=True</code>) and carries a non-empty <code>evidence_ref</code>;</li>
-<li>Its <code>sku</code> and <code>region</code> match the order exactly — US warehouse proof cannot backstop a European shipment;</li>
-<li>If the frontend template also passes a hardcoded <code>claimed_origin</code> or <code>claimed_window</code>, it must match the verified record verbatim.</li>
-</ol>
-<p>If any single condition fails, Gate A refuses to guess a nearby warehouse and deterministically falls back to <code>"Shipping estimate pending supplier verification"</code>, making unverified shipping promises unreachable.</p>
-
-<h3>Why did one payment trigger two notifications?</h3>
-<p>Case 02 (<a href="../notices/index.html">notification outbox</a>) addresses outbound sends when a reply vanishes. This case closes the inbound half: <strong>preventing forged or replayed storefront webhooks from dispatching duplicate print jobs</strong>.</p>
-<p>Follow the four strict checks in <code>WebhookGate.process</code>:</p>
-<ol>
-<li><strong>Enforce the shop allowlist first</strong> (<code>allowed_shops</code>): unknown shop domains immediately return <code>rejected_shop</code> with zero database writes;</li>
-<li><strong>Verify HMAC-SHA256 in constant time</strong>: check raw request bytes (<code>raw_body</code>) with <code>hmac.compare_digest</code>. Forged signatures return <code>rejected_hmac</code> without firing actions or poisoning the idempotency table with a real <code>event_id</code>;</li>
-<li><strong>Validate JSON and record payload SHA-256</strong>: store the raw-body digest alongside the event;</li>
-<li><strong>Deduplicate atomically in SQLite</strong> (<code>BEGIN IMMEDIATE</code>): insert into <code>webhook_events</code> and <code>dispatch_log</code> keyed by <code>event_id</code>. Replaying the same <code>event_id</code> returns <code>rejected_duplicate</code> with <code>triggered_actions=0</code> and leaves total dispatches unchanged; reusing an <code>event_id</code> with altered bytes raises <code>rejected_conflict</code>.</li>
-</ol>
-<p>Checking allowlist and signature before touching SQLite ensures forged traffic can neither trigger a job nor occupy a legitimate <code>event_id</code>.</p>
-
-<h3>Does the camera cutout match the device?</h3>
-<p>Case 03 (<a href="../renders/index.html">poster review</a>) showed why changing the timetable invalidates an old approval. Print-on-demand adds physical shell geometry and print resolution to that boundary:</p>
-<ul>
-<li><strong>Exact design revision match</strong>: <code>design_revision == expected_design_revision</code> keeps stale artwork out of newer production runs;</li>
-<li><strong>Exact model lookup</strong>: <code>DEFAULT_SHELLS.get(device_model)</code> performs an exact dictionary lookup with zero prefix fallback — <code>Slate-7</code> never silently downgrades to <code>Slate-6</code>;</li>
-<li><strong>Resolution and safe-area gates</strong>: require <code>dpi &gt;= 300</code> (rejecting Python booleans like <code>True</code> as integers) and <code>safe_area_ok is True</code> so the camera cutout never slices key artwork;</li>
-<li><strong>Deterministic print manifest hash</strong>: once every gate passes, serialize order ID, device model, <code>mesh_id</code>, canvas dimensions, revision, and artwork SHA-256 into <code>manifest_sha256</code> for downstream production checks.</li>
-</ul>
-<p>If any physical or revision check fails, Gate C withholds the manifest hash entirely rather than printing on an approximate shell.</p>
+<h2>A paid order can still wait for a template</h2>
+<p>Harbor Print Works has designs for the Slate-6 and Slate-6 Pro. A customer orders a Slate-7. Picking the nearest model by name could put the camera opening in the wrong place. The print queue needs a match for the exact phone.</p>
+<h3>The delivery estimate</h3>
+<p>The shop advertises delivery in two days. Its supplier record covers a US order and the buyer is in Europe. The code checks both the product and the region. Without a matching record, the shop leaves the estimate pending.</p>
+<h3>Two copies of one payment event</h3>
+<p>The <a href="../notices/index.html">notification example</a> follows a worker that loses a reply. Here the same event arrives twice. The shop checks the sender and signature, then stores the event number in SQLite. The first valid copy can start work. The second finds the same number, even after a restart.</p>
+<h3>The camera opening</h3>
+<p>Change only the model to a supported Slate-6. A matching template now exists. The program also checks the design revision, the safe area around the edges and a resolution of at least 300 dots per inch. A 150 DPI image still stops the job.</p>
+<p>As in the <a href="../renders/index.html">poster review</a>, the final record binds approval to the exact artwork. Here it also includes the shell, canvas dimensions and revision. If a check fails, the shop withholds the print record.</p>
 </section>
 
-<h2>How the checks work</h2>
+<h2>Where the agent makes each decision</h2>
 <div class="wide">
 <table>
-<thead>
-<tr>
-<th>Gate</th>
-<th>What is checked</th>
-<th>Failure input</th>
-<th>Deterministic outcome</th>
-</tr>
-</thead>
+<thead><tr><th>Step</th><th>Observation</th><th>Decision in the simulation</th><th>Function or class</th></tr></thead>
 <tbody>
-<tr>
-<td><strong>Gate A</strong><br>Fulfillment</td>
-<td><code>verified=True</code>, matching <code>sku</code> + <code>region</code>, no mismatched hardcoded claim</td>
-<td>Missing provenance, US proof for EU order, or hardcoded warehouse string</td>
-<td>Refused; emits <code>"Shipping estimate pending supplier verification"</code></td>
-</tr>
-<tr>
-<td><strong>Gate B</strong><br>Webhook</td>
-<td>Shop allowlist, constant-time HMAC-SHA256, SQLite unique <code>event_id</code></td>
-<td>Tampered HMAC, wrong shop, duplicate replay across restart, altered payload</td>
-<td><code>rejected_*</code> with <code>triggered_actions=0</code>; valid event dispatches once</td>
-</tr>
-<tr>
-<td><strong>Gate C</strong><br>POD Manifest</td>
-<td>Exact <code>design_revision</code>, modeled shell key, <code>dpi &gt;= 300</code>, <code>safe_area_ok=True</code></td>
-<td>Unmodeled <code>Slate-7</code>, 150 DPI, bleed violation, stale <code>r3</code></td>
-<td>Withholds manifest (<code>manifest_sha256=null</code>); zero silent fallback</td>
-</tr>
+<tr><td><strong>Delivery</strong></td><td>The supplier’s record covers a different region.</td><td>Leave the estimate pending.</td><td><code>evaluate_fulfillment</code></td></tr>
+<tr><td><strong>Payment</strong></td><td>The same verified event returns after a restart.</td><td>Reuse its stored identifier and start no additional job.</td><td><code>WebhookGate</code></td></tr>
+<tr><td><strong>Print</strong></td><td>The order names a Slate-7.</td><td>Wait for a matching shell, current artwork and adequate resolution.</td><td><code>evaluate_print_manifest</code></td></tr>
 </tbody>
 </table>
 </div>
 
-<h2>Scope &amp; limits</h2>
-<p>All code in <code>storefront/</code> uses Python 3.10+ standard library modules (<code>dataclasses</code>, <code>hmac</code>, <code>hashlib</code>, <code>json</code>, <code>sqlite3</code>) and fictional Harbor Print Works records. A passing local manifest check confirms internal parameter integrity in this simulation; physical color calibration, live carrier transit times, and merchant key rotation still require operational verification in production.</p>
+<h2>What the replay covers</h2>
+<p>The simulation checks supplier, payment and artwork records for a fictional shop. A physical sample would still be needed to check the fit of a printed case.</p>
 
 <h2>Reproduce offline</h2>
 <pre><code>python -B storefront/build_storefront.py
 python -B -m unittest discover -v -s storefront</code></pre>
 
 <div class="trail">
-<a class="press" href="index.html">Open the simulation →</a>
 <div class="actions"><a href="storefront_gate.py">Inspect storefront_gate.py</a><a href="../cases.html#chapters">All cases</a></div>
 </div>
 </main>

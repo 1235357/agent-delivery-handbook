@@ -3,17 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where a score hides a mistake · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="6"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 06</small>
-<h1>Where a score hides a mistake</h1><p id="thought">All 48 search checks passed after reranking. Looking at <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html" data-hint="One search improves while another gets worse. Both runs still find two correct pages first, with a different reader losing out.">the individual results</a> raises a narrower question. Would a check that accepts the right filing also catch a number from the wrong column?</p></header>
+<h1>Where a score hides a mistake</h1><p id="thought">All 48 questions pass the notebook’s evidence and refusal checks. The same run flags seven replies as partial. As in a <a class="wiki" href="blog-zebra-03-rank-the-right-faq.html" data-hint="One search improves while another gets worse. Both runs still find two correct pages first, with a different reader losing out.">search for a support article</a>, one example shows what the overall score leaves out.</p></header>
 <div class="prose"><span id="labels-before-scores"></span>
-<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">An analyst asks for 2023 revenue. Search finds the 2023 filing. Its annual table also shows 2022 for comparison, and the draft quotes that earlier figure. A test that checks only the filing would pass.</p>
-<p data-kind="d" data-topic="Defining a correct answer">Before searching, I write an <strong>evaluation label</strong> stating whether the question is answerable, which documents it requires, and the exact period, row, and column expected.</p>
+<p data-kind="e" data-topic="A passing mistake" data-for="Defining a correct answer">In a sample policy, a team wants to know how soon it must clear saved answers, how much personal information it should mask and when it can reuse an answer from an earlier year. The lookup returns the purge ceiling of <strong>60 seconds</strong> and the masking target of <strong>99.8%</strong>. The draft says it cannot confirm the rule about the year.</p>
+<p data-kind="d" data-topic="Defining a correct answer">An <strong>evaluation label</strong> states what a test expects to find. For this question, the <a href="https://github.com/1235357/1235357.github.io/blob/main/browser-rag/notebook-expectations.mjs">reference key</a> names two values. Both match. The search also finds both required documents. That earns a pass. The <a href="https://1235357.github.io/browser-rag/notebook.html?preset=preset-policy-cache-sla&amp;doc=pol-retention-invalidation&amp;page=1#nb-doc-preview">rule on page 1</a> requires a matching reporting period. An answer about FY2025 cannot stand in for FY2024. Only pages 4 and 2 of that policy reached the draft.</p>
 
-<p data-kind="t" data-topic="Cell and passage checks" data-for="Defining a correct answer">Figure 1 compares the target cell above with retrieved passages below, showing why a top-ranked passage can carry the wrong figure.</p>
+<p data-kind="t" data-topic="Cell and passage checks" data-for="Defining a correct answer">In <a href="https://1235357.github.io/browser-rag/notebook.html?mode=hybrid-rerank#cell-eval">cell 8</a>, open “Inspect All 48 Benchmark Questions” and load <code>eval-14</code>. Its row says <strong>PASS</strong> and <strong>2/2</strong>. Cell 7 says <strong>PARTIAL</strong>. The two results describe different things. The first checks the selected evidence and the decision to answer. The second flags a missing part of the reply.</p>
+<p>For an income statement, the missing detail might be a column heading. Figure 1 shows how a separate Python reader checks the heading against the request even when search has found the right page.</p>
 
 <figure aria-label="Source-only quarterly income-statement index and literal query selection" class="architecture-figure" id="quarterly-source-selection">
 <div class="figure-heading"><span class="figure-status">PYTHON SOURCE SELECTION</span><h3>A figure needs a row and a column</h3><p>The lookup matches the details in the question to one cell or records why it stopped.</p></div>
@@ -21,100 +22,104 @@
 <figcaption>Figure 1 · The two paths let a reviewer check the selected cell independently of the search score. <a href="https://1235357.github.io/figures/structured-income-selection.archify.html?theme=light">Open full size →</a> · <a href="https://1235357.github.io/figures/structured-income-selection.archify.json">Editable JSON</a>.</figcaption>
 </figure>
 
-<p data-kind="e" data-topic="A missing filing" data-for="Defining a correct answer">Remove the 2023 filing from this example. If the index contains no other record of that year’s revenue, the reader needs the missing source before it can cite the figure.</p>
+<p data-kind="e" data-topic="A missing filing" data-for="Defining a correct answer">Suppose an analyst asks for 2023 revenue and a filing shows 2023 beside 2022. A check on the filing alone accepts either column. Now remove the filing. If no other source covers 2023, the reader needs the missing report before it can quote a figure.</p>
 <h2 id="separate-the-failure-buckets-before-tuning">Where the answer went wrong</h2>
-<p data-kind="d" data-topic="Locating an error">Figure 2 separates four failure buckets: missing documents (A), the wrong reporting period ranking first (B), broken tables or misread figures (C) and mistaken decisions to answer or refuse (D) (<a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>).</p>
+<p data-kind="d" data-topic="Locating an error">Figure 2 separates problems in retrieval from problems in the answer. The <a href="https://github.com/1235357/1235357.github.io/blob/main/browser-rag/notebook-engine.mjs">notebook</a> records one main failure per question. For a question that should receive an answer, it checks for a mistaken refusal first (D), then a missing document (A), a wrong period in the leading passage (B) and a table error (C). An earlier failure can hide a later one. The <a href="https://docs.anyscale.com/rag/evaluation">Anyscale evaluation guide</a> describes the broader distinction.</p>
 
 <figure class="kunling-figure" id="evaluation-taxonomy-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/06-evaluation-taxonomy.svg"><img width="960" height="410" alt="A labeled question set feeds separate lanes for ranking metrics and answer checks. Retrieval labels lead to source miss and period drift. Answer checks lead to numeric and refusal checks." decoding="async" loading="eager" src="figures/06-evaluation-taxonomy.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Decoupled Evaluation: Separate Retrieval vs. Generation Metrics &amp; [A..D] Buckets</div><div class="figure-label"><b>Golden Eval Set</b><span class="figure-path">→ P@K · R@K · MRR NDCG · MAP</span><span class="figure-path">→ Faithfulness &amp; Answer Rel.</span></div><div class="figure-annotation">Retrieval 1. Retrieval Evaluation (Index &amp; Ranking Quality)</div><div class="figure-label"><b>P@K · R@K · MRR NDCG · MAP</b><span class="figure-path">→ Buckets [A / B]</span></div><div class="figure-label"><b>Buckets [A / B]</b><span>A/B Miss / Period Drift</span><span class="figure-path">→ Index Gate</span></div><div class="figure-label"><b>Index Gate</b></div><div class="figure-annotation">Generation 2. Generation Evaluation (Faithfulness &amp; Grounded Synthesis)</div><div class="figure-label"><b>Faithfulness &amp; Answer Rel.</b><span class="figure-path">→ Buckets [C / D]</span></div><div class="figure-label"><b>Buckets [C / D]</b><span>C/D Math / Over-Refusal</span><span class="figure-path">→ Release Gate</span></div><div class="figure-label"><b>Release Gate</b></div><div class="figure-annotation">isolate [A/B] retrieval misses BEFORE tuning prompts or attributing errors to [C/D] generator behavior</div></div></details>
-<figcaption>Figure 2 · The left side checks which passages reached the prompt. The right side checks what the system did with them.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06-evaluation-taxonomy.excalidraw" download>Excalidraw ↓</a><a href="figures/06-evaluation-taxonomy.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>Figure 2 · This diagram separates evidence selection from answer review. In the browser, C can flag a wrong table value even when the draft is marked supported.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06-evaluation-taxonomy.excalidraw" download>Excalidraw ↓</a><a href="figures/06-evaluation-taxonomy.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="failure-taxonomy-48-case-comparison">Two searches across 48 test cases</h3>
-<p data-kind="e" data-topic="Comparing search methods" data-for="Locating an error">Across 48 Horizon Photonics questions (44 answerable, 28 targeting a table), I compared dense vector search against hybrid search with reranking under fixed chunking (360-character windows, 64-character overlap), top-5 retrieval, and a 1,200-token budget.</p>
-<p>Recall tracks required documents found, precision tracks relevant slots, and mean reciprocal rank (MRR) rewards earlier hits. All 48 checks passed after reranking, though unlabeled tables can still hide column errors.</p>
+<p data-kind="e" data-topic="Comparing search methods" data-for="Locating an error">The <a href="https://github.com/1235357/1235357.github.io/blob/a6b103a3019502afef67a35efba066e093f3308d/browser-rag/notebook-engine.mjs#L2109-L2252">earlier run at a6b103a</a> used 1,204 passages. The current run uses 1,025 passages from 64 documents spanning 256 pages. Each edition has 44 questions that should receive an answer and four that should be declined. The wording of 15 questions changed between editions. Compare the search methods within one edition to see what the choice of search changed.</p>
+<p>The table reads <strong>earlier → current</strong>. Each run keeps sections and tables together, with size 360 and overlap 64. It uses query rewriting, all reporting periods, five results and a budget of 1,200 tokens. The strongest passages go near the ends of the prompt. The first three scores average over the 44 answerable questions.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Metric or failure bucket</th>
-<th style="text-align: right;">Dense</th>
-<th style="text-align: right;">Hybrid + Rerank</th>
-<th>What it diagnoses</th>
+<th>Measure</th>
+<th style="text-align: right;"><a href="https://1235357.github.io/browser-rag/notebook.html?mode=dense#cell-eval">Dense</a></th>
+<th style="text-align: right;"><a href="https://1235357.github.io/browser-rag/notebook.html?mode=hybrid-rerank#cell-eval">Hybrid + Rerank</a></th>
+<th>What the program checks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Recall@K</strong></td>
-<td style="text-align: right;">81.82%</td>
-<td style="text-align: right;">100.00%</td>
-<td>Fraction of expected documents reaching packed context</td>
+<td style="text-align: right;">81.82% → <strong>75.00%</strong></td>
+<td style="text-align: right;">100% → <strong>100%</strong></td>
+<td>Share of required documents represented in the passages kept for the draft</td>
 </tr>
 <tr>
 <td><strong>Precision@K</strong></td>
-<td style="text-align: right;">33.64%</td>
-<td style="text-align: right;">60.45%</td>
-<td>Fraction of packed slots matching expected documents</td>
+<td style="text-align: right;">33.64% → <strong>34.55%</strong></td>
+<td style="text-align: right;">60.45% → <strong>67.73%</strong></td>
+<td>Share of those passages that came from a required document</td>
 </tr>
 <tr>
 <td><strong>MRR</strong></td>
-<td style="text-align: right;">0.685</td>
-<td style="text-align: right;">0.962</td>
-<td>Mean <code>1 / rank</code> of the first relevant packed chunk</td>
+<td style="text-align: right;">0.6845 → <strong>0.6121</strong></td>
+<td style="text-align: right;">0.9621 → <strong>0.9886</strong></td>
+<td>Mean reciprocal rank of the first passage from a required document</td>
 </tr>
 <tr>
-<td><strong>Bucket A: Document missed</strong></td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">0</td>
-<td>Missing from index, Top-K, <em>or</em> dropped by prompt budget</td>
+<td><strong>A · Missing document</strong></td>
+<td style="text-align: right;">8 → <strong>9</strong></td>
+<td style="text-align: right;">0 → <strong>0</strong></td>
+<td>A required document was absent from the final selection.</td>
 </tr>
 <tr>
-<td><strong>Bucket B: Top period drifted</strong></td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0</td>
-<td>Rank-1 packed passage carries the wrong fiscal period</td>
+<td><strong>B · Wrong period</strong></td>
+<td style="text-align: right;">3 → <strong>5</strong></td>
+<td style="text-align: right;">0 → <strong>0</strong></td>
+<td>The leading passage carried a different reporting period.</td>
 </tr>
 <tr>
-<td><strong>Bucket C: Table target or split</strong></td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td>Wrong table or broken rows (unchecked when no table target is labeled)</td>
+<td><strong>C · Table error</strong></td>
+<td style="text-align: right;">0 → <strong>0</strong></td>
+<td style="text-align: right;">0 → <strong>0</strong></td>
+<td>The table was wrong or split. The current check also compares selected values.</td>
 </tr>
 <tr>
-<td><strong>Bucket D: Refusal mismatch</strong></td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">0</td>
-<td>False refusal on an answerable case or hallucinated reply on an unanswerable one</td>
+<td><strong>D · Wrong decision</strong></td>
+<td style="text-align: right;">0 → <strong>3</strong></td>
+<td style="text-align: right;">0 → <strong>0</strong></td>
+<td>The system refused an answerable question or answered one it should decline.</td>
 </tr>
 <tr>
-<td><strong>Passed implemented checks</strong></td>
-<td style="text-align: right;">37/48</td>
-<td style="text-align: right;">48/48</td>
-<td>Passing count (still bounded by how detailed the labels are)</td>
+<td><strong>Questions passing</strong></td>
+<td style="text-align: right;">37/48 → <strong>31/48</strong></td>
+<td style="text-align: right;">48/48 → <strong>48/48</strong></td>
+<td>None of the checks above flagged the question.</td>
 </tr>
 </tbody>
 </table></div>
+<p data-kind="c" data-evidence="v" data-topic="What passed in the replay">In the current hybrid run, the draft checker marked 37 replies <code>SUPPORTED</code>, seven <code>PARTIAL</code> and four <code>REFUSE</code>. The benchmark accepts a partial reply when an answer is expected and the evidence checks pass. That is how <code>eval-14</code> kept its pass.</p>
+<p>Both current searches matched all 28 target tables and all <strong>159 comparisons</strong>. The key checks 141 source values and 18 calculations. Seven table questions use public project material and 21 use synthetic examples. The other 20 questions have no table key. The table lookup runs separately from passage ranking. That explains how Dense could pass every value check and still fail 17 questions.</p>
+<p data-kind="t" data-topic="One word changes access" data-for="Locating an error">In the <a href="https://1235357.github.io/browser-rag/notebook.html?check=access#value-check">WeFlow example</a>, a client can search one area. The <a href="https://github.com/1235357/weflow-harness/blob/bcfd82f5d3bc3f9ac56795f203ea0fdb7eb97845/weflow/rag/engine.py#L35-L41">role map</a> excludes company memos. Change the client’s entry from No to Yes in a copy of the result. The table name still matches. The current check finds one wrong value among eight. Reverse the original rows and all eight match because the check uses role names. This comparison edits only a copy. It leaves actual permissions unchanged.</p>
+<p>A separate replay changed the same entry in a copy of the input table before running the entire question. The draft checker still returned <code>SUPPORTED</code>. The benchmark caught the wrong word and recorded C. A reviewer who saw only the draft status would miss the error.</p>
 <h2 id="work-a-retrieval-metric-by-hand">How one question earned three scores</h2>
-<p data-kind="e" data-topic="One filing twice" data-for="Locating an error">For <code>eval-03</code> on FY2025 cash and long-term debt, the key expects <code>fin-fy2025-10k</code>. Vector search returned the FY2024 annual report, the FY2025 10-K, a capital spending note, that same 10-K again and a working capital note:</p>
+<p data-kind="e" data-topic="One filing twice" data-for="Locating an error">For <code>eval-03</code>, a question about FY2025 cash and long-term debt, the required filing is <code>fin-fy2025-10k</code>. In the current Dense run, the five passages kept for the draft came from the FY2024 report, the FY2025 filing, a capital spending note and two more passages from the FY2025 filing.</p>
 <ul>
-<li><strong>Precision@5</strong> was <code>2 / 5 = 0.40</code>, since two of the five slots came from the 10-K (positions 2 and 4).</li>
-<li><strong>Recall@5</strong> was <code>1 / 1 = 1.00</code>, counting the single required filing once even though it appeared twice.</li>
-<li><strong>Reciprocal rank</strong> was <code>1 / 2 = 0.50</code> because the first relevant hit landed second (MRR averages this across questions).</li>
-<li><strong>Period error (B)</strong> still triggered because FY2024 took rank 1.</li>
+<li><strong>Precision@5</strong> is <code>3 / 5 = 0.60</code>. The required filing supplied passages 2, 4 and 5.</li>
+<li><strong>Recall@5</strong> is <code>1 / 1 = 1.00</code>. The one required filing counts once.</li>
+<li><strong>Reciprocal rank</strong> is <code>1 / 2 = 0.50</code>. The first relevant passage came second.</li>
+<li><strong>Period check B</strong> fails because FY2024 came first.</li>
 </ul>
-<p>Even with perfect recall, putting FY2024 first tripped the period check until hybrid search with reranking moved FY2025 to the top slot.</p>
-<p data-kind="t" data-topic="Changing the denominator" data-for="Locating an error">Mean average precision (MAP) combines per-question scores. Suppose two of three relevant documents appear at ranks 2 and 4. Dividing by all three gives <code>(1/2 + 2/4) / 3 = 0.333</code>. Dividing by the two hits alone gives 0.50 (<a href="https://docs.anyscale.com/rag/evaluation#retrieval-metrics">Anyscale retrieval metrics</a>).</p>
+<p>At <code>a6b103a</code>, the fifth passage came from a working capital note. Precision was 2/5. Replacing that last passage improved precision without correcting the first one. With the current hybrid reranker, the FY2025 filing comes first. Only two of the five passages are from that filing, so precision falls to 2/5 while the period check passes.</p>
+<p data-kind="t" data-topic="Changing the denominator" data-for="Locating an error">Mean average precision (MAP) depends on the denominator used for each question. Suppose two of three relevant documents appear at ranks 2 and 4. Dividing by all three gives <code>(1/2 + 2/4) / 3 = 0.333</code>. The notebook divides by the two hits it retained, giving 0.50. Check this convention when comparing <a href="https://docs.anyscale.com/rag/evaluation#retrieval-metrics">retrieval metrics</a>.</p>
 <h2 id="a-financial-rubric-that-a-reviewer-can-actually-use">Checking the draft against the passage</h2>
-<p data-kind="d" data-topic="Three checks on drafts">The <strong>RAG triad</strong> compares the question, passages and draft in pairs (Figure 3). I also check the draft against the filing (<a href="https://docs.anyscale.com/rag/evaluation#generation-metrics">Anyscale generation metrics</a>).</p>
+<p data-kind="d" data-topic="Three checks on drafts">The <strong>RAG triad</strong> compares the question, passages and draft in pairs, as shown in Figure 3. For a reported amount, a reviewer can also check the original filing. The <a href="https://docs.anyscale.com/rag/evaluation#generation-metrics">guide to generation metrics</a> describes each comparison.</p>
 <ul>
 <li><strong>Context relevance.</strong> Do the passages contain the facts the question calls for?</li>
 <li><strong>Faithfulness.</strong> Do the passages support each material claim and number in the draft?</li>
 <li><strong>Answer relevance.</strong> Does the answer address the reader’s question?</li>
 </ul>
-<p data-kind="e" data-topic="An unsupported correct number" data-for="Three checks on drafts">A model may recall a correct figure that the filing confirms but none of the supplied passages supports.</p>
+<p data-kind="e" data-topic="An unsupported correct number" data-for="Three checks on drafts">Imagine a draft that states the correct year rule from memory. A reviewer could confirm it on page 1, yet the supplied passages omit that page. The actual draft for <code>eval-14</code> tells the reader that the rule is missing.</p>
 
 <figure class="kunling-figure" id="rag-triad-metrics-figure">
 <div class="diagram-scroll-frame">
@@ -133,14 +138,15 @@
 <a href="figures/06b-eval-online-vs-batch-ray.svg"><img width="980" height="480" alt="Batch evaluation pipeline reading requests, embedding queries, fetching passages, building prompts, calling a batched model judge, and writing results." decoding="async" loading="eager" src="figures/06b-eval-online-vs-batch-ray.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">RAG Evaluation Pipeline with Batch Inference: Ray Data CPU &amp; Ray Data LLM</div><div class="figure-label"><b>CSV Eval 64 Req</b><span class="figure-path">→ Embed Model</span></div><div class="figure-label"><b>Ray Data · Batch Retrieval &amp; Prompt Render</b><span>Ray Data</span><span class="figure-path">→ CPU Worker Pool (Parse · Retrieve · Recall@K)</span></div><div class="figure-label"><b>Embed Model</b><span class="figure-path">→ Chroma</span></div><div class="figure-label"><b>Chroma</b><span class="figure-path">→ Prompt Tmpl</span></div><div class="figure-label"><b>Prompt Tmpl</b><span class="figure-path">→ 64 Prompts</span></div><div class="figure-label"><b>64 Prompts</b><span class="figure-path">→ LLM Batch Judge</span></div><div class="figure-label"><b>Ray Data LLM</b><span class="figure-path">→ GPU Worker Pool (Judge)</span></div><div class="figure-label"><b>LLM Batch Judge</b><span class="figure-path">→ 64 Ans</span></div><div class="figure-label"><b>64 Ans</b><span class="figure-path">→ CSV Out</span></div><div class="figure-label"><b>CSV Out</b></div><div class="figure-annotation">CPU workers CPU Worker Pool (Parse · Retrieve · Recall@K)</div><div class="figure-label"><b>CPU Worker #1</b><span>stateless Recall@K &amp; MRR</span></div><div class="figure-label"><b>CPU Worker #M</b><span>parquet Span Audit</span></div><div class="figure-annotation">GPU actors GPU Worker Pool (Judge)</div><div class="figure-label"><b>GPU #1</b><span>batch=32 Faithful</span></div><div class="figure-label"><b>GPU #N</b><span>vLLM Calibrate</span></div></div></details>
-<figcaption>Figure 4 · The batch job saves the evidence and draft behind each score.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06b-eval-online-vs-batch-ray.excalidraw" download>Excalidraw ↓</a><a href="figures/06b-eval-online-vs-batch-ray.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>Figure 4 · This proposed Ray Data job processes 64 requests. The browser runs its separate set of 48 questions locally.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/06b-eval-online-vs-batch-ray.excalidraw" download>Excalidraw ↓</a><a href="figures/06b-eval-online-vs-batch-ray.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="keep-the-row-and-its-column-together">The label for one net income figure</h2>
 <p data-kind="e" data-topic="One date, two durations" data-for="Defining a correct answer">In <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581024000264/nvda-20240728.htm">NVIDIA’s July 28, 2024 Form 10-Q</a> (<a href="05-generation-is-not-verification.html">Chapter 05</a>), net income was $16,599 million for three months and $31,480 million for six ending on the same date. A page label accepts either. Recording <code>(metric, duration, end_date, unit, value)</code> distinguishes them.</p>
 <h2 id="applied-in-my-project">What the 8,531 checks covered</h2>
-<p data-kind="e" data-topic="The quarterly audit" data-for="Defining a correct answer">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, my Python audit ran <strong>8,531 checks</strong> on 35 questions across four quarterly SEC filings, verifying decimals, periods, rows, and text spans (six annual layouts remain flagged <code>ANNUAL_LAYOUT_NOT_IMPLEMENTED</code>).</p>
-<p data-kind="t" data-topic="The fictional test set" data-for="Defining a correct answer">The <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">evaluation step of the interactive browser RAG notebook</a> runs those 48 Horizon Photonics cases. <a href="blog-reviewreceipt-blind.html">ReviewReceipt</a> reverses answer order for blind human voting, and <a href="blog-zebra-techdocs.html">Forge × Zebra</a> tracks per-query ranks (<a href="https://docs.anyscale.com/rag/evaluation">Anyscale RAG Evaluation</a>).</p>
+<p data-kind="e" data-topic="The quarterly audit" data-for="Defining a correct answer">The <a href="https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42ceaf0aff36963f470b96518e4f85b32e7/docs/structured-income-selection.md#L70-L84">quarterly audit</a> in <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> reopened four PDFs. It ran <strong>8,531 checks</strong> on 204 source cells, comparing values, periods, rows and locations on the page. A separate set of 35 requests produced 24 candidate cells, five refusals, four requests for clarification and two unsupported requests.</p>
+<p>The first quarterly version recorded six annual layouts as unsupported. A <a href="https://github.com/1235357/nvidia-financial-rag/blob/fd9bf42ceaf0aff36963f470b96518e4f85b32e7/docs/annual-income-selection.md#L1-L9">later version</a> reads those six annual statements and preserves the heading “Year Ended.” A fiscal year can contain 53 weeks.</p>
+<p data-kind="t" data-topic="The fictional test set" data-for="Defining a correct answer">The <a href="https://1235357.github.io/browser-rag/notebook.html#cell-eval">browser evaluation</a> uses a separate collection that mixes fictional reports with public project examples. The fictional policy in <code>eval-14</code> shows why a correct lookup can leave a question open. <a href="blog-reviewreceipt-blind.html">ReviewReceipt</a> changes the order of replies in a blind comparison. <a href="blog-zebra-techdocs.html">Forge × Zebra</a> follows ranks one question at a time. Each approach keeps the individual case available for <a href="https://docs.anyscale.com/rag/evaluation">review</a>.</p>
 <h2 id="camera-rim">Can a shadow tell you how high the rim is?</h2>
 <p data-kind="c" data-topic="What the picture shows">Finding the right report tells us where to look. We still have to check the column. The same distinction comes up when a shopper looks at a phone case online.</p>
 <p data-kind="e" data-topic="Looking at the camera opening" data-for="Checking shape and light">Imagine ordering a case to protect the camera. You can see a dark line around the opening in the preview. Is that edge raised high enough to keep the lens off the table?</p>
@@ -148,4 +154,4 @@
 <p data-kind="d" data-topic="Checking shape and light"><strong>Test each claim against the thing that determines it.</strong> A 3D viewer needs two separate checks. To check the reflection, turn the case. To check the modeled height, compare the rim with the back of the case in the model.</p>
 <p data-kind="c" data-evidence="v" data-topic="Inspecting the example">Suppose the rim and the lens both rise two millimeters above the same surface. The preview may show a ring of shadow. The two measurements tell us the lens would still touch a flat table. To check the fit of the finished product, measure the actual case and phone.</p>
 </div>
-<nav class="turn" aria-label="Next and previous">← <a href="05-generation-is-not-verification.html">When the citation changes the answer</a> <a href="07-operational-receipts.html">Cancelling a browser request</a> →</nav></article></main></body></html>
+<nav class="turn" aria-label="Next and previous"><a href="05-generation-is-not-verification.html" rel="prev"><span aria-hidden="true">←</span> When the citation changes the answer</a> <a href="07-operational-receipts.html" rel="next">Cancelling a browser request <span aria-hidden="true">→</span></a></nav></article></main></body></html>

@@ -4,21 +4,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Will the camera fit? · Engineering notes</title>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130">
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215">
 <link rel="stylesheet" href="../handbook.css?v=a6913f1c61bd">
 <link rel="stylesheet" href="storefront.css?v=6959527756ca">
-<link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+<link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main" class="qmain">
 <section class="intro">
 <div class="eyebrow">04 / Phone cases · Simulation</div>
 <h1>Will the camera <em class="brush-accent">fit?<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>A customer orders a Slate-7 case. Harbor Print Works has templates for the Slate-6 and Slate-6 Pro. Change the phone model in the print settings to see what the shop can make.</p>
+<p>A customer buys a Slate-7 case from Harbor Print Works. Payment clears, but the shop has camera cutouts for the Slate-6 and Slate-6 Pro. A print job needs a template for the exact model on the order.</p>
 <div class="summary-strip">
 <span class="pill" id="overall-pill" aria-live="polite">2/11 presets pass all gates</span>
-<a href="guide.html" class="textlink">Case notes →</a>
+<a href="guide.html" class="textlink">Read the walkthrough →</a>
 </div>
 </section>
 
@@ -136,11 +136,11 @@
 <h2>Reproduce offline</h2>
 <pre>python -B storefront/build_storefront.py
 python -B -m unittest discover -v -s storefront</pre>
-<p><a href="storefront_gate.py">Gate implementation (Python)</a> · <a href="test_storefront_gate.py">Unit tests (23+)</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="guide.html">Engineering guide</a> · <a href="../cases.html#chapters">All cases</a></p>
+<p><a href="storefront_gate.py">Gate implementation (Python)</a> · <a href="test_storefront_gate.py">Unit tests</a> · <a href="scenarios.json">Verified JSON snapshot</a> · <a href="../cases.html#chapters">All cases</a></p>
 <p class="fine">Harbor Print Works and device models Slate-6 / Slate-6 Pro / Slate-7 are synthetic teaching fixtures with no external shop or printer access.</p>
 </section>
 </main>
-<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="guide.html">Engineering guide →</a></footer></div>
+<div class="wrap"><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span></footer></div>
 
 <script type="application/json" id="scenarios">__FIXTURE__</script>
 <script>

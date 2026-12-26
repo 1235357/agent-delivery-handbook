@@ -3,14 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Different scores for the same clips · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="45"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 45</small>
-<h1>Different scores for the same clips</h1><p id="thought">Imagine two editors marking the same step in a <a class="wiki" href="blog-osef-02-benchmark-audit.html" data-hint="One tutorial can supply several overlapping examples. Each one needs a record of which steps happened when.">tutorial</a>. One saves a short clip. The other starts later and keeps more footage. Which cut comes closer to the action? The answer depends on how we mark the action itself.</p></header>
+<h1>Different scores for the same clips</h1><p id="thought">Two editors mark the same step in a <a class="wiki" href="blog-osef-02-benchmark-audit.html" data-hint="One tutorial can supply several overlapping examples. Each one needs a record of which steps happened when.">tutorial</a>. One keeps a short clip. The other starts later and keeps more footage. The preferred cut changes when the reference times move.</p></header>
 <figure class="experiment clip-clock" data-view="0" aria-labelledby="cut-caption">
-<figcaption id="cut-caption">A 16-second example · The action runs from 4.5 to 6.5 seconds. Both editors chose the right video and steps.</figcaption>
+<figcaption id="cut-caption">A 16-second illustration · The action runs from 4.5 to 6.5 seconds. Both editors chose the right video and steps. Their cuts stay fixed as the reference changes.</figcaption>
 <div class="switch" role="group" aria-label="How to mark the action" hidden>
 <button type="button" data-caption="Original times · 4.5–6.5 s. The short cut covers half the action and passes. The long cut scores 1/7.">Original times</button>
 <button type="button" data-caption="Paper grid · 4–8 s. The long cut now covers half and passes. The short cut scores 1/4.">Paper grid</button>
@@ -20,32 +20,33 @@
 <div class="cut-row">Reference<div class="cut-track"><i class="cut-reference"></i></div></div>
 <div class="cut-row">Short cut<div class="cut-track" role="img" aria-label="From 5 to 6 seconds"><i class="cut-short"></i></div></div>
 <div class="cut-row">Long cut<div class="cut-track" role="img" aria-label="From 6 to 8 seconds"><i class="cut-long"></i></div></div>
-<output aria-live="polite">Original times · 4.5–6.5 s. The short cut covers half the action and passes. The long cut scores 1/7.</output>
+<output aria-label="Overlap with the action interval" aria-live="polite" aria-atomic="true">Original times · 4.5–6.5 s. The short cut covers half the action and passes. The long cut scores 1/7.</output>
 </figure>
 <div class="prose"><span id="osef-when-the-scoring-rule-changes-the-winner"></span>
-<p data-kind="e" data-topic="Halfway through a clip" data-for="Measuring time overlap">An editor could include every action by handing over the entire video. To reward a precise cut, count the time the clip and the reference share, then divide by the time either covers, counting shared seconds once. This fraction is called <strong>intersection over union (IoU)</strong>. We used one half as the cutoff for a match here.</p>
-<p data-kind="c" data-topic="A controlled comparison">That small example illustrates a problem my co-authors and I ran into with two ways of choosing clips. We kept the predictions from three runs on the same 333 three-action examples in the NIV video collection. We changed only the time marks used to score them. The lead changed hands.</p>
+<p data-kind="e" data-topic="Halfway through a clip" data-for="Measuring time overlap">The short cut runs from second 5 to second 6, entirely inside the two-second action. It captures half the action. Round the reference out to seconds 4 through 8 and that same cut covers only a quarter. Now the long cut, from second 6 to second 8, covers half.</p>
+<p data-kind="c" data-topic="A controlled comparison">The clock above is a worked example. In the OSEF study, my co-authors and I compared two ways to choose clips on 333 three-action examples from the NIV video collection. We kept the predictions from three runs fixed. Changing only how we represented the annotated boundaries reversed the ranking.</p>
 <h2 id="read-figure-s3-across-cutoffs-and-grids">Where the lead changes hands</h2>
-<p data-kind="d" data-topic="Measuring time overlap">To decide whether a predicted clip lands close enough to the ground truth, video benchmarks divide the time both windows share by the total time either window covers. That overlap ratio is <strong>intersection over union (IoU)</strong>, where 0.5 or higher earns a pass.</p>
-<p>One method picks the single most likely answer (<strong>MAP</strong>, maximum a posteriori). The other pools support from overlapping cuts that show the same plan in the same recording (<strong>CM</strong>, Compatible-Mass). The example above gives the shorter cut to MAP and the longer cut to CM (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
-<p data-kind="t" data-topic="Two ways to mark time" data-for="Measuring time overlap">In the top left plot, find 0.5 on the bottom axis. The blue circle sits above zero. On the paper’s grid, CM leads by 2.40 percentage points. Follow the same vertical line down to the orange square. With the original times, MAP leads by 3.10 points. Moving left or right changes how much overlap counts as a match.</p>
+<p data-kind="d" data-topic="Measuring time overlap">A cut can also include footage outside the action. To count that extra time, divide the time shared by the cut and the reference by the total time either covers. Count each shared second only once in the denominator. This fraction is <strong>intersection over union (IoU)</strong>. A score of 0.5 passes when the cutoff is 0.5.</p>
+<p>One method picks the single most likely combination of recording, window and plan (<strong>MAP</strong>, maximum a posteriori). The other adds up support for the same plan from overlapping cuts in the same recording (<strong>CM</strong>, compatible mass). For the clock illustration we assigned the short cut to MAP and the long cut to CM. Figure S3 shows the measured differences (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
+<p data-kind="t" data-topic="Two ways to mark time" data-for="Measuring time overlap">In the upper left plot, start at 0.5 on the horizontal axis. The blue circle sits above zero. On the paper’s grid, CM leads by 2.40 percentage points. Follow the same vertical line down to the orange square. With the unrounded annotation boundaries, MAP leads by 3.10 points. Moving left or right changes how much overlap counts as a match.</p>
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img alt="OSEF Figure S3: Paired CM minus MAP deltas across evaluation IoU cutoffs for three reference conventions." decoding="async" height="1057" loading="eager" src="figures/osef-paper-fig-s3-reference-sensitivity.png" width="1700"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript">
 <div class="figure-label"><b>Read one point</b><span>In the upper left plot, follow the 0.5 tick up to the blue circle. The difference is positive, so the combined prediction leads.</span></div>
-<div class="figure-label"><b>Change the reference</b><span>Stay at 0.5 and find the orange square. The difference is negative. The same predictions now favor the single best interval.</span></div>
+<div class="figure-label"><b>Change the reference</b><span>Stay at 0.5 and find the orange square. With unrounded boundaries the same predictions favor MAP. The green triangle shows the tightest whole-bin cover.</span></div>
 <div class="figure-label"><b>Separate the comparisons</b><span>The right column changes the plan length from three to four actions. The bottom row changes the system under evaluation.</span></div>
 </div></details>
-<figcaption><strong>Supplementary Figure S3 · The same predictions scored three ways.</strong> For three-action NIV at 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original times. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
+<figcaption><strong>Supplementary Figure S3 · The same predictions scored three ways.</strong> For three-action OSEF on NIV at IoU 0.5, CM’s lead in joint success changes from +2.40 percentage points on the 16-bin grid to −3.10 with unrounded annotation boundaries. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
-<p data-kind="c" data-topic="Reading the percentages">Both methods lost credit when we switched to the original times. CM fell from <strong>29.33% to 16.32%</strong>. MAP fell from <strong>26.93% to 19.42%</strong>. The larger drop for CM explains the reversal.</p>
-<p>The upper right plot shows four-action plans. Near the 0.7 mark, the lines run close to zero. A large change in the lead on three-action plans tells us little about a longer plan.</p>
+<p data-kind="c" data-topic="Reading the percentages">We counted a joint match only when the video, window and ordered actions agreed with one reference. Switching to unrounded boundaries brought CM down from <strong>29.33% to 16.32%</strong> and MAP from <strong>26.93% to 19.42%</strong>. CM lost more matches, enough to give MAP the lead.</p>
+<p>Keep the cutoff at 0.5 and move to the upper right plot. On the 288 four-action examples, both the blue circle and the orange square stay above zero. CM retains its lead under both rules.</p>
 <h2 id="recompute-the-reversal-by-hand">How half a clip can change the outcome</h2>
-<p data-kind="d" data-topic="Representing a reference">Why does the paper grid extend to 8 seconds? There are 16 bins, numbered 0 through 15. A bin is a stretch of video. In our example each bin lasts one second, so bin 7 ends at second 8. The paper’s rule A gives us the <strong>first and last bin numbers</strong>, including both. Rule B keeps the original times. Rule D takes the smallest set of whole bins that covers the action (<a href="https://arxiv.org/pdf/2607.29401v3#page=48">Appendix C.3</a>).</p>
+<p data-kind="d" data-topic="Representing a reference">Why does the paper grid extend to 8 seconds? The grid divides a recording into 16 bins, numbered 0 through 15. In the clock example each bin lasts one second, so bin 7 ends at second 8. Rule A gives the <strong>first and last bin numbers</strong>, including both. Rule B keeps the unrounded boundaries. Rule D takes the smallest set of whole bins that covers the action (<a href="https://arxiv.org/pdf/2607.29401v3#page=48">Appendix C.3</a>).</p>
+<p>For NIV, we divided annotation positions by the number of rows in the original feature data. We did not independently verify those positions against a playback clock. The seconds here make the arithmetic easy to follow.</p>
 
-<p data-kind="e" data-topic="A two-bin reference" data-for="Representing a reference">Divide the start and end times by the video length to get fractions of the recording. Rule A multiplies each fraction by 15, rounds the first down and the last up. Here <code>15 × 4.5 / 16</code> rounds down to 4 and <code>15 × 6.5 / 16</code> rounds up to 7. Bins 4 through 7 span <strong>4 to 8 seconds</strong>. The tighter rule D stops as soon as it covers 6.5 seconds, at the end of bin 6.</p>
+<p data-kind="e" data-topic="A two-bin reference" data-for="Representing a reference">Our two-second action lasts as long as two bins, but it starts halfway through one. Rule A multiplies each time by 15 and divides by 16. The start, <code>15 × 4.5 / 16</code>, rounds down to 4. The end, <code>15 × 6.5 / 16</code>, rounds up to 7. Bins 4 through 7 span <strong>4 to 8 seconds</strong>. Rule D needs only bins 4 through 6. In the table, <code>[4, 7)</code> starts at second 4 and stops just before second 7.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -86,7 +87,7 @@
     return inter / ((p[1] - p[0]) + (r[1] - r[0]) - inter)
 # Convention A [4,8): CM=0.5, MAP=0.25; Convention B [4.5,6.5): MAP=0.5, CM=0.143
 </code></pre>
-<p data-kind="d" data-topic="Two different thresholds">There is a second place where a cutoff matters. Before we save any predictions, CM decides which cuts are similar enough to pool. Changing that cutoff can change the clip we get. For Figure S3 we kept it at 0.5 throughout.</p>
+<p data-kind="d" data-topic="Two different thresholds">A second cutoff acts earlier. CM uses it to decide which clips can pool their scores. Changing it can change the predicted clip. For Figure S3 we fixed this earlier cutoff at 0.5, then varied how we scored the saved predictions.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-badge">Figure S3</p>
@@ -96,10 +97,10 @@
 <div class="compare-card is-negative">
 <p class="compare-badge">Appendix C.3</p>
 <p class="compare-title">Changing the decoder</p>
-<p>Across 2,304 NIV pairs, raising CM’s compatibility cutoff from 0.5 to 0.9 changed the predictions. Hits at IoU 0.5 fell from 604 to 481. Hits at IoU 0.9 rose from 8 to 46.</p>
+<p>A separate check used eight fitted models on 288 four-action NIV cases, giving 2,304 predictions per setting. Raising CM’s cutoff from 0.5 to 0.9 changed the cuts it could pool. Joint matches at an evaluation cutoff of 0.5 fell from 604 to 481. At 0.9 they rose from 8 to 46.</p>
 </div>
 </div>
 <h2 id="applied-in-osef">Choosing a rule before looking at the scores</h2>
 <p data-kind="c" data-topic="Choosing the comparison">In <a href="https://arxiv.org/abs/2607.29401v3">OSEF v3 (§6.5 &amp; Appendix C.3)</a>, we recommend locking the time scale, boundary convention, pass threshold, and evaluation split before comparing methods. A discrete grid fits whole-clip playback, while picking a rule after seeing Figure S3 calls for fresh held-out examples.</p>
 <p>The <a href="blog-osef-video-evidence.html">pooling example</a>, <a href="blog-osef-02-benchmark-audit.html">review of the 11 video sources</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF case brief</a> explain these choices.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-02-benchmark-audit.html">Recounting the videos</a> <a href="blog-llava-gi.html">A training image in the validation set</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-osef-02-benchmark-audit.html" rel="prev"><span aria-hidden="true">←</span> Recounting the videos</a> <a href="blog-llava-gi.html" rel="next">A training image in the validation set <span aria-hidden="true">→</span></a></nav></article></main></body></html>

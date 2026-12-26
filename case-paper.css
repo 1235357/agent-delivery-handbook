@@ -105,3 +105,21 @@ html[data-paper="forest"] body.case-lab{
  #selection-name:after{content:"⌄";position:absolute;right:.8rem;top:calc(50% - .8rem)}
  .selector:focus-within #selection-name{outline:2px solid var(--ikb);outline-offset:3px}
 }
+/* Keep each observation beside its column heading at phone widths. */
+.case-lab .field-name{display:none}
+.case-lab .wide:focus-visible{outline:3px solid var(--ikb);outline-offset:3px}
+@media screen and (max-width:45rem){
+ .case-lab .wide:has(.case-rows){border-inline:0;overflow:visible}
+ .case-lab .wide table.case-rows{display:block;min-width:0;width:100%;max-width:100%}
+ .case-lab .case-rows thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .case-lab .case-rows :is(tbody,tr,td,th[scope=row]){display:block;box-sizing:border-box;width:100%;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+ .case-lab .case-rows tr{padding:.7rem 0 .9rem;border-block-end:1px solid var(--line)}
+ .case-lab .case-rows :is(td,th[scope=row]){padding:.3rem .15rem .4rem;border:0}
+ .case-lab .case-rows td:first-child{font-weight:600}
+ .case-lab .case-rows .field-name{display:block;color:var(--muted);font:500 .85rem/1.35 var(--ui);padding-bottom:.1rem}
+ .case-lab .case-rows a{display:inline-flex;align-items:center;min-height:2.75rem}
+ .case-lab main :is(button,select){min-height:2.75rem}
+ .case-lab .index h3 a,.case-lab .index .links a{display:inline-flex;align-items:center;min-height:2.75rem}
+}
+
+.case-lab .replay-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}

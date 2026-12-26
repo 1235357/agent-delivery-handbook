@@ -1,7 +1,20 @@
 // Native modality gives readers a return point and Escape without a custom focus trap.
 (() => {
   const targets = document.querySelectorAll('.diagram-scroll-frame a[href] img')
-  if (!targets.length || typeof HTMLDialogElement === 'undefined') return
+  if (!targets.length) return
+  for (const target of targets) {
+    const details=target.closest('figure')?.querySelector('details.diagram-reading')
+    if (!details) continue
+    const showText=()=>{
+      if (target.naturalWidth) return
+      details.open=true
+      details.querySelector('summary').textContent='Image unavailable · Read the diagram as text'
+      target.closest('.diagram-scroll-frame').classList.add('missing-image')
+    }
+    target.addEventListener('error',showText)
+    if (target.complete && target.currentSrc && !target.naturalWidth) showText()
+  }
+  if (typeof HTMLDialogElement === 'undefined') return
   const lens = document.createElement('dialog')
   lens.className = 'zoom-sheet'
   lens.setAttribute('closedby', 'any')
@@ -77,6 +90,12 @@
         const fitRatio = img.naturalWidth / Math.max(1, canvas.clientWidth)
         scale(Math.max(1, Math.min(2.5, fitRatio)), true)
       }
+      img.onerror = () => {
+        if (!lens.open || !transcript) return
+        textMode(true)
+        words.hidden=true
+        caption.textContent='Image unavailable. '+note.textContent.trim()
+      }
       img.onload = reveal
       img.src = target.currentSrc || target.src
       lens.showModal()
@@ -95,11 +114,7 @@
     if (e.key === '0') { e.preventDefault(); scale(1, true) }
   })
   canvas.addEventListener('dblclick', e => scale(zoom > 1.2 ? 1 : 2.2, zoom > 1.2, e))
-  canvas.addEventListener('wheel', e => {
-    if (!e.ctrlKey && !e.metaKey) return
-    e.preventDefault()
-    scale(e.deltaY < 0 ? zoom * 1.2 : zoom / 1.2, false, e)
-  }, { passive: false })
+  // Native browser zoom owns Ctrl/Command + wheel. Diagram controls remain independent.
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0 || e.pointerType === 'touch') return
     canvas.setPointerCapture(e.pointerId)

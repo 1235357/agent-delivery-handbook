@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><meta charset="utf-8">
+<!doctype html><html lang="en"><head><link rel="stylesheet" href="../paper.css?v=de2b07de0215"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Evidence boundaries of a delivery receipt · Engineering notes</title><style>
@@ -30,13 +30,13 @@ body main button{border-radius:0}body main button:focus-visible{outline-color:va
 body main .hero{padding-top:28px}
 body .wrap{width:auto;max-width:calc(var(--measure) + 2 * var(--rail));padding:0 var(--rail)}
 @media(max-width:520px){body main h1{font-size:clamp(31px,8.2vw,43px)}}
-body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top:0}body main h1{letter-spacing:0}</style><link rel="stylesheet" href="../case-paper.css?v=1b6511ed79bb"><script src="../paper-theme.js?v=w12"></script></head>
+body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top:0}body main h1{letter-spacing:0}</style><link rel="stylesheet" href="../case-paper.css?v=8f80a60b0bbf"><script src="../paper-theme.js?v=dcccadd4b292"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body class="case-lab"><a class="skip" href="#main">Skip to content</a><header class="paperbar"><div class="qrow"><a class="identity" href="../notes/index.html"><span class="four" aria-hidden="true"></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><main id="main"><article><div class="kicker">FIELD NOTES &nbsp; / &nbsp; 02 &nbsp; &nbsp; ENGINEERING RECORD</div><h1>The notice went out, and the receipt vanished</h1>
-<p>A short clip enters review. Operations is waiting for a ping in team chat, and the lead wants a copy by email. Each channel is supposed to fire once. Now the worker restarts: email has a receipt, while team chat does not. On-call faces two competing risks. Resending right away may deliver the same notice twice. Waiting indefinitely may let a review slip by silently.</p>
-<p>All numbers below come from running the bundled code against temporary SQLite databases. Providers, projects, and channels are synthetic. Open the <a href="index.html">two-channel replay</a> and select “Lost reply”; it starts paused on step 5.</p>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a class="extra" href="../notes/index.html#blog-directory">Contents</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header><main id="main"><article><div class="kicker">FIELD NOTES &nbsp; / &nbsp; 02 &nbsp; &nbsp; ENGINEERING RECORD</div><h1>Why a missing receipt can mean two things</h1>
+<p>A clip enters review. The editor has a receipt for the email and the team chat entry still says <code>unknown</code>. Sending another chat message could interrupt the team twice. Waiting could leave the clip unseen. The first useful question is what the provider recorded for this request.</p>
+<p>The <a href="index.html">two-channel replay</a> opens on step 5 of “Lost reply.” The examples use synthetic providers and a temporary SQLite database.</p>
 <h2>1. One local log, two different crashes</h2>
-<p>The “Provider calls” columns below are visible only to the simulator harness. After a restart, the worker can inspect only the first two local state columns.</p>
+<p>At restart the worker can read the two local columns. The simulation adds two columns from the provider so the reader can see what happened before the connection dropped.</p>
 <div class="wide"><table>
 <thead>
 <tr>
@@ -64,25 +64,25 @@ body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top
 </tr>
 </tbody>
 </table></div>
-<p>Both runs leave the exact same local state: “Unknown”. A rule that blindly retries every unknown entry duplicates the call in row 2. A rule that assumes unknown succeeded silently drops the call in row 1. <strong>The exact bit of information needed for the next step was lost between the process and the provider.</strong></p>
-<p>The minimal fix is to preserve the original request ID and query the party that can answer what happened to that request. When a provider offers no lookup endpoint, route the item to manual verification with timestamp and owner. This reference implementation consumes supplied receipts and intentionally omits live lookup clients or ticketing integrations.</p>
-<h2>2. Start with a real production contradiction</h2>
-<p>In <a href="https://tech.meituan.com/2016/09/09/mt-waimai-order-evolution.html">Meituan’s order-center evolution post</a>, the delivery team describes a user-visible contradiction: a customer already paid, yet the order still showed as unpaid. Sketch two boxes on paper: payments and orders. Payments knows money moved; orders needs a reliable piece of evidence before updating its view. The article goes on to analyze how process restarts interrupt background asynchronous jobs. That note describes the architecture at the time and does not imply how the team’s system works today.</p>
-<p>Swap those two boxes for a video pipeline and a notification service. “Clip entered review”, “operations received the alert”, and “lead approved publication” become three separate facts. The video system can certify the first; a delivery receipt or readback supplies evidence for the second; the third still depends on the reviewer’s approval record. <strong>Even if a model summarizes the clip accurately, it cannot sign off on behalf of those three systems.</strong></p>
+<p>Both chat entries read “Unknown.” Retrying the second request would duplicate the call. Treating the first request as a success would leave the team without a message.</p>
+<p>Keep the original request number and look it up at the provider. If the provider has no lookup service, leave the record open for someone who can check the destination.</p>
+<h2>2. A payment that looks unpaid</h2>
+<p>In <a href="https://tech.meituan.com/2016/09/09/mt-waimai-order-evolution.html">Meituan’s order-center evolution post</a>, a customer had paid and the order screen still said “unpaid.” The payment service knew the money had moved. The order service needed a record of that payment. The article describes how a restart could interrupt background work in the system at that time.</p>
+<p>In the video example, a clip entering review, the team receiving an alert and the editor approving publication are three separate events. Each needs its own record.</p>
 <p>The same discipline holds in sales outreach. A mail provider’s acceptance receipt proves only that a send entered the pipeline. Counting a contact as a qualified inquiry still requires a matching buyer reply evaluated for commercial intent. Order entry, payment capture, and payout settlement likewise require their own independent evidence.</p>
 <h2>3. Follow three writes across a restart</h2>
-<p>Open the <a href="notice_outbox.py">implementation</a> and search for the three methods below. Everything turns on the timing of three writes.</p>
+<p>Follow three writes in the <a href="notice_outbox.py">implementation</a>. The time of the crash determines which records the next worker can read.</p>
 <h3>Write 1 · Persist the business fact and notification intent together</h3>
 <p><code>commit</code> assigns each progress event a stable identity composed of source, job ID, and revision. Replaying the same identity with identical facts returns <code>replay</code>. Flipping the same revision from silent to notify raises a conflict, and projects cannot be silently swapped across revisions. Even with identical titles, two independent jobs keep distinct identities.</p>
-<p>The business fact and both channel outbox rows commit in one SQLite transaction. That is what the <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">transactional outbox pattern</a> guarantees in this small system. A test injects a failure while inserting the second notice; reopening the database confirms neither the fact nor the first notice survived. Clearing the fault and committing again persists both outbox rows atomically.</p>
-<p>This guarantee has a clear boundary: all three rows share one transaction. If a production system updates business state in database A and later writes notification intent to database B, crashes can still strike in between. Closing that gap requires writing the outbox inside database A’s transaction or tailing its durable change log; adding a table to database B alone cannot close a split-database hole.</p>
+<p>The <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">transactional outbox pattern</a> keeps the event and both notices in one SQLite transaction. The test interrupts the second insert. Reopening the database shows no saved event and no first notice. With the interruption removed, the next attempt saves all three rows together.</p>
+<p>That result depends on a single database transaction. With the event in one database and the notification queue in another, a crash could still leave an event with no notice.</p>
 <h3>Write 2 · Claim the job and hold an unresolved record</h3>
-<p><code>reserve</code> fetches an unclaimed row inside a write transaction, checks channel, binding version, and expiry, and flips state to <code>unknown</code> before handing the request to the caller. When three worker threads race for the same team-chat row, only one claims it; email has its own row and continues independently.</p>
-<p>The tradeoff is row 1 of the first table: the process may crash immediately after persisting <code>unknown</code> with zero provider calls made. This design prioritizes avoiding unverified duplicate side effects. Production deployments must pair it with reconciliation timeouts aligned to the provider’s lookup API, consistency model, and idempotency window. The 15-minute TTL in this demo exists only to expire unclaimed stale reminders.</p>
+<p><code>reserve</code> checks the channel, destination version and expiry before it hands a request to a worker. It saves <code>unknown</code> first. In a test with three workers, one claims the chat row. The email row stays available.</p>
+<p>The first row in the table shows the cost. A crash after that write can leave a request unresolved even when the provider received zero calls. The example’s 15-minute limit expires unclaimed reminders. It cannot settle an attempted send.</p>
 <h3>Write 3 · Receipts can update only their matching request</h3>
-<p><code>record_receipt</code> validates both request ID and content digest. The local simulator lets a trusted final readback confirm a request directly while retaining “channel accepted” as an intermediate state. Presenting an email receipt against a group-chat request ID raises a conflict, and a late acceptance notice can never downgrade an already confirmed request back to in-progress.</p>
+<p><code>record_receipt</code> checks the request number and a fingerprint of the content. A receipt for email cannot close the chat request. A late acceptance record cannot move a confirmed request backward.</p>
 <p>The digest detects payload mismatches but does not authenticate who issued the receipt. Real integrations must independently verify sender identity, account, recipient, and payload. When a remote API supports retrying with an idempotency key, check its expiry window and parameter lock rules. <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS’s note on idempotent APIs</a> explains how to distinguish a retried request from two separate identical intents, while <a href="https://docs.stripe.com/webhooks">Stripe’s webhook guide</a> catalogs duplicate and out-of-order deliveries. Outbound retries and inbound callbacks carry different guarantees and cannot be conflated.</p>
-<h2>4. Once that makes sense, change the scenario</h2>
+<h2>4. A new revision arrives first</h2>
 <p>Switch to “New revision arrives”. Revision 1’s group-chat alert was already handled by the simulated provider, with its receipt still in flight, when revision 2 completes. The unclaimed revision-1 email can be safely marked superseded, whereas revision 1’s group-chat row must remain tracked because that call may already have fired.</p>
 <div class="wide"><table>
 <thead>
@@ -111,15 +111,15 @@ body{background:var(--sheet-sunlit)}main{padding-top:20px}main .hero{padding-top
 </tr>
 </tbody>
 </table></div>
-<p>In the end, team chat makes two calls and email makes one. Those two chat calls correspond to two distinct revisions. A naive rule of “at most one alert per job” would silently drop the latest revision. Deduplication only works when anchored to the right business unit.</p>
-<p>Now switch to channel rotation. Pending notices targeting the old group binding should retire immediately, while already-issued calls can still reconcile against their old request IDs. Even if two chat rooms share a display name, a new destination must never receive historical notices queued for an earlier room. This example models binding versions; real systems must fetch immutable room IDs from the platform and re-verify before sending.</p>
-<h2>5. Writing engineering notes that hold up under review</h2>
-<p>These three takeaways summarize what changed between the naive retry assumption and the reconciled outbox design:</p>
+<p>The provider records two chat calls and one email call. The two chat calls belong to separate revisions. Limiting a job to one chat message would leave the latest revision without an alert.</p>
+<p>Changing the room is a separate event. Retire pending notices for the earlier room and keep the original request numbers for calls already in flight. Two rooms may share a display name. A live integration needs the platform’s room identifier to tell them apart.</p>
+<h2>5. What the team can report</h2>
+<p>The first two histories now lead to different decisions. One request has a verified receipt. The other still needs someone to check the destination.</p>
 <ul>
-<li><strong>Initial assumption:</strong> If the database has no success receipt, the send must have failed.</li>
-<li><strong>Evidence that changed the model:</strong> At restart, scenarios 2 and 3 have identical local rows while the simulated provider recorded 0 vs. 1 chat calls. Retry logic cannot make the right decision from local state alone.</li>
-<li><strong>Design change kept in the system:</strong> Track rows per revision and channel, preserve unresolved request IDs, and reconcile receipts first. Before integrating a live external API, audit its real contract and log gaps in shadow mode without sending outward traffic.</li>
+<li>A missing receipt can follow zero calls or one call.</li>
+<li>The request number ties the provider’s record to the intended channel and revision.</li>
+<li>A new revision gets its own record, even when the job number stays the same.</li>
 </ul>
-<p>When evaluating an iteration, report at least five metrics together: events eligible for notification, verifiable deliveries per channel, duplicate actions, missed notices, and oldest unresolved age. Without provider logs, record missed notices as unknown; tracking duplicates alone rewards a system that never sends anything.</p>
+<p>Count eligible notices, verified deliveries by channel, duplicates and missed notices. Record the age of the oldest open request. Without provider records the missed count may still be unknown. Looking only at duplicates could reward a worker that never sends anything.</p>
 <p><a href="index.html">Back to interactive replay</a> · <a href="replay.py">Replay script</a> · <a href="traces.json">Recorded traces</a> · <a href="test_notice_outbox.py">Regression tests</a></p>
 </article></main><footer lang="en"><span>Offline simulation · Synthetic data · Zhentong Ye</span><a href="../case-study.html">Case study overview ↗</a></footer></body></html>

@@ -3,23 +3,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering notes · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><link rel="stylesheet" href="map.css?v=ca591bd1d2bd"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><script src="map.js?v=053364ef926a" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><link rel="stylesheet" href="map.css?v=ca591bd1d2bd"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><script src="map.js?v=053364ef926a" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><header class="cover">
 <div class="title-page">
-<small>Zhentong Ye</small>
+<small>Six parts · 51 chapters</small>
 <h1>Field notes on <em class="brush-accent">AI agents<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>The agent found the right report. How did it quote last year’s revenue? Follow the number back to its column, or start with one of 50 other cases.</p>
-<div class="jump"><a id="resume" hidden></a><a href="01-two-lifecycles.html" class="start">Start with the report →</a><a href="#blog-directory">Contents ↓</a></div>
+<p>I build AI agents that read reports, use tools and act on a user’s behalf. When a browser says “connected” and a command still fails, I want to know where it stopped. These notes follow one request at a time.</p>
+<div class="jump"><a id="resume" hidden></a><a href="agent-continue-blog.html" class="start">Start with Agent Continue →</a><a href="#blog-directory">Contents ↓</a></div>
 </div>
-<a class="plate" href="01-two-lifecycles.html" aria-label="Open the first chapter"><img src="bookplate.svg" width="494" height="302" alt=""></a>
+<div class="plate"><img src="bookplate.svg" width="494" height="302" alt=""></div>
 </header>
 <nav class="selected" aria-label="Selected notes">
 <a href="09-structured-data-rag.html">
 <span class="sample fraction"><span style="--length:83.69%">83.69%</span><span style="--length:75.84%">75.84%</span></span>
-<span><small>Reading a financial report</small><strong>Sales held steady. Why did the share fall?</strong></span></a>
+<span><small>Reading a financial report</small><strong>Same sales, two shares. Which rows count?</strong></span></a>
 <a href="blog-ac-03-l1-l6-recovery.html">
 <span class="sample status"><span>200<small>Running</small></span><span>403<small>Rejected</small></span></span>
 <span><small>Connecting a browser</small><strong>The server answered. Why did it turn the browser away?</strong></span></a>
@@ -27,12 +27,12 @@
 <span class="sample votes"><span>A</span><b>B</b><b>A</b><span>B</span></span>
 <span><small>Comparing two drafts</small><strong>Two readers picked different letters and the same draft.</strong></span></a>
 </nav>
-<div class="map-jumps"><a class="sky-entry" href="https://1235357.github.io/#sky">Explore the orbit map ↗</a></div>
+
 <details class="atlas" hidden><summary>Connected chapters</summary>
 <section class="neighbourhood" hidden aria-label="Connected chapters">
 <div role="group" aria-label="Choose a subject"></div><div class="map" aria-live="polite"></div><p></p></section>
 </details>
-<section class="contents" id="blog-directory"><label for="q">Contents</label><input id="q" type="search" placeholder="Search chapters and concepts" hidden>
+<section class="contents" id="blog-directory"><label for="q">Contents</label><input id="q" type="search" placeholder="Search projects, chapters and concepts" aria-label="Search projects, chapters and concepts" hidden>
 <p id="count" role="status"></p><details id="part-1" open><summary>Reading financial reports</summary><ol><li data-search="rag Index a report once. When someone asks about revenue, check the year and the source passage again. 01-two-lifecycles "><small>01</small><a href="01-two-lifecycles.html">Indexing a report once</a></li>
 <li data-search="rag An empty screen could mean the service refused to answer or the reply got lost. Look up the request ID to tell which happened. 02-contracts-before-services "><small>02</small><a href="02-contracts-before-services.html">A refusal and a timeout</a></li>
 <li data-search="rag Keyword search and vector search put different passages first. Which passage actually answers the question? 03-ranking-is-not-confidence "><small>03</small><a href="03-ranking-is-not-confidence.html">The top hit had the wrong year</a></li>
@@ -82,6 +82,6 @@
 <li data-search="llava-gi Check the image and the exact question the model received when it produced an unexpected answer. blog-llava-gi-02-question-through-inference "><small>47</small><a href="blog-llava-gi-02-question-through-inference.html">The question that reached the model</a></li>
 <li data-search="newspulse Train on earlier dates, then compare tomorrow’s prediction with a simple guess that the market always goes up. blog-newspulse-cs310 "><small>48</small><a href="blog-newspulse-cs310.html">The last headline before the cutoff</a></li>
 <li data-search="newspulse Change the date range and check whether a saved result still belongs to the current request. blog-newspulse-02-keep-the-run-together "><small>49</small><a href="blog-newspulse-02-keep-the-run-together.html">Keeping a backtest together</a></li>
-<li data-search="writing Try a long title and a long sentence. Which words would you actually cut? blog-academic-writing-skill "><small>50</small><a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a></li>
-<li data-search="writing Run two versions of the checker on the same paragraph and find the punctuation that changed the count. blog-academic-writing-02-sentence-count "><small>51</small><a href="blog-academic-writing-02-sentence-count.html">The three words the checker skipped</a></li>
+<li data-search="writing Removing a word clears a title warning. Test the claim against the measurement. blog-academic-writing-skill "><small>50</small><a href="blog-academic-writing-skill.html">A shorter title, a harder choice</a></li>
+<li data-search="writing Run two versions of the checker on the same paragraph and find the cutoff that changed the count. blog-academic-writing-02-sentence-count "><small>51</small><a href="blog-academic-writing-02-sentence-count.html">The three words the checker skipped</a></li>
 </ol></details></section></main></body></html>

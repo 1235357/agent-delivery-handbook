@@ -3,15 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cancelling a browser request · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="7"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 07</small>
-<h1>Cancelling a browser request</h1><p id="thought">You switch to a second report while the first search is running. Two seconds later, the old answer arrives. The browser needs a rule for <a class="wiki" href="blog-weflow-04-production-ops.html" data-hint="An old worker can finish after its replacement starts. Before writing a result, it has to show that it still owns the job.">which request can still update the page</a>.</p></header>
+<h1>Cancelling a browser request</h1><p id="thought">You open a second report while the browser is still searching the first. Two seconds later an answer arrives for page 4. Both reports have a page 4. Which <a class="wiki" href="blog-weflow-04-production-ops.html" data-hint="An old worker can finish after its replacement starts. Before writing a result, it has to show that it still owns the job.">request may change the screen</a>?</p></header>
 <div class="prose"><span id="a-rag-answer-needs-an-execution-contract"></span>
-<p data-kind="e" data-topic="A late citation" data-for="Recognizing stale results">Page 4 in the first report might contain an income statement. Page 4 in the second could be a balance sheet. Displaying the first result in the second window would send the reader to a different table, even if the page number looked right.</p>
-<p data-kind="d" data-topic="Identifying the active job">Because a browser Web Worker executes parsing and embedding off the main thread, replies can arrive after the user has already moved on. To prevent stale work from overwriting the current view, I tag every job with three identifiers, <code>(runtimeId, documentEpoch, operationId)</code>, and retire the active job the moment the reader switches files.</p>
+<p data-kind="e" data-topic="A late citation" data-for="Recognizing stale results">In one report page 4 holds an income statement. In the other it holds a balance sheet. A citation can point to a perfectly valid page number in the wrong document.</p>
+<p data-kind="d" data-topic="Identifying the active job">The browser runs parsing and embedding in a background Web Worker. A reply can arrive after the reader switches files. The controller tags each job with <code>runtimeId</code>, <code>documentEpoch</code> and <code>operationId</code>. Switching files retires the current job immediately.</p>
 <h2 id="the-readers-browser-owns-the-work">What stays when the question changes</h2>
 <p data-kind="e" data-topic="A local PDF" data-for="Identifying the active job">In my <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, separate clicks extract PDF text locally, build source-linked passages, and run either BM25 keyword search or WebGPU vector search on the device’s GPU.</p>
 <p data-kind="t" data-topic="Clearing questions and files" data-for="Identifying the active job">Clearing the question removes search hits while keeping parsed passages ready; clearing or replacing the PDF discards pages, passages, and vectors together.</p>
@@ -71,7 +71,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="Simulated file change" data-for="Recognizing stale results">This standalone Node.js script tests my browser session protocol module (<code>browser-rag/protocol.mjs</code>) directly by switching documents mid-flight and delivering a late reply without loading a PDF or model.</p>
+<p data-kind="e" data-topic="Simulated file change" data-for="Recognizing stale results">The Node.js example calls the browser’s session code in <code>browser-rag/protocol.mjs</code>. It simulates a file change and a late reply. The check needs only the job identifiers.</p>
 <pre><code class="language-js">import { createController } from './browser-rag/protocol.mjs';
 
 const ctrl = createController('runtime-a');
@@ -180,7 +180,7 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 </figure>
 
 <h2 id="a-public-model-run-with-its-evidence-preserved">What a saved run can tell us</h2>
-<p data-kind="e" data-topic="A completed model run" data-for="Recording the outcome"><a href="05-generation-is-not-verification.html#recorded-run-d75-schema-passed-support-unestablished">Archived run <code>d75</code></a> preserves the prompt, token counts, raw output and inspection receipt, confirming normal completion and a valid citation while still leaving column alignment to table inspection.</p>
+<p data-kind="e" data-topic="A completed model run" data-for="Recording the outcome"><a href="05-generation-is-not-verification.html#recorded-run-d75-schema-passed-support-unestablished">Archived run <code>d75</code></a> includes the prompt, token counts, raw reply and inspection record. The run finished with a valid citation. Checking which column supplied the answer still takes a look at the table.</p>
 <p data-kind="t" data-topic="A direct lookup" data-for="Recording the outcome">Figure 5 shows a complementary Python path that locates a single cell directly by metric, period, date, unit and page coordinates without calling a language model.</p>
 
 <figure aria-label="Selecting the correct table cell" class="architecture-figure" id="table-cell" data-outline="Finding the right cell">
@@ -280,4 +280,4 @@ console.log(ctrl.accept(done(opB))); // { accepted: false, reason: 'no-active-op
 <p data-kind="e" data-topic="Rejection in the Inspector" data-for="Recognizing stale results">In my <a href="https://1235357.github.io/browser-rag/inspector.html">Browser Inspector</a>, <code>pdf-session.mjs</code> and <code>protocol.mjs</code> reject stale worker replies on any identifier mismatch (<a href="https://github.com/1235357/1235357.github.io/blob/3ec288e96b5f89b68b89db1059f417c8b41656a8/browser-rag/tests/protocol.test.mjs">protocol.test.mjs</a>), mirroring <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>’s server request tracking.</p>
 <p data-kind="t" data-topic="Two PDF readers" data-for="Checking incoming messages">The Browser Inspector parses text with PDF.js in the tab, while the Python server uses PyMuPDF to read physical page geometry.</p>
 </div>
-<nav class="turn" aria-label="Next and previous">← <a href="06-evaluation-labels-before-scores.html">Where a score hides a mistake</a> <a href="08-source-bound-startup.html">A familiar filename, a different report</a> →</nav></article></main></body></html>
+<nav class="turn" aria-label="Next and previous"><a href="06-evaluation-labels-before-scores.html" rel="prev"><span aria-hidden="true">←</span> Where a score hides a mistake</a> <a href="08-source-bound-startup.html" rel="next">A familiar filename, a different report <span aria-hidden="true">→</span></a></nav></article></main></body></html>

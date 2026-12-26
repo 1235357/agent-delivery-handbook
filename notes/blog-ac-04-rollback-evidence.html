@@ -3,30 +3,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The version that boots tomorrow · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="24"><header class="opening"><small><a href="index.html#part-3">Browser and email agents</a> &nbsp; / &nbsp; 24</small>
-<h1>The version that boots tomorrow</h1><p id="thought">An installer restores yesterday’s working build after an update fails. A week later, clicking Rollback brings up that same build. Two saved paths explain <a class="wiki" href="blog-weflow-06-durable-draft.html" data-hint="A restart reveals which version the app saved. A draft can appear to survive and still lose the edit the reviewer cared about.">what boots next</a>.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Update fails</li><li>Restore binary</li><li>Check startup path</li></ol><div class="prose"><span id="agent-continue-ch-04-what-survives-a-failed-upgrade"></span>
-<p data-kind="e" data-topic="A lost fallback" data-for="Saving both references">The installer restored the working version and set both paths to it. The older release still sits on disk, but neither the startup path nor the rollback path selects it.</p>
+<h1>The version that boots tomorrow</h1><p id="thought">A failed update leaves the app running on yesterday’s build. Now try Rollback. Will it open the older release or start yesterday’s build again? The answer depends on <a class="wiki" href="blog-weflow-06-durable-draft.html" data-hint="A restart reveals which version the app saved. A draft can appear to survive and still lose the edit the reviewer cared about.">what the installer saved</a>.</p></header>
+<div class="prose">
+<figure id="saved-paths" class="evidence paths" data-outline="The same restart, a different rollback" aria-labelledby="saved-paths-name">
+<figcaption><strong id="saved-paths-name">The same restart, a different rollback</strong> The candidate V2 fails. Both rows start V3 again. The second saved path decides what Rollback will open.</figcaption>
+<dl>
+<div><dt>Restore one file</dt><dd><span class="path"><span>Start V3</span><span class="arrow" aria-hidden="true">→</span><span>Rollback V3</span></span><span class="reading-result">Fallback lost</span></dd></div>
+<div><dt>Restore both</dt><dd><span class="path"><span>Start V3</span><span class="arrow" aria-hidden="true">→</span><span>Rollback V1</span></span><span class="reading-result">Fallback preserved</span></dd></div>
+</dl>
+</figure>
+<span id="agent-continue-ch-04-what-survives-a-failed-upgrade"></span>
+<p data-kind="e" data-topic="A lost fallback" data-for="Saving both references">Suppose recovery fixes only the file that tells the launcher what to start. The older release still sits on disk, but the Rollback button now points to the build already running.</p>
 <h2 id="which-version-starts-next-which-one-can-you-go-back-to">One file for startup and one for rollback</h2>
-<p data-kind="d" data-topic="Release references">Overwriting a running bridge in place risks a half-copied binary if an update fails midway. Agent Continue keeps each release in its own folder and guides the launcher with two JavaScript Object Notation (JSON) files:</p>
+<p data-kind="d" data-topic="Release references">Agent Continue stores each release in a separate folder. The launcher consults two small files to choose a folder. An installer can prepare a candidate while the current bridge keeps running.</p>
 <ul>
 <li><code>current-release.json</code> names the verified folder to boot next.</li>
 <li><code>previous-release.json</code> names the fallback folder to restore on rollback.</li>
 </ul>
-<p>Swapping those pointers switches builds cleanly without touching running binaries.</p>
-<p data-kind="d" data-topic="Saving both references">In this test V3 is running, V1 is the fallback and V2 is the candidate. The labels name folders. Here is what happens when recovery restores just one file.</p>
+<p>Changing a file changes which folder the launcher will open next. The running process can keep using its existing files.</p>
+<p data-kind="d" data-topic="Saving both references">The test uses folder names V3, V1 and V2 for the running build, the fallback and the candidate. The order below follows the update attempt.</p>
 <ol>
 <li>Before upgrade, <code>current-release.json</code> holds <code>V3</code> and <code>previous-release.json</code> holds the rollback target, <code>V1</code>.</li>
-<li>Activating candidate <code>V2</code> shifts both files forward: <code>V2</code> becomes current and <code>V3</code> becomes previous.</li>
-<li>When <code>V2</code> fails startup and recovery resets only <code>current-release.json</code> to <code>V3</code>, both files name <code>V3</code> and <code>V1</code> is unreachable.</li>
+<li>Activating candidate <code>V2</code> changes both files. <code>V2</code> becomes current and <code>V3</code> becomes previous.</li>
+<li>When <code>V2</code> fails startup and recovery resets only <code>current-release.json</code> to <code>V3</code>, both files name <code>V3</code> and Rollback loses its path to <code>V1</code>.</li>
 </ol>
-<p>Snapshotting both files before activation and restoring them together keeps <code>V3</code> running and <code>V1</code> reachable.</p>
+<p>The recovery test saves both files before activation. Restoring the pair brings back V3 for startup and V1 for rollback.</p>
 <h2 id="a-failed-update-one-file-at-a-time">A failed update, one file at a time</h2>
-<p data-kind="t" data-topic="Two recovery paths" data-for="Saving both references">Look at the last two rows of the table below. Immediately after <code>V2</code> fails, both recovery paths restart <code>V3</code> and look identical to the user; the damage shows up only days later when someone actually clicks Rollback.</p>
+<p data-kind="t" data-topic="Two recovery paths" data-for="Saving both references">The last two rows describe alternatives after the same startup failure. Restarting the app gives the same result in both. Asking the launcher for the fallback reveals the difference.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -52,7 +60,7 @@
 <tr>
 <td>Restore the startup file alone</td>
 <td style="text-align: center;"><code>V3</code></td>
-<td style="text-align: center;"><strong><code>V3</code> (corrupted)</strong></td>
+<td style="text-align: center;"><strong><code>V3</code> (same as startup)</strong></td>
 <td>No reference to <code>V1</code></td>
 </tr>
 <tr>
@@ -64,18 +72,18 @@
 </tbody>
 </table></div>
 <h2 id="a-healthy-reply-from-the-wrong-version">A healthy reply from the wrong version</h2>
-<p data-kind="e" data-topic="A lingering process" data-for="Release identity">Even when the files on disk are clean, a second trap waits in memory. After staging <code>V2</code>, an older <code>V3</code> process still running in the background can answer basic health checks with Hypertext Transfer Protocol (HTTP) <code>200</code>. As the table below shows, liveness proves only that a process is awake, never which version is serving.</p>
+<p data-kind="e" data-topic="A lingering process" data-for="Release identity">A second ambiguity appears when the candidate starts. An older V3 process could still answer the health check with HTTP 200. To identify the process, compare its reported release ID with the candidate’s ID.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Signal</th>
-<th>What It Proves</th>
+<th>What the check shows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Installer logs staged release ID</td>
-<td>Immutable files exist on disk</td>
+<td>The installer reports staging that release</td>
 </tr>
 <tr>
 <td>Existing daemon responds healthy</td>
@@ -83,14 +91,14 @@
 </tr>
 <tr>
 <td>Authenticated loopback returns staged ID</td>
-<td>The new binary is actually serving locally</td>
+<td>The local process reports the candidate ID</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue rolls back an update</h2>
-<p data-kind="c" data-topic="Testing the saved files">Agent Continue v6.3.0 uses an <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/release-manager.mjs#L936-L992">installation lock</a> while restoring and checking both pointers. The <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/immutable-upgrade.test.mjs#L593-L627">test fixture</a> deliberately rejects local test build <code>V2</code>, verifies that <code>V3</code> and <code>V1</code> remain available, and rolls back to <code>V1</code>. Run the test at the root of the Agent Continue repository with Node.js 22.13 or later.</p>
+<p data-kind="c" data-topic="Testing the saved files">Agent Continue v6.3.0 holds an <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/release-manager.mjs#L936-L992">installation lock</a> while restoring and checking the two files. Its <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/immutable-upgrade.test.mjs#L593-L627">test fixture</a> rejects V2, checks both saved paths and then rolls back to V1. The command runs that test from the project root with Node.js 22.13 or later.</p>
 <pre><code class="language-bash">node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/immutable-upgrade.test.mjs
 </code></pre>
-<p data-kind="d" data-topic="Release identity">The test verifies both pointer files and resolves the launcher target. On a live installation, match the running bridge’s release ID against the staged build and send one follow-up call from the open assistant to confirm its session survived the restart.</p>
+<p data-kind="d" data-topic="Release identity">Release identity matters at two different points. The test checks which folder the launcher selects. A live check would also ask the bridge which release answered and confirm that the assistant can still use its session.</p>
 
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-ac-03-l1-l6-recovery.html">A running bridge and a rejected key</a> <a href="blog-universal-email-mcp.html">A draft and a missing reply</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-ac-03-l1-l6-recovery.html" rel="prev"><span aria-hidden="true">←</span> A running bridge and a rejected key</a> <a href="blog-universal-email-mcp.html" rel="next">A draft and a missing reply <span aria-hidden="true">→</span></a></nav></article></main></body></html>

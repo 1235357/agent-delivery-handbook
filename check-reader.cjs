@@ -20,6 +20,7 @@ let tables = 0
 let legacyBookmarks = 0
 let figureBookmarks = 0
 const savedLinks = {
+  'qwen-serving-cutover.html': ['point-a-column-of-prices', 'point-one-book-and-three'],
   'blog-strata-06-serving-identity.html': ['follow-the-request-from-name-to-result', '1-visual-contrast-planned-vs-receipt-bound-accounting'],
   'blog-newspulse-cs310.html': ['newspulse-walkforward-window-figure', 'newspulse-walkforward-window-figure'],
   'blog-universal-email-mcp.html': ['dual-transport-router-map-pillar-5-series-navigation', 'email-mcp-9stdio-27cloud-figure'],
@@ -66,6 +67,7 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
     let scrolled
     window.HTMLElement.prototype.scrollIntoView = function(options) { scrolled = { target: this, block: options?.block } }
     window.eval(network)
+    window.eval(read('read.js'))
     window.eval(reader)
     const checkBookmark = (id, expected) => {
       const key = file + '#' + id
@@ -171,10 +173,13 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
         assert.deepEqual(labels,headers)
       }
       const toggle=frame.querySelector('.table-layout')
-      toggle.click()
-      assert.ok(frame.classList.contains('compare'))
-      toggle.click()
-      assert.ok(!frame.classList.contains('compare'))
+      const compare=frame.dataset.layout==='compare'
+      for (const step of [0, 1, 2]) {
+        if (step) toggle.click()
+        const expected = step === 1 ? !compare : compare
+        assert.equal(frame.classList.contains('compare'),expected)
+        assert.equal(toggle.textContent,expected?'Read by row':'Compare columns')
+      }
       tables++
     }
     const term = document.querySelector('main .wiki.term[href="#concept"]')
@@ -284,8 +289,12 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
     if (process.env.PORTFOLIO_DIST && proof.hostname === '1235357.github.io') {
       const target = path.join(process.env.PORTFOLIO_DIST, proof.pathname)
       assert.ok(fs.statSync(target).isFile(), file + ' missing project evidence ' + target)
+      if (proof.hash) assert.ok(fs.readFileSync(target,'utf8').includes('id="'+proof.hash.slice(1)+'"'), file + ' missing project section ' + proof.hash)
     }
-    assert.equal(document.querySelector('.sky-entry').hash, '#sky-' + note.n)
+    if (note.n===41 || note.n===42) assert.equal(proof.hash, '#reviewreceipt-blind')
+    const entry=document.querySelector('.sky-entry')
+    assert.equal(entry.hash, note.n<=42 ? '#sky-' + note.n : '#universe')
+    if (note.n>42) assert.equal(entry.textContent,'Agent map ↗')
     const pane=document.querySelector('.rail.here')
     media.matches=true
     document.querySelector('.rail.library').open=false

@@ -3,138 +3,168 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A familiar filename, a different report · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="8"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 08</small>
-<h1>A familiar filename, a different report</h1><p id="thought">A revised report lands in yesterday’s folder under yesterday’s filename. <a class="wiki" href="01-two-lifecycles.html" data-hint="An index keeps searchable passages from an earlier reading of the report. Two revenue questions share those passages until the source changes.">The search index</a> still contains the old numbers. How can the reader detect the change before answering?</p></header>
+<h1>A familiar filename, a different report</h1><p id="thought">A publisher corrects a table on page 4 and keeps the filename. The search service restarts, reports that it is ready and returns a passage from the old table. What did it check when it rebuilt <a class="wiki" href="01-two-lifecycles.html" data-hint="The index lets two questions share passages extracted earlier. Rebuilding it from those passages can bring back yesterday’s figures.">the index</a>?</p></header>
 <div class="prose"><span id="from-installation-to-a-source-bound-service"></span>
-<p data-kind="e" data-topic="A silent file swap" data-for="Checking a saved build">The server starts normally after someone replaces <code>Q2-report.pdf</code>. Search returns a passage from the old page 4. Opening the citation takes the reader to page 4 of the revised report, which contains a different table.</p>
-<p data-kind="d" data-topic="Checking a saved build">To catch that drift before the first question arrives, the startup loader checks every index file against its saved SHA-256 fingerprint. It also verifies document IDs and page bounds across files, halting startup before the server opens a port.</p>
+<p data-kind="e" data-topic="A silent file swap" data-for="Checking a saved build">Suppose the new <code>Q2-report.pdf</code> replaces yesterday’s copy overnight. The result for “Revenue” still points to page 4. A reader opens the corrected report and finds a different number on that page.</p>
+<p data-kind="d" data-topic="Checking a saved build">The keyword service reads saved passages. It can check that they belong to the recorded build without opening a single PDF. The optional statement service looks up individual table cells. At startup it opens each selected PDF listed in the fiscal declarations and checks its bytes against the registry.</p>
 
 <h2 id="decide-what-the-service-will-serve">Which files belong together?</h2>
-<p data-kind="d" data-topic="Files in a build">Four artifacts lock in one consistent snapshot: <code>source_registry</code> lists the approved filings, and the <strong>source manifest</strong> (<code>manifest.json</code>) records their expected SHA-256 fingerprints and passage counts. Alongside them, <code>chunks.jsonl</code> stores the extracted passages and build record.</p>
-<p>A passage points to page 12 of a ten-page report. If that mistake was present when the snapshot was saved, its fingerprint will still match. The loader also checks each page number against the length of the document.</p>
+<p data-kind="d" data-topic="Files in a build">Keyword search starts with four files. The <strong>source manifest</strong> connects the records of the original reports to the passages extracted from them.</p>
+<ul>
+<li>The registry supplied as <code>source_registry</code> lists each report’s identifier, filename, source address and SHA-256 fingerprint. A fingerprint is a short value computed from a file’s bytes.</li>
+<li>The manifest, <code>manifest.json</code>, repeats each report’s identity and records page and passage counts. It also stores the fingerprint of the passage file.</li>
+<li><code>chunks.jsonl</code> holds the text of each passage, its identifier, the report identifier and a page number.</li>
+<li><code>build-receipt.json</code> records whether the build finished. It stores the fingerprints of the registry, manifest and passage file, along with the counts observed during the build.</li>
+</ul>
+<p data-kind="e" data-topic="A page beyond the report" data-for="Files in a build">A test passage points to page 3. Its manifest lists just two pages. All the fingerprints can match the builder’s records. The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py#L208-L243">page check</a> still rejects page 3 because it lies outside the recorded range.</p>
 
 <figure class="kunling-figure" id="source-bound-startup-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/08-source-bound-startup.svg"><img width="960" height="380" alt="Startup gate diagram showing local artifact inputs, SHA-256 checks, and structural validation leading either to /readyz or an aborted boot." decoding="async" loading="eager" src="figures/08-source-bound-startup.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Source-Bound Startup: Cryptographic Hash Closure Before Binding Server Port</div><div class="figure-annotation">Artifact Inputs</div><div class="figure-annotation">SHA-256 Closure</div><div class="figure-annotation">Integrity Gate</div><div class="figure-annotation">Snapshot</div><div class="figure-label"><b>Manifest &amp; Chunks</b><span class="figure-path">→ Byte Match</span></div><div class="figure-label"><b>Byte Match</b><span>Pinned SHA-256</span><span class="figure-path">→ No Links Dangling?</span></div><div class="figure-label"><b>No Links Dangling?</b><span class="figure-path">Clean → Corpus Registry</span><span class="figure-path">Mismatch → Abort Startup</span></div><div class="figure-label"><b>Corpus Registry</b><span class="figure-path">→ Bind /readyz</span></div><div class="figure-label"><b>Bind /readyz</b></div><div class="figure-label"><b>Abort Startup</b><span>Fail Closed</span></div><div class="figure-annotation">optional statement snapshot may remain disabled cleanly</div></div></details>
-<figcaption>Figure 1 · The loader checks the files again after building the index in case one changed while it was reading the others.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08-source-bound-startup.excalidraw" download>Excalidraw ↓</a><a href="figures/08-source-bound-startup.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>Figure 1 · The diagram follows the manifest and passages through two checks. The loader compares their fingerprints and checks where each passage points. The registry and build receipt supply the other two records.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08-source-bound-startup.excalidraw" download>Excalidraw ↓</a><a href="figures/08-source-bound-startup.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p><a id="system-functional-decomposition-diagram-nodes-1-6"></a></p>
 <h3 id="startup-verification-sequence">How the service starts</h3>
-<p data-kind="d" data-topic="Startup checks in order">Startup checks six conditions in order before serving traffic:</p>
+<p data-kind="d" data-topic="Startup checks in order">The installed command builds the application before it opens a network port. Figure 2 shows where the path splits.</p>
 <ol class="process">
-<li><strong>Read the settings</strong> — <span>Load the API bearer token and check that the two optional statement paths are supplied together.</span></li>
-<li><strong>Check for an unfinished build</strong> — <span>Stop if the directory still carries a work-in-progress marker. Record the fingerprints of the four files.</span></li>
-<li><strong>Build the keyword index</strong> — <span>Verify fingerprints, passage counts, document IDs and page numbers before indexing.</span></li>
-<li><strong>Match any statement PDFs</strong> — <span>Compare the local files with the reviewed declarations of fiscal year and quarter.</span></li>
-<li><strong>Recheck the inputs</strong> — <span>If a file changed between the first check and its use, stop. This timing problem is known as a time-of-check to time-of-use race (TOCTOU).</span></li>
-<li><strong>Start serving questions</strong> — <span>The HTTP server uses a fixed copy in memory. An authenticated request to <code>/readyz</code> reports when that copy is ready.</span></li>
+<li><strong>Read the settings.</strong> <span>Check the access token. The operator must supply both statement settings or leave both out.</span></li>
+<li><strong>Prepare keyword search.</strong> <span>Stop if a pending or failed build marker remains. Take fingerprints of all four files, check the saved fingerprints, counts, identifiers and page numbers, then index the passages. The index weights terms by how often they occur in a passage and how rare they are across passages (TF-IDF).</span></li>
+<li><strong>Read any selected statements.</strong> <span>With both settings present, match the fiscal declarations to the registry. Check each selected PDF and extract its table cells.</span></li>
+<li><strong>Build the application.</strong> <span>Connect keyword search to the query route. Give the statement route the extracted cells if the operator enabled it.</span></li>
+<li><strong>Read the inputs again.</strong> <span>Compare the four files with their fingerprints from step 2. Recheck any statement inputs too. A difference at this point stops startup.</span></li>
+<li><strong>Start the server.</strong> <span>Only then does the command ask Uvicorn to listen for requests. A client with the token can check readiness at <code>/readyz</code>.</span></li>
 </ol>
-<p>Any failure aborts before Uvicorn (the Python web server) opens a listening port, keeping corrupted or mismatched indexes completely offline.</p>
+<p>A file can change while the loader is reading the others. Rechecking catches a difference that is still present at the second read. Once startup finishes, requests use the copy in memory.</p>
 <h2 id="leaving-a-feature-off-differs-from-configuring-it-incorrectly">What an empty setting means</h2>
-<p data-kind="e" data-topic="One missing path" data-for="Startup checks in order">Configuration mistakes carry a similar risk. Supplying <code>statement_source_dir</code> without its companion <code>statement_fiscal_declarations</code> leaves reporting periods unverifiable, so startup stops immediately instead of guessing.</p>
-<div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
+<p data-kind="e" data-topic="One missing path" data-for="Startup checks in order">An operator supplies the PDF directory, <code>statement_source_dir</code>, but omits the file of reviewed periods, <code>statement_fiscal_declarations</code>. The application stops before reading the corpus. The filename alone cannot establish which fiscal period the operator meant.</p>
+<div aria-label="Startup outcomes for authenticated requests with synthetic test data" class="reading-table" role="region" tabindex="0"><table>
+<caption>Each row starts from a consistent test build. The first two rows use the same PDF with one extra newline.</caption>
 <thead>
 <tr>
-<th>Startup configuration</th>
-<th>Loader result</th>
-<th>Runtime route behavior</th>
+<th scope="col">Change before restart</th>
+<th scope="col">Startup result</th>
+<th scope="col">What the caller sees</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Consistent corpus, both optional paths omitted</strong></td>
-<td>Starts cleanly (<code>200 ready</code>)</td>
-<td><code>/v1/query</code> → <code>200</code>; <code>/v1/statement-candidates</code> → <code>503 STATEMENT_INDEX_NOT_CONFIGURED</code></td>
+<td><strong>PDF changed, neither statement path set</strong></td>
+<td>Keyword search starts.</td>
+<td><code>/v1/query</code> returns 200 with the saved citation. The statement route returns 503.</td>
 </tr>
 <tr>
-<td><strong>Only one optional statement path supplied</strong></td>
-<td>Aborts (<code>ValueError</code>)</td>
-<td>No HTTP server created; partial configuration never silently degrades</td>
+<td><strong>PDF changed, both statement paths set</strong></td>
+<td><code>statement source PDF identity mismatch</code></td>
+<td>The new server never starts.</td>
 </tr>
 <tr>
-<td><strong>1-byte edit in <code>chunks.jsonl</code></strong></td>
-<td>Aborts (<code>manifest chunks hash mismatch</code>)</td>
-<td>Refuses stale or altered index at boot</td>
+<td><strong>Only one statement path set</strong></td>
+<td>Both paths must be supplied together.</td>
+<td>The settings check stops startup.</td>
 </tr>
 <tr>
-<td><strong>Valid hashes, passage <code>page_number</code> &gt; PDF pages</strong></td>
-<td>Aborts (semantic bounds error)</td>
-<td>Cryptographic match alone cannot bypass structural integrity</td>
+<td><strong>One newline added to <code>chunks.jsonl</code></strong></td>
+<td><code>manifest chunks hash mismatch</code></td>
+<td>Even keyword search cannot start.</td>
+</tr>
+<tr>
+<td><strong>Valid fingerprints, page 3 in a record for a two-page report</strong></td>
+<td><code>chunk page exceeds document page bound</code></td>
+<td>The page check stops startup.</td>
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="Both paths empty" data-for="Startup checks in order">By contrast, leaving both optional paths unset disables structured statement lookup cleanly: TF-IDF keyword search runs normally while the statement route reports explicitly that its index is not configured.</p>
+<p data-kind="t" data-topic="Both paths empty" data-for="Startup checks in order">With both paths omitted, <code>/readyz</code> can return <code>ready</code> while <code>/v1/statement-candidates</code> returns <code>STATEMENT_INDEX_NOT_CONFIGURED</code>. The first response tells us keyword search is available. The second explains why a request for a table cell cannot run.</p>
 
 <figure aria-label="Installed corpus API startup and optional statement snapshot" class="architecture-figure" id="startup-check" data-outline="Checking the installed index">
-<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP</span><p>The solid line shows the required keyword search. The dashed line shows where the optional statements would enter.</p></div>
+<div class="figure-heading"><span class="figure-status">INSTALLED CORPUS STARTUP</span><p>Both routes start with a keyword index. The dashed path through step 3 adds a statement snapshot. The solid path skips that step.</p></div>
 <div class="visual-flow visual-corpus-startup" data-source-digest="dafc711cb4b04ddf9012b05f011958c4a08cb859c321f6af3b74c93544b05660"><svg aria-label="Before the server accepts requests" class="flow-panel" id="flow-corpus-startup-startup" role="img" viewBox="0 0 400 1102" text-anchor="middle" font-family="Arial, sans-serif" font-size="17"><text class="vf-title" x="200" y="26"><tspan x="200" dy="0">Before the server accepts requests</tspan></text><g data-node="settings"><rect class="vf-node sketch" height="105" rx="6" width="280" x="80" y="52" fill="#eff5f1"/><path class="outline" d="M85.0 52.0 Q220.0 54.0 355.0 52.0 Q360.0 52.0 360.0 57.0 Q361.2 104.5 360.0 152.0 Q360.0 157.0 355.0 157.0 Q220.0 157.3 85.0 157.0 Q80.0 157.0 80.0 152.0 Q80.0 104.5 80.0 57.0 Q80.0 52.0 87.0 52.0 L94.0 52.4" fill="none" stroke="#195c60"/><text class="vf-title" x="220" y="85.5"><tspan x="220" dy="0">1. Check the settings</tspan></text><text class="vf-label" x="220" y="113.5"><tspan x="220" dy="0">Verify the token and the pair of</tspan><tspan x="220" dy="22">statement options.</tspan></text></g><g data-node="corpus"><rect class="vf-node sketch" height="105" rx="6" width="280" x="80" y="232" fill="#eff5f1"/><path class="outline" d="M85.0 232.0 Q220.0 231.7 355.0 232.0 Q360.0 232.0 360.0 237.0 Q357.5 284.5 360.0 332.0 Q360.0 337.0 355.0 337.0 Q220.0 337.9 85.0 337.0 Q80.0 337.0 80.0 332.0 Q79.9 284.5 80.0 237.0 Q80.0 232.0 87.0 232.0 L94.0 232.4" fill="none" stroke="#195c60"/><text class="vf-title" x="220" y="265.5"><tspan x="220" dy="0">2. Verify the corpus</tspan></text><text class="vf-label" x="220" y="293.5"><tspan x="220" dy="0">Check the files and selected IDs,</tspan><tspan x="220" dy="22">then fit TF-IDF.</tspan></text></g><g data-node="snapshot"><rect class="vf-node sketch" height="105" rx="6" width="240" x="140" y="412" fill="#eff5f1"/><path class="outline" d="M145.0 412.0 Q260.0 414.3 375.0 412.0 Q380.0 412.0 380.0 417.0 Q379.1 464.5 380.0 512.0 Q380.0 517.0 375.0 517.0 Q260.0 518.4 145.0 517.0 Q140.0 517.0 140.0 512.0 Q142.2 464.5 140.0 417.0 Q140.0 412.0 147.0 412.0 L154.0 412.4" fill="none" stroke="#195c60"/><text class="vf-title" x="260" y="445.5"><tspan x="260" dy="0">3. Build the snapshot</tspan></text><text class="vf-label" x="260" y="473.5"><tspan x="260" dy="0">Use the PDF bytes and</tspan><tspan x="260" dy="22">declared fiscal periods.</tspan></text></g><g data-node="application"><rect class="vf-node sketch" height="105" rx="6" width="280" x="80" y="616" fill="#eff5f1"/><path class="outline" d="M85.0 616.0 Q220.0 614.8 355.0 616.0 Q360.0 616.0 360.0 621.0 Q359.7 668.5 360.0 716.0 Q360.0 721.0 355.0 721.0 Q220.0 720.1 85.0 721.0 Q80.0 721.0 80.0 716.0 Q77.6 668.5 80.0 621.0 Q80.0 616.0 87.0 616.0 L94.0 616.4" fill="none" stroke="#195c60"/><text class="vf-title" x="220" y="649.5"><tspan x="220" dy="0">4. Build the application</tspan></text><text class="vf-label" x="220" y="677.5"><tspan x="220" dy="0">Set up keyword search with or</tspan><tspan x="220" dy="22">without the statement index.</tspan></text></g><g data-node="recheck"><rect class="vf-node sketch" height="105" rx="6" width="280" x="80" y="796" fill="#eff5f1"/><path class="outline" d="M85.0 796.0 Q220.0 794.4 355.0 796.0 Q360.0 796.0 360.0 801.0 Q360.2 848.5 360.0 896.0 Q360.0 901.0 355.0 901.0 Q220.0 898.3 85.0 901.0 Q80.0 901.0 80.0 896.0 Q82.7 848.5 80.0 801.0 Q80.0 796.0 87.0 796.0 L94.0 796.4" fill="none" stroke="#195c60"/><text class="vf-title" x="220" y="829.5"><tspan x="220" dy="0">5. Recheck the inputs</tspan></text><text class="vf-label" x="220" y="857.5"><tspan x="220" dy="0">Compare the corpus and any</tspan><tspan x="220" dy="22">statement identities again.</tspan></text></g><g data-node="listener"><rect class="vf-node sketch" height="105" rx="6" width="280" x="80" y="976" fill="#eff5f1"/><path class="outline" d="M85.0 976.0 Q220.0 975.1 355.0 976.0 Q360.0 976.0 360.0 981.0 Q359.6 1028.5 360.0 1076.0 Q360.0 1081.0 355.0 1081.0 Q220.0 1079.2 85.0 1081.0 Q80.0 1081.0 80.0 1076.0 Q77.4 1028.5 80.0 981.0 Q80.0 976.0 87.0 976.0 L94.0 976.4" fill="none" stroke="#195c60"/><text class="vf-title" x="220" y="1009.5"><tspan x="220" dy="0">6. Start Uvicorn</tspan></text><text class="vf-label" x="220" y="1037.5"><tspan x="220" dy="0">Accept requests only after the</tspan><tspan x="220" dy="22">application is ready.</tspan></text></g><g data-edge="settings-corpus" data-from="settings" data-to="corpus"><defs><marker id="corpus-startup-settings-corpus" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"/></marker></defs><path class="vf-edge" d="M220 157 V223" marker-end="url(#corpus-startup-settings-corpus)" fill="none" stroke="#195c60" stroke-width="2"/><text class="vf-label" x="220" y="194"><tspan x="220" dy="0">Settings valid</tspan></text></g><g data-edge="corpus-snapshot" data-from="corpus" data-to="snapshot"><defs><marker id="corpus-startup-corpus-snapshot" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"/></marker></defs><path class="vf-edge" d="M220 337 V403" marker-end="url(#corpus-startup-corpus-snapshot)" stroke-dasharray="7 5" fill="none" stroke="#195c60" stroke-width="2"/><text class="vf-label" x="220" y="374"><tspan x="220" dy="0">Both options set</tspan></text></g><g data-edge="snapshot-app" data-from="snapshot" data-to="application"><defs><marker id="corpus-startup-snapshot-app" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"/></marker></defs><path class="vf-edge" d="M249 517 V607" marker-end="url(#corpus-startup-snapshot-app)" stroke-dasharray="7 5" fill="none" stroke="#195c60" stroke-width="2"/><text class="vf-label" x="249" y="566"><tspan x="249" dy="0">Index ready</tspan></text></g><g data-edge="app-recheck" data-from="application" data-to="recheck"><defs><marker id="corpus-startup-app-recheck" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"/></marker></defs><path class="vf-edge" d="M220 721 V787" marker-end="url(#corpus-startup-app-recheck)" fill="none" stroke="#195c60" stroke-width="2"/><text class="vf-label" x="220" y="758"><tspan x="220" dy="0">Application ready</tspan></text></g><g data-edge="recheck-listener" data-from="recheck" data-to="listener"><defs><marker id="corpus-startup-recheck-listener" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"/></marker></defs><path class="vf-edge" d="M220 901 V967" marker-end="url(#corpus-startup-recheck-listener)" fill="none" stroke="#195c60" stroke-width="2"/><text class="vf-label" x="220" y="938"><tspan x="220" dy="0">Inputs unchanged</tspan></text></g><g data-edge="corpus-app-without-index" data-from="corpus" data-to="application"><defs><marker id="corpus-startup-corpus-app-without-index" markerheight="7" markerwidth="7" orient="auto" refx="8" refy="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#3155a3"/></marker></defs><path class="vf-edge" d="M80 284.5 H32 V668.5 H71" marker-end="url(#corpus-startup-corpus-app-without-index)" fill="none" stroke="#195c60" stroke-width="2"/><text class="vf-label" x="65" y="470.5"><tspan x="65" dy="0">Neither</tspan><tspan x="65" dy="22">option set</tspan></text></g></svg></div><details class="architecture-overview"><summary>Read the accessible relationship list</summary><div aria-label="Readable architecture relationships" class="relationship-map"><section class="relationship-node" id="corpus-startup-settings"><h4>01 · Check startup settings</h4><p>Token + paired statement options</p><ul aria-label="Outgoing relationships"><li data-edge="settings-corpus"><span>valid settings</span><span aria-hidden="true">→</span><a href="#corpus-startup-corpus">02 · Verify corpus + fit TF-IDF</a></li></ul></section><section class="relationship-node" id="corpus-startup-corpus"><h4>02 · Verify corpus + fit TF-IDF</h4><p>Completed artifacts + selected IDs</p><ul aria-label="Outgoing relationships"><li data-edge="corpus-snapshot"><span>both supplied</span><span aria-hidden="true">→</span><a href="#corpus-startup-snapshot">03 · Build statement snapshot</a></li><li data-edge="corpus-app-without-index"><span>both absent</span><span aria-hidden="true">→</span><a href="#corpus-startup-application">04 · Construct HTTP application</a></li></ul></section><section class="relationship-node" id="corpus-startup-snapshot"><h4>03 · Build statement snapshot</h4><p class="relationship-tag">Only when both options supplied</p><p>PDF bytes + fiscal declarations</p><ul aria-label="Outgoing relationships"><li data-edge="snapshot-app"><span>frozen index</span><span aria-hidden="true">→</span><a href="#corpus-startup-application">04 · Construct HTTP application</a></li></ul></section><section class="relationship-node" id="corpus-startup-application"><h4>04 · Construct HTTP application</h4><p>Lexical service + index or None</p><ul aria-label="Outgoing relationships"><li data-edge="app-recheck"><span>app built</span><span aria-hidden="true">→</span><a href="#corpus-startup-recheck">05 · Recheck retained inputs</a></li></ul></section><section class="relationship-node" id="corpus-startup-recheck"><h4>05 · Recheck retained inputs</h4><p>Corpus + any statement identities</p><ul aria-label="Outgoing relationships"><li data-edge="recheck-listener"><span>unchanged</span><span aria-hidden="true">→</span><a href="#corpus-startup-listener">06 · Start the Uvicorn listener</a></li></ul></section><section class="relationship-node" id="corpus-startup-listener"><h4>06 · Start the Uvicorn listener</h4><p>Only after assembly succeeds</p><p class="relationship-terminal">No outgoing connection in this source diagram.</p></section></div></details><p class="visual-export-links">SVG panels: <a href="https://1235357.github.io/figures/corpus-startup-panel-1-3d5a4afb1e-5dda0f2804.svg">Panel 1</a> · <a href="https://1235357.github.io/figures/corpus-startup-exports.json">Version mapping</a> · <a class="panel-download" href="figures/corpus-startup-panels.excalidraw" download>Download editable panels</a></p><details class="architecture-overview"><summary>Open the complete interactive diagram</summary><a href="https://1235357.github.io/figures/corpus-startup.archify.html">Archify map of the installed corpus startup path ↗</a></details>
-<figcaption>Figure 2 · Both statement settings can be absent. Supplying either makes both checks necessary. <a href="https://1235357.github.io/figures/corpus-startup.archify.json">Editable JSON</a> · <a href="https://1235357.github.io/figures/corpus-startup.archify.html?theme=light">Open full-size →</a>.</figcaption>
+<figcaption>Figure 2 · Both paths meet again at step 4. Step 5 checks the selected PDFs only if the application took the dashed path. <a href="https://1235357.github.io/figures/corpus-startup.archify.json">Editable JSON</a> · <a href="https://1235357.github.io/figures/corpus-startup.archify.html?theme=light">Open full-size →</a>.</figcaption>
 </figure>
 
 <h3 id="minimal-fail-fast-startup-trace">Three startup cases in a local test</h3>
-<p data-kind="e" data-topic="Local startup test" data-for="Checking a saved build">This test calls <code>create_corpus_app</code> with a valid index, then one statement path, then a one-byte edit to <code>chunks.jsonl</code>; only the first starts.</p>
-<pre><code class="language-python">from pathlib import Path
-from secrets import token_urlsafe
-from tempfile import TemporaryDirectory
-import sys
+<p data-kind="e" data-topic="Local startup test" data-for="Checking a saved build">A local test adds one newline to a generated PDF. The running application still returns the same cell, <code>2860</code>. A fresh keyword search still finds its saved passage. A fresh application with statements enabled rejects the PDF.</p>
+<p>A newline changes the file’s bytes while leaving the printed table intact. The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py#L35-L65">test fixture</a> supplies its own PDF, passages and fiscal declaration. The number comes from this synthetic table. In the keyword route the same test checks a citation and the answer field stays empty.</p>
+<p>In a checkout of <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/pyproject.toml">revision b94c92f</a> with the <code>api</code> and <code>dev</code> extras installed, save this as <code>tests/test_restart_example.py</code>. The test client calls the application in memory.</p>
+<pre><code class="language-python">import pytest
 from fastapi.testclient import TestClient
-from nvidia_rag.serving import create_corpus_app
+from test_serving import HEADERS, QUESTION, create, statement_corpus
 
-sys.path.insert(0, str(Path.cwd() / "tests"))
-from test_corpus_recipe import Artifact
 
-tok = token_urlsafe(32)
-hdrs = {"Authorization": f"Bearer {tok}"}
-mk = lambda a, **kw: create_corpus_app(
-    {"NVIDIA_RAG_API_TOKEN": tok}, artifact_dir=a.directory,
-    source_registry=a.registry, threshold=0.0, top_k=5, document_ids=None, **kw,
-)
+def amount(client):
+    response = client.post("/v1/statement-candidates", headers=HEADERS,
+                           json={"question": QUESTION})
+    assert response.status_code == 200
+    return response.json()["cells"][0]["amount"]
 
-with TemporaryDirectory() as d:
-    art = Artifact(Path(d))
-    with TestClient(mk(art)) as c:
-        print("ready:", c.get("/readyz", headers=hdrs).json()["status"])
-        print("lexical:", c.post("/v1/query", headers=hdrs, json={"question": "Revenue"}).json()["citations"])
-        print("statement:", c.post("/v1/statement-candidates", headers=hdrs, json={"question": "Net income?"}).json()["reason"])
-    for label, fn in (("one path", lambda: mk(art, statement_source_dir=Path(d))),
-                      ("1-byte drift", lambda: (art.directory / "chunks.jsonl").write_bytes((art.directory / "chunks.jsonl").read_bytes() + b"\n") or mk(art))):
-        try: fn()
-        except ValueError as e: print(f"{label}: {e}")
+
+def test_restart(statement_corpus):
+    corpus, report, periods = statement_corpus
+    pdf = report.pdf_path
+    options = dict(statement_source_dir=pdf.parent,
+                   statement_fiscal_declarations=periods)
+
+    with TestClient(create(corpus, **options)) as running:
+        assert amount(running) == "2860"
+        pdf.write_bytes(pdf.read_bytes() + b"\n")
+        assert amount(running) == "2860"
+
+    with TestClient(create(corpus)) as search:
+        reply = search.post("/v1/query", headers=HEADERS,
+                            json={"question": "Revenue"})
+        assert reply.status_code == 200
+        assert reply.json()["citations"] == ["nvidia-fy2025-q2 p.1"]
+        assert reply.json()["answer"] == ""
+        disabled = search.post("/v1/statement-candidates", headers=HEADERS,
+                               json={"question": QUESTION})
+        assert disabled.status_code == 503
+        assert disabled.json()["reason"] == "STATEMENT_INDEX_NOT_CONFIGURED"
+
+    with pytest.raises(ValueError, match="statement source PDF identity mismatch"):
+        create(corpus, **options)
+    with pytest.raises(ValueError, match="must be supplied together"):
+        create(corpus, statement_source_dir=pdf.parent)
+
+    chunks = corpus.directory / "chunks.jsonl"
+    chunks.write_bytes(chunks.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="manifest chunks hash mismatch"):
+        create(corpus)
 </code></pre>
-<pre><code class="language-text">ready: ready
-lexical: ['report p.1']
-statement: STATEMENT_INDEX_NOT_CONFIGURED
-one path: statement_source_dir and statement_fiscal_declarations must be supplied together
-1-byte drift: manifest chunks hash mismatch
+<pre><code class="language-text">python -m pytest -q tests/test_restart_example.py
 </code></pre>
+<p data-kind="t" data-topic="The same edit in the passage file" data-for="Checking a saved build">The final check repeats the keyword restart. Adding the same newline to the passage file changes a fingerprint the keyword loader actually compares. This time the manifest check stops the restart.</p>
 <h2 id="multi-hop-decomposition-readiness-probes-over-pinned-snapshots">Keeping two lookups on the same version</h2>
-<p data-kind="e" data-topic="A comparison across years" data-for="Checking a saved build">Comparing last year’s operating margin against this year’s target takes two lookups. Figure 3 pins both hops to one saved snapshot so the reply never mixes revisions and refuses explicitly if either fact is missing.</p>
+<p data-kind="e" data-topic="A comparison across years" data-for="Checking a saved build">Suppose a reader wants to compare last year’s operating margin with this year’s target. In the design below, both lookups use the same saved set of reports. If the set contains the past margin but no target, the reply identifies the missing target and leaves the comparison open.</p>
 
 <figure class="kunling-figure" id="multihop-decomposition-loop-figure">
 <div class="diagram-scroll-frame">
 <a href="figures/08b-multihop-decomposition-loop.svg"><img width="980" height="420" alt="Multi-hop decomposition diagram showing two sub-queries over a pinned snapshot, followed by synthesis when both succeed or an explicit refusal when a hop is missing." decoding="async" loading="eager" src="figures/08b-multihop-decomposition-loop.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Multi-Hop Reasoning: Query Decomposition, Independent Sub-Queries &amp; Hop Synthesis</div><div class="figure-label"><b>Multi-Hop Question</b><span class="figure-path">→ Query Decomposer</span></div><div class="figure-label"><b>Query Decomposer</b><span>Break Sub-Hops</span><span class="figure-path">→ Sub-Query q1</span><span class="figure-path">→ Sub-Query q2</span></div><div class="figure-label"><b>Sub-Query q1</b><span>Fetch Metric A Row</span><span class="figure-path">→ Pinned Corpus</span></div><div class="figure-label"><b>Sub-Query q2</b><span>Fetch Period B Cap</span><span class="figure-path">→ Pinned Corpus</span></div><div class="figure-label"><b>Pinned Corpus</b><span class="figure-path">Hits → All Hops Found?</span></div><div class="figure-label"><b>All Hops Found?</b><span class="figure-path">Complete → Synthesized Cited Reply</span><span class="figure-path">Gap in Hop 2 → Missing-Hop Refusal</span></div><div class="figure-label"><b>Synthesized Cited Reply</b></div><div class="figure-label"><b>Missing-Hop Refusal</b><span>Abstain Without Guess</span></div></div></details>
-<figcaption>Figure 3 · Each lookup checks its source and period before the comparison runs.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08b-multihop-decomposition-loop.excalidraw" download>Excalidraw ↓</a><a href="figures/08b-multihop-decomposition-loop.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>Figure 3 · This proposed comparison needs two facts. A valid snapshot can still lack one of them.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08b-multihop-decomposition-loop.excalidraw" download>Excalidraw ↓</a><a href="figures/08b-multihop-decomposition-loop.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="c" data-topic="Proposed vector checks">For vector deployments, Figure 4 extends startup checks by verifying embedding dimensions against the active encoder and running a canary query for a known passage before <code>/readyz</code> reports success.</p>
+<p data-kind="c" data-topic="Proposed vector checks">Figure 4 proposes two more checks for a vector index. Compare the stored dimensions with the active encoder, then search for a known passage before reporting readiness.</p>
 
 <figure class="kunling-figure" id="startup-readiness-probe-figure">
 <div class="diagram-scroll-frame"><a href="figures/08c-startup-readiness-probe.svg"><img width="1160" height="640" alt="Schematic of a vector service design with checksum checks, dimension checks, a canary query and a readiness route." decoding="async" loading="eager" src="figures/08c-startup-readiness-probe.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Chapter 08: Source-Bound Startup &amp; Fail-Fast Readiness Probes</div><div class="figure-annotation">Verifying index manifest, embedding dimension, and corpus checksum before serving the first query</div><div class="figure-annotation">Zone A · Artifact checksum &amp; dimension compatibility</div><div class="figure-annotation">Zone B · Readiness probe &amp; zero-silent-corruption startup</div><div class="figure-annotation">Solid arrows: source-bound startup checks | Dashed crimson: fail-fast exit on manifest or dimension drift.</div><div class="figure-label"><b>Load Manifest</b><span>01 Reads corpus + model SHA Pins exact chunk schema</span><span class="figure-path">hash → Checksum Audit</span></div><div class="figure-label"><b>Checksum Audit</b><span>02 Verifies index file bytes Catches partial writes</span><span class="figure-path">dim → Dim &amp; Metric Check</span></div><div class="figure-label"><b>Dim &amp; Metric Check</b><span>03 384-d cosine == embedder Blocks vector mismatch</span><span class="figure-path">verified index handle → Warmup Query</span></div><div class="figure-label"><b>Warmup Query</b><span>04 Runs 1 golden canary Verifies top-1 citation</span><span class="figure-path">200 → Ready Endpoint</span></div><div class="figure-label"><b>Ready Endpoint</b><span>05 Flips /ready -&gt; HTTP 200 Opens live traffic gate</span><span class="figure-path">exit → Fail-Fast Exit</span></div><div class="figure-label"><b>Fail-Fast Exit</b><span>06 Mismatch -&gt; exit non-zero Never serves bad index</span></div></div></details>
-<figcaption>Figure 4 · The proposed test query checks that the loaded vector index can find a known passage.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08c-startup-readiness-probe.excalidraw" download>Excalidraw ↓</a><a href="figures/08c-startup-readiness-probe.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>Figure 4 · In this proposed vector service, a known query must return the expected first citation. Its example readiness route is <code>/ready</code>. The installed keyword service uses <code>/readyz</code>.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/08c-startup-readiness-probe.excalidraw" download>Excalidraw ↓</a><a href="figures/08c-startup-readiness-probe.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="applied-in-my-project">What the current service checks</h2>
-<p data-kind="e" data-topic="Keyword search today" data-for="Checking a saved build">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a> (commit <code>b94c92f</code>, acceptance reference <code>9687491</code>), <code>/v1/query</code> serves keyword search only after both file-integrity checks pass, while the <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">corpus inspection step of the interactive browser RAG notebook</a> displays the saved source records directly in the browser. Two-step comparison and vector readiness checks remain design proposals.</p>
-<p data-kind="c" data-topic="Code and test record">The startup checks live in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus.py</a>. The corresponding evidence is in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">test_serving.py</a> and <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">acceptance #38428973799</a>.</p>
+<p data-kind="e" data-topic="Keyword search today" data-for="Checking a saved build">At revision <code>b94c92f</code> of <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, a successful keyword restart leaves one question open. Does the page a reader opens today still match the copy used for extraction?</p>
+<p>For the revised page 4, the operator needs to check the actual PDF against the registry. If the correction should replace yesterday’s figures, review the revision, update the registry, rebuild the passages and point the citation at the matching copy. Restarting against the old four files leaves the old text in place.</p>
+<p>The <a href="https://1235357.github.io/browser-rag/notebook.html#cell-corpus">browser notebook</a> shows saved records. The two-step comparison and vector checks are proposed extensions.</p>
+<p data-kind="c" data-topic="Code and test record">The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py">startup code</a> takes <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/serving.py#L59-L105">four initial fingerprints</a>. The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py">corpus loader</a> checks <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/corpus.py#L246-L289">the stored records</a>. Only the optional <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/statement_startup.py#L221-L255">statement loader</a> reads the selected PDFs on this path.</p>
+<p>The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_serving.py">startup tests</a> cover both settings. The <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/docs/acceptance/enterprise-startup-release-20261013.json#L1-L19">saved record</a> for <a href="https://github.com/1235357/nvidia-financial-rag/actions/runs/38428973799">run 38428973799</a> identifies the tested revision as <code>9687491</code>. Those checks used synthetic data and left financial correctness open.</p>
 </div>
-<nav class="turn" aria-label="Next and previous">← <a href="07-operational-receipts.html">Cancelling a browser request</a> <a href="09-structured-data-rag.html">Arithmetic on the wrong rows</a> →</nav></article></main></body></html>
+<nav class="turn" aria-label="Next and previous"><a href="07-operational-receipts.html" rel="prev"><span aria-hidden="true">←</span> Cancelling a browser request</a> <a href="09-structured-data-rag.html" rel="next">Arithmetic on the wrong rows <span aria-hidden="true">→</span></a></nav></article></main></body></html>

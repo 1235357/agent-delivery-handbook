@@ -3,17 +3,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agreement without a winner · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="42"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 42</small>
-<h1>Agreement without a winner</h1><p id="thought">Two reviewers have to choose between installing an update and keeping the current version. Looking at <a class="wiki" href="blog-reviewreceipt-blind.html" data-hint="A and B are positions on a screen. Recover the draft behind each position before comparing the reviewers’ choices.">what each person clicked</a> reveals agreement. Did either draft win?</p></header>
-<ol class="trace" aria-label="Sequence"><li>Two drafts</li><li>Both abstain</li><li>No winner</li></ol><div class="prose"><span id="reviewreceipt-how-can-both-reviewers-agree-without-choosing-a-winner"></span>
-<p data-kind="c" data-topic="When a green agreement flag misleads">The ticket leaves out the software version. Both reviewers have a good reason to wait. A summary that reports only their agreement might lead a support agent to send a reply anyway.</p>
-<p data-kind="e" data-topic="The missing version" data-for="Matching abstentions">Both reviewers click <strong>Tie / cannot judge</strong>. A simple comparison prints <code>"agreement": true</code>. The reviewers agreed to wait. Neither chose a draft to send.</p>
+<h1>Agreement without a winner</h1><p id="thought">Two reviewers read the same update ticket. The summary says they agree. Open <a class="wiki" href="blog-reviewreceipt-blind.html" data-hint="A and B are positions on a screen. Recover the draft behind each position before comparing the reviewers’ choices.">their ballots</a> and both have chosen “Cannot judge.” Which draft should go to the customer?</p></header>
+<div class="prose">
+<figure id="equal-ballots" class="evidence paths" data-outline="When equal votes name a draft" aria-labelledby="equal-ballots-name">
+<figcaption><strong id="equal-ballots-name">When equal votes name a draft</strong> Each row shows the stored choices of two distinct reviewers after reveal. A value of 1 means Update. A dash means the person abstained.</figcaption>
+<dl>
+<div><dt>Both abstain</dt><dd><span class="chunks"><i>—</i><i>—</i></span><span class="reading-result">Inconclusive</span></dd></div>
+<div><dt>Both choose Update</dt><dd><span class="chunks"><i>1</i><i>1</i></span><span class="reading-result">Aligned on Update</span></dd></div>
+</dl>
+</figure>
+<span id="reviewreceipt-how-can-both-reviewers-agree-without-choosing-a-winner"></span>
+<p data-kind="c" data-topic="When a green agreement flag misleads">The ticket leaves out the installed version. Both reviewers have a reason to wait. A support agent who sees only the agreement flag could send a reply too soon.</p>
+<p data-kind="e" data-topic="The missing version" data-for="Matching abstentions">The interface offers “Tie / cannot judge.” Choosing it twice makes a simple equality check return <code>true</code>. The next step is to ask for the missing version.</p>
 <h2 id="what-did-each-person-actually-choose">Two ways to agree</h2>
-<p data-kind="e" data-topic="The update draft" data-for="Translating screen positions">To prevent column bias, reviewers see <a href="blog-reviewreceipt-blind.html">the same two drafts in opposite orders</a>, putting Update under A for the first reviewer and under B for the second.</p>
+<p data-kind="e" data-topic="The update draft" data-for="Translating screen positions">To vary the screen position, the two reviewers see <a href="blog-reviewreceipt-blind.html">the same drafts in opposite orders</a>. Update occupies A on the first screen and B on the second.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -38,20 +46,11 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Translating screen positions">Once both ballots lock, the <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> translates each screen letter back to its original draft number in <code>canonical</code>, mapping both Update clicks to 1 and storing any <strong>abstention</strong> as <code>null</code>.</p>
-<p data-kind="d" data-topic="Matching abstentions">That single storage choice creates a subtle bug if downstream code compares raw values with <code>===</code>. In JavaScript, <code>null === null</code> evaluates to true just like <code>1 === 1</code>, even though only the second pair reflects a shared choice to send a draft.</p>
-<div class="compare-pair">
-<div class="compare-card is-positive">
-<p class="compare-title">“We both picked Update.”</p>
-<p>Both votes map to 1. Check the reviewers’ reasons against the release notes before sending the reply.</p>
-</div>
-<div class="compare-card is-negative">
-<p class="compare-title">“We both need the version.”</p>
-<p>Both votes map to <code>null</code>. Get the missing detail and review the drafts again.</p>
-</div>
-</div>
+<p data-kind="d" data-topic="Translating screen positions">After both ballots lock, the <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> translates each letter into a draft number. The <code>canonical</code> field holds <code>1</code> for Update. An abstention leaves the field <code>null</code>.</p>
+<p data-kind="d" data-topic="Matching abstentions">In JavaScript, <code>null === null</code> and <code>1 === 1</code> both return <code>true</code>. The first comparison describes two missing choices. Only the second identifies a draft.</p>
+
 <h2 id="applied-in-reviewreceipt-exports">How the report distinguishes those votes</h2>
-<p data-kind="d" data-topic="Reporting an outcome">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25">receipt formatter</a> requires revealed votes from two people before distinguishing shared choices from shared abstentions.</p>
+<p data-kind="d" data-topic="Reporting an outcome">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25">receipt formatter</a> checks that two distinct reviewers have revealed their votes. It then looks at the choices themselves.</p>
 <p data-kind="e" data-topic="Four pairs of votes" data-for="Reporting an outcome">I tested sample votes in <code>votes.mjs</code> from the <a href="https://github.com/1235357/reviewreceipt-deepspace/tree/b123d672b911a29da43ff9708fbeec68d1a548b5">project root</a> using <code>node votes.mjs</code> under Node.js 24.</p>
 <pre><code class="language-js">import { reviewOutcome } from './src/scope/decision-receipt.ts';
 
@@ -70,5 +69,5 @@ true inconclusive
 false disagreement
 true null
 </code></pre>
-<p data-kind="t" data-topic="Equal values and split votes" data-for="Reporting an outcome">Comparing those four lines shows why equality alone misleads. The first pair both chose Update and returned <code>aligned</code>, whereas the second both abstained and yielded <code>inconclusive</code>. On line three, <code>disagreement</code> reflects one Update vote and one abstention (nobody picked Keep), and line four returns <code>null</code> because the same reviewer ID appears twice.</p>
-<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-reviewreceipt-blind.html">The same answers in reverse order</a> <a href="blog-osef-video-evidence.html">Finding the clip behind a plan</a> →</nav></article></main></body></html>
+<p data-kind="t" data-topic="Equal values and split votes" data-for="Reporting an outcome">The first pair chose Update. The second pair both abstained. The third pair produced <code>disagreement</code> with one Update vote and one abstention, so nobody chose Keep. In the last pair the same reviewer appears twice. The formatter returns <code>null</code>.</p>
+<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-reviewreceipt-blind.html" rel="prev"><span aria-hidden="true">←</span> The same answers in reverse order</a> <a href="blog-osef-video-evidence.html" rel="next">Finding the clip behind a plan <span aria-hidden="true">→</span></a></nav></article></main></body></html>

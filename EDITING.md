@@ -1,6 +1,6 @@
 # Editing a chapter for a reader who just arrived
 
-The [cover](notes/index.html) offers three stories. A number changes when one row comes back, a working service refuses a browser and two apparently different votes agree. A new story belongs on the cover if its opening picture makes a different problem easier to understand. Keep earlier links working when replacing a selection.
+The [cover](notes/index.html) opens with Agent Continue and offers three short examples. A number changes when one row comes back, a working service refuses a browser and two apparently different votes agree. A new story belongs on the cover if its opening picture makes a different problem easier to understand. Keep earlier links working when replacing a selection.
 
 ## Try the picture first
 
@@ -57,11 +57,19 @@ Before publishing, revisit the middle of the first chapter at #current-architect
 
 ### Search and return to the same place
 
-The chapter rail searches titles, openings, concept definitions and passage headings. A matching heading links to its paragraph. Keep existing headings when the intended destination has not changed. After an edit, run `python -B network.py` to refresh the index and CSS references in both the HTML and the case templates. Then run `python -B network.py --check`. The named concept should appear in the prose so the reader can open its definition.
+The cover and the chapter rail search titles, openings, concept definitions and passage headings. A matching heading links to its paragraph. Keep existing headings when the intended destination has not changed. After an edit, run `python -B network.py` to refresh the index and CSS references in both the HTML and the case templates. Then run `python -B network.py --check`. The named concept should appear in the prose so the reader can open its definition.
 
 Tab to a backlink, check that the quoted words are highlighted and press Alt+Down to enter the preview. Escape returns to the link. On a phone, check that the first tap opens the card and that opening the citation moves to the original paragraph. For tables with at least three columns, try both row and column views at a narrow width. Make sure the row labels still identify the values.
 
 Give each diagram its source dimensions, a short caption and a text view. In the enlarged image, check Text, Diagram, Fit and the return to the original position. Review the numbers on the axes when writing the caption. In Chapter 43, the orange bars rank candidate videos and the blue bars show planner attention. In the soap example their peaks belong to different recordings.
+
+### Test a return across two different pages
+
+Run <code>node check-reader.cjs</code> and <code>node check-return.cjs</code> with the external jsdom installation described in the README. Set <code>PORTFOLIO_DIST</code> to the current portfolio build to check project destinations and their fragments.
+
+Choose all three rows in Chapter 9. Open the Chapter 5 preview from the opening sentence and follow it. The return link should restore the original paragraph, selected rows and 75.84% result. In the case lab, move the interruption across the call, follow the selected replay and check both the local state and provider count. Verify the same choices after a reload. Each example needs an accessible name and the visible result must agree with its announcement.
+
+The numbered portfolio map links cover Chapters 1 through 42. Chapters 43 through 51 retain their evidence pages and a general map link. Keep all chapter URLs and older fragments reachable.
 
 ### Cross-site check
 

@@ -3,18 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recounting the videos · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="44"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 44</small>
-<h1>Recounting the videos</h1><p id="thought">A five-step tutorial can show three different sequences of three steps. Play steps 1–3, then 2–4, then 3–5. That gives us three chances to check a planner, provided someone has marked <a class="wiki" href="blog-osef-video-evidence.html" data-hint="A planner needs the right video as well as the right step. A plausible instruction can point to a clip from a different recipe.">where each step happens</a>.</p></header>
+<h1>Recounting the videos</h1><p id="thought">A five-step tutorial gives a planner three different clips to explain. Play steps 1–3, then 2–4, then 3–5. Checking those clips depends on knowing <a class="wiki" href="blog-osef-video-evidence.html" data-hint="A planner needs the right video as well as the right step. A plausible instruction can point to a clip from a different recipe.">when each step happens</a>.</p></header>
 <div class="prose"><span id="osef-which-videos-belong-in-the-ranking"></span>
-<p data-kind="c" data-topic="Why raw video counts mislead">A title such as “Make salmon” can help us find a recipe. It tells us very little about when the cook turns the fish. To check a suggested clip, we need someone to have marked that moment in the video.</p>
-<p data-kind="e" data-topic="Counting video windows" data-for="The scoring denominator">My co-authors and I audited 11 sources of instructional videos for OSEF. We counted <strong>25,750 recordings</strong> and <strong>192,493 three-step sequences</strong>. Each sequence gives us a possible time window to check. Longer tutorials contribute more windows than shorter ones.</p>
-<p data-kind="d" data-topic="The scoring denominator">The group of examples we use to compare planners is our <strong>validation set</strong>. We checked who supplied the step labels, which examples also appeared in training and how often a planner could get credit just by repeating a popular answer.</p>
+<p data-kind="c" data-topic="Why raw video counts mislead">“Make salmon” can help a reader find the right recipe. To check a suggested clip, we also need a time mark for the moment the cook turns the fish.</p>
+<p data-kind="e" data-topic="Counting video windows" data-for="The scoring denominator">My co-authors and I audited 11 sources of instructional videos for OSEF. Across training and validation, we counted <strong>25,750 eligible recordings</strong> and <strong>192,493 three-step sequences</strong>. A tutorial with more annotated steps can supply more sequences.</p>
+<p data-kind="d" data-topic="The scoring denominator">The group of examples we use to compare planners is our <strong>validation set</strong>. Each example counts once, even when several examples ask the same question. To interpret the score, we need to know which examples entered the comparison and what the planner could have learned during training.</p>
 <h2 id="read-the-two-scales-in-figure-2">One recording can supply many examples</h2>
-<p data-kind="t" data-topic="Recordings and windows" data-for="The scoring denominator">Follow a single source across Figure 2(b). A recording counts once on the left. On the right, every three-step window in that recording counts separately. Figure 2(a) shows how the questions were screened.</p>
+<p data-kind="t" data-topic="Recordings and windows" data-for="The scoring denominator">Follow COIN across Figure 2(b). A recording counts once on the left. On the right, each three-step window in that recording counts separately. COIN supplies 28.5% of the recordings and 10.0% of the windows.</p>
 
 <figure class="kunling-figure" id="osef-benchmark-audit-fig2">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img alt="OSEF Figure 2: Native query screening and census of 25,750 videos and 192,493 windows." decoding="async" height="1350" loading="eager" src="figures/osef-paper-fig2-benchmark-audit.png" width="2400"/></a></div>
@@ -23,7 +23,7 @@
 <div class="figure-label"><b>Count examples</b><span>The same row accounts for 19,269 of 192,493 examples, or 10.0%. Other sources yield many more questions per recording.</span></div>
 <div class="figure-label"><b>Check overlap</b><span>The bottom row, GUIDE, includes validation pairs that also occur in training. The audit sets this group aside.</span></div>
 </div></details>
-<figcaption><strong>Paper Figure 2 · Screening 11 video sources.</strong> Panel (a) checks the original questions. Panel (b) divides 25,750 recordings and 192,493 three-action windows into four groups. OSEF v3 (<a href="https://arxiv.org/html/2607.29401v3#S3.F2">paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
+<figcaption><strong>Paper Figure 2 · Counting recordings and windows.</strong> Panel (a) checks for action names in questions from the three sources with native labels. The other eight use separate rules. Panel (b) counts all 11 sources across training and validation. OSEF v3 (<a href="https://arxiv.org/html/2607.29401v3#S3.F2">paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 
 <p data-kind="e" data-topic="Sources with step labels" data-for="The scoring denominator">NIV supplied 147 recordings with native step labels, COIN supplied 7,341, and CrossTask supplied 2,498. Together those <strong>9,986 videos</strong> represent 38.8% of all recordings, yet their 35,179 windows account for only 18.3% of the total (<a href="https://arxiv.org/pdf/2607.29401v3#page=4">Table 2</a>).</p>
@@ -42,14 +42,14 @@
 <td>We ranked models on the selected validation examples.</td>
 </tr>
 <tr>
-<td><strong>Usable labels from captions</strong> (HiREST, GoalStep)</td>
+<td><strong>Labels derived from descriptions</strong> (HiREST, GoalStep)</td>
 <td style="text-align: right;">965</td>
 <td>We used these to check plans and left them out of the rankings.</td>
 </tr>
 <tr>
-<td><strong>Repetitive labels from captions</strong></td>
+<td><strong>Frequent repeated predictions</strong> (Charades-Ego, ActivityNet, YouCook2, EgoLearn, TACoS)</td>
 <td style="text-align: right;">12,518</td>
-<td>Repeating the most common plan can match the model’s score.</td>
+<td>On some of these sources, guessing one plan every time matched the model. Charades-Ego supplied class labels. The other four used words from descriptions.</td>
 </tr>
 <tr>
 <td><strong>GUIDE</strong></td>
@@ -63,23 +63,23 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="The COIN subset" data-for="The scoring denominator">Evaluation still scores a selected subset: out of COIN’s 19,269 windows, mixed validation kept 4,685, down from 4,700 in an earlier run (<a href="https://arxiv.org/pdf/2607.29401v3#page=33">Appendix A.2</a>).</p>
+<p data-kind="e" data-topic="The COIN subset" data-for="The scoring denominator">COIN’s original inventory of 19,269 windows included 14,569 for training and 4,700 for validation. The later comparison mixed recordings of the same task with one from another task. That version had 14,558 training windows and <strong>4,685 validation windows</strong>. The second count is the denominator for the later COIN score (<a href="https://arxiv.org/pdf/2607.29401v3#page=33">Appendix A.2</a>).</p>
 <h2 id="separate-split-overlap-from-label-degeneracy">Two ways to score well without watching closely</h2>
-<p data-kind="d" data-topic="Shortcuts in the data">A model can repeat an answer it saw during training. GUIDE lets us count how often the same question and plan appear in both sets. Even a new question can be easy to guess. In EgoLearn, one plan occurs so often that always choosing it can beat a full planner.</p>
-<div class="math-formula"><code>GUIDE exact query–plan overlap = 933 / 1,291 = 72.3%  →  722 plan hits, 0 joint hits</code></div>
+<p data-kind="d" data-topic="Shortcuts in the data">A planner can reuse an answer it saw with a familiar question. It can also guess the most common plan without reading the question at all. Counting repeated question–plan pairs checks the first possibility. Replacing every proposed plan with one fixed answer checks the second.</p>
+<div class="math-formula"><code>GUIDE validation cases with a question and plan seen together in training = 933 / 1,291 = 72.3%</code></div>
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">GUIDE · 1,291 validation cases</p>
 <p class="compare-title">The same question and plan appeared in training</p>
-<p>We found exact repeats in 933 of 1,291 cases. The saved predictions matched 722 plans but never matched the video, window and plan together (<a href="https://arxiv.org/pdf/2607.29401v3#page=37">Table A.1</a>).</p>
+<p>Across all 1,291 cases, the saved predictions matched 722 plans. None matched the recording, window and plan together. These totals leave open how often the model relied on a repeat (<a href="https://arxiv.org/pdf/2607.29401v3#page=37">Table A.1</a>).</p>
 </div>
 <div class="compare-card is-negative">
 <p class="compare-badge">EgoLearn · 5,674 cases</p>
-<p class="compare-title">One answer beat the planner</p>
-<p>We kept the predicted video and interval fixed and substituted the most frequent plan from training every time. Joint successes rose from 17 to 18.</p>
+<p class="compare-title">One fixed answer earned one more joint match</p>
+<p>We kept every predicted video and interval fixed and substituted the most frequent plan from training. The number of correct plans stayed at 105. Joint matches rose from 17 to 18.</p>
 </div>
 </div>
-<p data-kind="c" data-topic="Two independent checks">This example returns the fraction of repeated question–plan pairs and a separate count of successes after substituting the most common training plan. The field <code>loc_ok</code> says whether the planner found the right video and time window.</p>
+<p data-kind="c" data-topic="Two independent checks">This example uses one designated reference per case, as in Table A.1. Each validation row holds the reference plan. Its <code>loc_ok</code> field records whether the stored prediction found that reference’s video and time window. The function returns the fraction of repeated pairs and the number of joint matches for the fixed plan.</p>
 <pre><code class="language-python">def audit_split(train_rows, val_rows, majority_plan):
     val_rows = list(val_rows)
     if not val_rows:
@@ -90,7 +90,8 @@
     maj_hits = sum(tuple(r["plan"]) == majority_plan and r["loc_ok"] for r in val_rows)
     return overlap / len(val_rows), maj_hits  # keep overlap and majority substitution separate
 </code></pre>
-<p data-kind="e" data-topic="Searching for exact phrases" data-for="Shortcuts in the data">Although the exact target phrase appeared in 0 of 2,028 CrossTask questions and 0 of 4,685 COIN questions (<a href="https://arxiv.org/pdf/2607.29401v3#page=34">Appendix A.2</a>), closely related questions still crossed the split, showing that exact string checks miss paraphrases, reused recordings, and near-identical footage.</p>
+<p data-kind="e" data-topic="Searching for exact phrases" data-for="Shortcuts in the data">One check looked for action names inside each question. In the mixed three-step validation sets, zero of 2,028 CrossTask questions and zero of 4,685 COIN questions contained an exact action phrase from the catalogue.</p>
+<p>Another check looked for the entire question in training. It found 2,014 of those CrossTask questions and 4,312 of the COIN questions, even though the video IDs were separate. Removing an action name can still leave a familiar question. Whether the footage itself recurred remains unverified (<a href="https://arxiv.org/pdf/2607.29401v3#page=34">Appendix A.2</a>).</p>
 <h2 id="applied-in-osef">Which results we used to rank planners</h2>
-<p data-kind="c" data-topic="Comparison sets">In <a href="https://arxiv.org/html/2607.29401v3#S3">OSEF v3 (§3)</a>, we ranked planners only on NIV, COIN, and CrossTask while keeping the remaining sources as failure diagnostics (see the <a href="blog-osef-video-evidence.html">planner comparison</a> and <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF brief</a>). Even on identical predictions, <a href="blog-osef-03-reference-sensitivity.html">changing how the scorer rounds timestamps</a> can still reverse the winner.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-osef-video-evidence.html">Finding the clip behind a plan</a> <a href="blog-osef-03-reference-sensitivity.html">Different scores for the same clips</a> →</nav></article></main></body></html>
+<p data-kind="c" data-topic="Comparison sets">Of the 11 sources in <a href="https://arxiv.org/html/2607.29401v3#S3">OSEF v3 (§3)</a>, we used NIV, COIN and CrossTask for the <a href="blog-osef-video-evidence.html">planner comparison</a> summarized in the <a href="https://1235357.github.io/projects/osef-video-evidence.html">OSEF brief</a>. The other eight helped us investigate failures. Even with the same cases and predictions, <a href="blog-osef-03-reference-sensitivity.html">changing how the scorer rounds the reference times</a> can reverse the ranking.</p>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-osef-video-evidence.html" rel="prev"><span aria-hidden="true">←</span> Finding the clip behind a plan</a> <a href="blog-osef-03-reference-sensitivity.html" rel="next">Different scores for the same clips <span aria-hidden="true">→</span></a></nav></article></main></body></html>

@@ -3,17 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The objection that disappeared · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="39"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 39</small>
-<h1>The objection that disappeared</h1><p id="thought">You click Export twice and receive two reports. One automated reviewer flags <a class="wiki" href="blog-weflow-04-production-ops.html" data-hint="Two overlapping jobs can both finish successfully. Let only the worker with the current claim write the result.">the race between requests</a>. When the review summary arrives, <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html" data-hint="A summary can also lose information when a reviewer times out. The remaining reviewers may know the schedule and still miss an overnight boundary.">the only warning</a> has disappeared.</p></header>
+<h1>The objection that disappeared</h1><p id="thought">Two clicks on Export produce two reports. A reviewer spots <a class="wiki" href="blog-weflow-04-production-ops.html" data-hint="Two overlapping jobs can both finish successfully. Let only the worker with the current claim write the result.">the race between the requests</a>. A teammate opens the review summary and finds <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html" data-hint="A summary can also lose information when a reviewer times out. The remaining reviewers may know the schedule and still miss an overnight boundary.">no warning</a>. Where did the objection go?</p></header>
 <div class="prose"><p><a id="designing-debateengine-v020-adversarial-pydantic-v2-critique-minority-preservation-and-ci-sarif-gates"></a></p>
 <span id="why-a-reviewer-can-flag-a-bug-that-github-never-shows"></span>
-<p data-kind="c" data-topic="Why a green check hides a bug">A teammate deciding whether to merge a change reads the summary. The reviewer’s log contains a warning about overlapping requests. To see why it belongs in the summary, follow the two clicks.</p>
-<p data-kind="d" data-topic="A gap between operations">The first request finds an empty slot in the queue. Before it can reserve that slot, the second request checks and finds it empty too. Both start an export. The result depends on the timing of the two checks, a <strong>race condition</strong>.</p>
-<p data-kind="e" data-topic="The third reviewer" data-for="Which findings reach GitHub">When two reviewers approve the code and a third flags duplicate exports, the judge stores that objection under minority opinions. Because the GitHub exporter reads a different list, the warning disappears from the alert feed.</p>
+<p data-kind="c" data-topic="Why a green check hides a bug">The reviewer’s log records the overlap. The teammate deciding whether to merge the change may read only the summary. Following the two clicks shows why that missing comment matters.</p>
+<p data-kind="d" data-topic="A gap between operations">The first request finds an empty queue slot. Before it can reserve the slot, the second request also sees it as empty. Both start an export. When the result depends on the timing of these checks, we have a <strong>race condition</strong>.</p>
+<p data-kind="e" data-topic="The third reviewer" data-for="Which findings reach GitHub">Suppose the final report mentions the race only in a note about a minority view. A teammate reads that note and expects to see the same warning in the code scan. The exporter reads a different list.</p>
 <p><a id="1-architecture-structured-rounds-instead-of-free-text-chat"></a></p>
 <h2 id="which-review-ran">Which review ran?</h2>
 <p data-kind="c" data-topic="One round in the browser">A detail can disappear before the first reviewer sees the code. Take the <a href="https://1235357.github.io/debate-engine/?v=1dbc5c8#review">browser demo</a>’s <a href="https://github.com/1235357/debate-engine/blob/31d0bfa6488a6f5467fec7497c94ac9672f08030/demo/index.html#L2118-L2132">factorial example</a>. For <code>5</code> the function returns the number <code>120</code>. For <code>-1</code> it returns the string <code>"Error: Negative number"</code>. Multiplying that string by two gives two copies of the message. The reviewers <a href="https://github.com/1235357/debate-engine/blob/31d0bfa6488a6f5467fec7497c94ac9672f08030/src/debate_engine/orchestration/quick_critique.py#L217-L238">read the source as text</a> without running Python.</p>
@@ -40,7 +40,7 @@
 <tbody>
 <tr>
 <td>Critique</td>
-<td>Defect type, severity, evidence, proposed fix and confidence</td>
+<td>Affected area, defect type, severity, evidence, suggested fix, kind of fix and confidence</td>
 <td>Does the fix address the reported risk?</td>
 </tr>
 <tr>
@@ -88,7 +88,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Which findings reach GitHub">GitHub ingests Static Analysis Results Interchange Format (SARIF) files, and DebateEngine’s exporter reads only the judge’s critique summary, omitting objections left solely in minority opinions.</p>
+<p data-kind="d" data-topic="Which findings reach GitHub">GitHub can read a file of findings in the Static Analysis Results Interchange Format (SARIF). DebateEngine builds those findings from <code>critiques_summary</code>. An objection kept only in <code>preserved_minority_opinions</code> stays out of the file.</p>
 
 <figure class="kunling-figure" id="debate-cis-sarif-pipeline-figure">
 <div class="diagram-scroll-frame"><a href="figures/debate-cis-sarif-pipeline.svg"><img width="1160" height="660" alt="Top: two revisions produce CIS 0.50. Bottom: summary critique feeds SARIF exporter." decoding="async" loading="eager" src="figures/debate-cis-sarif-pipeline.svg"/></a></div>
@@ -100,10 +100,12 @@
 <div class="math-formula"><code>CIS = 1 - (adopted_high_severity_changes / total_stance_changes) = 1 - 1/2 = 0.50</code></div>
 <p data-kind="e" data-topic="One major revision" data-for="What the score counts">The <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/eval/metrics.py#L206-L263">scoring code</a> pairs comments with revisions by round and role. Keyword shifts count both edits as stance changes, and because one adopts a <code>MAJOR</code> suggestion, CIS lands at <code>1 − 1/2 = 0.50</code>.</p>
 <h2 id="run-the-two-checks">Changing one label, then adding one finding</h2>
-<p data-kind="c" data-topic="A local comparison">To check scoring and export locally without calling a live model, I ran this two-revision example directly through <a href="https://github.com/1235357/debate-engine/tree/e39cc22abae7c3b7e666fb56addc42faf9ab7199">DebateEngine v0.2.0</a>.</p>
+<p data-kind="c" data-topic="A local comparison">The first two lines of output come from the scorer. The next two come from the exporter. This <a href="https://github.com/1235357/debate-engine/tree/124c0e661ba933ded5d5332fc78fa2bd5da22cb2">local example</a> builds only the lists needed to isolate the export step. It runs without a model or a GitHub upload.</p>
 <pre><code class="language-python">from types import SimpleNamespace as Record
 from debate_engine.eval.metrics import compute_cis
 from debate_engine.output.sarif import consensus_to_sarif
+from debate_engine.schemas.critique import CritiqueSchema
+from debate_engine.schemas.consensus import MinorityOpinion
 
 changes = [
     dict(role="jobs", old_claim="Repeat submission starts second job",
@@ -118,15 +120,21 @@ reviews[0]["severity"] = "MINOR"
 print(compute_cis(changes, reviews).value)
 
 risk = "Two requests can both see an empty queue."
-review = Record(minority_opinions=[risk], critiques_summary=[])
+note = MinorityOpinion(
+    opinion=risk, source_role="Critic Beta",
+    source_critique_severity="MAJOR",
+    potential_risk_if_ignored="Both exports may start.")
+review = Record(preserved_minority_opinions=[note], critiques_summary=[])
 def alerts():
     results = consensus_to_sarif(review)["runs"][0]["results"]
     return [item["level"] for item in results]
 
 print(alerts())
-review.critiques_summary.append(Record(
-    severity="MAJOR", defect_type="Concurrency", target_area="Export",
-    evidence=risk, suggested_fix="Claim the job ID atomically."))
+review.critiques_summary.append(CritiqueSchema(
+    severity="MAJOR", defect_type="MISSING_CONSIDERATION",
+    target_area="Export queue", evidence=risk,
+    suggested_fix="Claim the job ID atomically.",
+    fix_kind="CONCRETE_FIX", confidence=0.8))
 print(alerts())
 </code></pre>
 
@@ -135,13 +143,14 @@ print(alerts())
 []
 ['warning']
 </code></pre>
-<p data-kind="t" data-topic="Changing the severity" data-for="What the score counts">Relabeling the job issue from <code>MAJOR</code> to <code>MINOR</code> doubled CIS from 0.5 to 1.0 without either reviewer changing a word, showing that the score tracks severity labels rather than peer pressure.</p>
+<p data-kind="t" data-topic="Changing the severity" data-for="What the score counts">Changing the job issue from <code>MAJOR</code> to <code>MINOR</code> raised CIS from 0.5 to 1.0. Neither reviewer changed a word. The score is sensitive to the severity labels.</p>
 <p><a id="pydantic-v2-enforcement-at-the-serialization-boundary"></a></p>
-<p data-kind="t" data-topic="Moving the objection" data-for="Which findings reach GitHub">Line three comes back empty because the objection sits in <code>minority_opinions</code> while the <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/output/sarif.py#L16-L38">exporter</a> reads <code>critiques_summary</code>. Moving it there as a <code>MAJOR</code> finding produces line four’s warning.</p>
+<p data-kind="t" data-topic="Moving the objection" data-for="Which findings reach GitHub">Line three is empty. Keep the minority note and add the same risk as a <code>MAJOR</code> critique. Now the <a href="https://github.com/1235357/debate-engine/blob/124c0e661ba933ded5d5332fc78fa2bd5da22cb2/src/debate_engine/output/sarif.py#L16-L38">exporter</a> finds a warning. With no source region, it <a href="https://github.com/1235357/debate-engine/blob/124c0e661ba933ded5d5332fc78fa2bd5da22cb2/src/debate_engine/output/sarif.py#L59-L74">fills in line one</a>. You still have to locate the two queue operations.</p>
+<p>In a real run the <a href="https://github.com/1235357/debate-engine/blob/124c0e661ba933ded5d5332fc78fa2bd5da22cb2/src/debate_engine/orchestration/evidence.py#L85-L94">final step</a> puts the readable, anonymized critiques into the summary. If a critique already contains the warning, it survives even when the judge favors another proposal. Check what the reviewers actually returned.</p>
 <p><a id="4-honest-operational-boundaries-limitations"></a></p>
 <h2 id="applied-in-debateengine-v020">The concurrency test to run before merging</h2>
 <p data-kind="e" data-topic="Releasing two requests" data-for="A gap between operations">I co-authored <a href="https://github.com/1235357/debate-engine/tree/e39cc22abae7c3b7e666fb56addc42faf9ab7199">DebateEngine v0.2.0</a> with <code>JerryshuaiwuDong</code> as an open-source Python package built with Pydantic v2 and a <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/.github/workflows/debate-review.yml">GitHub Actions SARIF workflow</a>.</p>
 <p>Before merging a fix, I would pause two requests sharing a job key right after lookup and release them together; the service should return one identifier to both callers and enqueue exactly one job.</p>
 <p data-kind="c" data-topic="An earlier failure">If <a href="blog-debate-engine-02-quorum-and-partial-review.html">a reviewer times out</a>, the objection may never reach the judge.</p>
 <p><a id="5-unseen-diagnostic-self-check-transfer-test"></a></p>
-<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-cs496-02-audit-the-receipt.html">Following a sentence back to its source</a> <a href="blog-debate-engine-02-quorum-and-partial-review.html">When a reviewer drops out</a> →</nav></article></main></body></html>
+<span id="quick-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-cs496-02-audit-the-receipt.html" rel="prev"><span aria-hidden="true">←</span> Following a sentence back to its source</a> <a href="blog-debate-engine-02-quorum-and-partial-review.html" rel="next">When a reviewer drops out <span aria-hidden="true">→</span></a></nav></article></main></body></html>

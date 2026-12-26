@@ -3,14 +3,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A reply moves into a group chat · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=dd9f2aa2f29a" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=35dfc451dc48" defer></script><link rel="stylesheet" href="edition.css?v=1ba81ebc1a5e"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=1928fd53023e" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=7839cb90fae2" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
-<nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
+<nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="17"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 17</small>
-<h1>A reply moves into a group chat</h1><p id="thought">“Thursday approved” sounds like good news for Packaging, except <a class="wiki" href="blog-weflow-09-project-hint-and-scope.html" data-hint="Putting the correct room first still leaves other rooms in the results. Remove private records before ranking.">the room that supplied that message</a> belongs to another project.</p></header>
-<ol class="trace" aria-label="Sequence"><li>Direct chat</li><li>Switch rooms</li><li>Check access again</li></ol><div class="prose"><span id="from-project-evidence-to-a-chat-handoff"></span>
-<p data-kind="e" data-topic="Thursday in Packaging" data-for="Access follows the room">A teammate asks the Packaging chat whether Thursday is confirmed. Three records in the workspace mention a deadline or an approval.</p>
+<h1>A reply moves into a group chat</h1><p id="thought">Packaging asks whether Thursday is confirmed. A search finds “Thursday approved.” Only <a class="wiki" href="blog-weflow-09-project-hint-and-scope.html" data-hint="Putting the correct room first still leaves other rooms in the results. Remove private records before ranking.">the source of that message</a> reveals that a different team made the decision.</p></header>
+<div class="prose">
+<figure id="two-rooms" class="evidence paths" data-outline="Who approved Thursday?" aria-labelledby="two-rooms-name">
+<figcaption><strong id="two-rooms-name">Who approved Thursday?</strong> The sample combines two rooms so a reviewer can follow each decision back to its source.</figcaption>
+<dl>
+<div><dt>Packaging</dt><dd><span class="path"><span>Wed · draft 1</span><span class="arrow" aria-hidden="true">→</span><span>Thu · draft 2</span></span><span class="reading-result">Approval pending</span></dd></div>
+<div><dt>Private chat</dt><dd><span class="path"><span>Thu</span><span class="arrow" aria-hidden="true">→</span><span>Private reply</span></span><span class="reading-result">Another project approved</span></dd></div>
+</dl>
+</figure>
+<span id="from-project-evidence-to-a-chat-handoff"></span>
+<p data-kind="e" data-topic="Thursday in Packaging" data-for="Access follows the room">Three sample records mention the deadline or an approval. The date alone makes the private note look like the closest match.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -33,16 +41,16 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="A tempting match" data-for="Access follows the room">At first glance, the third note looks like an exact answer. Yet it belongs to a private chat for another project. Among the two notes that Packaging is permitted to read, only the second revision reflects the current plan, and approval is still pending.</p>
+<p data-kind="e" data-topic="A tempting match" data-for="Access follows the room">The Packaging team can read its own two revisions. The later one moves the deadline to Thursday and leaves approval open.</p>
 <h2 id="first-decide-what-the-room-can-see">Which notes the group can read</h2>
-<p data-kind="c" data-topic="Why three notes appear">The table combines three sample records for comparison. A reply in Packaging can use just two. Even saying that another team approved Thursday would reveal part of a private conversation.</p>
+<p data-kind="c" data-topic="Why three notes appear">A reviewer comparing the sample records can see all three. The group reply must stay within Packaging. Even mentioning a decision in another team’s chat would reveal private information.</p>
 <p data-kind="d" data-topic="Access follows the room"><strong>Room scope</strong> determines which records can inform a reply. Forge stores the notes and their revisions. Grass, the chat assistant, asks for records the current room may read. The same person can get a different answer after moving the question to another room.</p>
 <h2 id="now-compare-the-two-drafts">What changed between drafts</h2>
-<p data-kind="e" data-topic="A revised deadline" data-for="Evidence of a decision">Once unauthorized rooms are excluded, the remaining history is easy to read. Packaging’s first draft set Wednesday; the second moved the target to Thursday with approval still pending, so the reply cites revision 2 directly:</p>
+<p data-kind="e" data-topic="A revised deadline" data-for="Evidence of a decision">The second draft supplies both the new date and the status. A reply can cite the change in one sentence.</p>
 <blockquote>
 <p>We are still waiting for approval. The deadline moved from Wednesday to Thursday, according to the second revision of the Packaging note.</p>
 </blockquote>
-<p data-kind="t" data-topic="Different rooms, different sources" data-for="Access follows the room">Notice how switching rooms immediately changes which records are allowed to support the exact same question:</p>
+<p data-kind="t" data-topic="Different rooms, different sources" data-for="Access follows the room">Move the question to a different room. The same search now has a different set of sources to draw on.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -55,7 +63,7 @@
 <tr>
 <td><strong>Packaging group</strong></td>
 <td>Packaging project</td>
-<td>Cite Revision 2 (Thursday, pending); keep Revision 1 only as history</td>
+<td>Cite Revision 2 (Thursday, pending). Keep Revision 1 only as history</td>
 </tr>
 <tr>
 <td><strong>Other project group</strong></td>
@@ -70,13 +78,13 @@
 </tbody>
 </table></div>
 <h2 id="what-would-change-the-answer">What would count as approval</h2>
-<p data-kind="d" data-topic="Evidence of a decision">A deadline sets only the target date; approval requires an explicit record from an authorized decision-maker. Adding “Approved on Thursday” from that owner to the second note changes the answer cleanly without widening permissions.</p>
-<p data-kind="d" data-topic="Selecting the latest revision">At query time, the lookup filters projects by room first and then selects the latest revision along with its source links:</p>
+<p data-kind="d" data-topic="Evidence of a decision">A deadline tells the team when work is due. Approval needs a decision from someone authorized to make it. If that person adds “Approved on Thursday” to the second draft, the answer changes with the permissions intact.</p>
+<p data-kind="d" data-topic="Selecting the latest revision">The lookup selects the newest revision of each document after it has filtered by room. Taking the newest note across all rooms first could select a private revision and hide the usable one.</p>
 <pre><code class="language-text">Request(room) -&gt; ScopeFilter(allowed_scopes) -&gt; LatestRevision(artifact_id) -&gt; GroundedHandoff(rev, source_refs)
 </code></pre>
-<p data-kind="t" data-topic="An unsent sales email" data-for="Evidence of a decision">The same evidence rule applies to sales outreach: a qualified lead may have a database record and a queued draft, yet answering “Did we email them?” still requires a confirmed send outcome (<a href="blog-weflow-05-evidence-and-completion.html">Chapter 15</a>).</p>
+<p data-kind="t" data-topic="An unsent sales email" data-for="Evidence of a decision">A queued sales email poses a similar question. A draft tells the team what it intended to send. A <a href="blog-weflow-05-evidence-and-completion.html">matching delivery record</a> tells it what reached the destination.</p>
 <h2 id="applied-in-my-project-weflow-harness">How the example relates to WeFlow</h2>
-<p data-kind="c" data-topic="Project contributions">The WeFlow contributors built the PowerContext engine. Its <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/power_context/engine.py#L416-L466">scope resolver</a> isolates private contexts before retrieval. The application still has to supply the right scope for each room. The Packaging example adds its own rule for choosing the latest revision.</p>
-<p data-kind="c" data-topic="Related examples">The Packaging and sales threads above apply those isolation rules to worked multi-room scenarios. You can compare access filters interactively in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC walkthrough</a>, and <a href="blog-weflow-09-project-hint-and-scope.html">Chapter 19</a> explains why a project preference guides ranking without ever granting access.</p>
+<p data-kind="c" data-topic="Project contributions">In WeFlow’s PowerContext engine, the <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/power_context/engine.py#L416-L466">scope resolver</a> isolates private contexts before retrieval. The application supplies the room. For this example I added a separate rule that selects the latest Packaging revision.</p>
+<p data-kind="c" data-topic="Related examples">The <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab example</a> lets you change the access rules. <a href="blog-weflow-09-project-hint-and-scope.html">Chapter 19</a> follows a search that gives one project a higher rank while still exposing another team’s records.</p>
 <p>See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/power_context/engine.py#L265-L527"><code>power_context/engine.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/tests/test_v600_power_context.py#L29-L73"><code>test_v600_power_context.py</code></a>.</p>
-<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-06-durable-draft.html">A draft survives a restart</a> <a href="blog-weflow-08-qualify-one-record.html">An empty score column</a> →</nav></article></main></body></html>
+<span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-weflow-06-durable-draft.html" rel="prev"><span aria-hidden="true">←</span> A draft survives a restart</a> <a href="blog-weflow-08-qualify-one-record.html" rel="next">An empty score column <span aria-hidden="true">→</span></a></nav></article></main></body></html>
