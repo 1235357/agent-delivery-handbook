@@ -119,6 +119,7 @@ def render():
         if not targets or 'class="wiki"' not in body:
             raise ValueError(f'Add a meaningful inline link in {path.name}')
         notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[], context=context, concept=concepts[str(n)])
+        notes[path.name]['topics'] = [topic for _,topic,_ in passages.segments]
     ordered = dict(sorted(notes.items(),key=lambda pair:pair[1]['n']))
     if {str(p['n']) for p in notes.values()} != set(concepts):
         raise ValueError('Each concept needs an existing chapter')
@@ -162,16 +163,20 @@ def validate_drawings():
 
 def version_assets(check):
     # Keep old visits from mixing a cached outline with a newly published chapter.
-    versions = {}
-    for asset in ROOT.iterdir():
-        if asset.suffix in ('.css', '.js'):
-            data = asset.read_bytes().replace(b'\r\n', b'\n')
-            versions[asset.name] = hashlib.sha256(data).hexdigest()[:12]
-    pattern = r'((?:src|href)=")([\w.-]+\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
-    for path in ROOT.glob('*.html'):
+    project = ROOT.parent
+    assets = [*project.glob('*.css'), *project.glob('[!.]*/*.css'), *ROOT.glob('*.js')]
+    versions = {
+        asset: hashlib.sha256(asset.read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
+        for asset in assets
+    }
+    pattern = r'((?:src|href)=")((?:\.\./)?[\w.-]+\.(?:js|css))(?:\?v=[a-z0-9]+)?(?=")'
+    for path in [*project.glob('*.html'), *project.glob('[!.]*/*.html'), *project.glob('[!.]*/page.template')]:
         raw = path.read_text(encoding='utf8')
         head, body = raw.split('</head>', 1)
-        result = re.sub(pattern, lambda m: m[1]+m[2]+'?v='+versions[m[2]], head)
+        def version(m):
+            target = (path.parent / m[2]).resolve()
+            return m[1]+m[2]+'?v='+versions[target] if target in versions else m[0]
+        result = re.sub(pattern, version, head)
         if head != result:
             if check:
                 raise SystemExit(f'Refresh asset versions for {path.name} with python network.py')

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When the citation changes the answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -19,14 +19,14 @@
 
 <figure class="kunling-figure" id="prompt-budget-verifier-figure">
 <div class="diagram-scroll-frame">
-<a href="figures/05-prompt-budget-verifier.svg"><img alt="Ranked passages enter a budgeted prompt. A proposed support check separates a cited final answer from an unverified draft that is held or refused." decoding="async" loading="eager" src="figures/05-prompt-budget-verifier.svg"/></a>
+<a href="figures/05-prompt-budget-verifier.svg"><img width="960" height="380" alt="Ranked passages enter a budgeted prompt. A proposed support check separates a cited final answer from an unverified draft that is held or refused." decoding="async" loading="eager" src="figures/05-prompt-budget-verifier.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Generation Pipeline: Token Budget Assembly &amp; Post-Generation Verification</div><div class="figure-label"><b>Vector DB</b><span>Ranked Hits</span><span class="figure-path">Chunks → Prompt Template</span></div><div class="figure-label"><b>Prompt Template</b><span class="figure-path">→ Budget Gate</span></div><div class="figure-label"><b>Budget Gate</b><span>&lt;= 1,920 Tok</span><span class="figure-path">→ LLM</span></div><div class="figure-label"><b>LLM</b><span>json_mode temp = 0</span><span class="figure-path">→ Support Verified?</span></div><div class="figure-label"><b>Support Verified?</b><span class="figure-path">Pass → Cited Answer</span><span class="figure-path">Shape != Proof → Refusal / Hold</span></div><div class="figure-label"><b>Cited Answer</b></div><div class="figure-label"><b>Refusal / Hold</b><span>Unverified</span></div></div></details>
 <figcaption>Figure 1 · A draft can pass every format check while the link between a number and a column remains unclear.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/05-prompt-budget-verifier.excalidraw" download>Excalidraw ↓</a><a href="figures/05-prompt-budget-verifier.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h3 id="system-functional-decomposition-diagram-nodes-1-6">How the browser checks a draft</h3>
-<p data-kind="d" data-topic="From passage to reply">Six ordered steps move retrieved passages into a checked draft:</p>
+<p data-kind="d" data-topic="From passage to reply">The browser can follow a citation back to a passage. The last step takes a reader back to the table.</p>
 <ol class="process">
 <li><strong>Label the passages</strong> — <span>Record a citation ID, page number and text positions in UTF-16 units for each passage.</span></li>
 <li><strong>Separate the quotations</strong> — <span>Give instructions, the question and source text separate places in the prompt.</span></li>
@@ -35,7 +35,7 @@
 <li><strong>Check the response</strong> — <span>Look for the end-of-sequence signal (EOS), valid JSON and citation IDs that occur in the prompt.</span></li>
 <li><strong>Check the filing</strong> — <span>Check the row, duration, date and unit before using the figure.</span></li>
 </ol>
-<p>Steps 1–5 validate format, not financial meaning, so step 6 remains required before quoting any figure.</p>
+
 <h2 id="recorded-run-d75-schema-passed-support-unestablished">What the browser recorded in run <code>d75</code></h2>
 <p data-kind="e" data-topic="The first citation" data-for="Checking the claim">In archived run <code>d75</code>, the model read 1,745 input tokens, wrote 33 output tokens, stopped normally and cited the highest-ranked passage, <code>E4</code>.</p>
 <figure aria-labelledby="generation-trace-caption" class="generation-trace">
@@ -72,14 +72,14 @@
 
 <figure class="kunling-figure" id="lost-in-the-middle-figure">
 <div class="diagram-scroll-frame">
-<a href="figures/05b-lost-in-the-middle-reordering.svg"><img alt="Illustrative U-shaped position curve and a four-passage example that places E1 first and E2 last." decoding="async" loading="eager" src="figures/05b-lost-in-the-middle-reordering.svg"/></a>
+<a href="figures/05b-lost-in-the-middle-reordering.svg"><img width="960" height="400" alt="Illustrative U-shaped position curve and a four-passage example that places E1 first and E2 last." decoding="async" loading="eager" src="figures/05b-lost-in-the-middle-reordering.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Attention U-Curve: Sentence Compression &amp; Reordering Highest-Signal Spans to Edges</div><div class="figure-label"><b>Ranked Chunks</b><span>E1 &gt; E2 &gt; E3 &gt; E4</span><span class="figure-path">Prune → Context Compress</span></div><div class="figure-label"><b>Context Compress</b><span>Extract Key Lines</span><span class="figure-path">Order → Edges-First Reorder</span></div><div class="figure-label"><b>Edges-First Reorder</b><span>[E1, E3, E4, E2]</span><span class="figure-path">Prompt → Grounded LLM</span></div><div class="figure-label"><b>Grounded LLM</b><span>Ends Stay Sharp</span></div><div class="figure-annotation">U-curve U-Shaped LLM Attention Curve Across Context Window Positions</div><div class="figure-label"><b>Prompt Start: E1</b><span>Highest Recall</span><span class="figure-path">Drop → Prompt Middle: E4</span></div><div class="figure-label"><b>Prompt Middle: E4</b><span>Lowest Attention</span><span class="figure-path">Rise → Prompt End: E2</span></div><div class="figure-label"><b>Prompt End: E2</b><span>Strong Recall</span></div></div></details>
 <figcaption>Figure 2 · Both arrangements use 478 tokens in this example.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/05b-lost-in-the-middle-reordering.excalidraw" download>Excalidraw ↓</a><a href="figures/05b-lost-in-the-middle-reordering.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <h2 id="understand-what-the-validator-actually-rejects">What a format check can catch</h2>
-<p data-kind="t" data-topic="Unknown and misplaced citations" data-for="Checking the claim">If the prompt only supplied passages E1 through E5, a format check immediately rejects a fabricated citation like <code>[E9]</code>. A real citation pointing to the wrong fiscal year or duration column, however, still sails past every structural check.</p>
+<p data-kind="t" data-topic="Unknown and misplaced citations" data-for="Checking the claim">If the prompt only supplied passages E1 through E5, a format check immediately rejects a fabricated citation like <code>[E9]</code>. A citation to E4 passes that check even if the draft uses the six-month total for a three-month question.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -110,7 +110,7 @@
 
 <figure class="kunling-figure" id="grounding-citation-selfcheck-figure">
 <div class="diagram-scroll-frame">
-<a href="figures/05c-grounding-citation-selfcheck.svg"><img alt="A draft can pass a schema check and still be held if an independent source or calculation check cannot support its claim." decoding="async" loading="eager" src="figures/05c-grounding-citation-selfcheck.svg"/></a>
+<a href="figures/05c-grounding-citation-selfcheck.svg"><img width="960" height="380" alt="A draft can pass a schema check and still be held if an independent source or calculation check cannot support its claim." decoding="async" loading="eager" src="figures/05c-grounding-citation-selfcheck.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Hallucination Control: Grounding Prompt, Pydantic JSON Mode &amp; Independent Verifier</div><div class="figure-label"><b>Grounding Prompt</b><span>temp=0 · Abstain Rule</span><span class="figure-path">Gen → JSON Schema Draft</span></div><div class="figure-label"><b>JSON Schema Draft</b><span>strict=true answer + citations[]</span><span class="figure-path">Audit → Independent Verifier?</span></div><div class="figure-label"><b>Independent Verifier?</b><span>Span + Math</span><span class="figure-path">Supported → Cited Final</span><span class="figure-path">Unsupported → Abstain / Hold</span></div><div class="figure-label"><b>Cited Final</b><span>Audit Clean</span></div><div class="figure-label"><b>Abstain / Hold</b><span>Unestablished Claim</span></div><div class="figure-annotation">JSON validity != factual truth: verifier agent must re-read span</div></div></details>
 <figcaption>Figure 3 · A citation ID identifies a passage. A reviewer still has to connect that passage to the claim.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/05c-grounding-citation-selfcheck.excalidraw" download>Excalidraw ↓</a><a href="figures/05c-grounding-citation-selfcheck.svg">SVG ↗</a></div></details></figcaption>
@@ -120,7 +120,7 @@
 
 <figure class="kunling-figure" id="contradiction-and-math-tool-figure">
 <div class="diagram-scroll-frame">
-<a href="figures/05d-contradiction-and-math-tool-verification.svg"><img alt="One proposed path compares conflicting sources under an explicit policy. A second recomputes arithmetic using source-backed inputs." decoding="async" loading="eager" src="figures/05d-contradiction-and-math-tool-verification.svg"/></a>
+<a href="figures/05d-contradiction-and-math-tool-verification.svg"><img width="980" height="440" alt="One proposed path compares conflicting sources under an explicit policy. A second recomputes arithmetic using source-backed inputs." decoding="async" loading="eager" src="figures/05d-contradiction-and-math-tool-verification.svg"/></a>
 </div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Conflict &amp; Arithmetic Control: Resolve Contradictions &amp; Delegate Math to Sandbox</div><div class="figure-annotation">Conflicts Path A · Contradiction Handling Across Retrieved Chunks</div><div class="figure-label"><b>Conflicting Chunks</b><span>Source A != Source B</span><span class="figure-path">Detect → Resolution Policy?</span></div><div class="figure-label"><b>Resolution Policy?</b><span class="figure-path">Policy → 1. Acknowledge</span></div><div class="figure-label"><b>1. Acknowledge</b><span>Cite A vs B</span></div><div class="figure-label"><b>2. Prioritize</b><span>Newest Filing</span></div><div class="figure-label"><b>3. Clarify</b><span>Ask User</span></div><div class="figure-annotation">never average conflicting values in prose; expose discrepancy or metadata authority</div><div class="figure-annotation">Tool math Path B · Delegate Arithmetic &amp; Consistency Checks Outside LLM Weights</div><div class="figure-label"><b>Numeric Question</b><span>Sum / Share %</span><span class="figure-path">→ Emit Code / SQL Plan</span></div><div class="figure-label"><b>Emit Code / SQL Plan</b><span>No Mental Math</span><span class="figure-path">Run → Sandbox Execution</span></div><div class="figure-label"><b>Sandbox Execution</b><span>Exact Arithmetic</span><span class="figure-path">Verify → 1.5M/10k == Avg?</span></div><div class="figure-label"><b>1.5M/10k == Avg?</b><span class="figure-path">OK → Exact Value</span></div><div class="figure-label"><b>Exact Value</b></div></div></details>
 <figcaption>Figure 4 · The upper path handles a conflict between sources. The lower path computes an amount per order.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/05d-contradiction-and-math-tool-verification.excalidraw" download>Excalidraw ↓</a><a href="figures/05d-contradiction-and-math-tool-verification.svg">SVG ↗</a></div></details></figcaption>

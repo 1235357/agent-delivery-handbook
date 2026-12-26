@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping a backtest together · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -12,7 +12,7 @@
 <ol class="trace" aria-label="Sequence"><li>Analyze 90 days</li><li>Switch to 30 days</li><li>Reset or restore 90</li></ol><div class="prose"><span id="when-does-one-newspulse-run-end"></span>
 
 <p data-kind="c" data-topic="Why multi-step dashboards drift">The first chart can show three months of news while the second shows one month of prices. Both charts can be accurate in isolation. To compare them, the analyst needs to know which dates each step used.</p>
-<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">Both AAPL charts look healthy on their own. Side by side, however, they pair 90 days of news sentiment with a 30-day price window, leaving 60 extra days of headlines unmatched.</p>
+<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">Line up the two AAPL charts at the right edge. The latest month matches. Scroll left and the price series stops while the headlines keep going for another 60 days.</p>
 <h2 id="pin-normalized-inputs-across-stages">What the console remembers</h2>
 <p data-kind="d" data-topic="Comparing the run settings">To stop silent drift across stages, Analyze saves a normalized fingerprint of four run settings: ticker, lookback days, sample or live mode, and server address. The console verifies all four before allowing the next stage to run.</p>
 <div class="compare-pair">

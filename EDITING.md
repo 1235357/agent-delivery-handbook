@@ -55,7 +55,15 @@ Use an explicit fill on every SVG rectangle. Include a viewBox and size panels b
 
 Before publishing, revisit the middle of the first chapter at #current-architecture. Check both themes on a narrow screen, then leave the desktop view open and make sure the toolbar height stays fixed. Open a diagram, enlarge it, close it and check the return point. Check the chapter title against its source data and refresh the portfolio index after any change to a title or opening.
 
-### Check links between sites
+### Search and return to the same place
+
+The chapter rail searches titles, openings, concept definitions and passage headings. A matching heading links to its paragraph. Keep existing headings when the intended destination has not changed. After an edit, run `python -B network.py` to refresh the index and CSS references in both the HTML and the case templates. Then run `python -B network.py --check`. The named concept should appear in the prose so the reader can open its definition.
+
+Tab to a backlink, check that the quoted words are highlighted and press Alt+Down to enter the preview. Escape returns to the link. On a phone, check that the first tap opens the card and that opening the citation moves to the original paragraph. For tables with at least three columns, try both row and column views at a narrow width. Make sure the row labels still identify the values.
+
+Give each diagram its source dimensions, a short caption and a text view. In the enlarged image, check Text, Diagram, Fit and the return to the original position. Review the numbers on the axes when writing the caption. In Chapter 43, the orange bars rank candidate videos and the blue bars show planner attention. In the soap example their peaks belong to different recordings.
+
+### Cross-site check
 
 Run `python check_fragments.py /path/to/portfolio/dist /path/to/zebra/docs` with the built portfolio and the published Zebra archive. The checker follows static links with fragments on 1235357.github.io and requires one matching ID or named anchor. JavaScript redirects and live deployment behavior need a separate browser check.
 

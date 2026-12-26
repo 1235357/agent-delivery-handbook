@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A healthy service with a queue · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -111,7 +111,7 @@ for (const slotFree of [1, 2.6, 2.8, 8]) {
 </tr>
 </tbody>
 </table></div>
-<p data-kind="d" data-topic="Counting unanswered requests">Notice how easily a summary average can mislead a team: the two finished calls averaged 1.2 seconds, yet <strong>two of four callers</strong> timed out completely. Reporting average speed on completed requests alone hides queue starvation.</p>
+<p data-kind="d" data-topic="Counting unanswered requests">The two completed calls averaged 1.2 seconds. The other <strong>two of four callers</strong> timed out. Reporting the average alone would hide the entire experience of half the callers.</p>
 <p data-kind="c" data-topic="Measurement references">See <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server slots</a> and <a href="https://docs.vllm.ai/en/stable/benchmarking/cli/">vLLM benchmark metrics</a> for slot and queue counters.</p>
 <h2 id="3-applied-in-my-project">What happens when the queue fills up</h2>
 <p data-kind="c" data-topic="Planning for a standby">My collaborator and I worked on Strata’s admission checks and standby routing, pairing a short chat probe with remaining-headroom checks. A <a href="qwen-serving-cutover.html">request ID identifies the answering worker</a>; the <a href="https://1235357.github.io/projects/heterogeneous-systems.html">systems brief</a> maps the standby, and next we check <a href="blog-strata-05-context-to-generation.html">which passages reached the prompt</a>.</p>

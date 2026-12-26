@@ -149,11 +149,14 @@
       if(narrow.matches && panel.open) other.open = false
     })
     panel.addEventListener('click',e=>{
-      if(narrow.matches && e.target.closest('a')?.hash && e.target.closest('a').pathname === location.pathname)
-        panel.open = false
+      const a=e.target.closest('a')
+      if(!e.defaultPrevented && narrow.matches && a?.hash && a.pathname===location.pathname)
+        panel.open=false
     })
   }
   const two = n => String(n).padStart(2,'0')
+  const passageId=(entry,topic)=>topic===entry.concept?.[2] ? 'concept' :
+    'point-'+topic.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
   // Keep the manuscript in source order. A line can span several paragraphs
   // and a list. A relationship exists only if the author named its target.
   const prose = main.querySelector('.prose')
@@ -168,8 +171,7 @@
     if (kind && topic) {
       group = $('div','',null,'passage')
       group.dataset.role=kind
-      group.id=topic===current.concept?.[2] ? 'concept' :
-        'point-'+topic.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+      group.id=passageId(current,topic)
       group.tabIndex=-1
       node.before(group)
       const bar=$('div','',group,'tagline')
@@ -323,17 +325,28 @@
   const modes=$('div','',left,'modes')
   modes.setAttribute('role','group')
   modes.setAttribute('aria-label','Browse the book')
+  const lookup=$('label','',left,'lookup')
+  const find=$('input','',lookup)
+  find.type='search'
+  find.placeholder='Search this book'
+  find.setAttribute('aria-label','Search chapters, ideas and passage headings')
+  const resultCount=$('span','',lookup)
+  resultCount.setAttribute('role','status')
   const chapters=$('div','',left,'chapter-list')
+  const hits=$('div','',left,'chapter-hits')
   const trail=$('div','',left,'trail')
   const terms=$('div','',left,'terms')
   const panels=[chapters,trail,terms]
   const choices=['Chapters','Passages','Concepts'].map((name,i)=>
     control(modes,name,name,()=>selectPanel(i)))
   function selectPanel(i) {
+    lookup.hidden=i!==0
     panels.forEach((p,j)=>{
       p.hidden=j!==i
       choices[j].setAttribute('aria-pressed',String(j===i))
     })
+    hits.hidden=i!==0 || !find.value.trim()
+    if(!hits.hidden) chapters.hidden=true
   }
   selectPanel(0)
   const filter=$('div','',trail,'filters')
@@ -408,6 +421,9 @@
     none.hidden=!!definitions.querySelector('a:not([hidden])')
   })
   const sections = new Map()
+  // Keep the reader's open section and scroll offset while searching. Use
+  // real links so an exact passage can be copied or opened in another tab.
+  const results=[]
   for (const [url,entry] of Object.entries(graph)) {
     if (!sections.has(entry.part)) {
       const group = $('details','',chapters)
@@ -421,7 +437,46 @@
     const item = link(sections.get(entry.part),url,entry.title)
     item.dataset.number = two(entry.n)
     if (file === url) item.setAttribute('aria-current','page')
+    const hit=link(hits,url,entry.title)
+    hit.dataset.number=two(entry.n)
+    const caption=$('small','',hit)
+    results.push({url,entry,hit,caption})
   }
+  function searchBook() {
+    const query=find.value.trim().toLowerCase()
+    chapters.hidden=!!query
+    hits.hidden=!query
+    resultCount.textContent=''
+    if(!query)return
+    let count=0
+    for(const {url,entry,hit,caption} of results){
+      const has=text=>text.toLowerCase().includes(query)
+      const exact=entry.topics.find(name=>name.toLowerCase()===query)
+      const concept=exact ? exact===entry.concept[2] : entry.concept.slice(0,2).some(has)
+      const topic=exact || (concept ? entry.concept[2] : entry.topics.find(has))
+      hit.hidden=!topic && ![two(entry.n),entry.title,entry.part,entry.intro,url].some(has)
+      if(hit.hidden)continue
+      count++
+      hit.href=topic ? url+'#'+passageId(entry,topic) : url
+      caption.textContent=concept ? entry.concept[0] : topic || entry.part
+      hit.dataset.topic=topic||''
+    }
+    hits.scrollTop=0
+    resultCount.textContent=count ? count+(count===1?' chapter':' chapters') : 'No matches. Try a shorter phrase.'
+  }
+  find.addEventListener('input',searchBook)
+  find.addEventListener('keydown',e=>{
+    if(e.isComposing)return
+    if(e.key==='Escape' && find.value){
+      e.preventDefault()
+      e.stopPropagation()
+      find.value=''
+      searchBook()
+    } else if(e.key==='ArrowDown' && !hits.hidden){
+      e.preventDefault()
+      hits.querySelector('a:not([hidden])')?.focus()
+    }
+  })
   const active = left.querySelector('[aria-current]')
   function positionChapter(){
     if(!active || !list.open || chapters.hidden || !chapters.clientHeight) return
@@ -441,6 +496,33 @@
   positionChapter()
   document.fonts?.ready.then(positionChapter)
   list.addEventListener('toggle',positionChapter)
+  // Reflow long rows on narrow reading columns. The table keeps the same
+  // cells, source links and header associations in either layout.
+  for(const table of prose.querySelectorAll('table')){
+    const frame=table.parentElement
+    const headers=[...table.querySelectorAll('thead th')]
+    const rows=[...table.querySelectorAll('tbody tr')]
+    if(!frame.matches('.reading-table,.subsystem-table-wrap') || headers.length<3 ||
+       rows.some(row=>row.cells.length!==headers.length))continue
+    frame.classList.add('adaptive-table')
+    frame.tabIndex=0
+    for(const th of headers)th.scope='col'
+    for(const row of rows){
+      for(const [i,cell] of [...row.cells].entries()){
+        const field=$('span',headers[i].textContent.trim(),null,'column-label')
+        field.setAttribute('aria-hidden','true')
+        cell.prepend(field)
+      }
+    }
+    const layout=$('button','Compare columns',null,'table-layout')
+    layout.type='button'
+    table.before(layout)
+    layout.addEventListener('click',()=>{
+      const compare=frame.classList.toggle('compare')
+      layout.textContent=compare?'Read by row':'Compare columns'
+      frame.scrollLeft=0
+    })
+  }
   $('h2','On this page',right)
   const headings = [...main.querySelectorAll('.prose h2[id], .prose h3[id], .architecture-figure[id], .kunling-figure[data-outline][id]')]
   const outline = headings.map(h=>{
@@ -528,17 +610,19 @@
   }
   const restore = () => {
     const fragment = location.hash.slice(1)
-    if (fragment && document.getElementById(fragment)?.matches('figure')) {document.getElementById(fragment).scrollIntoView();return}
-    if (fragment==='concept' || fragment.startsWith('point-')) {
-      document.getElementById(fragment)?.scrollIntoView({block:'start'})
-      return
-    }
-    if (!/^ref-\d+(?:-\d+)?$/.test(fragment)) return
     const mark = document.getElementById(fragment)
-    if(!mark) return
+    if(!mark || !main.contains(mark)) return
+    const citation=/^ref-\d+(?:-\d+)?$/.test(fragment)
+    if(!citation && !mark.matches('figure,.passage,h2,h3'))return
     for(let el=mark.parentElement;el;el=el.parentElement)
       if(el.tagName==='DETAILS')el.open=true
-    mark.scrollIntoView({block:'center'})
+    if(narrow.matches) list.open=nav.open=false
+    // Return the keyboard to the paragraph, not to a hidden drawer or to
+    // the cited link itself (which would immediately spawn another preview).
+    const target=citation ? mark.closest('p,li,figcaption,td') || mark : mark
+    if(!target.hasAttribute('tabindex'))target.tabIndex=-1
+    target.focus({preventScroll:true})
+    mark.scrollIntoView({block:citation?'center':'start'})
   }
   restore()
   addEventListener('hashchange',restore)
@@ -599,7 +683,10 @@
     popup.style.transformOrigin=''
     popup.hidden=true
   }
-  const later=()=>{ clearTimeout(timer);timer=setTimeout(dismiss,240) }
+  const hideUnlessFocused=()=>{
+    if(!popup.contains(document.activeElement) && source!==document.activeElement)dismiss()
+  }
+  const later=()=>{ clearTimeout(timer);timer=setTimeout(hideUnlessFocused,240) }
   const setPill=(text,role)=>{
     pill.textContent=text
     pill.dataset.role=role
@@ -611,8 +698,8 @@
   }
   const show=(a,instant=false)=>{
     const entry=resolve(a)
-    const preview=passages.get(a.dataset.preview)
-    if(!entry || (entry===current && !preview))return
+    const preview=passages.get(a.dataset.preview || (entry===current && a.dataset.topic))
+    if(!entry || (entry===current && !preview && !a.closest('.chapter-hits')))return
     const wasVisible=!popup.hidden
     clearTimeout(revealTimer)
     clearTimeout(timer)
@@ -643,6 +730,10 @@
       title.textContent=entry.concept[0]
       snippet.textContent=entry.concept[1]
       jump.textContent='Open passage →'
+    } else if (entry!==current && a.dataset.topic) {
+      title.textContent=a.dataset.topic
+      label.textContent='Ch. '+two(entry.n)+' · '+entry.title
+      setPill('Passage','chapter')
     } else if (entry!==current && !a.dataset.quote && !a.dataset.hint && entry.concept) {
       const [termName, termDef] = entry.concept
       $('span','Key concept · '+termName,conceptBox,'peek-concept-label')
@@ -754,7 +845,7 @@
     }
     if (within) {
       clearTimeout(timer)
-      timer=setTimeout(dismiss,700)
+      timer=setTimeout(hideUnlessFocused,700)
     } else if (!popup.contains(document.activeElement) && source!==document.activeElement) {
       // Don't keep resetting the normal hide timer when moving away.
       corridor=null
@@ -766,9 +857,9 @@
     if(!popup.contains(e.target) && !source?.contains(e.target)) dismiss()
   },true)
   for (const a of page.querySelectorAll('a[href]')) {
-    if (!resolve(a) || (resolve(a)===current && !a.dataset.preview) || a.closest('.terms')) continue
+    if (!resolve(a) || (resolve(a)===current && !a.dataset.preview && !a.closest('.chapter-hits')) || a.closest('.terms')) continue
     a.addEventListener('pointerenter',e=>{
-      if(e.pointerType!=='mouse')return
+      if(e.pointerType!=='mouse' || popup.contains(document.activeElement))return
       clearTimeout(timer)
       clearTimeout(revealTimer)
       if(source===a && !popup.hidden)return
@@ -804,22 +895,47 @@
     }
   }
   close.addEventListener('click',returnToText)
-  jump.addEventListener('click',dismiss)
+  jump.addEventListener('click',()=>{
+    dismiss()
+    if(jump.hash && jump.pathname===location.pathname && jump.hash===location.hash)restore()
+  })
   document.addEventListener('keydown',e=>{
     touch=false
-    if(e.key==='Escape' && source) returnToText()
+    if(e.key==='Escape'){
+      if(source)return returnToText()
+      if(narrow.matches && !document.querySelector('dialog[open]')){
+        const panel=[list,nav].find(el=>el.open)
+        if(panel){
+          panel.open=false
+          panel.querySelector('summary').focus({preventScroll:true})
+        }
+      }
+      return
+    }
     const trigger=document.activeElement
     if(e.key==='ArrowDown' && e.altKey && trigger?.matches('.desk a[aria-keyshortcuts="Alt+ArrowDown"]')){
       e.preventDefault()
       if(source!==trigger) show(trigger,true)
-      jump.focus()
+      jump.focus({preventScroll:true})
+      if(body.scrollHeight>body.clientHeight)body.scrollTop=body.scrollHeight
     } else if(e.key==='Tab' && source && popup.contains(document.activeElement) &&
             (e.shiftKey ? document.activeElement===close : document.activeElement===jump)){
       returnToText()
     }
   })
   document.addEventListener('scroll',e=>{
-    if (!popup.contains(e.target)) dismiss()
+    if(popup.contains(e.target) || !source)return
+    if(!touch && source===document.activeElement && source.matches(':focus-visible')){
+      // Tabbing to an off-screen link scrolls the rail after the focus
+      // event. Reposition the preview once its trigger has actually moved.
+      const r=source.getBoundingClientRect()
+      const box=source.closest('.chapter-list,.chapter-hits,.trail,.here nav')?.getBoundingClientRect()
+      if(r.bottom>(box?.top??0) && r.top<(box?.bottom??innerHeight)){
+        show(source,true)
+        return
+      }
+    }
+    dismiss()
   },{passive:true,capture:true})
   addEventListener('resize',dismiss)
   addEventListener('pagehide',dismiss)

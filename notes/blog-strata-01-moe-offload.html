@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where the model weights live · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -18,13 +18,13 @@
 <li>Whole-machine memory (host random-access memory, or RAM, plus GPU video memory, or VRAM) must fit all weights and operating-system headroom before startup.</li>
 <li>The GPU memory budget must fit base weights, pinned hot experts, on-card key-value (KV) cache, and runtime buffers inside 24 GiB at once.</li>
 </ol>
-<p>Free host DDR5 holds cold weights off disk, yet cannot rescue a GPU allocation past 24 GiB.</p>
+<p>A machine can have free main memory and still run out of space on the graphics card. The next example checks the two limits separately.</p>
 <p><a id="1-the-physics-of-moe-memory-why-only-active-hot-experts-need-vram"></a></p>
 <h2 id="1-visual-walkthrough-three-memory-tiers">Following one expert from disk to the GPU</h2>
 <p data-kind="c" data-topic="Where experts compete">Figure 1 shows how experts move from solid-state storage into DDR5 or pinned GPU slots, where every extra slot shrinks room for conversation tokens in the KV cache.</p>
 
 <figure class="kunling-figure" id="strata-moe-offload-figure">
-<div class="diagram-scroll-frame"><a href="figures/strata-moe-vram-ddr5-offload.svg"><img alt="Illustrative offload layout with frequently used experts in GPU memory, other weights in host memory, and original model files on disk." decoding="async" loading="eager" src="figures/strata-moe-vram-ddr5-offload.svg"/></a></div>
+<div class="diagram-scroll-frame"><a href="figures/strata-moe-vram-ddr5-offload.svg"><img width="1160" height="640" alt="Illustrative offload layout with frequently used experts in GPU memory, other weights in host memory, and original model files on disk." decoding="async" loading="eager" src="figures/strata-moe-vram-ddr5-offload.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Where does the next token get its weights?</div><div class="figure-annotation">A planning and diagnosis sketch for a local mixture-of-experts model</div><div class="figure-annotation">Memory tiers</div><div class="figure-annotation">What to measure during generation</div><div class="figure-annotation">Compare the same model, prompt, output length, cache state and concurrency before comparing speeds.</div><div class="figure-label"><b>GPU memory</b><span>01 Hold frequently used experts and reserve room for runtime state</span><span class="figure-path">place → Host memory</span></div><div class="figure-label"><b>Host memory</b><span>02 Keep additional weights close when the device cannot hold them</span><span class="figure-path">fetch → Storage</span></div><div class="figure-label"><b>Storage</b><span>03 Keep model files here and distinguish load from decode</span></div><div class="figure-label"><b>Check available memory</b><span>04 Can weights and runtime buffers fit?</span><span class="figure-path">trace → Watch transfers and disk reads</span></div><div class="figure-label"><b>Watch transfers and disk reads</b><span>05 Do they rise during generation?</span><span class="figure-path">time → Time the actual request</span></div><div class="figure-label"><b>Time the actual request</b><span>06 Record first token and decode separately</span></div></div></details>
 <figcaption><strong>Figure 1.</strong> Frequently used experts sit on the GPU. The others stay in DDR5 memory. The lower strip shows why fitting the weights and timing a reply are separate measurements.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/strata-moe-vram-ddr5-offload.excalidraw" download>Excalidraw ↓</a><a href="figures/strata-moe-vram-ddr5-offload.svg">SVG ↗</a></div></details></figcaption>
 </figure>
@@ -85,7 +85,7 @@ for host in (128, 250):
 <p data-kind="t" data-topic="The extra slots" data-for="Two memory budgets">At 192 slots, the 24,564 MiB card keeps 2,992 MiB free; adding 64 slots costs 3,968 MiB, pushing it <strong>976 MiB over budget</strong> even on the larger host.</p>
 <p><a id="2-measured-throughput-comparison-hchart-exact-trade-offs"></a></p>
 <h2 id="what-would-i-check-on-a-slow-machine">Where a slow reply spends its time</h2>
-<p data-kind="d" data-topic="Timing a reply">Fitting the weights proves only that the server can boot without crashing, never that replies will feel fast. To diagnose a sluggish run, repeat the same prompt twice, time the first token and steady generation separately, and follow the matching symptom in the table below.</p>
+<p data-kind="d" data-topic="Timing a reply">Once the model loads, ask the same question twice. Time the wait for the first word and the pace of the words that follow. A long pause before a fast answer points to a different part of the system than a slow stream of words.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>

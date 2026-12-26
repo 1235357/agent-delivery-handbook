@@ -4,8 +4,8 @@
 @font-face{font-family:Serif4;src:url(assets/typography/source-serif-4-latin-wght-normal.woff2) format("woff2");font-display:swap;font-weight:200 900}
 @font-face{font-family:Serif4;src:url(assets/typography/source-serif-4-latin-wght-italic.woff2) format("woff2");font-display:swap;font-weight:200 900;font-style:italic}
 body.case-lab{
- --ink:#181715;--body:#2b2926;--muted:#585653;--paper:#fffefa;--sheet-sunlit:#fbfaf8;--canvas:#f5f4f1;
- --line:#c7c4c0;--hair:#d8d6d2;--inkline:#aba9a4;
+ --ink:#202734;--body:#202734;--muted:#56616f;--paper:#fffefc;--sheet-sunlit:#fbfaf8;--canvas:#f3f4f5;
+ --line:#dfe2e4;--hair:#dfe2e4;--inkline:#9ca6b0;
  --ikb:#002fa7;--deep:#001f75;--wash:#ebf0fc;--tint:#ebf0fc;--warm:#9e3b28;
  --burnt:#9e3b28;--olive:#155e4a;--ochre:#7d5612;--oxide:var(--warm);--stock:var(--paper);--sheet:var(--wash);
  --accent:var(--ikb);--rule:var(--line);--green:var(--ikb);--sea:var(--ikb);--mute:var(--muted);

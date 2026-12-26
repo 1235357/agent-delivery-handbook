@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -16,7 +16,7 @@
 <li><strong>W25</strong> grants 8 months from the invoice date under the 2025 policy.</li>
 </ul>
 <p>Handing the customer <code>W24</code> instead of <code>W25</code> gets both the duration and the starting date wrong.</p>
-<p data-kind="d" data-topic="Search and selection">Finding a document does not guarantee the model ever reads it. Search can return both clauses while passage selection, the step that picks which snippets fit into the final prompt, drops <code>W25</code> before generation begins. Logging search candidates right beside the exact prompt passages splits a retrieval bug from a model mistake in seconds.</p>
+<p data-kind="d" data-topic="Search and selection">Search can find both clauses. The next step, passage selection, chooses which results fit into the prompt. If it drops <code>W25</code>, the model sees only last year’s policy. Compare the list of search results with the list of passages the model received.</p>
 <h2 id="1-visual-contrast-retrieval-vs-generation-faults">Where the 2025 policy can go missing</h2>
 <p data-kind="d" data-topic="Locating a missing passage">Work backward from the prompt boundary in three steps before touching model settings:</p>
 <ol>
@@ -24,7 +24,7 @@
 <li>If <code>W25</code> is missing, inspect search candidates to separate a passage-selection filter bug from a missing index entry.</li>
 <li>If <code>W25</code> was present yet the model contradicted it or timed out, hold the prompt fixed and show the customer the verified <code>W25</code> excerpt directly.</li>
 </ol>
-<p>Checking that boundary first prevents days spent tuning a model that was never given the right facts.</p>
+
 <div class="compare-pair">
 <div class="compare-card is-negative">
 <p class="compare-badge">Before the model reads</p>
@@ -132,6 +132,6 @@ print(replay(["W25"], (12, "invoice", "W25")))
 <p data-kind="t" data-topic="Missing and conflicting replies" data-for="Locating a missing passage">Rows 1 and 3 cite <code>W25</code>, row 2 abstains without calling the model, and rows 4 and 5 show the verified excerpt after a gateway timeout or conflicting duration.</p>
 <p data-kind="c" data-topic="Limits of the replay">Because this helper checks structured tuples, free text first needs field extraction for duration, start event, and source.</p>
 <h2 id="3-applied-in-my-project">Following a passage from WeFlow’s Forge to Strata</h2>
-<p data-kind="c" data-topic="Sources in Forge">In our production pipeline, WeFlow’s Forge retrieval worker searches permitted passages with multilingual embeddings and SQLite full-text search (FTS5), carrying every source ID into prompt assembly. <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> shows upstream access filtering, and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> traces citations back to source pages.</p>
+<p data-kind="c" data-topic="Sources in Forge">WeFlow’s Forge retrieval worker combines multilingual embeddings with SQLite full-text search (FTS5). The source IDs tell us which passages to look for in the assembled prompt. <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a> shows upstream access filtering, and <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a> traces citations back to source pages.</p>
 <p data-kind="c" data-topic="Following the request">Request logs then tie those selected passages to <a href="qwen-serving-cutover.html">the answering worker</a> and <a href="blog-strata-04-request-admission.html">slot wait</a>. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); binding that <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">dated record</a> to a specific customer answer still requires request-level history.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-strata-04-request-admission.html">A healthy service with a queue</a> <a href="blog-strata-06-serving-identity.html">Two servers sharing a model name</a> →</nav></article></main></body></html>

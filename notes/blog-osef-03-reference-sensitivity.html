@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Different scores for the same clips · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=w12"><link rel="stylesheet" href="read.css?v=bd41a26eb6b1"><script src="network.js?v=457e98d081bf" defer></script><script src="read.js?v=22a166abefe4" defer></script><link rel="stylesheet" href="desk.css?v=66cb868cbb00"><script src="reader.js?v=0c26a7ee0c72" defer></script><link rel="stylesheet" href="edition.css?v=ebc4278cc130"><script defer src="lens.js?v=2f5cf46b0c7a"></script><link rel="stylesheet" href="diagrams.css?v=74d4ffcba124"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a821d2d41e7e" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=b40ed691abbe"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -19,11 +19,16 @@
 <p data-kind="c" data-topic="A controlled comparison">To separate measurement effects from model behavior, my co-authors and I froze both methods’ predictions on 333 three-action NIV development examples across three random seeds. We then changed only how the scorer represented reference timestamps.</p>
 <h2 id="read-figure-s3-across-cutoffs-and-grids">Where the lead changes hands</h2>
 <p data-kind="d" data-topic="Measuring time overlap">To decide whether a predicted clip lands close enough to the ground truth, video benchmarks divide the time both windows share by the total time either window covers. That overlap ratio is <strong>intersection over union (IoU)</strong>, where 0.5 or higher earns a pass.</p>
-<p>Here the votes are probabilities: Compatible-Mass (CM) pools support across overlapping intervals sharing the same plan, while maximum a posteriori (MAP) picks the single most probable answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
+<p>The methods choose clips differently. Compatible-Mass (CM) adds support from overlapping intervals with the same plan in the same video. Maximum a posteriori (MAP) picks the single most probable answer (<a href="https://arxiv.org/html/2607.29401v3#S6.SS5">§6.5</a>).</p>
 <p data-kind="t" data-topic="Two ways to mark time" data-for="Measuring time overlap">The upper-left panel of Figure S3 plots CM’s margin in percentage points: at IoU 0.5, CM leads by 2.40 on the 16-bin grid, yet MAP leads by 3.10 under original timestamps. Across the horizontal axis, only the evaluation cutoff varies while the decoder’s internal cutoff stays fixed at 0.5.</p>
 
 <figure class="kunling-figure" id="osef-reference-sensitivity-fig-s3">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig-s3-reference-sensitivity.png"><img alt="OSEF Figure S3: Paired CM minus MAP deltas across evaluation IoU cutoffs for three reference conventions." decoding="async" height="1057" loading="eager" src="figures/osef-paper-fig-s3-reference-sensitivity.png" width="1700"/></a></div>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript">
+<div class="figure-label"><b>Read one point</b><span>In the upper left plot, follow the 0.5 tick up to the blue circle. The difference is positive, so the combined prediction leads.</span></div>
+<div class="figure-label"><b>Change the reference</b><span>Stay at 0.5 and find the orange square. The difference is negative. The same predictions now favor the single best interval.</span></div>
+<div class="figure-label"><b>Separate the comparisons</b><span>The right column changes the plan length from three to four actions. The bottom row changes the system under evaluation.</span></div>
+</div></details>
 <figcaption><strong>Supplementary Figure S3 · The same predictions scored three ways.</strong> For three-action NIV at 0.5, CM’s margin changes from +2.40 percentage points on the 16-bin grid to −3.10 with the original times. OSEF v3 (<a href="https://arxiv.org/pdf/2607.29401v3#page=49">supplement</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</figcaption>
 </figure>
 

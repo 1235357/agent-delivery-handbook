@@ -1,10 +1,10 @@
 /* Technical figures. Keep this after the reader styles in every chapter.
    Their coordinate systems refer to individual panels, never the page. */
 .prose :is(.architecture-figure,.kunling-figure,.generation-trace,.hchart) {
-  --sheet: var(--paper,#fffefa);
-  --letter: var(--ink,#181715);
-  --caption: var(--muted,#585653);
-  --rule: var(--line,#c7c4c0);
+  --sheet: var(--paper,#fffefc);
+  --letter: var(--ink,#202734);
+  --caption: var(--muted,#56616f);
+  --rule: var(--line,#dfe2e4);
   --pen: var(--ikb,#002fa7);
   --thread: var(--warm,#9e3b28);
   --wash: color-mix(in srgb,var(--pen) 7%,var(--sheet));
@@ -213,7 +213,7 @@ body .prose .generation-trace :is(.trace-prompt,.trace-explanation) {color: var(
 .prose .download-links div{display:flex;gap:.45rem 1.3rem;flex-wrap:wrap}
 .prose .download-links a{font:inherit;color:var(--ikb);margin:0;padding-block:.55rem}
 .diagram-scroll-frame a[aria-haspopup="dialog"]{position:relative;text-decoration:none}
-.diagram-scroll-frame a[aria-haspopup="dialog"]::after{content:"⤢ Tap diagram to zoom";display:block;position:static;margin-top:.42rem;font:540 .82rem/1.35 var(--ui);background:transparent;color:var(--ikb,#002fa7);border:0;width:auto;text-align:right;border-radius:0;opacity:1}
+.diagram-scroll-frame a[aria-haspopup="dialog"]::after{content:"⤢ Enlarge diagram";display:block;position:static;margin-top:.42rem;font:540 .82rem/1.35 var(--ui);background:transparent;color:var(--ikb,#002fa7);border:0;width:auto;text-align:right;border-radius:0;opacity:1}
 .diagram-scroll-frame a[aria-haspopup="dialog"]:hover::after{text-decoration:underline}
 @media(max-width:42rem){.diagram-scroll-frame a[aria-haspopup="dialog"]::after{margin-top:.35rem;font-size:.8rem;text-align:right;opacity:1}}
 @media print{.prose .download-links,.diagram-scroll-frame a[aria-haspopup="dialog"]::after{display:none}}

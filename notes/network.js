@@ -80,6 +80,26 @@ window.bookGraph = {
       "Index snapshot",
       "A saved version of searchable passages and the information needed to trace them to their source.",
       "A reusable snapshot"
+    ],
+    "topics": [
+      "The older revenue figure",
+      "Two places to look",
+      "Updating searchable facts",
+      "Style and context",
+      "Reading the prompt",
+      "Two passages or everything",
+      "A reusable snapshot",
+      "Building and searching",
+      "A heading moves",
+      "The Python snapshot",
+      "Evidence before writing",
+      "An unclear reporting period",
+      "One index across requests",
+      "A misleading citation",
+      "Text awaiting indexing",
+      "Proposed browser workers",
+      "Other document collections",
+      "Further reading"
     ]
   },
   "02-contracts-before-services.html": {
@@ -112,6 +132,21 @@ window.bookGraph = {
       "Response contract",
       "The response contract specifies which status and fields a caller receives for each outcome.",
       "Reading response fields"
+    ],
+    "topics": [
+      "Two blank answers",
+      "Reading response fields",
+      "An extra field",
+      "Empty and unavailable",
+      "Request checks in order",
+      "Displaying partial results",
+      "Three local requests",
+      "Matching empty fields",
+      "Where validation happens",
+      "A late result",
+      "Matching the active request",
+      "Following one request",
+      "Test coverage"
     ]
   },
   "03-ranking-is-not-confidence.html": {
@@ -151,6 +186,24 @@ window.bookGraph = {
       "Reciprocal rank fusion",
       "This method combines search results by giving a passage credit for its position in each list.",
       "Combining ranked lists"
+    ],
+    "topics": [
+      "A sales limit",
+      "What similarity measures",
+      "Four controlled searches",
+      "Three different leaders",
+      "Selecting relevant evidence",
+      "Filing vocabulary",
+      "Rewriting a query",
+      "Incompatible score scales",
+      "Combining ranked lists",
+      "A runner-up wins",
+      "Limits of a shortlist",
+      "The fifty-first passage",
+      "Three ways to rerank",
+      "Training with competing passages",
+      "Notebook and PDF calculations",
+      "Search method reference"
     ]
   },
   "04-preserve-evidence-before-embedding.html": {
@@ -183,6 +236,19 @@ window.bookGraph = {
       "Parent-child retrieval",
       "A search matches a short passage and follows its link to the larger section that supplies the context.",
       "Restoring the enclosing table"
+    ],
+    "topics": [
+      "A title cut short",
+      "Preserving table context",
+      "Counting text positions",
+      "From item to passage",
+      "Overlap and structure",
+      "Separate row storage",
+      "A lookup by year",
+      "Restoring the enclosing table",
+      "Two net income figures",
+      "Locating the split",
+      "Current browser support"
     ]
   },
   "05-generation-is-not-verification.html": {
@@ -219,6 +285,21 @@ window.bookGraph = {
       "Claim verification",
       "A reviewer checks whether the cited passage supports the exact statement and any calculation behind it.",
       "Checking the claim"
+    ],
+    "topics": [
+      "Two reporting periods",
+      "Two different runs",
+      "Allocating prompt space",
+      "From passage to reply",
+      "The first citation",
+      "Reading across the row",
+      "Position in a prompt",
+      "Five passages rearranged",
+      "Unknown and misplaced citations",
+      "Checking the claim",
+      "Conflicts and calculations",
+      "The wrong fiscal year",
+      "Sources and implementation"
     ]
   },
   "06-evaluation-labels-before-scores.html": {
@@ -265,6 +346,28 @@ window.bookGraph = {
       "Evaluation label",
       "A label states what evidence and outcome a test expects for a particular question.",
       "Defining a correct answer"
+    ],
+    "topics": [
+      "A passing mistake",
+      "Defining a correct answer",
+      "Cell and passage checks",
+      "A missing filing",
+      "Locating an error",
+      "Comparing search methods",
+      "One filing twice",
+      "Changing the denominator",
+      "Three checks on drafts",
+      "An unsupported correct number",
+      "Testing the grader",
+      "Tracing a score",
+      "One date, two durations",
+      "The quarterly audit",
+      "The fictional test set",
+      "What the picture shows",
+      "Looking at the camera opening",
+      "Moving the light",
+      "Checking shape and light",
+      "Inspecting the example"
     ]
   },
   "07-operational-receipts.html": {
@@ -307,6 +410,21 @@ window.bookGraph = {
       "Document epoch",
       "A counter changes whenever the reader replaces or clears the document so the browser can reject late results.",
       "Recognizing stale results"
+    ],
+    "topics": [
+      "A late citation",
+      "Identifying the active job",
+      "A local PDF",
+      "Clearing questions and files",
+      "Checking incoming messages",
+      "Recognizing stale results",
+      "Simulated file change",
+      "Recording the outcome",
+      "A completed model run",
+      "A direct lookup",
+      "Browser memory use",
+      "Rejection in the Inspector",
+      "Two PDF readers"
     ]
   },
   "08-source-bound-startup.html": {
@@ -333,6 +451,19 @@ window.bookGraph = {
       "Source manifest",
       "A manifest records the expected file fingerprints and passage counts for a particular index build.",
       "Files in a build"
+    ],
+    "topics": [
+      "A silent file swap",
+      "Checking a saved build",
+      "Files in a build",
+      "Startup checks in order",
+      "One missing path",
+      "Both paths empty",
+      "Local startup test",
+      "A comparison across years",
+      "Proposed vector checks",
+      "Keyword search today",
+      "Code and test record"
     ]
   },
   "09-structured-data-rag.html": {
@@ -366,6 +497,17 @@ window.bookGraph = {
       "Denominator",
       "The denominator is the number you divide by. Here it’s the company’s total revenue.",
       "Choosing the denominator"
+    ],
+    "topics": [
+      "The omitted division",
+      "Choosing the denominator",
+      "Paragraph, cell or table",
+      "Quarterly revenue shares",
+      "Checking the period",
+      "Selecting rows with SQL",
+      "Checking the total locally",
+      "JavaScript and SQL preview",
+      "Related filing checks"
     ]
   },
   "10-production-scalability.html": {
@@ -402,6 +544,22 @@ window.bookGraph = {
       "Time to first token",
       "This measures how long a reader waits from sending a request until the first piece of the reply arrives.",
       "Measuring the wait"
+    ],
+    "topics": [
+      "A busy model slot",
+      "Measuring the wait",
+      "Finding the slowest stage",
+      "A failed database write",
+      "Stages of indexing",
+      "Reusing earlier work",
+      "Shared opening text",
+      "A one-year difference",
+      "Estimated waiting times",
+      "Predicting repeated phrases",
+      "Comparing search databases",
+      "Testing a small rollout",
+      "A fast model list",
+      "Estimates and observations"
     ]
   },
   "blog-weflow-harness.html": {
@@ -435,6 +593,21 @@ window.bookGraph = {
       "Role-based access control",
       "A role determines which documents or tools a caller may use.",
       "Eligibility before ranking"
+    ],
+    "topics": [
+      "Three private memos",
+      "Reversing the checks",
+      "Eligibility before ranking",
+      "The welcome bot",
+      "One eligible result",
+      "A short tool menu",
+      "The sales role",
+      "Conflicts in other records",
+      "Keeping original messages",
+      "Quotas and uncertain sends",
+      "Project contributions",
+      "Local search tests",
+      "Other test cases"
     ]
   },
   "blog-weflow-02-rbac-ledger.html": {
@@ -462,6 +635,18 @@ window.bookGraph = {
       "Pre-filtering",
       "Pre-filtering restricts the eligible records before a search limits how many matches it returns.",
       "Applying a result limit"
+    ],
+    "topics": [
+      "Match forty-one",
+      "Applying a result limit",
+      "Two search paths",
+      "An unfamiliar role",
+      "Credit for each ranking",
+      "Losing the keyword match",
+      "Priority among sources",
+      "Days become months",
+      "Local test coverage",
+      "Shared word frequencies"
     ]
   },
   "blog-weflow-03-mcp-pruner-ast.html": {
@@ -492,6 +677,17 @@ window.bookGraph = {
       "Tool allowlist",
       "An allowlist names the tools a session has permission to use.",
       "Filtering the menu"
+    ],
+    "topics": [
+      "Four available tools",
+      "Filtering the menu",
+      "Reading the diagram",
+      "Two menu outcomes",
+      "A missing tax rate",
+      "Checking calls across files",
+      "Project contributions",
+      "Permission at execution",
+      "Implementation references"
     ]
   },
   "blog-weflow-04-production-ops.html": {
@@ -540,6 +736,21 @@ window.bookGraph = {
       "Job lease",
       "A lease grants one worker the right to finish a job for a limited time.",
       "Temporary job ownership"
+    ],
+    "topics": [
+      "A thirty-second handoff",
+      "Temporary job ownership",
+      "Two distinct attempts",
+      "Coordinating simultaneous claims",
+      "Reading the diagram",
+      "B returns second",
+      "Delaying the next run",
+      "Changing console versions",
+      "Notes arrive first",
+      "Independent panel updates",
+      "Project contributions",
+      "Effects outside the queue",
+      "Related chapters"
     ]
   },
   "blog-weflow-05-evidence-and-completion.html": {
@@ -582,6 +793,15 @@ window.bookGraph = {
       "Delivery reconciliation",
       "A sender compares an intended message with records from the destination to determine what happened after a timeout.",
       "Matching a delivery"
+    ],
+    "topics": [
+      "A request to resend",
+      "Matching a delivery",
+      "Counting distinct events",
+      "Repeated and distinct IDs",
+      "Four simulated replies",
+      "Local timeout tests",
+      "What publication means"
     ]
   },
   "blog-weflow-06-durable-draft.html": {
@@ -616,6 +836,15 @@ window.bookGraph = {
       "Idempotency key",
       "An idempotency key lets an application recognize a repeated request and return the existing record.",
       "Identity of a draft"
+    ],
+    "topics": [
+      "A persistent typo",
+      "Identity of a draft",
+      "Capacity comes first",
+      "The third and fifth clicks",
+      "A fresh database connection",
+      "A new campaign ID",
+      "Local restart tests"
     ]
   },
   "blog-weflow-07-context-in-a-real-workflow.html": {
@@ -653,6 +882,19 @@ window.bookGraph = {
       "Room scope",
       "Room scope determines which project records an assistant may use in a reply to a particular group.",
       "Access follows the room"
+    ],
+    "topics": [
+      "Thursday in Packaging",
+      "A tempting match",
+      "Why three notes appear",
+      "Access follows the room",
+      "A revised deadline",
+      "Different rooms, different sources",
+      "Evidence of a decision",
+      "Selecting the latest revision",
+      "An unsent sales email",
+      "Project contributions",
+      "Related examples"
     ]
   },
   "blog-weflow-08-qualify-one-record.html": {
@@ -692,6 +934,20 @@ window.bookGraph = {
       "Selective retry",
       "A selective retry repeats only the requests that still lack a valid result.",
       "Missing scores"
+    ],
+    "topics": [
+      "The empty lead list",
+      "Six stranded scores",
+      "Independent replies",
+      "Missing scores",
+      "Industrial valve buyers",
+      "A blank in Python",
+      "Two Python tests",
+      "Progress and results",
+      "One pending company",
+      "Two open reports",
+      "Comparing replies with records",
+      "Before sharing results"
     ]
   },
   "blog-weflow-09-project-hint-and-scope.html": {
@@ -717,6 +973,17 @@ window.bookGraph = {
       "Access filtering",
       "An access filter removes records the reader lacks permission to see before search ranks the remaining matches.",
       "Room permissions"
+    ],
+    "topics": [
+      "Two sample announcements",
+      "A tentative Thursday",
+      "Ranking by word placement",
+      "The twofold bonus",
+      "First place and disclosure",
+      "The rollback message",
+      "Room permissions",
+      "Checking the second result",
+      "Changing the query"
     ]
   },
   "blog-weflow-10-window-identity.html": {
@@ -742,6 +1009,17 @@ window.bookGraph = {
       "Window identity",
       "Window identity tells a desktop assistant which conversation a window currently displays.",
       "Checking the destination"
+    ],
+    "topics": [
+      "The reused number",
+      "Checking the destination",
+      "A different identifier",
+      "Rechecking before a paste",
+      "Three possible windows",
+      "Simulating a restart",
+      "A switch during startup",
+      "Open or closed",
+      "A remaining delay"
     ]
   },
   "agent-continue-blog.html": {
@@ -785,6 +1063,27 @@ window.bookGraph = {
       "Bridge diagnostics",
       "Bridge diagnostics identify where a request stops on its way from the browser to a tool.",
       "Six separate checks"
+    ],
+    "topics": [
+      "The Windows bridge",
+      "Rejected key or pause",
+      "Six separate checks",
+      "Two ways into Windows",
+      "Four tabs waiting",
+      "Where checks belong",
+      "An occupied port",
+      "Switching web routes",
+      "A reply in progress",
+      "Local test timing",
+      "An expected refusal",
+      "Reading the layers",
+      "An intentional pause",
+      "Shell and desktop access",
+      "A useful handoff",
+      "The remote server",
+      "The local implementation",
+      "Project references",
+      "Restart while paused"
     ]
   },
   "blog-ac-02-security-relay.html": {
@@ -818,6 +1117,16 @@ window.bookGraph = {
       "Per-call authorization",
       "Per-call authorization checks the current permissions each time a client asks a tool to act.",
       "Permission at execution"
+    ],
+    "topics": [
+      "The morning tool list",
+      "Permission at execution",
+      "Web and local clients",
+      "Two permission checks",
+      "Order of checks",
+      "The afternoon refusal",
+      "The shared implementation",
+      "Following a refusal"
     ]
   },
   "blog-ac-03-l1-l6-recovery.html": {
@@ -858,6 +1167,14 @@ window.bookGraph = {
       "Browser pairing",
       "Pairing gives the browser a key that the local bridge checks before trusting its requests.",
       "Reading a refusal"
+    ],
+    "topics": [
+      "The rejected key",
+      "Reading a refusal",
+      "Matching each symptom",
+      "One failed tool",
+      "Results in both places",
+      "Local timing limits"
     ]
   },
   "blog-ac-04-rollback-evidence.html": {
@@ -884,6 +1201,15 @@ window.bookGraph = {
       "Rollback target",
       "A rollback target is the saved release the launcher should restore if the operator requests a rollback.",
       "Saving both references"
+    ],
+    "topics": [
+      "A lost fallback",
+      "Release references",
+      "Saving both references",
+      "Two recovery paths",
+      "A lingering process",
+      "Testing the saved files",
+      "Release identity"
     ]
   },
   "blog-universal-email-mcp.html": {
@@ -923,6 +1249,22 @@ window.bookGraph = {
       "Unknown send outcome",
       "A send outcome is unknown when the saved record cannot establish whether the mail provider accepted the message.",
       "Interrupted sends"
+    ],
+    "topics": [
+      "Interrupted sends",
+      "The offline setup",
+      "An editable recipient",
+      "Desktop and cloud drafts",
+      "One more recipient",
+      "Cloud authorization",
+      "A replacement worker",
+      "The invoice request",
+      "Approval for one version",
+      "Five attempts",
+      "A split second later",
+      "Evidence of acceptance",
+      "Supported mail services",
+      "Related mail cases"
     ]
   },
   "blog-email-02-sha256-approval.html": {
@@ -949,6 +1291,17 @@ window.bookGraph = {
       "Single-use approval",
       "A single-use approval lets one worker claim permission to send one reviewed version of a draft.",
       "One approval per version"
+    ],
+    "topics": [
+      "The unchanged draft number",
+      "A change after review",
+      "One approval per version",
+      "The reviewed contents",
+      "Two workers arrive",
+      "Capitalization and timing",
+      "Moving rehearsal",
+      "Claiming and sending",
+      "Local approval tests"
     ]
   },
   "blog-email-03-oauth-cloud-deploy.html": {
@@ -974,6 +1327,16 @@ window.bookGraph = {
       "Preview isolation",
       "Preview isolation keeps test writes in a separate database so they cannot alter live records.",
       "The storage connection"
+    ],
+    "topics": [
+      "Two mail previews",
+      "The storage connection",
+      "Proof during sign-in",
+      "Server and database",
+      "Three rejected exchanges",
+      "Three deployment environments",
+      "A misleading setting name",
+      "What I reviewed"
     ]
   },
   "blog-strata-01-moe-offload.html": {
@@ -1004,6 +1367,20 @@ window.bookGraph = {
       "GPU memory budget",
       "A GPU memory budget counts everything the graphics card must hold at the same time.",
       "Two memory budgets"
+    ],
+    "topics": [
+      "A smaller workstation",
+      "Experts and tokens",
+      "Two memory budgets",
+      "Where experts compete",
+      "Converting the file size",
+      "A shortfall before startup",
+      "Two workstation sizes",
+      "The simulated card",
+      "The extra slots",
+      "Timing a reply",
+      "The actual workstation",
+      "The last spare slot"
     ]
   },
   "blog-strata-02-kv-mtp-262k.html": {
@@ -1027,13 +1404,13 @@ window.bookGraph = {
           "label": "memory left after loading the model"
         },
         {
-          "quote": "A configured 262K ceiling proves neither memory fit nor fast turnaround; verify allocated cache and completed turns alongside weight placement and worker routing.",
+          "quote": "To check a 262K limit on a running machine, record how much cache the worker allocated and how long a full turn took. Pair those measurements with weight placement and worker routing.",
           "label": "weight placement"
         }
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "A configured 262K ceiling proves neither memory fit nor fast turnaround; verify allocated cache and completed turns alongside weight placement and worker routing.",
+          "quote": "To check a 262K limit on a running machine, record how much cache the worker allocated and how long a full turn took. Pair those measurements with weight placement and worker routing.",
           "label": "worker routing"
         }
       ]
@@ -1042,6 +1419,19 @@ window.bookGraph = {
       "Prefix reuse",
       "Prefix reuse lets a server use saved work for the unchanged beginning of a new request.",
       "Reusing the opening tokens"
+    ],
+    "topics": [
+      "Reusing the opening tokens",
+      "The growing cache",
+      "The fixed alternative",
+      "Counting one token",
+      "Two parts of the wait",
+      "Two storage formats",
+      "A changed verb",
+      "Consecutive predictions",
+      "Strata and the simulator",
+      "A split cache",
+      "Checking the workstation"
     ]
   },
   "qwen-serving-cutover.html": {
@@ -1092,6 +1482,25 @@ window.bookGraph = {
       "Queue delay",
       "Queue delay is the time between a request arriving and a worker starting to process it.",
       "Three parts of latency"
+    ],
+    "topics": [
+      "Identifying the worker",
+      "Two separate projects",
+      "Three parts of latency",
+      "Thirty seconds in line",
+      "The cost of switching",
+      "A second machine",
+      "An idle worker",
+      "Four release checks",
+      "A column of prices",
+      "Stored results",
+      "Looking up a reply",
+      "Old or unknown",
+      "Three prices",
+      "Reading the result",
+      "The December configuration",
+      "The classroom suite",
+      "Related work"
     ]
   },
   "blog-strata-04-request-admission.html": {
@@ -1137,6 +1546,17 @@ window.bookGraph = {
       "Admission time",
       "Admission time is the moment a worker takes a waiting request into an execution slot.",
       "Waiting for a slot"
+    ],
+    "topics": [
+      "Waiting for a slot",
+      "Missing start times",
+      "A list and a chat",
+      "Two tenths left",
+      "Two dated observations",
+      "Four opening times",
+      "Counting unanswered requests",
+      "Measurement references",
+      "Planning for a standby"
     ]
   },
   "blog-strata-05-context-to-generation.html": {
@@ -1185,6 +1605,17 @@ window.bookGraph = {
       "Passage selection",
       "Passage selection determines which search results the assistant includes in the prompt the model reads.",
       "Search and selection"
+    ],
+    "topics": [
+      "Two warranty clauses",
+      "Search and selection",
+      "Locating a missing passage",
+      "Two kinds of timeout",
+      "Replaying the five requests",
+      "Missing and conflicting replies",
+      "Limits of the replay",
+      "Sources in Forge",
+      "Following the request"
     ]
   },
   "blog-strata-06-serving-identity.html": {
@@ -1226,6 +1657,18 @@ window.bookGraph = {
       "Usage attribution",
       "Usage attribution assigns a reported token count to the server that returned it for a particular attempt.",
       "Credit for a reply"
+    ],
+    "topics": [
+      "A local summary",
+      "Credit for a reply",
+      "Plan versus receipt",
+      "A timeout left open",
+      "The catalog name",
+      "Matching a request",
+      "Two earlier streams",
+      "Three attempts in Python",
+      "A score without counts",
+      "Recording the responding server"
     ]
   },
   "blog-zebra-techdocs.html": {
@@ -1261,6 +1704,23 @@ window.bookGraph = {
       "Version-specific evidence",
       "Version-specific evidence ties a reported problem to the exact edition in which someone can check it.",
       "Matching the edition"
+    ],
+    "topics": [
+      "Why wording splits stall developers",
+      "An upload destination",
+      "Posts and passages",
+      "Units of review",
+      "Two starting points",
+      "Following the file",
+      "Removing a shortcut",
+      "A product named only in the post",
+      "Separate review sets",
+      "Checking the report file",
+      "Matching the edition",
+      "The scanner status",
+      "Team and individual work",
+      "A ten-question replay",
+      "Checking a draft"
     ]
   },
   "blog-zebra-02-versioned-triage.html": {
@@ -1294,6 +1754,19 @@ window.bookGraph = {
       "Build number",
       "A build number identifies the specific software release installed on a device.",
       "Checking installed support"
+    ],
+    "topics": [
+      "Why the manual looks empty",
+      "Pictures and text",
+      "Checking installed support",
+      "A borrowed scanner",
+      "The missing build",
+      "Saving a profile",
+      "Evidence for instructions",
+      "Two support tickets",
+      "Two readers",
+      "The device question",
+      "The release history"
     ]
   },
   "blog-zebra-03-rank-the-right-faq.html": {
@@ -1333,6 +1806,20 @@ window.bookGraph = {
       "Mean reciprocal rank",
       "Across questions, this score averages one divided by the first correct answer’s rank, with zero for a miss.",
       "Credit by position"
+    ],
+    "topics": [
+      "Why an average hides pain",
+      "A reboot clue",
+      "Tracking each question",
+      "Reading the ranks",
+      "The missing tag answer",
+      "One gain and one loss",
+      "Credit by position",
+      "Three search outcomes",
+      "Feedback on relevance",
+      "Weighting page headings",
+      "Three equal matches",
+      "Overlapping changes"
     ]
   },
   "blog-cs496-evidence-agent.html": {
@@ -1372,6 +1859,21 @@ window.bookGraph = {
       "Fail-closed check",
       "A fail-closed check stops a proposed action when a required condition fails or cannot be verified.",
       "When drafting stops"
+    ],
+    "topics": [
+      "Why a helpful draft can mislead",
+      "Nine or ninety",
+      "When drafting stops",
+      "Recording a requirement",
+      "Comparing device details",
+      "Three release reports",
+      "Known failures take precedence",
+      "A candidate for review",
+      "Reading version numbers",
+      "A sudden shutdown",
+      "Detecting incomplete saves",
+      "The wrong edition",
+      "Individual project scope"
     ]
   },
   "blog-cs496-02-audit-the-receipt.html": {
@@ -1407,6 +1909,15 @@ window.bookGraph = {
       "Entailment",
       "A passage entails a claim when the claim follows from what the passage says.",
       "Three checks in order"
+    ],
+    "topics": [
+      "Why green file checks are not enough",
+      "Choosing a connection",
+      "Inside the handoff",
+      "Three checks in order",
+      "A revised manual",
+      "The reviewer’s decision",
+      "The device check"
     ]
   },
   "blog-debate-engine.html": {
@@ -1450,6 +1961,25 @@ window.bookGraph = {
       "Race condition",
       "A race condition occurs when the order or timing of overlapping operations can change their result.",
       "A gap between operations"
+    ],
+    "topics": [
+      "Why a green check hides a bug",
+      "A gap between operations",
+      "The third reviewer",
+      "One round in the browser",
+      "A separate debate job",
+      "Two bug reports",
+      "An actionable critique",
+      "Two kinds of review",
+      "Two accepted suggestions",
+      "What the score counts",
+      "Which findings reach GitHub",
+      "One major revision",
+      "A local comparison",
+      "Changing the severity",
+      "Moving the objection",
+      "Releasing two requests",
+      "An earlier failure"
     ]
   },
   "blog-debate-engine-02-quorum-and-partial-review.html": {
@@ -1487,6 +2017,18 @@ window.bookGraph = {
       "Quorum",
       "A quorum is the minimum number of qualifying responses a process needs to continue.",
       "Counting qualifying calls"
+    ],
+    "topics": [
+      "Why a completed badge is incomplete",
+      "The overnight shift",
+      "Review coverage",
+      "Counting qualifying calls",
+      "Three possible outcomes",
+      "A missing field",
+      "Running the example",
+      "A counted but unreadable reply",
+      "Readable comments",
+      "One more handoff"
     ]
   },
   "blog-reviewreceipt-blind.html": {
@@ -1518,6 +2060,17 @@ window.bookGraph = {
       "Order masking",
       "Order masking changes where each draft appears so a screen position does not always identify the same draft.",
       "Matching clicks to drafts"
+    ],
+    "topics": [
+      "Why left-column habits skew reviews",
+      "A June start",
+      "A shared decision rule",
+      "Matching clicks to drafts",
+      "The January draft",
+      "Decoding the letters",
+      "Reading the three pairs",
+      "Private votes",
+      "Local and registered voters"
     ]
   },
   "blog-reviewreceipt-02-no-winner.html": {
@@ -1547,6 +2100,17 @@ window.bookGraph = {
       "Abstention",
       "An abstention records that a reviewer declined to choose either draft.",
       "Matching abstentions"
+    ],
+    "topics": [
+      "When a green agreement flag misleads",
+      "The missing version",
+      "The update draft",
+      "Translating screen positions",
+      "Matching abstentions",
+      "Reporting an outcome",
+      "Four pairs of votes",
+      "Reading the output",
+      "Equal values and split votes"
     ]
   },
   "blog-osef-video-evidence.html": {
@@ -1585,6 +2149,23 @@ window.bookGraph = {
       "Joint success",
       "The recording, time window and ordered steps must all meet the scoring rules for a single reference.",
       "Three conditions for credit"
+    ],
+    "topics": [
+      "The planning task",
+      "Two identical bin numbers",
+      "Soap and salmon",
+      "Three conditions for credit",
+      "Two repair stages",
+      "One cut or two",
+      "Pooling compatible intervals",
+      "Reading the sum",
+      "Counting possible windows",
+      "Screening for shortcuts",
+      "Correct plans and joint hits",
+      "Rounded and exact times",
+      "Recognition and search",
+      "Warehouse and kitchen footage",
+      "Interpreting the results"
     ]
   },
   "blog-osef-02-benchmark-audit.html": {
@@ -1622,6 +2203,18 @@ window.bookGraph = {
       "Validation set",
       "A validation set is the selected group of examples used to compare how well different models perform.",
       "The scoring denominator"
+    ],
+    "topics": [
+      "Why raw video counts mislead",
+      "Counting video windows",
+      "The scoring denominator",
+      "Recordings and windows",
+      "Sources with step labels",
+      "The COIN subset",
+      "Shortcuts in the data",
+      "Two independent checks",
+      "Searching for exact phrases",
+      "Comparison sets"
     ]
   },
   "blog-osef-03-reference-sensitivity.html": {
@@ -1660,6 +2253,18 @@ window.bookGraph = {
       "Intersection over union",
       "Intersection over union measures the time shared by two windows as a fraction of the time covered by either window.",
       "Measuring time overlap"
+    ],
+    "topics": [
+      "Halfway through a clip",
+      "A controlled comparison",
+      "Measuring time overlap",
+      "Two ways to mark time",
+      "Reading the percentages",
+      "Representing a reference",
+      "A two-bin reference",
+      "Half a shared bin",
+      "Two different thresholds",
+      "Choosing the comparison"
     ]
   },
   "blog-llava-gi.html": {
@@ -1689,6 +2294,19 @@ window.bookGraph = {
       "Image overlap",
       "Image overlap occurs when the same image appears in both the training and evaluation sets.",
       "Checking image overlap"
+    ],
+    "topics": [
+      "Two questions about one picture",
+      "The validation question",
+      "Reading the training curve",
+      "Checking image overlap",
+      "Two matching rules",
+      "Files for the comparison",
+      "The first output line",
+      "The shared image",
+      "Two replies to one question",
+      "Matching the answer",
+      "Project records"
     ]
   },
   "blog-llava-gi-02-question-through-inference.html": {
@@ -1718,6 +2336,17 @@ window.bookGraph = {
       "Standard input",
       "Standard input is the stream a program reads when it expects text from a keyboard or another process.",
       "Following the input stream"
+    ],
+    "topics": [
+      "Tracing a batch run",
+      "The first argument",
+      "Launching a process",
+      "Following the input stream",
+      "A program that echoes",
+      "Reading the two columns",
+      "Checking the model inputs",
+      "One circle twice",
+      "Limits of the trace"
     ]
   },
   "blog-newspulse-cs310.html": {
@@ -1747,6 +2376,22 @@ window.bookGraph = {
       "Look-ahead bias",
       "Look-ahead bias occurs when a simulation uses information that became available only after the decision it models.",
       "Information available at decision time"
+    ],
+    "topics": [
+      "The project decision",
+      "Information available at decision time",
+      "Dependencies between calls",
+      "Setting the baseline",
+      "Monday and Tuesday",
+      "Changing Tuesday’s news",
+      "What the test covers",
+      "Ninety sample days",
+      "Counting comparable predictions",
+      "A second sample",
+      "Incomplete histories",
+      "Using the console",
+      "Reading the cutoff",
+      "Related examples"
     ]
   },
   "blog-newspulse-02-keep-the-run-together.html": {
@@ -1776,6 +2421,21 @@ window.bookGraph = {
       "Data revision",
       "A data revision identifies the version of the records a calculation used.",
       "Matching data revisions"
+    ],
+    "topics": [
+      "Why multi-step dashboards drift",
+      "Two AAPL charts",
+      "Comparing the run settings",
+      "Three edits to a request",
+      "Which edits trigger resets",
+      "A pasted result",
+      "Imported results",
+      "Matching data revisions",
+      "Two March reports",
+      "Two missing names",
+      "Two teams for D",
+      "An extra hundred dollars",
+      "Counting each payment once"
     ]
   },
   "blog-academic-writing-skill.html": {
@@ -1819,6 +2479,16 @@ window.bookGraph = {
       "Claim scope",
       "The scope of a claim is the set of conditions under which the evidence supports it.",
       "Conditions behind a claim"
+    ],
+    "topics": [
+      "Why passing a linter is not enough",
+      "A seven-word title",
+      "What the checker reads",
+      "Removing one word",
+      "Conditions behind a claim",
+      "Selecting a video",
+      "A reversal in ranking",
+      "Sources for the checks"
     ]
   },
   "blog-academic-writing-02-sentence-count.html": {
@@ -1848,6 +2518,15 @@ window.bookGraph = {
       "Sentence filter",
       "A sentence filter decides which sentences a writing tool includes in its measurements.",
       "Which sentences count"
+    ],
+    "topics": [
+      "Why a diagnostic moved on its own",
+      "Spotting the short ending",
+      "Which sentences count",
+      "One unchanged paragraph",
+      "Five sentences or six",
+      "Holding the tool fixed",
+      "The setting to inspect"
     ]
   }
 }

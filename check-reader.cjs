@@ -13,6 +13,31 @@ let checked = 0
 let citations = 0
 let links = 0
 let passages = 0
+let related = 0
+let matched = 0
+let figures = 0
+let tables = 0
+{
+  const {window}=new JSDOM(read('index.html'),{url:'https://example.test/notes/index.html#part-2', runScripts:'outside-only'})
+  try{
+    window.HTMLElement.prototype.scrollIntoView=()=>{}
+    window.eval(network)
+    window.eval(read('read.js'))
+    const {document}=window
+    const input=document.querySelector('#q')
+    const query=s=>{input.value=s;input.dispatchEvent(new window.Event('input'))}
+    const part=n=>document.querySelector('#part-'+n)
+    assert.ok(part(2).open)
+    query('not-an-index-entry')
+    assert.ok(part(2).hidden)
+    query('')
+    assert.ok(!part(2).hidden && part(2).open)
+    query('not-an-index-entry')
+    window.history.replaceState(null,'','#part-1')
+    window.dispatchEvent(new window.Event('hashchange'))
+    assert.ok(!input.value && !part(1).hidden && part(1).open && !part(2).open)
+  } finally {window.close()}
+}
 for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
   if (!file.endsWith('.html') || file === 'index.html') continue
   const { window } = new JSDOM(read(file), {
@@ -22,11 +47,52 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
   try {
     const { document } = window
     window.ResizeObserver = class { observe() {} }
-    window.matchMedia = () => ({ matches: false, addEventListener() {} })
+    const media={matches:false, addEventListener(){}}
+    window.matchMedia=()=>media
     window.HTMLElement.prototype.scrollIntoView = () => {}
     window.eval(network)
     window.eval(reader)
+    // jsdom has no native modal lifecycle. Check content and focus here.
+    // Fit, pinch and actual dialog behavior still need a visual pass.
+    window.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+    window.HTMLDialogElement.prototype.close=function(){
+      this.open=false
+      this.dispatchEvent(new window.Event('close'))
+    }
+    window.eval(read('lens.js'))
+    for(const img of document.querySelectorAll('.diagram-scroll-frame a img')){
+      assert.ok(img.width>0 && img.height>0)
+      const target=img.closest('a')
+      target.click()
+      const lens=document.querySelector('.zoom-sheet')
+      const words=lens.querySelector('[aria-controls=figure-reading]')
+      const text=lens.querySelector('.zoom-reading')
+      assert.ok(lens.open && !words.hidden && text.hidden)
+      assert.ok(lens.querySelector('.zoom-legend p').textContent.trim())
+      assert.equal(lens.querySelector('.zoom-original').href,target.href)
+      words.click()
+      assert.ok(!text.hidden && lens.querySelector('.zoom-canvas').hidden)
+      assert.equal(text.textContent,img.closest('figure').querySelector('.figure-transcript').textContent)
+      words.click()
+      assert.ok(text.hidden && !lens.querySelector('.zoom-canvas').hidden)
+      lens.querySelector('.zoom-close').click()
+      assert.ok(!lens.open && document.activeElement===target)
+      figures++
+    }
     const note = window.bookGraph[file]
+    for(const frame of document.querySelectorAll('.adaptive-table')){
+      const headers=[...frame.querySelectorAll('thead th')].map(th=>th.textContent.trim())
+      for(const row of frame.querySelectorAll('tbody tr')){
+        const labels=[...row.querySelectorAll('.column-label')].map(el=>el.textContent)
+        assert.deepEqual(labels,headers)
+      }
+      const toggle=frame.querySelector('.table-layout')
+      toggle.click()
+      assert.ok(frame.classList.contains('compare'))
+      toggle.click()
+      assert.ok(!frame.classList.contains('compare'))
+      tables++
+    }
     const term = document.querySelector('main .wiki.term[href="#concept"]')
     assert.ok(term, file + ' must link its concept in the prose')
     const popup = document.querySelector('#preview')
@@ -54,6 +120,34 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       links++
     }
 
+    for(const a of document.querySelectorAll('.refs a')){
+      a.focus()
+      assert.ok(!popup.hidden && jump.href===a.href,file+' '+a.href)
+      if(a.hash.startsWith('#ref-')){
+        assert.ok(a.dataset.quote && popup.querySelector('mark')?.textContent===a.dataset.phrase)
+      }
+      key('ArrowDown',true)
+      assert.equal(document.activeElement,jump)
+      key('Escape')
+      assert.ok(popup.hidden && document.activeElement===a)
+      related++
+    }
+    const find=document.querySelector('.lookup input')
+    const query=s=>{find.value=s;find.dispatchEvent(new window.Event('input'))}
+    const open=document.querySelector('.chapter-list details[open]')
+    query(note.concept[0])
+    const result=document.querySelector('.chapter-hits a[data-number="'+String(note.n).padStart(2,'0')+'"]')
+    assert.ok(!result.hidden && result.hash==='#concept')
+    for(const topic of note.topics){
+      query(topic)
+      assert.ok(!result.hidden,file+' '+topic)
+      assert.equal(document.getElementById(result.hash.slice(1))?.querySelector('.subject')?.textContent,topic,file+' '+topic)
+      matched++
+    }
+    query('not-an-index-entry')
+    assert.ok(!document.querySelector('.chapter-hits a:not([hidden])'))
+    query('')
+    assert.ok(open.open && !document.querySelector('.chapter-list').hidden)
     const rail = document.querySelector('.trail')
     const order = () => [...rail.querySelectorAll('a[data-role]')]
     const original = order()
@@ -108,6 +202,16 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       assert.ok(fs.statSync(target).isFile(), file + ' missing project evidence ' + target)
     }
     assert.equal(document.querySelector('.sky-entry').hash, '#sky-' + note.n)
+    const pane=document.querySelector('.rail.here')
+    media.matches=true
+    document.querySelector('.rail.library').open=false
+    pane.open=true
+    const backlink=pane.querySelector('.refs a')
+    backlink.focus()
+    key('Escape')
+    assert.ok(pane.open && popup.hidden)
+    key('Escape')
+    assert.ok(!pane.open && document.activeElement===pane.querySelector('summary'))
     const touch = new window.Event('pointerdown', { bubbles: true })
     touch.pointerType = 'touch'
     term.dispatchEvent(touch)
@@ -123,6 +227,10 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
         const link = document.getElementById(id)?.nextElementSibling
         assert.equal(link?.pathname, '/notes/' + dest, file + '#' + id)
         assert.equal(link.textContent.trim().replace(/\s+/g, ' '), label, file + '#' + id)
+        window.history.replaceState(null,'','#'+id)
+        window.dispatchEvent(new window.Event('hashchange'))
+        assert.ok(document.activeElement.contains(link) || document.activeElement.id===id)
+        assert.ok(popup.hidden)
         citations++
       })
     }
@@ -134,3 +242,6 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
 assert.equal(checked, Object.keys(chapters).length)
 console.log('Concept previews passed in %d chapters, %d citation anchors verified.', checked, citations)
 console.log('Checked %d linked passages and %d opening previews.', passages, links)
+console.log('Checked keyboard previews for %d related links and search targets for %d headings.',related,matched)
+console.log('Checked caption, text mode and return focus for %d zoomable figures.',figures)
+console.log('Checked both layouts and column labels for %d wide tables.',tables)
