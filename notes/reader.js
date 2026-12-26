@@ -613,21 +613,34 @@
     }
     a.classList.add('wiki')
   }
+  // Older editions left empty anchors between sections. Passage grouping can
+  // move a marker inside the preceding paragraph group. Walk in reading order
+  // across wrappers and consecutive aliases, staying within the chapter.
+  function bookmarkBlock(mark) {
+    if (mark.matches('figure,.passage,h2,h3')) return mark
+    if (!prose.contains(mark) || !mark.matches('span:empty,a:empty')) return null
+    const blocks = document.createTreeWalker(prose, NodeFilter.SHOW_ELEMENT, node =>
+      node.matches('h2,h3,figure,.passage,.reading-table,.math-formula')
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
+    blocks.currentNode = mark
+    // A retired end-of-chapter link lands on the last remaining block.
+    return blocks.nextNode() || blocks.previousNode()
+  }
   const restore = () => {
     const fragment = location.hash.slice(1)
     const mark = document.getElementById(fragment)
     if(!mark || !main.contains(mark)) return
     const citation=/^ref-\d+(?:-\d+)?$/.test(fragment)
-    if(!citation && !mark.matches('figure,.passage,h2,h3'))return
-    for(let el=mark.parentElement;el;el=el.parentElement)
+    // Focus the enclosing paragraph for citations so a preview stays closed.
+    const target=citation ? mark.closest('p,li,figcaption,td') || mark : bookmarkBlock(mark)
+    if(!target)return
+    for(let el=target.parentElement;el;el=el.parentElement)
       if(el.tagName==='DETAILS')el.open=true
     if(narrow.matches) list.open=nav.open=false
-    // Return the keyboard to the paragraph, not to a hidden drawer or to
-    // the cited link itself (which would immediately spawn another preview).
-    const target=citation ? mark.closest('p,li,figcaption,td') || mark : mark
     if(!target.hasAttribute('tabindex'))target.tabIndex=-1
     target.focus({preventScroll:true})
-    mark.scrollIntoView({block:citation?'center':'start'})
+    const destination=citation ? mark : target
+    destination.scrollIntoView({block:citation?'center':'start'})
   }
   restore()
   addEventListener('hashchange',restore)

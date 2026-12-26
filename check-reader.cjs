@@ -17,6 +17,15 @@ let related = 0
 let matched = 0
 let figures = 0
 let tables = 0
+let legacyBookmarks = 0
+let figureBookmarks = 0
+const savedLinks = {
+  'blog-strata-06-serving-identity.html': ['follow-the-request-from-name-to-result', '1-visual-contrast-planned-vs-receipt-bound-accounting'],
+  'blog-newspulse-cs310.html': ['newspulse-walkforward-window-figure', 'newspulse-walkforward-window-figure'],
+  'blog-universal-email-mcp.html': ['dual-transport-router-map-pillar-5-series-navigation', 'email-mcp-9stdio-27cloud-figure'],
+  'blog-academic-writing-skill.html': ['1-architecture-four-zero-dependency-diagnostic-passes-before-revision', 'change-one-word'],
+  'blog-ac-02-security-relay.html': ['quick-unseen-self-check', 'point-following-a-refusal'],
+}
 {
   const {window}=new JSDOM(read('index.html'),{url:'https://example.test/notes/index.html#part-2', runScripts:'outside-only'})
   try{
@@ -40,8 +49,9 @@ let tables = 0
 }
 for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
   if (!file.endsWith('.html') || file === 'index.html') continue
+  const saved = savedLinks[file]
   const { window } = new JSDOM(read(file), {
-    url: 'https://example.test/notes/' + file,
+    url: 'https://example.test/notes/' + file + (saved ? '#' + saved[0] : ''),
     runScripts: 'outside-only'
   })
   try {
@@ -49,9 +59,27 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
     window.ResizeObserver = class { observe() {} }
     const media={matches:false, addEventListener(){}}
     window.matchMedia=()=>media
-    window.HTMLElement.prototype.scrollIntoView = () => {}
+    // Collect the authored aliases before the reader creates citation spans.
+    const aliases = [...document.querySelectorAll('.prose span[id]:empty, .prose a[id]:empty')]
+    let scrolled
+    window.HTMLElement.prototype.scrollIntoView = function(options) { scrolled = { target: this, block: options?.block } }
     window.eval(network)
     window.eval(reader)
+    const checkBookmark = (id, expected) => {
+      const key = file + '#' + id
+      assert.equal(window.location.hash, '#' + id, key)
+      assert.ok(document.getElementById(id), key)
+      const focused = document.activeElement
+      if (expected) assert.equal(focused.id, expected, key)
+      assert.ok(focused.matches('.prose :is(h2,h3,figure,.passage,.reading-table,.math-formula)'), key)
+      assert.ok(scrolled?.target === focused && scrolled.block === 'start', key)
+    }
+    if (saved) {
+      checkBookmark(...saved)
+      scrolled = null
+      window.dispatchEvent(new window.Event('load'))
+      checkBookmark(...saved)
+    }
     for(const pre of document.querySelectorAll('pre > code')){
       const code=pre.textContent.trim()
       const lines=code.split(/\r?\n/).length
@@ -255,6 +283,17 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
     assert.ok(tap.defaultPrevented && !popup.hidden, file)
     jump.click()
     assert.ok(popup.hidden, file)
+    for (const mark of [...aliases, ...document.querySelectorAll('.prose figure[id]')]) {
+      const figure = mark.matches('figure')
+      scrolled = null
+      pane.open = true
+      window.history.replaceState(null, '', '#' + mark.id)
+      window.dispatchEvent(new window.Event('hashchange'))
+      checkBookmark(mark.id, figure ? mark.id : saved?.[0] === mark.id ? saved[1] : null)
+      assert.ok(!pane.open && popup.hidden, file + '#' + mark.id)
+      if (figure) figureBookmarks++
+      else legacyBookmarks++
+    }
     for (const [dest, quotes] of Object.entries(note.context)) {
       const n = window.bookGraph[dest].n
       quotes.forEach(({ label }, i) => {
@@ -280,3 +319,4 @@ console.log('Checked %d linked passages and %d opening previews.', passages, lin
 console.log('Checked keyboard previews for %d related links and search targets for %d headings.',related,matched)
 console.log('Checked caption, text mode and return focus for %d zoomable figures.',figures)
 console.log('Checked both layouts and column labels for %d wide tables.',tables)
+console.log('Checked focus, scroll destination and URL for %d legacy bookmarks and %d figures.', legacyBookmarks, figureBookmarks)
