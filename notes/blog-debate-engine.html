@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The objection that disappeared · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -94,69 +94,38 @@
 <h2 id="run-the-two-checks">Changing one label, then adding one finding</h2>
 <p data-kind="c" data-topic="A local comparison">To check scoring and export locally without calling a live model, I ran this two-revision example directly through <a href="https://github.com/1235357/debate-engine/tree/e39cc22abae7c3b7e666fb56addc42faf9ab7199">DebateEngine v0.2.0</a>.</p>
 <pre><code class="language-python">from types import SimpleNamespace as Record
-
 from debate_engine.eval.metrics import compute_cis
-
 from debate_engine.output.sarif import consensus_to_sarif
 
-
-
 changes = [
-
     dict(role="jobs", old_claim="Repeat submission starts second job",
-
          new_claim="Identical requests reuse saved job ID", adopted=True),
-
     dict(role="ui", old_claim="Progress labels use sentences",
-
          new_claim="Choose short titles", adopted=True),
-
 ]
-
 reviews = [dict(target_role="jobs", severity="MAJOR"),
-
            dict(target_role="ui", severity="MINOR")]
-
 print(compute_cis(changes, reviews).value)
-
 reviews[0]["severity"] = "MINOR"
-
 print(compute_cis(changes, reviews).value)
-
-
 
 risk = "Two requests can both see an empty queue."
-
 review = Record(minority_opinions=[risk], critiques_summary=[])
-
 def alerts():
-
     results = consensus_to_sarif(review)["runs"][0]["results"]
-
     return [item["level"] for item in results]
 
-
-
 print(alerts())
-
 review.critiques_summary.append(Record(
-
     severity="MAJOR", defect_type="Concurrency", target_area="Export",
-
     evidence=risk, suggested_fix="Claim the job ID atomically."))
-
 print(alerts())
-
 </code></pre>
 
 <pre><code class="language-text">0.5
-
 1.0
-
 []
-
 ['warning']
-
 </code></pre>
 <p data-kind="t" data-topic="Changing the severity" data-for="What the score counts">Relabeling the job issue from <code>MAJOR</code> to <code>MINOR</code> doubled CIS from 0.5 to 1.0 without either reviewer changing a word, showing that the score tracks severity labels rather than peer pressure.</p>
 <p><a id="pydantic-v2-enforcement-at-the-serialization-boundary"></a></p>

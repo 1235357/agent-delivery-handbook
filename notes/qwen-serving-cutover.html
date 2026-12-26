@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A fast reply from the standby model · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -132,72 +132,40 @@
 <h3 id="minimal-cutover-controller-contract">Two small examples that run offline</h3>
 <p data-kind="e" data-topic="Looking up a reply" data-for="Identifying the worker">Joining a route’s worker and load number against the load ledger identifies the weights behind a reply, which <code>system_fingerprint</code> alone cannot.</p>
 <pre><code class="language-python">route = {"request": "r7", "worker": "B", "load": 12}
-
 loads = {("B", 11): ("old", "Q5"), ("B", 12): ("new", "Q5")}
 
-
-
 def matches_release(row):
-
     key = row["worker"], row["load"]
-
     return loads.get(key) == ("new", "Q5")
 
-
-
 print(matches_release(route))
-
 print(matches_release(dict(route, load=11)))
-
 print(matches_release(dict(route, worker="A")))
-
 </code></pre>
 <p data-kind="t" data-topic="Old or unknown" data-for="Identifying the worker">The script prints <code>True</code>, <code>False</code>, and <code>False</code>: worker B matches at load 12, runs old weights at 11, and worker A has no matching record.</p>
 <p data-kind="e" data-topic="Three prices" data-for="Stored results">Here the model requests a sum in JavaScript Object Notation (JSON) while Python keeps the three prices and names the handle.</p>
 <pre><code class="language-python">import json
 
-
-
 refs = {"@ref_1": [2, 3, 4]}
 
-
-
 def step(raw):
-
     call = json.loads(raw)
-
     if call.get("action") == "refuse":
-
         return "refused"
-
     key = call.get("ref")
-
     if not isinstance(key, str) or key not in refs:
-
         return "retry"
-
     if call.get("action") == "final":
-
         return refs[key]
-
     if call.get("tool") != "sum" or not isinstance(refs[key], list):
-
         return "retry"
-
     handle = f"@ref_{len(refs) + 1}"
-
     refs[handle] = sum(refs[key])
-
     return handle
 
-
-
 print(step('{"tool":"sum","ref":"@ref_1"}'))
-
 print(step('{"action":"final","ref":"@ref_2"}'))
-
 print(step('{"tool":"sum","ref":"@ref_9"}'))
-
 </code></pre>
 <p data-kind="c" data-topic="Reading the result">Call one stores <code>@ref_2</code>, call two returns <code>9</code>, and unknown handles trigger <code>retry</code>; the 200-row task adds slicing, squaring, and division.</p>
 <h2 id="3-applied-in-my-project">How we checked local cutovers and the 3B controller</h2>

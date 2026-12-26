@@ -3,7 +3,7 @@ window.bookGraph = {
     "n": 1,
     "part": "Reading financial reports",
     "title": "Indexing a report once",
-    "intro": "NVIDIA’s revenue row includes figures for both fiscal 2024 and fiscal 2025. A search tool can reuse that row for either year if it keeps each number under its heading. What happens when NVIDIA issues a revised report?",
+    "intro": "You ask a financial assistant how much revenue NVIDIA earned in fiscal 2025. Then you ask about 2024. Both answers sit in the same row of the annual report. How can the assistant reuse that row and still pick the right number each time?",
     "out": [
       "10-production-scalability.html",
       "08-source-bound-startup.html",
@@ -19,7 +19,7 @@ window.bookGraph = {
     "context": {
       "10-production-scalability.html": [
         {
-          "quote": "NVIDIA’s revenue row includes figures for both fiscal 2024 and fiscal 2025. A search tool can reuse that row for either year if it keeps each number under its heading. What happens when NVIDIA issues a revised report?",
+          "quote": "You ask a financial assistant how much revenue NVIDIA earned in fiscal 2025. Then you ask about 2024. Both answers sit in the same row of the annual report. How can the assistant reuse that row and still pick the right number each time?",
           "label": "reuse that row"
         },
         {
@@ -29,7 +29,7 @@ window.bookGraph = {
       ],
       "08-source-bound-startup.html": [
         {
-          "quote": "NVIDIA’s revenue row includes figures for both fiscal 2024 and fiscal 2025. A search tool can reuse that row for either year if it keeps each number under its heading. What happens when NVIDIA issues a revised report?",
+          "quote": "When NVIDIA publishes a revised report, we can update the index. For each new question the search tool picks passages from that copy and gives them to the model before it writes. This is retrieval-augmented generation (RAG). It lets a model use figures…",
           "label": "revised report"
         }
       ],
@@ -2117,7 +2117,7 @@ window.bookGraph = {
     "n": 43,
     "part": "Video, data and writing",
     "title": "Finding the clip behind a plan",
-    "intro": "A planner picks time bin 7 for both a soap tutorial and a salmon recipe. The first clip shows the steps. The second comes from the wrong video.",
+    "intro": "You’re following a salmon recipe. The video assistant lists the next steps and offers to show you how. You press play. It opens the wrong recording. How can we tell whether the assistant found the right moment in the right video?",
     "out": [
       "blog-osef-03-reference-sensitivity.html",
       "blog-osef-02-benchmark-audit.html"
@@ -2130,8 +2130,8 @@ window.bookGraph = {
     "context": {
       "blog-osef-03-reference-sensitivity.html": [
         {
-          "quote": "A planner picks time bin 7 for both a soap tutorial and a salmon recipe. The first clip shows the steps. The second comes from the wrong video.",
-          "label": "time bin 7"
+          "quote": "You’re following a salmon recipe. The video assistant lists the next steps and offers to show you how. You press play. It opens the wrong recording. How can we tell whether the assistant found the right moment in the right video?",
+          "label": "right moment"
         },
         {
           "quote": "At IoU 0.5 on the 16-bin grid, CM led MAP by 2.40 percentage points (29.33% versus 26.93%), yet rescoring those same three-action NIV predictions against original timestamps put CM 3.10 points behind (16.32% versus 19.42%).",
@@ -2172,7 +2172,7 @@ window.bookGraph = {
     "n": 44,
     "part": "Video, data and writing",
     "title": "Recounting the videos",
-    "intro": "A collection contains 25,750 instructional videos. Only 9,986 come with native labels for the steps on screen. Which recordings can we use to check a planner’s predictions?",
+    "intro": "A five-step tutorial can show three different sequences of three steps. Play steps 1–3, then 2–4, then 3–5. That gives us three chances to check a planner, provided someone has marked where each step happens.",
     "out": [
       "blog-osef-video-evidence.html",
       "blog-osef-03-reference-sensitivity.html"
@@ -2184,8 +2184,8 @@ window.bookGraph = {
     "context": {
       "blog-osef-video-evidence.html": [
         {
-          "quote": "A collection contains 25,750 instructional videos. Only 9,986 come with native labels for the steps on screen. Which recordings can we use to check a planner’s predictions?",
-          "label": "the steps on screen"
+          "quote": "A five-step tutorial can show three different sequences of three steps. Play steps 1–3, then 2–4, then 3–5. That gives us three chances to check a planner, provided someone has marked where each step happens.",
+          "label": "where each step happens"
         },
         {
           "quote": "…ranked planners only on NIV, COIN, and CrossTask while keeping the remaining sources as failure diagnostics (see the planner comparison and OSEF brief). Even on identical predictions, changing how the scorer rounds timestamps can still reverse the winner.",
@@ -2221,7 +2221,7 @@ window.bookGraph = {
     "n": 45,
     "part": "Video, data and writing",
     "title": "Different scores for the same clips",
-    "intro": "Two planners keep the same predictions on the same instructional videos. Switching from exact timestamps to rounded intervals reverses their ranking. Which clips changed the outcome?",
+    "intro": "Imagine two editors marking the same step in a tutorial. One saves a short clip. The other starts later and keeps more footage. Which cut comes closer to the action? The answer depends on how we mark the action itself.",
     "out": [
       "blog-osef-02-benchmark-audit.html",
       "blog-osef-video-evidence.html"
@@ -2234,8 +2234,8 @@ window.bookGraph = {
     "context": {
       "blog-osef-02-benchmark-audit.html": [
         {
-          "quote": "Two planners keep the same predictions on the same instructional videos. Switching from exact timestamps to rounded intervals reverses their ranking. Which clips changed the outcome?",
-          "label": "instructional videos"
+          "quote": "Imagine two editors marking the same step in a tutorial. One saves a short clip. The other starts later and keeps more footage. Which cut comes closer to the action? The answer depends on how we mark the action itself.",
+          "label": "tutorial"
         },
         {
           "quote": "The pooling example, review of the 11 video sources and OSEF case brief explain these choices.",

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The tools an assistant can see · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -75,9 +75,7 @@
 <h2 id="applied-in-my-project-weflow-harness">What the two local tests cover</h2>
 <p data-kind="c" data-topic="Project contributions">The <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/README.md">public WeFlow-Harness snapshot</a> lists 34 tools and classifies 11 as read-only. The original contributors built the tool pruner and Git worktree coordinator, and the <a href="https://1235357.github.io/browser-rag/systems-lab.html">Systems Lab</a> replays this four-tool scenario interactively so you can watch the read-only filter run before the size threshold.</p>
 <pre><code class="language-bash">python -m pytest -q tests/test_v620_agent_first_mcp_scheduler.py::test_role_tool_pruner_pre_early_return_and_negative_inventory
-
 python -m pytest -q tests/test_weflow_v44_phase_f.py::test_v44_concurrent_git_ast_semantic_gate
-
 </code></pre>
 <p data-kind="d" data-topic="Permission at execution">Hiding a tool from the assistant’s menu is still only the first line of defense. Because a misbehaving or tricked client can still call an unlisted tool by name, the execution host must re-verify permissions on every single call (<a href="blog-ac-02-security-relay.html">Agent Continue</a>).</p>
 <p data-kind="c" data-topic="Implementation references">See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/orchestration/context_cache.py#L110-L139"><code>context_cache.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/git_pool/concurrent_coordinator.py#L23-L109"><code>concurrent_coordinator.py</code></a>.</p>

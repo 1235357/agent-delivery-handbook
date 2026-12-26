@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The question that reached the model · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -15,7 +15,6 @@
 <h2 id="applied-in-llava-gi">When a GPU setting looks like a program name</h2>
 <p data-kind="e" data-topic="The first argument" data-for="Launching a process">At first glance, the command list inside <a href="https://github.com/Lareina2441/LLaVA-GI/blob/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a/batch_test.py#L13-L38">the batch script</a> looks just like a normal Linux terminal command copied into Python:</p>
 <pre><code class="language-python">["CUDA_VISIBLE_DEVICES=0", "python", "-m"]
-
 </code></pre>
 <p data-kind="d" data-topic="Launching a process">In a terminal shell, that first token sets a GPU environment variable before launching Python. Inside Python’s <code>subprocess.run</code> (with no shell wrapper), the operating system reads the first entry as an executable name instead. It looks for a program literally named <code>CUDA_VISIBLE_DEVICES=0</code> and typically fails with <code>FileNotFoundError</code> before writing any output.</p>
 <p>Put <code>python</code> first and pass the GPU setting through the child process environment. Now the program starts. Where does it read the question?</p>
@@ -23,34 +22,20 @@
 <h2 id="try-it-with-two-questions-and-no-gpu">What the receiving program reads</h2>
 <p data-kind="e" data-topic="A program that echoes" data-for="Following the input stream">You do not need a GPU or a 13-billion-parameter model to see how that silence happens. A one-line Python echo command can stand in for the model by printing whatever arrives on its input stream: for each question, the first call sends an empty closed stream while the second actually pipes the question text.</p>
 <pre><code class="language-python">import subprocess
-
 import sys
 
-
-
 echo = [sys.executable, "-c", "import sys; print(sys.stdin.readline().strip())"]
-
 for question in ["What color?", "What shape?"]:
-
     for sent in ["", question]:
-
         result = subprocess.run(
-
             echo, input=sent, text=True, capture_output=True, check=True
-
         )
-
         print(question, "-&gt;", repr(result.stdout.strip()))
-
 </code></pre>
 <pre><code class="language-text">What color? -&gt; ''
-
 What color? -&gt; 'What color?'
-
 What shape? -&gt; ''
-
 What shape? -&gt; 'What shape?'
-
 </code></pre>
 <p data-kind="c" data-topic="Reading the two columns">The left column prints the loop’s label while the right shows what the child actually received, so two empty strings expose the dropped questions immediately.</p>
 <h2 id="where-to-look-in-a-real-model-call">How to verify a live model run</h2>

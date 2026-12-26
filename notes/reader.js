@@ -239,7 +239,12 @@
   for (const pre of prose.querySelectorAll(':scope > pre')) {
     if(pre.textContent.trim().length<300)continue
     const drawer=$('details','',null,'listing')
-    $('summary','View code',drawer)
+    const code = pre.querySelector('code')
+    const type = code?.className.match(/language-([\w-]+)/)?.[1]
+    const label = {python:'Python',js:'JavaScript',bash:'Bash',sh:'Shell',
+      powershell:'PowerShell',tex:'TeX',text:'Text',json:'JSON',console:'Console'}[type] || 'Code'
+    const lines = pre.textContent.trim().split(/\r?\n/).length
+    $('summary',label+' · '+lines+(lines===1?' line':' lines'),drawer)
     pre.before(drawer)
     drawer.append(pre)
   }

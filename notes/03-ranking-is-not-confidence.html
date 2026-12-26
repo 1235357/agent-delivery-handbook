@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The top hit had the wrong year · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -94,17 +94,11 @@
 
 <p data-kind="e" data-topic="A runner-up wins" data-for="Combining ranked lists">The annual note ranked 1st by vectors but 62nd by BM25, so the Q1 product passage (2nd and 4th) beat it in RRF. Reranking then lifted the segment table from <code>0.030310</code> by <code>0.012053</code> to rank 1 at <code>0.042363</code>.</p>
 <pre><code class="language-python">def rrf_score(*ranks: int, k: int = 60) -&gt; float:
-
     return sum(1.0 / (k + r) for r in ranks)
 
-
-
 print(f"{rrf_score(1, 62):.6f}")  # 0.024590 -&gt; FY2025 customer-cap decoy
-
 print(f"{rrf_score(2, 4):.6f}")   # 0.031754 -&gt; Q1 FY2026 product-ramp passage
-
 print(f"{rrf_score(5, 7):.6f}")   # 0.030310 -&gt; Q1 segment table (+0.012053 rerank = 0.042363)
-
 </code></pre>
 <h2 id="top-k-is-a-ranking-budget-not-a-quality-guarantee">What the reranker can see</h2>
 <p data-kind="d" data-topic="Limits of a shortlist">A <strong>bi-encoder</strong> encodes questions and passages separately. Preparing passage vectors ahead of time speeds up search, but one vector per table can obscure which heading belongs to a cell.</p>

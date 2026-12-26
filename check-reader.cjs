@@ -52,6 +52,26 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
     window.HTMLElement.prototype.scrollIntoView = () => {}
     window.eval(network)
     window.eval(reader)
+    for(const pre of document.querySelectorAll('pre > code')){
+      const code=pre.textContent.trim()
+      const lines=code.split(/\r?\n/).length
+      if(lines>4)assert.ok(/\S[^\n]*\n[^\n]*\S/.test(code),file+' has doubled line breaks')
+      const drawer=pre.closest('details.listing')
+      if(drawer)assert.ok(drawer.querySelector('summary').textContent.endsWith(' · '+lines+(lines===1?' line':' lines')))
+    }
+    if(file==='blog-osef-03-reference-sensitivity.html'){
+      const clock=document.querySelector('.clip-clock')
+      const choices=clock.querySelectorAll('button')
+      assert.equal(choices.length,3)
+      assert.ok(!clock.querySelector('.switch').hidden)
+      for(const i of [1,2,0]){
+        choices[i].click()
+        assert.equal(clock.dataset.view,String(i))
+        assert.equal(clock.querySelectorAll('[aria-pressed=true]').length,1)
+        assert.equal(choices[i].getAttribute('aria-pressed'),'true')
+        assert.ok(clock.querySelector('output').textContent.includes(['short cut covers half','long cut now covers half','Both fall below half'][i]))
+      }
+    }
     // jsdom has no native modal lifecycle. Check content and focus here.
     // Fit, pinch and actual dialog behavior still need a visual pass.
     window.HTMLDialogElement.prototype.showModal=function(){this.open=true}

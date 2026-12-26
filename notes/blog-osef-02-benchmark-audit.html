@@ -3,18 +3,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recounting the videos · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="44"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 44</small>
-<h1>Recounting the videos</h1><p id="thought">A collection contains 25,750 instructional videos. Only 9,986 come with native labels for <a class="wiki" href="blog-osef-video-evidence.html" data-hint="A planner needs the right video as well as the right step. A plausible instruction can point to a clip from a different recipe.">the steps on screen</a>. Which recordings can we use to check a planner’s predictions?</p></header>
+<h1>Recounting the videos</h1><p id="thought">A five-step tutorial can show three different sequences of three steps. Play steps 1–3, then 2–4, then 3–5. That gives us three chances to check a planner, provided someone has marked <a class="wiki" href="blog-osef-video-evidence.html" data-hint="A planner needs the right video as well as the right step. A plausible instruction can point to a clip from a different recipe.">where each step happens</a>.</p></header>
 <div class="prose"><span id="osef-which-videos-belong-in-the-ranking"></span>
-<p data-kind="c" data-topic="Why raw video counts mislead">A video can contain the right action without telling us when it occurs. To judge a planner’s choice of clip, we need a reference interval for that action. The first step is to find which recordings come with one.</p>
-<p data-kind="e" data-topic="Counting video windows" data-for="The scoring denominator">Across the 11 public instructional video sources my co-authors and I audited for OSEF, those 25,750 videos produced 192,493 three-action windows. One long tutorial can easily supply dozens of overlapping clips.</p>
-<p data-kind="d" data-topic="The scoring denominator">Before building a <strong>validation set</strong> to rank planners head to head, we checked three things for every source. Where did its step labels come from? Did test clips leak from training, and could a naive rule repeating one popular answer tie a trained model?</p>
+<p data-kind="c" data-topic="Why raw video counts mislead">A title such as “Make salmon” can help us find a recipe. It tells us very little about when the cook turns the fish. To check a suggested clip, we need someone to have marked that moment in the video.</p>
+<p data-kind="e" data-topic="Counting video windows" data-for="The scoring denominator">My co-authors and I audited 11 sources of instructional videos for OSEF. We counted <strong>25,750 recordings</strong> and <strong>192,493 three-step sequences</strong>. Each sequence gives us a possible time window to check. Longer tutorials contribute more windows than shorter ones.</p>
+<p data-kind="d" data-topic="The scoring denominator">The group of examples we use to compare planners is our <strong>validation set</strong>. We checked who supplied the step labels, which examples also appeared in training and how often a planner could get credit just by repeating a popular answer.</p>
 <h2 id="read-the-two-scales-in-figure-2">One recording can supply many examples</h2>
-<p data-kind="t" data-topic="Recordings and windows" data-for="The scoring denominator">Figure 2(a) shows how we screened native dataset questions, while Panel (b) counts each recording once on the left and each three-action window on the right.</p>
+<p data-kind="t" data-topic="Recordings and windows" data-for="The scoring denominator">Follow a single source across Figure 2(b). A recording counts once on the left. On the right, every three-step window in that recording counts separately. Figure 2(a) shows how the questions were screened.</p>
 
 <figure class="kunling-figure" id="osef-benchmark-audit-fig2">
 <div class="diagram-scroll-frame"><a href="figures/osef-paper-fig2-benchmark-audit.png"><img alt="OSEF Figure 2: Native query screening and census of 25,750 videos and 192,493 windows." decoding="async" height="1350" loading="eager" src="figures/osef-paper-fig2-benchmark-audit.png" width="2400"/></a></div>
@@ -79,17 +79,16 @@
 <p>We kept the predicted video and interval fixed and substituted the most frequent plan from training every time. Joint successes rose from 17 to 18.</p>
 </div>
 </div>
-<p data-kind="c" data-topic="Two independent checks">The function counts exact repeats and tests the most frequent training plan at each saved location. <code>loc_ok</code> indicates whether the video and interval match the reference.</p>
+<p data-kind="c" data-topic="Two independent checks">This example returns the fraction of repeated question–plan pairs and a separate count of successes after substituting the most common training plan. The field <code>loc_ok</code> says whether the planner found the right video and time window.</p>
 <pre><code class="language-python">def audit_split(train_rows, val_rows, majority_plan):
-
+    val_rows = list(val_rows)
+    if not val_rows:
+        raise ValueError("At least one validation example is required")
+    majority_plan = tuple(majority_plan)
     train_pairs = {(r["query"], tuple(r["plan"])) for r in train_rows}
-
     overlap = sum((r["query"], tuple(r["plan"])) in train_pairs for r in val_rows)
-
     maj_hits = sum(tuple(r["plan"]) == majority_plan and r["loc_ok"] for r in val_rows)
-
     return overlap / len(val_rows), maj_hits  # keep overlap and majority substitution separate
-
 </code></pre>
 <p data-kind="e" data-topic="Searching for exact phrases" data-for="Shortcuts in the data">Although the exact target phrase appeared in 0 of 2,028 CrossTask questions and 0 of 4,685 COIN questions (<a href="https://arxiv.org/pdf/2607.29401v3#page=34">Appendix A.2</a>), closely related questions still crossed the split, showing that exact string checks miss paraphrases, reused recordings, and near-identical footage.</p>
 <h2 id="applied-in-osef">Which results we used to rank planners</h2>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The version that boots tomorrow · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -90,7 +90,6 @@
 <h2 id="applied-in-my-project-agent-continue-v591">How Agent Continue rolls back an update</h2>
 <p data-kind="c" data-topic="Testing the saved files">Agent Continue v6.3.0 uses an <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/release-manager.mjs#L936-L992">installation lock</a> while restoring and checking both pointers. The <a href="https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/bridge/immutable-upgrade.test.mjs#L593-L627">test fixture</a> deliberately rejects local test build <code>V2</code>, verifies that <code>V3</code> and <code>V1</code> remain available, and rolls back to <code>V1</code>. Run the test at the root of the Agent Continue repository with Node.js 22.13 or later.</p>
 <pre><code class="language-bash">node --test --test-name-pattern="atomic pointer swap rolls back cleanly" bridge/immutable-upgrade.test.mjs
-
 </code></pre>
 <p data-kind="d" data-topic="Release identity">The test verifies both pointer files and resolves the launcher target. On a live installation, match the running bridge’s release ID against the staged build and send one follow-up call from the open assistant to confirm its session survived the restart.</p>
 

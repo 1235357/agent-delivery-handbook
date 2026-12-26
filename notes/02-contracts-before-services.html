@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A refusal and a timeout · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -83,58 +83,32 @@
 <h3 id="minimal-contract-test-trace">Reproducing the three responses locally</h3>
 <p data-kind="e" data-topic="Three local requests" data-for="Reading response fields">To verify these boundaries without a GPU or live database, I run FastAPI’s in-process <code>TestClient</code> against a minimal stand-in service. The extra-field payload stops before the service is invoked at all, while each valid request calls it exactly once.</p>
 <pre><code class="language-python">from secrets import token_urlsafe
-
 from fastapi.testclient import TestClient
-
 from nvidia_rag.api import create_app
-
 from nvidia_rag.core import build_grounded_context
 
-
-
 class FixtureService:
-
     def __init__(self, *, available: bool):
-
         self.available, self.calls = available, 0
-
     def query(self, question: str):
-
         self.calls += 1
-
         if not self.available:
-
             raise RuntimeError("synthetic dependency failure")
-
         return build_grounded_context(question, evidence=())
 
-
-
 token = token_urlsafe(32)
-
 hdrs = {"Authorization": f"Bearer {token}", "X-Request-ID": "contract-demo"}
-
 valid = {"question": "What revenue did the fixture report?"}
-
 for label, ok, body in (("extra field", True, {**valid, "top_k": 8}), ("no evidence", True, valid), ("service fault", False, valid)):
-
     svc = FixtureService(available=ok)
-
     with TestClient(create_app(service=svc, api_token=token)) as client:
-
         r = client.post("/v1/query", headers=hdrs, json=body)
-
     d = r.json()
-
     print(label, r.status_code, d["detail"][0]["type"] if r.status_code == 422 else (d["error_code"], d["evidence_passed"], d["answer"] == ""), svc.calls)
-
 </code></pre>
 <pre><code class="language-text">extra field   422 extra_forbidden                   0
-
 no evidence   200 (None, False, True)               1
-
 service fault 503 ('query_service_unavailable', False, True) 1
-
 </code></pre>
 <p data-kind="t" data-topic="Matching empty fields" data-for="Reading response fields">Both valid requests leave <code>answer</code> empty and set <code>evidence_passed=False</code>. Read the HTTP status and <code>error_code</code> together to distinguish a completed search (<code>200 / None</code>) from a backend failure (<code>503 / query_service_unavailable</code>).</p>
 <p data-kind="c" data-topic="Where validation happens">Pydantic validates incoming JSON fields before search begins, and the service then checks retrieved passages against the pinned index version and offsets (Figure 2).</p>

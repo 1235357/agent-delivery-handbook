@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A draft survives a restart · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -62,63 +62,34 @@
 <h2 id="close-the-database-and-try-again">Reading the draft from disk</h2>
 <p data-kind="e" data-topic="A fresh database connection" data-for="Identity of a draft">To verify that nothing relies on in-memory caches, this minimal Python script opens and closes a fresh SQLite connection on every call so each replay reads durable state straight back from disk.</p>
 <pre><code class="language-python">import sqlite3
-
 from contextlib import closing
-
 from pathlib import Path
-
 from tempfile import TemporaryDirectory
 
-
-
 def save(path, project, campaign, body):
-
     with closing(sqlite3.connect(path)) as db, db:
-
         db.execute('''CREATE TABLE IF NOT EXISTS drafts (
-
             project TEXT, campaign TEXT, platform TEXT, body TEXT,
-
             PRIMARY KEY (project, campaign, platform))''')
-
         pending = db.execute(
-
             "SELECT COUNT(*) FROM drafts WHERE project=?", (project,)
-
         ).fetchone()[0]
-
         if pending &gt;= 2:
-
             return "Queue full"
-
         key = (project, campaign, "offline-fixture")
-
         db.execute("INSERT OR IGNORE INTO drafts VALUES (?,?,?,?)",
-
                    (*key, body))
-
         return db.execute(
-
             "SELECT body FROM drafts WHERE project=? AND campaign=? AND platform=?",
-
             key
-
         ).fetchone()[0]
-
-
 
 with TemporaryDirectory() as folder:
-
     path = Path(folder) / "drafts.db"
-
     for campaign, text in [("01", "Original"), ("01", "Original"),
-
                            ("01", "Corrected"), ("02", "Second"),
-
                            ("01", "Corrected")]:
-
         print(save(path, "A", campaign, text))
-
 </code></pre>
 <p data-kind="t" data-topic="A new campaign ID" data-for="Identity of a draft">Running the script prints <code>Original</code> for calls 1 through 3, stores <code>Second</code> on call 4, and hits <code>Queue full</code> on call 5. Giving the correction a fresh campaign ID (<code>03</code>) on call 3 would store the revised text immediately, fill the second queue slot, and leave campaign <code>02</code> waiting.</p>
 <h2 id="applied-in-my-project-weflow-harness">What the restart test covers</h2>

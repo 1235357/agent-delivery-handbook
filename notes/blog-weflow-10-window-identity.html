@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The wrong chat after a restart · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -69,17 +69,11 @@
 <h2 id="what-if-the-window-changes-while-the-worker-starts">The gap between finding a window and pasting</h2>
 <p data-kind="e" data-topic="A switch during startup" data-for="Rechecking before a paste">Even careful rediscovery leaves a brief race window while a fresh worker initializes. In the Python check below, all three open windows share the expected window class: <code>found</code> records the initial scan, and <code>now</code> reflects the live window state a moment later right before pasting.</p>
 <pre><code class="language-python">found = {101: "B", 102: "B", 103: "A"}
-
 now = found.copy()
-
 target = next(hwnd for hwnd, chat in found.items() if chat == "A")
-
 now[103] = "B"
-
 print("candidate", target)
-
 print("ready" if now.get(target) == "A" else "wait")
-
 </code></pre>
 <p data-kind="t" data-topic="Open or closed" data-for="Rechecking before a paste">The initial scan selects <code>candidate 103</code>, yet because window <code>103</code> switches to conversation <code>B</code> before paste time, the final check prints <code>wait</code> instead of <code>ready</code>. Closing the window altogether behaves like <code>del now[103]</code>, returning <code>None</code> and likewise holding the draft safely.</p>
 <p data-kind="c" data-topic="A remaining delay">Because a human sitting at the keyboard can still click into another chat between the final UIA check and the paste keystroke, direct API delivery keyed by conversation ID remains safer whenever the chat platform supports it.</p>

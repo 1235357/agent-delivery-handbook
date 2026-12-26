@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The right fix for a different device · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -62,25 +62,15 @@
 <p data-kind="c" data-topic="A candidate for review">Reaching <code>MET</code> checks only what the caller reported; until a human inspects the device and approves the draft, both <code>device_observation_verified</code> and <code>answer_approved</code> stay <code>false</code>.</p>
 <p data-kind="e" data-topic="Reading version numbers" data-for="When drafting stops">This Python 3.10 helper compares numeric components from left to right, returning <code>UNKNOWN</code> for both incomplete (<code>15.0</code>) and malformed (<code>15.x.0.90</code>) strings.</p>
 <pre><code class="language-python">def check_min_version(reported: str | None, floor: tuple[int, int, int] = (15, 0, 90)) -&gt; str:
-
     if not reported:
-
         return "UNKNOWN"
-
     parts = reported.split(".")
-
     if len(parts) != len(floor) or any(not p.isascii() or not p.isdigit() for p in parts):
-
         return "UNKNOWN"
-
     return "MET" if tuple(map(int, parts)) &gt;= floor else "UNMET"
-
 for release in ("15.0", "15.0.9", "15.0.90", "15.x.0.90"):
-
     print(release, check_min_version(release))
-
 # UNKNOWN, UNMET, MET, UNKNOWN
-
 </code></pre>
 <p data-kind="e" data-topic="A sudden shutdown" data-for="Detecting incomplete saves">The rule returns <code>MET</code>. A power cut interrupts the save before the program writes the quoted page. The next reviewer can see the verdict. How can they tell a file is missing?</p>
 

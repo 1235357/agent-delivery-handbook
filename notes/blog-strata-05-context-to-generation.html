@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -90,44 +90,24 @@
 <p data-kind="e" data-topic="Replaying the five requests" data-for="Locating a missing passage">The replay below exercises all five branches, representing each reply as duration, start event, and cited clause.</p>
 <pre><code class="language-python">policies = {"W24": (2024, 12, "delivery"), "W25": (2025, 8, "invoice")}
 
-
-
 def replay(candidates, reply, year=2025):
-
     selected = [key for key in candidates if policies[key][0] == year]
-
     if not selected:
-
         return "No policy for this year"
-
     key, = selected  # This example has one policy per year.
-
     _, months, event = policies[key]
-
     if reply is None:
-
         return f"Timeout. Show {key}"
-
     if reply != (months, event, key):
-
         return f"Unsupported claim. Show {key}"
-
     return f"{months} months from {event} ({key})"
 
-
-
 correct = (8, "invoice", "W25")
-
 print(replay(["W24", "W25"], correct))
-
 print(replay(["W24"], None))
-
 print(replay(["W25"], correct))  # Keyword search found W25.
-
 print(replay(["W25"], None))
-
 print(replay(["W25"], (12, "invoice", "W25")))
-
 </code></pre>
 <p data-kind="t" data-topic="Missing and conflicting replies" data-for="Locating a missing passage">Rows 1 and 3 cite <code>W25</code>, row 2 abstains without calling the model, and rows 4 and 5 show the verified excerpt after a gateway timeout or conflicting duration.</p>
 <p data-kind="c" data-topic="Limits of the replay">Because this helper checks structured tuples, free text first needs field extraction for duration, start event, and source.</p>

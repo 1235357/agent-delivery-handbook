@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A familiar filename, a different report · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -81,70 +81,38 @@
 <h3 id="minimal-fail-fast-startup-trace">Three startup cases in a local test</h3>
 <p data-kind="e" data-topic="Local startup test" data-for="Checking a saved build">This test calls <code>create_corpus_app</code> with a valid index, then one statement path, then a one-byte edit to <code>chunks.jsonl</code>; only the first starts.</p>
 <pre><code class="language-python">from pathlib import Path
-
 from secrets import token_urlsafe
-
 from tempfile import TemporaryDirectory
-
 import sys
-
 from fastapi.testclient import TestClient
-
 from nvidia_rag.serving import create_corpus_app
 
-
-
 sys.path.insert(0, str(Path.cwd() / "tests"))
-
 from test_corpus_recipe import Artifact
 
-
-
 tok = token_urlsafe(32)
-
 hdrs = {"Authorization": f"Bearer {tok}"}
-
 mk = lambda a, **kw: create_corpus_app(
-
     {"NVIDIA_RAG_API_TOKEN": tok}, artifact_dir=a.directory,
-
     source_registry=a.registry, threshold=0.0, top_k=5, document_ids=None, **kw,
-
 )
 
-
-
 with TemporaryDirectory() as d:
-
     art = Artifact(Path(d))
-
     with TestClient(mk(art)) as c:
-
         print("ready:", c.get("/readyz", headers=hdrs).json()["status"])
-
         print("lexical:", c.post("/v1/query", headers=hdrs, json={"question": "Revenue"}).json()["citations"])
-
         print("statement:", c.post("/v1/statement-candidates", headers=hdrs, json={"question": "Net income?"}).json()["reason"])
-
     for label, fn in (("one path", lambda: mk(art, statement_source_dir=Path(d))),
-
                       ("1-byte drift", lambda: (art.directory / "chunks.jsonl").write_bytes((art.directory / "chunks.jsonl").read_bytes() + b"\n") or mk(art))):
-
         try: fn()
-
         except ValueError as e: print(f"{label}: {e}")
-
 </code></pre>
 <pre><code class="language-text">ready: ready
-
 lexical: ['report p.1']
-
 statement: STATEMENT_INDEX_NOT_CONFIGURED
-
 one path: statement_source_dir and statement_fiscal_declarations must be supplied together
-
 1-byte drift: manifest chunks hash mismatch
-
 </code></pre>
 <h2 id="multi-hop-decomposition-readiness-probes-over-pinned-snapshots">Keeping two lookups on the same version</h2>
 <p data-kind="e" data-topic="A comparison across years" data-for="Checking a saved build">Comparing last year’s operating margin against this year’s target takes two lookups. Figure 3 pins both hops to one saved snapshot so the reply never mixes revisions and refuses explicitly if either fact is missing.</p>

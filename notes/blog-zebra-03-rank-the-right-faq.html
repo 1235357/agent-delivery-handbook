@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An unchanged total hid a regression · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -64,23 +64,14 @@
 <h2 id="what-should-the-support-screen-say">Three results can still leave someone stuck</h2>
 <p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">That mismatch matters even more once the search box goes live. A timeout tells the screen to offer a retry and an empty list suggests broader words, yet returning three links can still miss the real answer, just as the first NFC search did.</p>
 <pre><code class="language-python">def message(results):
-
     if results is None:  # the request timed out in this example
-
         return "Search timed out. Try again."
-
     if not results:
-
         return "No matches. Try a different term."
-
     return f"Found {len(results)} entries. Check their titles."
 
-
-
 for result in (None, [], ["A", "B", "C"]):
-
     print(message(result))
-
 </code></pre>
 <p data-kind="d" data-topic="Feedback on relevance">Offline tests have an answer key, whereas live search needs a way for developers to flag when none of the returned links helped.</p>
 <h2 id="why-a-short-heading-can-beat-a-long-answer">Why a short heading can beat a long answer</h2>
@@ -90,30 +81,17 @@ for result in (None, [], ["A", "B", "C"]):
 <p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">Suppose two entries each match three equally weighted words. The first earns <code>3 / √4 = 1.50</code> from its body alone. The second earns <code>2 × (2 / √4)</code> from its heading plus <code>1 / 3</code> from its nine-word body, winning at 2.33.</p>
 <pre><code class="language-python">import math
 
-
-
 def score_faq(q_terms: set[str], heading: set[str], body: set[str], idf: dict[str, float]) -&gt; float:
-
     h_part = sum(idf[t] for t in q_terms &amp; heading) / math.sqrt(len(heading)) if heading else 0.0
-
     b_part = sum(idf[t] for t in q_terms &amp; body) / math.sqrt(len(body)) if body else 0.0
-
     return 2.0 * h_part + b_part
 
-
-
 q = {"badge", "offline", "rollback"}
-
 weights = {word: 1.0 for word in q}
-
 a = score_faq(q, set(), q | {"guide"}, weights)
-
 b = score_faq(q, {"badge", "offline", "setup", "guide"},
-
               {"rollback"} | set("abcdefgh"), weights)
-
 print(round(a, 2), round(b, 2))  # 1.5 2.33
-
 </code></pre>
 <h2 id="applied-in-the-zebra-faq-prototype">What the three questions tell us</h2>
 <p data-kind="c" data-topic="Overlapping changes">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/5b9861e2426065b7f202a878f70849c9a728eaa0/prototype/retrieval/comparison_v2.json">third run</a> ranked all three answers first, though the <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/5b9861e2426065b7f202a878f70849c9a728eaa0/prototype/retrieval/retrieve_v2.py#L17-L29">Python implementation</a> changed heading weights, length scaling, and deduplication all at once.</p>

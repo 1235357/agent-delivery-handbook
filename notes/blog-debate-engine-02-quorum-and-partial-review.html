@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When a reviewer drops out · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -57,28 +57,17 @@
 <p data-kind="e" data-topic="A missing field" data-for="Counting qualifying calls">A timeout is easy to spot, yet a subtler gap appears when a reviewer answers on time with broken JSON missing a required field. Varying only that second call’s status across three local runs in <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/orchestration/base.py#L196-L213">DebateEngine v0.2.0</a> (co-authored with <code>JerryshuaiwuDong</code>) shows how the quorum check behaves.</p>
 <p data-kind="c" data-topic="Running the example">The snippet below invokes <code>check_quorum</code> directly offline without calling a judge or requiring an API key; install the package from the repository root with <code>python -m pip install .</code> in a Python 3.11+ virtual environment.</p>
 <pre><code class="language-python">from debate_engine.orchestration.base import check_quorum
-
 from debate_engine.providers.llm_provider import CallResult
 
-
-
 for second in ("SUCCESS", "PARSE_FAILED", "ROLE_FAILED"):
-
     statuses = ["SUCCESS", second, "ROLE_FAILED"]
-
     calls = [CallResult(status=s, model_used="demo") for s in statuses]
-
     allowed, count = check_quorum(calls)
-
     print(second, allowed, count)
-
 </code></pre>
 <pre><code class="language-text">SUCCESS True 2
-
 PARSE_FAILED True 2
-
 ROLE_FAILED False 1
-
 </code></pre>
 <p data-kind="t" data-topic="A counted but unreadable reply" data-for="Counting qualifying calls">Both <code>SUCCESS</code> and <code>PARSE_FAILED</code> count toward quorum. Although the <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/orchestration/quick_critique.py#L265-L305">collection loop</a> can retain a fallback comment after a failed parse, if parsing yields nothing the call still counts while the judge receives one fewer comment.</p>
 <p data-kind="d" data-topic="Readable comments">That is why I would report qualifying calls beside readable comments: two qualifying calls can still leave an empty list, which <a href="https://github.com/1235357/debate-engine/blob/e39cc22abae7c3b7e666fb56addc42faf9ab7199/src/debate_engine/schemas/consensus.py#L44-L67">the result validator</a> rejects when <code>partial_return</code> is true.</p>

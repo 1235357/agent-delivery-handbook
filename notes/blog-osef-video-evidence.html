@@ -3,16 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finding the clip behind a plan · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="43"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 43</small>
-<h1>Finding the clip behind a plan</h1><p id="thought">A planner picks <a class="wiki" href="blog-osef-03-reference-sensitivity.html" data-hint="A time bin covers a range of frames. Rounding a reference interval to bin boundaries can change which prediction scores better.">time bin 7</a> for both a soap tutorial and a salmon recipe. The first clip shows the steps. The second comes from the wrong video.</p></header>
+<h1>Finding the clip behind a plan</h1><p id="thought">You’re following a salmon recipe. The video assistant lists the next steps and offers to show you how. You press play. It opens the wrong recording. How can we tell whether the assistant found the <a class="wiki" href="blog-osef-03-reference-sensitivity.html" data-hint="The same clip can earn different scores depending on where we mark the beginning and end of the step.">right moment</a> in the right video?</p></header>
 <div class="prose"><p><a id="osef-an-authors-guided-walkthrough-of-cross-video-scene-procedure-planning-arxiv260729401v3"></a></p>
 <span id="osef-an-authors-guide-to-finding-the-video-behind-a-plan"></span>
-<p data-kind="c" data-topic="The planning task">As first author on OSEF, I worked with my co-authors to test whether a planner could both describe a procedure and find the clip in a video library that shows it. <a href="#osef-paper-fig4">Figure 4</a> traces the salmon error, and <a href="#osef-paper-fig3">Figure 3</a> shows how the planner weighs candidate clips.</p>
-<p data-kind="e" data-topic="Two identical bin numbers" data-for="Three conditions for credit">Both saved runs returned the single-segment window <code>[7, 7]</code>, where bin 7 marks both start and end, yet a timestamp alone cannot play anything useful when it points into the wrong recording.</p>
+<p data-kind="c" data-topic="The planning task">As first author on OSEF, I worked with my co-authors to test both parts of that promise. Could a planner describe the steps and point to footage that showed them? We can follow two actual predictions in <a href="#osef-paper-fig4">Figure 4</a>, then trace how the planner chose between clips in <a href="#osef-paper-fig3">Figure 3</a>.</p>
+<p data-kind="e" data-topic="Two identical bin numbers" data-for="Three conditions for credit">We divided each recording into 16 equal stretches, numbered 0 to 15. For both the soap tutorial and the salmon recipe the planner picked the eighth stretch. In the saved results that looks like <code>[7, 7]</code>. The two numbers identify the first and last stretches to play. We still need the name of the recording.</p>
 <p><a id="5-reading-a-real-success-and-a-real-failure-side-by-side"></a></p>
 <h2 id="follow-two-saved-predictions">Where the planner looked</h2>
 <p data-kind="t" data-topic="Soap and salmon" data-for="Three conditions for credit">For <strong>Make Soap</strong>, the highest orange score belongs to <code>V1</code> (0.379), the reference recording. The selected interval covers half the reference window, just enough to pass. Now look at the blue bars. The planner gives the most attention to <code>V2</code> (0.289). The two charts measure different things.</p>
@@ -91,17 +91,12 @@
 </figure>
 
 <div class="math-formula"><code>CM(v, I, p) = sum_{J in v : IoU(I, J) &gt;= 0.5} P(v, J) * P(p | v, J)</code></div>
-<p data-kind="c" data-topic="Reading the sum">For recording v and plan p, the function sums joint probabilities over intervals J whose overlap with proposed interval I reaches the cutoff. With continuous endpoints, 1 to 7 spans 6 units.</p>
+<p data-kind="c" data-topic="Reading the sum">For a given recording and plan, the example adds the scores of clips that overlap the selected clip enough to count. Here the numbers mark instants on a clock. From second 1 to second 7, six seconds pass.</p>
 <pre><code class="language-python">def cm_score(rows: list[tuple[str, tuple[int, int], tuple, float]], target_idx: int, min_iou: float = 0.5) -&gt; float:
-
     v0, (s0, e0), p0, _ = rows[target_idx]
-
     iou = lambda a, b: max(0, min(a[1], b[1]) - max(a[0], b[0])) / (max(a[1], b[1]) - min(a[0], b[0]))
-
     return round(sum(m for v, box, p, m in rows if v == v0 and p == p0 and iou((s0, e0), box) &gt;= min_iou), 4)
-
 # Two V1 boxes [1,7] (0.30) and [1,8] (0.29) share IoU=6/7&gt;=0.5 -&gt; 0.59 &gt; V2's 0.31
-
 </code></pre>
 <p data-kind="e" data-topic="Counting possible windows" data-for="Pooling compatible intervals">In the main NIV runs, each of four recordings has 16 clips. Clip 1 starts 16 possible windows, clip 2 starts 15, down to 1. That yields 136 intervals per video, or <code>4 × (16 × 17 / 2) = 544</code> candidates across 64 clips.</p>
 <p>On CrossTask, a dedicated locator proposes the window, whereas on COIN the model fuses clip details with wider recording features (<a href="https://arxiv.org/html/2607.29401v3#S5">§5</a>).</p>
@@ -124,7 +119,7 @@
 <a id="41-nine-adapted-planner-families-vs-shared-plan-osef-paper-table-3a"></a>
 <a id="42-compatible-mass-decoding-gain-without-retraining-paper-table-3b-table-4a"></a></p>
 <h2 id="scores-that-test-grounding">How far a model can get without watching</h2>
-<p data-kind="t" data-topic="Correct plans and joint hits" data-for="Three conditions for credit">That benchmark audit raises an immediate test: how well does a planner score if we blindfold it and hand it only the text prompt? Given only the question, the model still guessed <strong>71.87%</strong> of three-action NIV plans from everyday language patterns, yet <strong>joint success</strong> collapsed to <strong>8.01%</strong> without video versus <strong>26.93%</strong> with footage (Table 4a, <a href="https://arxiv.org/html/2607.29401v3#S6.SS4">§6.4</a>).</p>
+<p data-kind="t" data-topic="Correct plans and joint hits" data-for="Three conditions for credit">How far could a planner get from the question alone? On three-action NIV examples, it got <strong>71.87%</strong> of the plans right without seeing any footage. Once we required the right video and the right interval too, it scored <strong>8.01%</strong>. With footage it reached <strong>26.93%</strong> (Table 4a, <a href="https://arxiv.org/html/2607.29401v3#S6.SS4">§6.4</a>).</p>
 <p>Holding the trained model fixed across three random seeds and swapping only the decoder, CM led on all four development sets under Table 3b’s grid evaluation (Table 3a omits overlap). Below, <code>T</code> is the step count, <code>Cases</code> counts examples per seed, and gains are in percentage points (<a href="https://arxiv.org/html/2607.29401v3#S5.T3">Table 3</a>).</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>

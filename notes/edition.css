@@ -113,6 +113,21 @@ html[data-paper="forest"] .peek-pill[data-role="c"]{background:color-mix(in srgb
 .desk .experiment{background:var(--canvas);border:1px solid color-mix(in srgb,var(--line) 82%,transparent);border-radius:.7rem;padding:1.2rem}
 .desk .experiment button,.desk .filters button,.desk .terms input{border-radius:.35rem}
 .desk .experiment button[aria-pressed=true]{background:var(--ikb);border-color:var(--ikb);color:#fffefc}
+/* Only the reference moves. Both saved predictions keep the same time scale. */
+.desk .clip-clock{--from:12.5%;--span:50%;--label:6em}
+.desk .clip-clock figcaption{margin:0 0 .85rem;padding:0;color:var(--ink);font:inherit}
+.clip-clock[data-view="1"] .cut-row{--from:0%;--span:100%}
+.clip-clock[data-view="2"] .cut-row{--from:0%;--span:75%}
+.clip-clock .cut-scale{margin-left:var(--label);display:flex;justify-content:space-between;color:var(--muted)}
+.clip-clock .cut-scale span{font-size:.82em;width:2em;text-align:center;margin:0 -1em}
+.clip-clock .cut-row{display:grid;grid-template-columns:var(--label) 1fr;align-items:center;min-height:2.3em}
+.clip-clock .cut-track{position:relative;height:2.3em;border-right:1px solid var(--inkline);background:linear-gradient(90deg,var(--inkline) 1px,transparent 1px) 0 0/25% 100%}
+.clip-clock .cut-track::before,.clip-clock .cut-track i{position:absolute;left:var(--from);width:var(--span);display:block}
+.clip-clock .cut-track::before{content:"";height:100%;background:color-mix(in srgb,var(--ink) 9%,transparent);border-inline:1px dashed var(--muted);box-sizing:border-box}
+.clip-clock .cut-track i{height:.78em;top:.76em;border-radius:.15em;background:var(--muted)}
+.clip-clock i.cut-short{left:25%;width:25%;background:var(--ikb)}
+.clip-clock i.cut-long{left:50%;width:50%;background:var(--warm)}
+.clip-clock :is(.cut-scale,.cut-row){margin-right:.6em}
 .desk .switch button{font-weight:530;line-height:1.35;min-height:2.6rem}
 @media(prefers-reduced-motion:no-preference){
  .desk :is(.experiment button,.modes button,.type-tools button:not(:disabled),.orbit-planet,.orbit-action){transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 140ms ease,border-color 140ms ease}

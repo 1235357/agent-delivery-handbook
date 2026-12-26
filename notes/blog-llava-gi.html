@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A training image in the validation set · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -49,57 +49,31 @@
 <h2 id="reproduce-the-counts">How 322 questions became 306</h2>
 <p data-kind="c" data-topic="Files for the comparison">This Python 3 script reads <a href="https://github.com/Lareina2441/LLaVA-GI/archive/a856fa5ee904fe345d1cbfdd9a33fa4b96b27e4a.zip">the saved project archive</a> from the folder containing <code>data</code>, where both splits store a <code>dataset.json</code> file and validation also holds the predictions.</p>
 <pre><code class="language-python">from pathlib import Path
-
 import json
 
-
-
 data = Path("data")
-
 def rows(split):
-
     return json.loads((data / split / "dataset.json").read_text(encoding="utf-8"))
 
-
-
 train, valid = rows("train"), rows("validation")
-
 lines = (data / "validation" / "answer1.jsonl").read_text(encoding="utf-8")
-
 answers = [json.loads(line) for line in lines.splitlines() if line.strip()]
 
-
-
 def key(row):
-
     return row["id"], row["conversations"][0]["value"]
 
-
-
 def triple(row):
-
     return (*key(row), row["conversations"][1]["value"])
 
-
-
 expected = {key(r) for r in valid}
-
 actual = {(r["question_id"], r["prompt"]) for r in answers}
-
 assert len(valid) == len(expected) == len(answers) == len(actual)
-
 assert expected == actual
-
 images = {r["id"] for r in valid}
-
 shared = images &amp; {r["id"] for r in train}
-
 copies = {triple(r) for r in train} &amp; {triple(r) for r in valid}
-
 print(len(expected), len(images), len(copies))
-
 print(len(shared), sum(r["id"] in shared for r in valid))
-
 </code></pre>
 <p data-kind="e" data-topic="The first output line" data-for="Checking image overlap">The first line, <code>322 19 0</code>, confirms 322 distinct image-and-prompt pairs, 19 validation image IDs, and zero exact image–question–answer repeats across splits, while the assertions catch duplicates that could hide missing predictions.</p>
 <p data-kind="e" data-topic="The shared image" data-for="Checking image overlap">The second line, <code>1 16</code>, isolates one shared image ID covering 16 validation prompts, separating <strong>306 prompts across 18 genuinely held-out images</strong> for clean reporting rather than mixing seen and unseen frames.</p>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Where the model weights live · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -35,13 +35,9 @@
 <div class="math-formula"><code>163.3 GB × 10⁹ ÷ 2³⁰ ≈ 152.085 GiB</code></div>
 <p data-kind="e" data-topic="A shortfall before startup" data-for="Two memory budgets">A 128 GiB host plus 24 GiB GPU totals 152 GiB, already 87 MiB short of weights alone. Allowing 16 GiB for the operating system, runtime, and cache highlights the margin on a 250 GiB host.</p>
 <pre><code class="language-python">weights = 163.3 * 10**9 / 2**30
-
 for host in (128, 250):
-
     free = host + 24 - weights - 16
-
     print(host, round(free, 2))
-
 </code></pre>
 <p data-kind="t" data-topic="Two workstation sizes" data-for="Two memory budgets">The 128 GiB machine falls 16.08 GiB short, while the 250 GiB host keeps 105.92 GiB free yet still hits the 24 GiB GPU ceiling.</p>
 <h2 id="can-we-afford-another-64-experts-on-the-gpu">The cost of 64 more expert slots</h2>

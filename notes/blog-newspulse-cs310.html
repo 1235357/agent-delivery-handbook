@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The last headline before the cutoff · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -95,32 +95,18 @@
 <p data-kind="e" data-topic="Changing Tuesday’s news" data-for="Setting the baseline">Earlier scores of 1 and 3 have mean 2 and population standard deviation 1, placing Monday’s 4 two standard deviations above average, so changing Tuesday from 5 to 500 must leave Monday untouched.</p>
 <pre><code class="language-python">from statistics import mean, pstdev
 
-
-
 def score(values, t):
-
     prior = values[max(0, t - 30):t]
-
     if len(prior) &lt; 2 or pstdev(prior) == 0:
-
         return None
-
     return (values[t] - mean(prior)) / pstdev(prior)
 
-
-
 news = [1, 3, 4, 5]  # Thursday, Friday, Monday, Tuesday
-
 before = score(news, 2)
-
 news[3] = 500
-
 after = score(news, 2)
-
 print(before, after)
-
 assert before == after == 2.0
-
 </code></pre>
 <p data-kind="c" data-topic="What the test covers">Both calls return <code>2.0</code>, whereas slicing over <code>values[:]</code> leaks Tuesday’s score into the baseline and trips the assertion. Enforcing the intraday 4:00 p.m. New York cutoff on Monday’s headlines operates upstream of this window check using each article’s arrival timestamp.</p>
 <p><a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
@@ -128,7 +114,6 @@ assert before == after == 2.0
 <h2 id="json-contract-and-denominator-guards">Why 270 articles produce 20 predictions</h2>
 <p data-kind="e" data-topic="Ninety sample days" data-for="Counting comparable predictions">The public console’s sample contains 270 articles across 90 days of AAPL data. Several articles share a date. Grouping them by day and matching those dates to prices leaves 72 trading days. Only 20 predictions enter the comparison.</p>
 <pre><code class="language-json">{"ticker":"AAPL","signal":"neutral","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}
-
 </code></pre>
 <p data-kind="d" data-topic="Counting comparable predictions">Both the strategy and the always-up baseline skip neutral calls, missing future returns, and flat prices. Across those same 20 predictions, the rule got 9 right while always predicting an increase got 11.</p>
 <p data-kind="t" data-topic="A second sample" data-for="Counting comparable predictions">On a second set of weekday inputs, the order flipped: the rule got 11 of 14 right against 5 for the baseline, with both scored on the exact same 14 cases.</p>

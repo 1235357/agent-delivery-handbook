@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The three words the checker skipped · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -15,29 +15,19 @@
 <h2 id="read-the-draft">The paragraph both versions read</h2>
 <p data-kind="c" data-topic="Spotting the short ending">Look at the six short sentences in this LaTeX sample, paying close attention to the final three-word finding right before the closing tag:</p>
 <pre><code class="language-tex">\begin{document}
-
 \section{Related Work}
-
 The model retrieves a candidate paragraph.
-
 We keep the revision number.
-
 The reviewer checks the quoted line.
-
 A delayed source leaves the claim unresolved.
-
 The report preserves that outcome.
-
 Transfer was weak.
-
 \end{document}
-
 </code></pre>
 <h2 id="count-the-words-in-the-last-line">Why the last sentence disappeared</h2>
 <p data-kind="d" data-topic="Which sentences count">The earlier script split sentences on spaces and enforced a four-word minimum, so its <strong>sentence filter</strong> silently threw away the three-word conclusion “Transfer was weak.” The later revision lowered that floor to one word so short findings stayed visible in the count.</p>
 <p data-kind="e" data-topic="One unchanged paragraph" data-for="Which sentences count">To prove the script change alone caused the jump, I saved that exact paragraph as <code>example.tex</code> and ran the identical command against both revisions of the writing guide.</p>
 <pre><code class="language-sh">python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex
-
 </code></pre>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>

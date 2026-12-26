@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arithmetic on the wrong rows · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -110,29 +110,17 @@
 
 <p data-kind="e" data-topic="Checking the total locally" data-for="Choosing the denominator">This Node.js check runs my browser notebook engine (<code>browser-rag/notebook-engine.mjs</code>) directly to reproduce both the 75.84% share and the FY2023 soft-match trap.</p>
 <pre><code class="language-js">import assert from 'node:assert/strict';
-
 import { PRESET_QUESTIONS, STRUCTURED_TABLES } from './browser-rag/notebook-corpus.mjs';
-
 import { runStructuredTableLookup } from './browser-rag/notebook-engine.mjs';
 
-
-
 const q = PRESET_QUESTIONS.find(p =&gt; p.id === 'preset-segment-fy2025').query;
-
 const run = text =&gt; runStructuredTableLookup(STRUCTURED_TABLES, text);
 
-
-
 const annual = run(q);
-
 assert.deepEqual([annual.tableId, annual.matchedRows.length, annual.unit], ['tbl-segment-fy2025', 2, 'USD millions']);
-
 assert.deepEqual(annual.computedMetrics.slice(0, 2).map(m =&gt; m.value), ['$14,820M', '75.84%']);
-
 assert.equal(run(q.replace('FY2025', 'FY2023')).fiscalPeriod, 'FY2025'); // soft match trap!
-
 assert.equal(run(q.replace('FY2025', 'FY2027')).matched, false);
-
 </code></pre>
 <h2 id="applied-in-my-project">What runs in the notebook</h2>
 <p data-kind="t" data-topic="JavaScript and SQL preview" data-for="Selecting rows with SQL">In the <a href="https://1235357.github.io/browser-rag/notebook.html#cell-structured">structured-table lookup step of the interactive browser RAG notebook</a>, my local JavaScript engine computes division totals directly while showing the equivalent SQL query, and <code>runStructuredTableLookup</code> returns <code>tableId</code>, <code>fiscalPeriod</code>, and <code>unit</code> beside every number.</p>

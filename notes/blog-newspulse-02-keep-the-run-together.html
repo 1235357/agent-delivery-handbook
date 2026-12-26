@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping a backtest together · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -29,21 +29,13 @@
 </div>
 <p data-kind="e" data-topic="Three edits to a request" data-for="Comparing the run settings">The Node.js example trims spaces and capitalizes the ticker, so “ aapl ” preserves the run. A different date range or server changes the result.</p>
 <pre><code class="language-js">const key = r =&gt; JSON.stringify([
-
   r.ticker.trim().toUpperCase(), r.days, r.mode, r.endpoint
-
 ]);
-
 const first = {ticker: "AAPL", days: 90, mode: "sample", endpoint: "/demo"};
-
 const saved = key(first);
-
 for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
-
   console.log(key({...first, ...edit}) === saved ? "Continue" : "Reset first");
-
 }
-
 </code></pre>
 <p data-kind="e" data-topic="Which edits trigger resets" data-for="Comparing the run settings">The first edit prints <strong>Continue</strong> while the other two print <strong>Reset first</strong>; restoring the 90-day window keeps the original analysis alive, whereas resetting clears it.</p>
 <h2 id="replay-import-provenance">What changes when someone pastes a result</h2>
@@ -71,7 +63,6 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 </table></div>
 <p data-kind="t" data-topic="A pasted result" data-for="Comparing the run settings">Pasting skips the comparison. Both <code>days</code> values are positive integers, yet 30 days of news appear alongside 90 days of prices.</p>
 <pre><code class="language-json">{"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
-
 </code></pre>
 <h2 id="applied-in-newspulse-cs-310">Matching dates can still hide a change</h2>
 <p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels pasted results <strong>Imported response: not independently verified</strong>. Even two 90-day windows could contain different articles if the server fetched an update between calls.</p>
@@ -79,43 +70,26 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 <h2 id="try-it-on-two-monthly-reports">Three employees, four rows on the dashboard</h2>
 <p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">This snapshot problem shows up far beyond stock backtests whenever two business tools report the same month. Suppose payroll and an operations dashboard both show three active employees in March, so a manager assumes the numbers agree, yet their underlying employee ID lists actually differ.</p>
 <pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
-
 const dashboard = {revision: 7, ids: ["A", "B", "C"]};
-
 function compare(a, b) {
-
   const only = (x, y) =&gt; x.ids.filter(id =&gt; !y.ids.includes(id));
-
   return [a.revision === b.revision, only(a, b), only(b, a)];
-
 }
-
 console.log(JSON.stringify(compare(payroll, dashboard)));
-
 console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
-
 </code></pre>
 <p data-kind="e" data-topic="Two missing names" data-for="Matching data revisions">The first line prints <code>[false,["D"],["C"]]</code>, showing D only in payroll and C only on the dashboard.</p>
 <p>Relabeling the revision flips the first flag to <code>true</code> without fixing either gap; you still need a shared definition of “active” and one March cutoff before rebuilding both lists from the same snapshot.</p>
 <p data-kind="e" data-topic="Two teams for D" data-for="Counting each payment once">Even when all three IDs match, joining on team membership can inflate totals: if every employee receives $100 for March and D belongs to two teams while A and B belong to one each, adding team names duplicates D’s row.</p>
 <pre><code class="language-js">const payments = [["A", 100], ["B", 100], ["D", 100]];
-
 const teams = {A: ["Sales"], B: ["Support"], D: ["Sales", "Support"]};
-
 const rows = payments.flatMap(([id, amount]) =&gt;
-
   teams[id].map(team =&gt; [id, amount, team])
-
 );
-
 for (const report of [payments, rows]) {
-
   console.log(new Set(report.map(r =&gt; r[0])).size,
-
               report.reduce((sum, r) =&gt; sum + r[1], 0));
-
 }
-
 </code></pre>
 <p data-kind="e" data-topic="An extra hundred dollars" data-for="Counting each payment once">The totals jump from <code>3 300</code> to <code>3 400</code> because D’s payment appears under both Sales and Support, while counting distinct employee IDs masks the extra $100.</p>
 <p data-kind="d" data-topic="Counting each payment once">I would total original payments companywide and verify who funds D’s allowance before splitting it across teams: an equal split gives each team $150, and if D receives $120, each team reports $160, matching payroll’s $320 total.</p>

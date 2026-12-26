@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The cost of a longer conversation · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=a27ba10a36c0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=49f5c82190a5" defer></script><link rel="stylesheet" href="edition.css?v=67381e90f252"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -29,23 +29,14 @@
 <div class="math-formula"><code>32,768 tokens × 32 KiB per token = 1 GiB</code></div>
 <p data-kind="c" data-topic="Two parts of the wait">The code compares 32,768 and 262,144 tokens, then counts surviving draft predictions during decode.</p>
 <pre><code class="language-python">def kv_gib(tokens: int, bytes_per_elem: int, layers: int = 16, heads: int = 8, dim: int = 128) -&gt; float:
-
     return (layers * tokens * heads * dim * 2 * bytes_per_elem) / (1024 ** 3)
 
-
-
 def accepted_prefix(matches: list[bool]) -&gt; int:
-
     return matches.index(False) if False in matches else len(matches)
 
-
-
 for n in (32_768, 262_144):
-
     print(n, kv_gib(n, 1), kv_gib(n, 2))
-
 print(accepted_prefix([True, True, False, True]))
-
 </code></pre>
 <p data-kind="t" data-topic="Two storage formats" data-for="The growing cache">Eight-bit integer (INT8) takes 1 GiB at 32,768 tokens and 8 GiB at 262,144, half the 2 GiB and 16 GiB required by 16-bit floating-point (FP16) before paging overhead.</p>
 <h2 id="why-the-fourth-guess-can-be-right-and-still-get-discarded">Why the fourth guess can be right and still get discarded</h2>
