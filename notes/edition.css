@@ -398,3 +398,20 @@ h1 em.brush-accent svg,.cover h1 em svg{position:absolute;left:-0.02em;bottom:-0
 .trail a[data-label]::before{display:block;content:attr(data-label);font:600 .74rem/1.45 var(--ui);margin-bottom:.08rem}
 .trail a[data-label]{overflow-wrap:anywhere}
 .trail:has(.by-idea input:checked) a[data-role=d]{font-weight:620}
+
+/* The hybrid text search in chapter 12 returns up to forty matches. */
+.desk .notice-scan figcaption{font:480 .98rem/1.5 var(--ui);margin:0 0 .9rem;padding:0;color:var(--ink)}
+.notice-scan .switch button{flex:auto}
+.notice-scan .scan-preview{display:grid;grid-template-columns:minmax(0,3fr) minmax(5em,1fr);align-items:stretch;gap:.75rem}
+.notice-scan .in-scan,.notice-scan .beyond-scan{display:grid;grid-template-rows:auto 1fr;gap:.65em;text-align:center;color:var(--muted);font-size:.88rem}
+.notice-scan .beyond-scan{border-inline-start:1px dashed var(--muted);padding-inline-start:.55em}
+.notice-scan .beyond-scan b{align-self:center;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.notice-scan .scan-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.36em;justify-items:center;align-self:center}
+.notice-scan .scan-grid i,.notice-scan .scan-key span::before{display:block;inline-size:1em;max-inline-size:100%;aspect-ratio:1;border:1px solid var(--muted);border-radius:.18em;background:color-mix(in srgb,var(--muted) 17%,var(--paper))}
+.notice-scan .scan-key{display:flex;gap:.45em 1.15em;flex-wrap:wrap;align-items:center;margin-top:.95em;color:var(--muted);font-size:.85rem}
+.notice-scan .scan-key span{display:flex;align-items:center;gap:.45em}
+.notice-scan .scan-key span::before{content:"";flex:none}
+.notice-scan[data-view="0"] .scan-grid i:last-child,.notice-scan[data-view="2"] .scan-grid i:first-child,.notice-scan .scan-key span:last-child::before{border-radius:50%;background:var(--ikb);border-color:var(--ikb)}
+.notice-scan[data-view="1"] .beyond-scan .after-limit{color:var(--ikb)}
+.notice-scan:not([data-view="0"]) .at-limit,.notice-scan:not([data-view="1"]) .after-limit,.notice-scan:not([data-view="2"]) .reordered{display:none}
+@media(max-width:34rem){.notice-scan .scan-grid{gap:.22em}.desk .notice-scan .switch button{font-size:.9rem;padding-inline:.35em}}

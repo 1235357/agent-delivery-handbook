@@ -3,16 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=ce78f680175f" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=717bd2243b5b"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="11"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 11</small>
-<h1>A missing public answer</h1><p id="thought">“What does the starter plan cost?” The public FAQ has the answer, yet in a four-document index <a class="wiki" href="blog-weflow-02-rbac-ledger.html" data-hint="Private records can occupy every place on a short list. Filtering first gives the public page a chance to rank.">three private memos outrank it</a> and the customer sees an empty result.</p></header>
+<h1>A missing public answer</h1><p id="thought">“What does the starter plan cost?” The public FAQ has the answer, yet in a four-document index <a class="wiki" href="blog-weflow-02-rbac-ledger.html" data-hint="A delivery notice disappears when 40 memos fill a search batch. The database never promised to return the best matches first.">three private memos outrank it</a> and the customer sees an empty result.</p></header>
 <div class="prose"><span id="when-a-public-question-disappears-from-a-shared-search-index"></span>
 <p><span id="designing-weflow-harness-v650-fail-closed-sql-rbac-rag-lossless-context-ledgers-and-production-ops-hardening"></span></p>
-<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">When search caps results at three, internal pricing memos fill every slot. Stripping those private memos afterward protects confidentiality, yet leaves the customer with an empty list while the public FAQ sits stranded in fourth place.</p>
-<p data-kind="t" data-topic="Reversing the checks" data-for="Eligibility before ranking">Checking permissions before ranking removes all three memos upfront and returns the public price immediately without leaking internal notes.</p>
+<p data-kind="e" data-topic="Three private memos" data-for="Eligibility before ranking">Imagine a welcome bot that can read the price on a public page. Its search tool keeps just three results. In this example all three are internal memos. By the time the bot removes them, the search tool has already dropped the public page.</p>
+<p data-kind="t" data-topic="Reversing the checks" data-for="Eligibility before ranking">Now let the search tool check what the bot can read before it counts to three. Only one document qualifies. The public page moves from fourth place to first.</p>
 
 <figure class="kunling-figure" id="weflow-harness-architecture-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-harness-architecture.svg"><img width="1160" height="760" alt="WeFlow connects message intake, scope checks, storage, retrieval and tool selection. A separate browser row offers examples of those decisions." decoding="async" loading="eager" src="figures/weflow-harness-architecture.svg"/></a></div>
@@ -23,7 +23,7 @@
 <p><a id="system-functional-decomposition"></a></p>
 <h2 id="where-does-weflow-check-permissions">Where WeFlow checks access</h2>
 <p><a id="read-the-architecture-diagram-first-01-06"></a></p>
-<p data-kind="d" data-topic="Eligibility before ranking">The third row of the diagram shows <strong>role-based access control</strong> (RBAC). In WeFlow’s keyword search, the reader’s role determines which rows qualify before the search limits the results. The next chapter follows a hybrid search that applies one of those limits earlier.</p>
+<p data-kind="d" data-topic="Eligibility before ranking">The third row of the diagram shows <strong>role-based access control</strong> (RBAC). In WeFlow’s standalone keyword search, the reader’s role determines which documents qualify before the search counts results. The next chapter follows a hybrid search that counts some matches earlier.</p>
 
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -45,7 +45,7 @@
 <td>Store raw turns; compact eligible rows only</td>
 </tr>
 <tr>
-<td><strong>RBAC retriever</strong></td>
+<td><strong>Standalone keyword search</strong></td>
 <td>Query + role + domains</td>
 <td>Apply the role filter <em>before</em> <code>LIMIT k</code></td>
 </tr>
@@ -63,15 +63,15 @@
 </table></div>
 <p><a id="why-post-filtered-rag-and-flat-tool-schemas-leak-data"></a></p>
 <h2 id="how-three-private-memos-crowd-out-a-public-answer">How the FAQ moved from fourth to first</h2>
-<p data-kind="e" data-topic="The welcome bot" data-for="Eligibility before ranking">In this four-document test case, the <code>welcoming</code> role can read only public onboarding material, yet the three private memos earn higher keyword scores and crowd it out unless permissions filter first:</p>
+<p data-kind="e" data-topic="The welcome bot" data-for="Eligibility before ranking">Here are sample scores for that price question. The welcome bot can read the onboarding FAQ. Each internal memo scores higher because it uses more of the words in the question.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
 <th>Candidate</th>
 <th style="text-align: right;">Score</th>
 <th>Allowed for <code>welcoming</code>?</th>
-<th>Post-filter top 3</th>
-<th>Pre-filter top 3</th>
+<th>Limit first</th>
+<th>Check access first</th>
 </tr>
 </thead>
 <tbody>
@@ -80,19 +80,19 @@
 <td style="text-align: right;">14.2 / 13.8 / 12.9</td>
 <td>No</td>
 <td>Dropped</td>
-<td>Excluded pre-rank</td>
+<td>Excluded</td>
 </tr>
 <tr>
 <td>Onboarding FAQ</td>
 <td style="text-align: right;">6.4</td>
 <td>Yes</td>
-<td><strong>Starved (0 hits)</strong></td>
-<td><strong>Returned (#1)</strong></td>
+<td><strong>Missed</strong></td>
+<td><strong>First result</strong></td>
 </tr>
 </tbody>
 </table></div>
 <p data-kind="e" data-topic="One eligible result" data-for="Eligibility before ranking">Because SQLite’s <code>WHERE</code> clause filters collections before sorting, only the FAQ remains eligible, so even <code>LIMIT 1</code> returns it.</p>
-<p data-kind="t" data-topic="A short tool menu" data-for="Eligibility before ranking">The same ordering trap appears in tool selection: a small-list shortcut that skips filtering whenever four tools fit under the cap would accidentally hand a Send action to a read-only assistant.</p>
+<p data-kind="t" data-topic="A short tool menu" data-for="Eligibility before ranking">The order matters for tool menus too. Suppose four tools fit on a menu and one can send a message. Returning the whole menu simply because it fits would offer a read-only assistant a Send action.</p>
 
 <figure class="kunling-figure" id="weflow-rbac-query-trace-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-rbac-query-trace.svg"><img width="1160" height="660" alt="A lexical search applies the onboarding role's domain filter before limiting results. An independent tool-list example applies a read-only registry before checking list size." decoding="async" loading="eager" src="figures/weflow-rbac-query-trace.svg"/></a></div>
@@ -115,7 +115,7 @@
 <p><a id="four-deterministic-safety-mechanisms-under-the-hood"></a></p>
 <h2 id="what-changes-when-someone-from-sales-asks">When a sales rep asks about the price</h2>
 <p><a id="role-visibility-0-token-merge-gate-matrix"></a></p>
-<p data-kind="t" data-topic="The sales role" data-for="Eligibility before ranking">Access tiers nest cleanly: a <code>sales</code> representative can read <code>private_company</code> memos alongside public pages, and each higher role unlocks one additional domain.</p>
+<p data-kind="t" data-topic="The sales role" data-for="Eligibility before ranking">A sales rep can read the internal pricing memos too. This time, all four documents qualify. With the sample scores above, the three memos take the available places.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -142,7 +142,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="c" data-topic="Conflicts in other records">WeFlow also enforces deterministic rules at two other conflict boundaries:</p>
+<p data-kind="c" data-topic="Conflicts in other records">Two other checks handle disagreements in the records and in the code that reads them.</p>
 <ul>
 <li><strong>Conflicting prices.</strong> Customer-confirmed facts override automated summaries via <code>user_fact &gt; verified_system &gt; ai_candidate</code>.</li>
 <li><strong>Conflicting edits.</strong> When parallel Git worktrees change a function signature and a caller separately, the <a href="blog-weflow-03-mcp-pruner-ast.html">AST check</a> compares calls across Python files after rebase without calling an LLM.</li>

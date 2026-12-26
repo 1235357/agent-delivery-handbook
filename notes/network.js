@@ -614,7 +614,7 @@ window.bookGraph = {
     "n": 12,
     "part": "Memory and permissions",
     "title": "Permissions before ranking",
-    "intro": "Forty internal memos outrank the public help page for “retention policy.” A search that keeps the first forty hits and then removes private documents leaves the customer with nothing.",
+    "intro": "Imagine a customer who can open a delivery notice from a link. They copy the word “Wednesday” into search. The results are empty. Where did the notice go?",
     "out": [
       "blog-weflow-harness.html"
     ],
@@ -626,8 +626,8 @@ window.bookGraph = {
     "context": {
       "blog-weflow-harness.html": [
         {
-          "quote": "Forty internal memos outrank the public help page for “retention policy.” A search that keeps the first forty hits and then removes private documents leaves the customer with nothing.",
-          "label": "the public help page"
+          "quote": "Imagine a customer who can open a delivery notice from a link. They copy the word “Wednesday” into search. The results are empty. Where did the notice go?",
+          "label": "results are empty"
         }
       ]
     },
@@ -639,10 +639,14 @@ window.bookGraph = {
     "topics": [
       "Match forty-one",
       "Applying a result limit",
+      "The same notice saved first",
       "Two search paths",
+      "A second way in",
+      "The customer’s role",
       "An unfamiliar role",
       "Credit for each ranking",
       "Losing the keyword match",
+      "From score to result",
       "Priority among sources",
       "Days become months",
       "Local test coverage",

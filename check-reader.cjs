@@ -59,6 +59,20 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       const drawer=pre.closest('details.listing')
       if(drawer)assert.ok(drawer.querySelector('summary').textContent.endsWith(' · '+lines+(lines===1?' line':' lines')))
     }
+    if(file==='blog-weflow-02-rbac-ledger.html'){
+      const scan=document.querySelector('.notice-scan')
+      assert.equal(scan.querySelectorAll('.scan-grid i').length,40)
+      assert.ok(!scan.querySelector('.switch').hidden)
+      const choices=scan.querySelectorAll('.switch button')
+      assert.equal(choices.length,3)
+      for(const i of [0,1,2,0]){
+        choices[i].click()
+        assert.equal(scan.dataset.view,String(i))
+        assert.equal(scan.querySelectorAll('button[aria-pressed=true]').length,1)
+        assert.equal(choices[i].getAttribute('aria-pressed'),'true')
+        assert.ok(scan.querySelector('output').textContent.includes(['one result','no results','sees it again'][i]))
+      }
+    }
     if(file==='blog-osef-03-reference-sensitivity.html'){
       const clock=document.querySelector('.clip-clock')
       const choices=clock.querySelectorAll('button')

@@ -3,29 +3,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Permissions before ranking · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=b5d42751aaf0" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=1bf0f8383c34"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
+<link rel="stylesheet" href="../paper.css?v=2b6511c4d130"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=ce78f680175f" defer></script><script src="read.js?v=a3e938fce7d2" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=c0d9701d9dd9" defer></script><link rel="stylesheet" href="edition.css?v=717bd2243b5b"><script defer src="lens.js?v=34f3c4e457bd"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="index.html">Contents</a><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">3D Universe</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="12"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 12</small>
-<h1>Permissions before ranking</h1><p id="thought">Forty internal memos outrank <a class="wiki" href="blog-weflow-harness.html" data-hint="In a smaller example, three private memos fill all three available places. The fourth result contains the price a customer may read.">the public help page</a> for “retention policy.” A search that keeps the first forty hits and then removes private documents leaves the customer with nothing.</p></header>
+<h1>Permissions before ranking</h1><p id="thought">Imagine a customer who can open a delivery notice from a link. They copy the word “Wednesday” into search. The <a class="wiki" href="blog-weflow-harness.html" data-hint="A shorter example follows a public price through a search that stops after three private memos.">results are empty</a>. Where did the notice go?</p></header>
+<figure class="experiment notice-scan" data-view="0" aria-labelledby="notice-caption">
+<figcaption id="notice-caption">One delivery notice and a stack of internal memos. Every document says “Wednesday.” Only the notice is public.</figcaption>
+<div class="switch" role="group" aria-label="Documents saved before the notice" hidden>
+<button type="button" data-caption="The notice made it into the batch. The customer sees one result.">39 memos first</button>
+<button type="button" data-caption="All 40 places went to internal memos. The customer sees no results.">40 memos first</button>
+<button type="button" data-caption="With the same 40 memos saved after the notice, the customer sees it again.">Notice first</button>
+</div>
+<div class="scan-preview" aria-hidden="true">
+<div class="in-scan">40 matches checked
+<div class="scan-grid">
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+</div></div>
+<div class="beyond-scan">Left out
+<b class="at-limit">None</b><b class="after-limit">Notice</b><b class="reordered">1 memo</b>
+</div>
+</div>
+<div class="scan-key" aria-hidden="true"><span>Internal memo</span><span>Delivery notice</span></div>
+<output aria-live="polite">The notice made it into the batch. The customer sees one result.</output>
+</figure>
 <div class="prose"><p><a id="weflow-harness-ch-02-pre-scoring-4-tier-sql-rbac-4-scope-lossless-context-ledger"></a></p>
 <span id="weflow-harness-what-can-the-search-return"></span>
-<p data-kind="e" data-topic="Match forty-one" data-for="Applying a result limit">The public FAQ ranks 41st on keyword overlap. A limit of 40 removes the FAQ before the assistant checks who may read each document. At that point even a perfect permissions check cannot bring the page back.</p>
-<p data-kind="d" data-topic="Applying a result limit">The same documents can therefore yield different answers depending on when search stops counting. <strong>Pre-filtering</strong> restricts the pool to permitted rows before applying any result limit.</p>
+<p data-kind="e" data-topic="Match forty-one" data-for="Applying a result limit">In a local test with made-up documents, a customer could find the notice when 39 internal memos came before it. With one more memo, the notice disappeared. Asking for 50 results instead of one still brought back nothing.</p>
+<p>To see where the search lost it, follow the notice’s ID through two lists. The first contains the IDs of all the documents the customer can read in this project. It has just one entry, <code>notice</code>. The second comes from a search for “Wednesday” across the entire index. The database sends back at most 40 matches.</p>
+<p>With 41 matches, one document had to stay behind. In this run it was the notice. The search checked each of the 40 IDs against the first list and found no overlap. It had nothing left to show.</p>
+<p data-kind="d" data-topic="Applying a result limit">A search can limit how many matches it <strong>checks</strong> and how many results it <strong>shows</strong>. Raising the second limit can’t recover a match the first one left out. <strong>Pre-filtering</strong> gives those 40 places to documents the customer can read.</p>
+<p data-kind="t" data-topic="The same notice saved first" data-for="Applying a result limit">Saving the notice first and then the same 40 memos brought it back. The database query has no <code>ORDER BY</code>, so it promises no particular order. The missing notice tells us which records came back in this run. It tells us nothing about how relevant they were.</p>
 <p><a id="1-pre-filter-sql-rbac-before-bm25-dense-bge-m3-rrf-k-60"></a></p>
-<h2 id="where-does-the-search-stop-looking">Where the search stops</h2>
-<p data-kind="t" data-topic="Two search paths" data-for="Applying a result limit"><strong>Keyword search.</strong> SQLite full-text search (FTS5) applies <code>domain IN (...)</code> before <code>LIMIT k</code>, so the public page ranks first among eligible matches.</p>
-<p><strong>Hybrid search.</strong> The vector search starts with eligible passages. The keyword search takes up to 40 raw matches and only then checks access. Without <code>ORDER BY</code>, even the order of those matches is unspecified. If internal notes fill all 40 slots, only the vector search can rescue the FAQ.</p>
+<h2 id="where-does-the-search-stop-looking">Why the browser finds the notice</h2>
+<p data-kind="t" data-topic="Two search paths" data-for="Applying a result limit">The <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow_site/lab/engines/retrieval-engine.mjs#L104-L150">browser demo</a> starts with the documents the customer can read and checks their words. Its search function found the notice with either 39 or 40 internal memos. WeFlow’s <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/rag/rbac_hybrid_rag.py#L111-L140">standalone keyword search</a> did too. It applies the permission check inside the database query, before the result limit.</p>
+<p>The empty result came from <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/rag/engine.py#L443-L465">the keyword part of WeFlow’s hybrid search</a>. That’s the query with the 40-match limit. Hybrid search can also look for passages with similar meanings by comparing lists of numbers called vectors. This path starts with the documents the customer can read.</p>
+<p data-kind="c" data-topic="A second way in">The example above ran with vectors off. In a separate check, giving the query and the notice identical test vectors brought the notice back, even though the keyword search still missed it.</p>
 
 <figure class="kunling-figure" id="weflow-rbac-prefilter-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-rbac-prefilter-vs-postfilter.svg"><img width="1160" height="640" alt="Two WeFlow retrieval paths. The lexical query applies the domain filter before its result limit. The hybrid store ranks scoped vectors and intersects shared text matches with eligible rows before fusion." decoding="async" loading="eager" src="figures/weflow-rbac-prefilter-vs-postfilter.svg"/></a></div>
 <details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">WeFlow-Harness: Where Does Each Search Apply the Role Filter?</div><div class="figure-annotation">Two code paths share a domain model and place the text-scan limit differently.</div><div class="figure-annotation">Lexical reference</div><div class="figure-annotation">Hybrid store</div><div class="figure-annotation">Returned rows come from permitted domains. Shared text-index statistics and the hybrid scan limit still matter.</div><div class="figure-label"><b>Resolve Role</b><span>01 Look up allowed domains Unknown role maps to public</span><span class="figure-path">roles → FTS5 Query</span></div><div class="figure-label"><b>FTS5 Query</b><span>02 Match terms in allowed domains Apply optional project scope</span><span class="figure-path">text → Scoped Results</span></div><div class="figure-label"><b>Scoped Results</b><span>03 Order by BM25 Apply result limit</span></div><div class="figure-label"><b>Select Scoped Rows</b><span>04 Rank only scoped vectors</span><span class="figure-path">scope → Intersect Text Matches</span></div><div class="figure-label"><b>Intersect Text Matches</b><span>05 Take a bounded shared scan Keep IDs in the scoped rows</span><span class="figure-path">fuse → Fuse Eligible Ranks</span></div><div class="figure-label"><b>Fuse Eligible Ranks</b><span>06 Weight by provenance Check reason to abstain</span></div></div></details>
-<figcaption>The FAQ loses its keyword match in the lower path. A strong match by meaning can still bring it back.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-rbac-prefilter-vs-postfilter.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-rbac-prefilter-vs-postfilter.svg">SVG ↗</a></div></details></figcaption>
+<figcaption>Both searches respect the customer’s permissions. Only the lower one can lose the notice when private memos fill the batch.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-rbac-prefilter-vs-postfilter.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-rbac-prefilter-vs-postfilter.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
 <p><a id="exact-role-to-domain-matrix-worked-rrf-score"></a></p>
-<h2 id="who-can-read-the-page-and-where-does-it-rank">The cost of losing one match</h2>
+<h2 id="who-can-read-the-page-and-where-does-it-rank">Which documents can enter the results?</h2>
+<p data-kind="c" data-topic="The customer’s role">The test used the <code>client</code> role. A sales rep searching the same project can read all 40 internal memos as well as the notice.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -52,12 +79,14 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="An unfamiliar role" data-for="Applying a result limit">Unfamiliar roles also behave differently across the two paths: plain keyword search falls back to public domains, whereas hybrid search raises <code>PermissionError</code>. Callers therefore need to distinguish an access denial from an empty search result.</p>
-<p data-kind="d" data-topic="Credit for each ranking">Losing the keyword slot hurts more than it looks because reciprocal rank fusion (RRF) rewards documents that appear in both lists, counting positive matches through rank 30. Suppose the FAQ ranks 1st for keywords and 3rd for vector similarity:</p>
+<p data-kind="t" data-topic="An unfamiliar role" data-for="Applying a result limit">An unknown role gets public documents in the standalone search. The hybrid search rejects it with <code>PermissionError</code>. For a support engineer, that error is a reason to check the role before investigating missing results.</p>
+<h2 id="how-much-does-one-match-count">How much does one match count?</h2>
+<p data-kind="d" data-topic="Credit for each ranking">Even when a vector match brings the notice back, losing the keyword match can push it down the results. WeFlow gives a document credit for its place on each list, then adds the two amounts. This is <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/rag/engine.py#L467-L502">reciprocal rank fusion</a>. Only positive scores in the first 30 places on each list count.</p>
+<p data-kind="e" data-topic="Losing the keyword match" data-for="Credit for each ranking">Imagine a larger project with several public documents. The notice ranks first for keywords and third for meaning. If it drops out of the keyword list, it loses just over half its starting score.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>Where the FAQ appears</th>
+<th>Where the notice appears</th>
 <th>Calculation</th>
 <th style="text-align: right;">Base score</th>
 </tr>
@@ -75,12 +104,12 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="Losing the keyword match" data-for="Credit for each ranking">Dropping out of the keyword scan cuts the base RRF score in half, from 0.0323 to 0.0159. WeFlow then scales by <code>1 + 0.04 × provenance_rank</code> for source priority, and a confidence check can still withhold low-scoring hits.</p>
-<p data-kind="d" data-topic="Priority among sources">When records disagree, WeFlow prefers customer-confirmed facts over verified system records and automated suggestions (<code>user_fact &gt; verified_system &gt; ai_candidate</code>).</p>
+<p data-kind="c" data-topic="From score to result">WeFlow then adjusts each score for its source. If the strongest matches fall below the confidence thresholds, it can still return an empty list.</p>
+<p data-kind="d" data-topic="Priority among sources">A score helps decide which message to show. To settle a disagreement about what someone said, it helps to keep the original message. WeFlow gives a customer’s own statement more weight than a system record or an automated suggestion.</p>
 <p><a id="2-four-scope-lossless-context-ledger-stopping-multi-session-context-rot"></a></p>
 <h2 id="what-if-a-summary-gets-the-policy-wrong">When 30 days becomes 30 months</h2>
-<p data-kind="e" data-topic="Days become months" data-for="Priority among sources">Imagine a conversation summary turning a “30 days” refund rule into “30 months.” Because WeFlow stores every accepted turn verbatim alongside its privacy flag, the raw ledger settles the discrepancy directly.</p>
-<p>To fit inside prompt limits without losing history, WeFlow summarizes older permitted turns while keeping the verbatim recent tail and leaving raw logs untouched on disk.</p>
+<p data-kind="e" data-topic="Days become months" data-for="Priority among sources">Suppose a summary promises a refund within 30 months. The customer remembers 30 days. A support agent who can read the original exchange can check the unit in the message itself.</p>
+<p>WeFlow keeps the original messages in a ledger. When a conversation gets long, it can shorten the older messages for the assistant while leaving the recent ones intact. The shorter version never overwrites the ledger.</p>
 
 <figure class="kunling-figure" id="weflow-lossless-ledger-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-lossless-context-ledger.svg"><img width="1160" height="640" alt="The context ledger classifies incoming turns, saves full text and eligibility, then reads eligible rows when it needs to build a compacted prompt view or review recurring issues." decoding="async" loading="eager" src="figures/weflow-lossless-context-ledger.svg"/></a></div>
@@ -88,9 +117,9 @@
 <figcaption>The same privacy flag governs two uses of older messages, composing a new prompt and reviewing recurring issues.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/weflow-lossless-context-ledger.excalidraw" download>Excalidraw ↓</a><a href="figures/weflow-lossless-context-ledger.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<h2 id="applied-in-my-project-weflow-harness">What I checked locally</h2>
-<p data-kind="c" data-topic="Local test coverage">The original WeFlow contributors built the search engine and context ledger. I built the local harness verifying four access levels, withheld answers, source conflicts, and 16-to-4 turn compaction, plus the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab RBAC walkthrough</a>.</p>
-<p data-kind="c" data-topic="Shared word frequencies">Because inverse document frequency (IDF) counts word rarity across the shared text index, private notes can still nudge public BM25 scores; strict tenant isolation requires separate indexes.</p>
-<p>See the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness brief</a>, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/rag/rbac_hybrid_rag.py#L94-L140"><code>rbac_hybrid_rag.py</code></a>, <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/rag/engine.py#L410-L574"><code>engine.py</code></a> and <a href="https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/memory/context_ledger.py#L136-L295"><code>context_ledger.py</code></a>.</p>
+<h2 id="applied-in-my-project-weflow-harness">How the local check worked</h2>
+<p data-kind="c" data-topic="Local test coverage">The delivery example used <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/rag/engine.py#L410-L502">WeFlow-Harness at <code>32265efa</code></a> with SQLite 3.51.0. Each run started with a fresh database, one project and a single word in every document. The memos belonged to <code>private_company</code> and the notice to <code>public_client</code>. The output limit, <code>top_k</code>, was one unless stated otherwise.</p>
+<p data-kind="c" data-topic="Shared word frequencies">The index also tracks how common a word is across documents. Even when a search only returns public documents, adding private memos can change that count and affect keyword scores.</p>
+<p>Explore the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness project</a>, compare roles in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab</a> or follow <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/memory/context_ledger.py#L136-L280">a message into the ledger</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous">← <a href="blog-weflow-harness.html">A missing public answer</a> <a href="blog-weflow-03-mcp-pruner-ast.html">The tools an assistant can see</a> →</nav></article></main></body></html>
