@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A running bridge and a rejected key · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=53da7e095022" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -17,11 +17,11 @@
 <p data-kind="e" data-topic="The rejected key" data-for="Reading a refusal">The extension sends a paired key when it asks for local tools. The bridge answers <code>GET /readyz</code> with <code>200</code>. The protected request, <code>GET /ext/status</code>, returns <code>403</code> and <code>invalid_extension_token</code>.</p>
 <p><a id="1-the-l1l6-targeted-reboot-recovery-ladder"></a></p>
 <h2 id="where-does-the-request-stop">The clue in the second reply</h2>
-<p data-kind="d" data-topic="Reading a refusal">A bare status code only tells you the bridge said no; the structured error body names <em>why</em>, pointing straight to browser pairing instead of a daemon restart.</p>
+<p data-kind="d" data-topic="Reading a refusal">Browser pairing gives the extension a key. A health check can succeed even when that key has expired. Here’s how I’d interpret these two replies.</p>
 <ol>
-<li>Hypertext Transfer Protocol (HTTP) <code>200</code> from <code>/readyz</code> confirms a listener answered at layer two (L2), though you still verify its reported version in case an older build or unrelated process claimed the port.</li>
-<li>HTTP <code>403</code> paired with <code>invalid_extension_token</code> pins the refusal to layer four (L4), before any local tool or downstream <code>v6.8.3</code> SSH tunnel supervisor is touched.</li>
-<li>Restarting the Windows service leaves the browser presenting the exact same stale token; repeating browser pairing mints a fresh key that both sides recognize while preserving any separate operator pause at layer six.</li>
+<li><code>200</code> from <code>/readyz</code> means a process answered (L2). Check its version. An older bridge may still own the port.</li>
+<li><code>403</code> with <code>invalid_extension_token</code> means the bridge rejected the browser key (L4). The request stopped before the tool ran.</li>
+<li>Pair the browser again, then repeat <code>/ext/status</code>. If the operator has paused the bridge (L6), leave that pause in place.</li>
 </ol>
 
 

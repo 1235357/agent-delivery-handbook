@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Permissions before ranking · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=53da7e095022" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -33,7 +33,7 @@
 </figure>
 <div class="prose"><p><a id="weflow-harness-ch-02-pre-scoring-4-tier-sql-rbac-4-scope-lossless-context-ledger"></a></p>
 <span id="weflow-harness-what-can-the-search-return"></span>
-<p data-kind="e" data-topic="Match forty-one" data-for="Applying a result limit">In a local test with sample documents, the notice appeared after 39 internal memos. Add one more memo and the notice disappears. Asking to see 50 results still leaves the list empty.</p>
+<p data-kind="e" data-topic="Match forty-one" data-for="Applying a result limit">In a local test, the search found a public notice saved after 39 internal memos. With one more memo ahead of it, the notice disappeared. Asking for 50 results still left the list empty.</p>
 <p>Follow the notice ID through two lists. The customer’s list of readable documents contains one entry, <code>notice</code>. A separate search for “Wednesday” covers the whole index and returns at most 40 matches. Where does the notice land in that list?</p>
 <p>With 41 matches, one document had to stay behind. In this run it was the notice. The search checked each of the 40 IDs against the first list and found no overlap. It had nothing left to show.</p>
 <p data-kind="d" data-topic="Applying a result limit">A search can limit how many matches it <strong>checks</strong> and how many results it <strong>shows</strong>. Raising the second limit can’t recover a match the first one left out. <strong>Pre-filtering</strong> gives those 40 places to documents the customer can read.</p>
@@ -118,7 +118,18 @@
 </figure>
 
 <h2 id="applied-in-my-project-weflow-harness">How the local check worked</h2>
-<p data-kind="c" data-topic="Local test coverage">The delivery trace above ran against <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/rag/engine.py#L410-L502">WeFlow-Harness at <code>32265efa</code></a> on SQLite 3.51.0 using a clean single-project fixture (<code>private_company</code> memos vs. one <code>public_client</code> notice, <code>top_k=1</code>). Subsequent releases through <code>self-host-v1.3.9</code> added long quote-tail retention and a Read-Before-Reply article extractor without altering this pre-filtering boundary.</p>
+<p data-kind="c" data-topic="Local test coverage">The harder case is a search that returns something. Put a public <code>update</code> first and the original <code>notice</code> last, with 40 private memos between them. On SQLite 3.51.0, the standalone search found both. The hybrid search returned only <code>update</code>. A test that checked for a nonempty list would have passed.</p>
+<div aria-label="Local keyword results with vectors off" class="reading-table" role="region" tabindex="0"><table>
+<caption>What came back for “Wednesday” in one local run</caption>
+<thead><tr><th scope="col">Order saved</th><th scope="col">Requested</th><th scope="col">Standalone</th><th scope="col">Hybrid</th></tr></thead>
+<tbody>
+<tr><th scope="row">39 memos, notice</th><td>1</td><td>notice</td><td>notice</td></tr>
+<tr><th scope="row">40 memos, notice</th><td>1</td><td>notice</td><td>None</td></tr>
+<tr><th scope="row">40 memos, notice</th><td>50</td><td>notice</td><td>None</td></tr>
+<tr><th scope="row">Notice, 40 memos</th><td>1</td><td>notice</td><td>notice</td></tr>
+<tr><th scope="row">Update, 40 memos, notice</th><td>50</td><td>update, notice</td><td>update</td></tr>
+</tbody></table></div>
+<p>From a checkout of <a href="https://github.com/1235357/weflow-harness/blob/c1d4c72d63597a5396a794246f997b3191f7b251/examples/notice_cutoff.py">the example and its two Python searches</a>, run <code>python -I -B -S examples/notice_cutoff.py</code> with Python 3.10+ and SQLite FTS5. The example uses invented messages and disables vectors. Compare the names returned with the public IDs in the batch. Your database may pick a different 40.</p>
 <p data-kind="c" data-topic="Shared word frequencies">The index also tracks how common a word is across documents. Even when a search only returns public documents, adding private memos can change that count and affect keyword scores.</p>
 <p>Explore the <a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness project</a>, compare roles in the <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-rbac">Systems Lab</a> or follow <a href="https://github.com/1235357/weflow-harness/blob/32265efa25b1c90504a351455753a22de956d583/weflow/memory/context_ledger.py#L136-L280">a message into the ledger</a>.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
