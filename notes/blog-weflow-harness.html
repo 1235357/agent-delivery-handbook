@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A missing public answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=10273928500b" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=5693c2ef4776"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=53da7e095022" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -150,7 +150,7 @@
 
 <p><a id="how-the-0-token-cross-file-ast-gate-catches-broken-multi-agent-merges"></a></p>
 <p><a id="production-operations-hardening-v650-lossless-context-ledger"></a></p>
-<p data-kind="d" data-topic="Keeping original messages">A customer can still see the delivery date at the end of a message. The assistant may receive a shorter copy. WeFlow keeps the accepted messages in SQLite and daily logs, so the team can check the original when the date disappears.</p>
+<p data-kind="d" data-topic="Keeping original messages">Compacting long conversations introduces a quieter risk: a customer still sees a delivery date or reference link near the end of a long message, while the model receives a truncated copy. Through <code>self-host-v1.3.9</code>, WeFlow retains full accepted turns in SQLite and daily logs, preserves long quoted tails, and enforces a Read-Before-Reply article extraction gate (<code>#js_content</code> and primary reference links) so the agent cannot bluff from a link title alone.</p>
 <p data-kind="t" data-topic="One more message" data-for="Keeping original messages">Take a 700-character update ending in WED. At the end of a 12-message chat, the history helper returns the first 600 characters. Add one short message at the beginning and a different branch keeps the whole update. <a href="https://1235357.github.io/weflow-harness/03-lossless-context-ledger-and-compaction.html#prefix-stable-compaction-calculation-compiler-segment-compactor">See the three runs side by side</a>. The next place to check is the request that actually reached the model.</p>
 
 <figure class="kunling-figure" id="weflow-harness-context-ledger-figure">

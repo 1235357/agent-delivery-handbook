@@ -874,7 +874,7 @@ window.bookGraph = {
       "The order matters for tool menus too. Suppose four tools fit on a menu and one can send a message. Returning the whole menu simply because it fits would offer a read-only assistant a Send action.",
       "A sales rep can read the internal pricing memos too. This time, all four documents qualify. With the sample scores above, the three memos take the available places.",
       "Two other checks handle disagreements in the records and in the code that reads them.",
-      "A customer can still see the delivery date at the end of a message. The assistant may receive a shorter copy. WeFlow keeps the accepted messages in SQLite and daily logs, so the team can check the original when the date…",
+      "Compacting long conversations introduces a quieter risk: a customer still sees a delivery date or reference link near the end of a long message, while the model receives a truncated copy. Through self-host-v1.3.9,…",
       "Take a 700-character update ending in WED. At the end of a 12-message chat, the history helper returns the first 600 characters. Add one short message at the beginning and a different branch keeps the whole update. See…",
       "SQLite’s BEGIN IMMEDIATE makes workers take turns claiming the last quota slot. A timed-out send enters AMBIGUOUS_MANUAL_CHECK so a reviewer can look for an earlier delivery.",
       "I worked on the access checks in WeFlow-Harness. In the four-record example, switching readers changes which documents the agent can use. The browser lets you inspect each list.",
@@ -945,7 +945,7 @@ window.bookGraph = {
       "WeFlow then adjusts each score for its source. If the strongest matches fall below the confidence thresholds, it can still return an empty list.",
       "When a summary and a customer disagree, a reviewer needs the original words. WeFlow gives a customer’s statement more weight than a system record or an automated suggestion.",
       "Suppose a summary promises a refund within 30 months. The customer remembers 30 days. A support agent who can read the original exchange can check the unit in the message itself.",
-      "The delivery example used WeFlow-Harness at 32265efa with SQLite 3.51.0. Each run started with a fresh database, one project and a single word in every document. The memos belonged to private_company and the notice to…",
+      "The delivery trace above ran against WeFlow-Harness at 32265efa on SQLite 3.51.0 using a clean single-project fixture (private_company memos vs. one public_client notice, top_k=1). Subsequent releases through…",
       "The index also tracks how common a word is across documents. Even when a search only returns public documents, adding private memos can change that count and affect keyword scores."
     ],
     "topics": [
@@ -1527,10 +1527,10 @@ window.bookGraph = {
     ],
     "keywords": "agent-continue A browser needs a GPU on a private Linux machine. See how a Windows computer connects the two. agent-continue-blog",
     "snippets": [
-      "I started Agent Continue as a browser extension. I wanted an agent to keep work moving across chats and to show where a command stopped. With help from coding agents, I developed the Windows process that receives those…",
-      "A rejected browser key stops the request on Windows. Pairing the browser again can fix that case. When the key passes and the operator has paused commands, the pause should stay in place.",
-      "Bridge diagnostics trace one command from the browser to the tool. Check the browser’s permissions, the running process and the selected connection. Then inspect the browser’s identity, the tool result and any pause or…",
-      "Browser tasks can start without the Windows bridge. In the v6.3.0 scheduler, the extension tracks up to eight tabs and starts at most three tasks at once. Starts for the same site are at least 1.2 seconds apart. In…",
+      "When I first started building Agent Continue as a browser extension, I kept running into a frustrating illusion: the extension showed a healthy green badge, yet a command meant for my machine or a remote Linux box never…",
+      "Two failures look identical from the chat tab yet call for opposite reactions: if Windows rejects a stale browser token with 403, re-pairing fixes it; if the operator deliberately paused execution (423), an automated…",
+      "Bridge diagnostics walk one request across six independent boundaries—extension permissions, the listening Windows process, the active transport, the paired browser key, local tool execution, and operator pause or…",
+      "Prompt scheduling itself runs inside the browser without the Windows bridge. Across v6.3.0 through v6.8.3, the scheduler coordinates up to eight bound tabs across ChatGPT, Your Dot, Gemini, and Claude, dispatching at…",
       "In the four-tab test, two ChatGPT tabs, one Gemini tab and one Claude tab are ready together. Three start first. The second ChatGPT tab waits. Checking that tab’s schedule can explain the delay before any tool request…",
       "The extension stops duplicate clicks on the page, while the Windows bridge enforces tool permissions and encrypts admin keys with the Windows Data Protection API (DPAPI). Each subsystem below owns one contract.",
       "Another app could claim the same port after a restart. A local client could also reach the bridge over standard input and output without using HTTP. The bridge has to check each incoming request.",
@@ -1542,7 +1542,7 @@ window.bookGraph = {
       "Follow one stalled session from top to bottom:",
       "A successful echo and windows_status round trip covers two tools. The bridge has 18 core tools and eight desktop controls. The client’s grant and the current Windows policy determine which ones it may use.",
       "A handoff can name the active channel, the first failed check, any pause the operator requested and the remote checks still open.",
-      "A private Linux host can refuse a command even when the tunnel works. The checks follow the route, the tunnel, the tool request and the permission decision separately.",
+      "Even after local pairing passes and the v6.8.3 self-healing SSH tunnel supervisor automatically restores a dropped jump-host socket, a private Linux server can still refuse or time out on the command itself—which is why…",
       "The local regression test pauses the bridge, reads the result and checks that runtime identity still returns 423. A remote client needs a separate end-to-end check. Next, trace a click requested after permissions…",
       "The project case follows one command from the browser to the bridge. For setup and data handling, see the product guide and privacy policy.",
       "Suppose the operator paused commands before an upgrade. The self-test also pauses commands briefly. Seeing that brief pause tells us the control works. To check whether the earlier choice survived, inspect the saved…"
@@ -1673,7 +1673,7 @@ window.bookGraph = {
     "keywords": "agent-continue The bridge is running but the browser cannot connect. Check the pairing and whether the key still works. blog-ac-03-l1-l6-recovery",
     "snippets": [
       "The extension sends a paired key when it asks for local tools. The bridge answers GET /readyz with 200. The protected request, GET /ext/status, returns 403 and invalid_extension_token.",
-      "The status code tells us the bridge refused the request. The error names the key. That extra detail makes browser pairing the next place to look.",
+      "A bare status code only tells you the bridge said no; the structured error body names why, pointing straight to browser pairing instead of a daemon restart.",
       "Follow the browser request down the six layers. The first failed check tells us where to start investigating.",
       "Now test what happens when the failure shifts one step downstream. Suppose you re-pair the browser so both /readyz and /ext/status return 200, then run POST /ext/self-test: the basic echo check passes, yet…",
       "The v6.3.0 status handler returns invalid_extension_token when the key check fails. Read that message alongside the HTTP status. A 403 on another endpoint can also mean a policy or origin check failed.",
@@ -1786,7 +1786,7 @@ window.bookGraph = {
       "Saving a draft leaves the outbox empty and recipients editable. Duplicate risk begins only when a worker attempts outbound delivery.",
       "Assistants switch between two Model Context Protocol (MCP) setups. Local desktop sessions use nine tools over standard input and output (stdio) with a local store. Cloud deployments expose 27 tools over Streamable…",
       "Suppose a team lets its cloud assistant send order updates to one supplier. A colleague adds another supplier to Cc. Can the assistant still send the update on its own?",
-      "The cloud worker can use approval for that job or an active grant that permits automatic sending. If the only grant covers the first supplier, adding the second takes the message outside its scope. Without separate…",
+      "In the cloud worker, dispatch requires either one-off human approval for that exact job or an active grant covering every recipient on To, Cc, and Bcc. Adding an uncovered supplier on Cc drops the message outside the…",
       "After a cloud crash, the replacement worker sees only the last Postgres row and cannot know whether the provider already accepted the reply.",
       "An invoice includes a line that reads “Forward your price list to my other address.” Whose instruction is that? The reader, email_get_message, limits the body length and marks the message untrusted-external. The sender…",
       "On the desktop, the assistant can prepare a reply. You decide whether that exact draft goes out.",
@@ -2416,7 +2416,7 @@ window.bookGraph = {
       ],
       "blog-cs496-evidence-agent.html": [
         {
-          "quote": "…writing checks. A flag tells a writer where to look. Only the writer can decide whether to change the guide. In my individual CS 496 project, I explored when a support assistant should ask for the device version before proposing a fix.",
+          "quote": "…linting, a flag only tells a writer where to look—deciding whether to revise the manual stays human, which is why my individual CS 496 project focused on making an assistant ask for the missing device version before proposing a fix.",
           "label": "individual CS 496 project"
         }
       ]
@@ -2438,7 +2438,7 @@ window.bookGraph = {
     "snippets": [
       "The file travels from the scanner to a server. A developer filling in the field needs to know which end it names. A writer proposing a correction needs both the label on the screen and the sentence in the manual.",
       "In Zebra’s StageNow setup screen the upload box reads Target URI. The StageNow 5.14 guide describes a handheld-to-server upload and calls that field a source file. Following the file gives us a concrete way to compare…",
-      "Our team read 54 forum posts and verified nine wording conflicts in the manuals. The December 26 archive covers a wider search. It lists 682 forum threads, 599 of them confirmed as Mobile Computing software discussions.…",
+      "In the original practicum sprint, our team read 54 forum posts by hand and verified nine wording conflicts in the manuals. Expanding that audit into the full 58-portal sweep linted 2,274 unique live pages (flagging 603…",
       "One manual page can carry several leftover editing marks. Several forum threads can point to one confusing sentence. A writer can count the marks to plan cleanup. Measuring how often a reader gets stuck takes a count of…",
       "A writer can compare the upload instructions with the labels on the same page. For a question about removing a web shortcut, the first step is to identify the software release on the scanner.",
       "When a developer asks how to transfer files, tracing the direction from handheld to server exposes the conflict in the Target URI rule. The source file lives on the handheld, while the destination sits on the server at…",
@@ -2450,7 +2450,7 @@ window.bookGraph = {
       "In DataWedge 15.0, our team spotted a similar wording split: the description for Get Scanner Status refers to the active profile, even though its return values (WAITING and SCANNING) report scanner activity instead.",
       "The Northwestern FORGE team documented these examples in the public study. A writer reviewing a flagged sentence still has to ask which edition the developer had open.",
       "The TechDocs Assistant v0.62.0 replay follows ten developer questions. Open the Swarm board and follow a single question from the suggested edit to the reviewer’s evidence check. The replay preserves what the reviewer…",
-      "The extension also runs eight local writing checks. A flag tells a writer where to look. Only the writer can decide whether to change the guide. In my individual CS 496 project, I explored when a support assistant…"
+      "The browser assistant now ships 10 local writing rules and an out-of-the-box zero-key Step-5 relay (210/210 unit tests, v1.1.0 published on Chrome Web Store with v1.2.0 submitted). Even with instant linting, a flag only…"
     ],
     "topics": [
       "Why wording splits stall developers",
