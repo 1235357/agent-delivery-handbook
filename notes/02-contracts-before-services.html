@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A refusal and a timeout · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -29,14 +29,14 @@
 <h3 id="what-the-handler-checks">What the handler checks</h3>
 <p data-kind="d" data-topic="Request checks in order">Each <code>/v1/query</code> call runs six checks in order:</p>
 <ol class="process">
-<li><strong>Authenticate the caller</strong> — <span>The caller sends a bearer token in the <code>Authorization</code> header. A missing or invalid token returns <code>401</code>.</span></li>
-<li><strong>Check the question</strong> — <span>Accept one nonblank <code>question</code> of up to 500 characters. Extra fields such as <code>top_k</code> return <code>422</code>.</span></li>
-<li><strong>Keep the request ID</strong> — <span>Copy <code>X-Request-ID</code> into the response header and body so the dashboard and logs refer to the same request.</span></li>
-<li><strong>Run the search</strong> — <span>The query service retrieves and checks the passages. The HTTP handler keeps no state between requests.</span></li>
-<li><strong>Preserve earlier evidence</strong> — <span>If a later step fails, return <code>503</code> for an unavailable service or <code>504</code> for a timeout. Include any passages that already passed the checks.</span></li>
-<li><strong>Return the result</strong> — <span>The caller can read <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code> and <code>evidence</code> separately.</span></li>
+<li><strong>Authenticate the caller.</strong> <span>Require a bearer token in <code>Authorization</code>; missing or invalid tokens return <code>401</code>.</span></li>
+<li><strong>Check the question.</strong> <span>Accept one nonblank <code>question</code> (up to 500 chars); unknown fields like <code>top_k</code> return <code>422</code>.</span></li>
+<li><strong>Keep the request ID.</strong> <span>Echo <code>X-Request-ID</code> into headers and body so dashboard states match server logs.</span></li>
+<li><strong>Run the search.</strong> <span>Retrieve and verify passages statelessly per request.</span></li>
+<li><strong>Preserve earlier evidence.</strong> <span>Return <code>503</code> or <code>504</code> on downstream LLM faults while keeping gated passages in the body.</span></li>
+<li><strong>Return the result.</strong> <span>Expose <code>can_answer</code>, <code>evidence_passed</code>, <code>answer</code>, <code>citations</code>, and <code>evidence</code> separately.</span></li>
 </ol>
-<p>A reader can change a rejected question, inspect a recovered table or retry a failed request. The fields tell the dashboard which action to offer.</p>
+<p>Separating those booleans lets the UI distinguish a rejected payload, an unverified draft, and a retryable outage.</p>
 <h2 id="failure-is-part-of-the-interface">What the dashboard should show</h2>
 <p data-kind="d" data-topic="Displaying partial results">Even with HTTP <code>200</code>, an answer can stay blank, so the dashboard checks <code>evidence_passed</code> and <code>error_code</code> before choosing what to display:</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
@@ -131,6 +131,6 @@ service fault 503 ('query_service_unavailable', False, True) 1
 
 <h2 id="applied-in-my-project">Tracing a failed query</h2>
 <p data-kind="e" data-topic="Following one request" data-for="Request checks in order">In <a href="https://1235357.github.io/projects/financial-rag.html">NVIDIA Financial RAG</a>, my <code>POST /v1/query</code> handler in <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/src/nvidia_rag/api.py#L203-L278">api.py</a> echoes the request ID into responses and logs to show whether retrieval succeeded. On the client side, my <a href="https://1235357.github.io/browser-rag/inspector.html">Browser RAG Inspector</a> enforces worker contracts in <code>browser-rag/protocol.mjs</code>.</p>
-<p data-kind="c" data-topic="Test coverage">At revision <code>b94c92f</code>, <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py">test_generation_failure_contract.py</a> simulates dependency failures and checks the response fields and HTTP status. Measuring recovery time or checking a financial answer requires a different test.</p>
+<p data-kind="c" data-topic="Test coverage">In <a href="https://github.com/1235357/nvidia-financial-rag/blob/b94c92f0fa4c98914e5a2907e5044a943bea134a/tests/test_generation_failure_contract.py"><code>test_generation_failure_contract.py</code></a> (part of 605 automated CI checks in NVIDIA Financial RAG), injected generator faults verify that <code>503</code>/<code>504</code> responses retain retrieved passages instead of wiping the screen blank.</p>
 </div>
 <nav class="turn" aria-label="Next and previous"><a href="01-two-lifecycles.html" rel="prev"><span aria-hidden="true">←</span> Indexing a report once</a> <a href="03-ranking-is-not-confidence.html" rel="next">Two percentages and four missing amounts <span aria-hidden="true">→</span></a></nav></article></main></body></html>

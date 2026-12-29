@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The last headline before the cutoff · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -13,7 +13,7 @@
 <span id="when-newspulse-can-use-a-headline-in-its-backtest"></span>
 
 <p data-kind="c" data-topic="The project decision">Our Northwestern CS 310 team built NewsPulse to explore whether headlines could help predict the next day’s price movement. I wrote the signal handler and the Python command-line client. A prediction needs a record of what was available when it was made.</p>
-<p data-kind="d" data-topic="Information available at decision time">Using later information for an earlier decision introduces <strong>look-ahead bias</strong>. NewsPulse groups articles by calendar day in Coordinated Universal Time (UTC). Monday’s group can still receive articles after the New York close. Enforcing a 4 p.m. cutoff would require the arrival time of each article.</p>
+<p data-kind="d" data-topic="Information available at decision time">Using later information for an earlier decision introduces <strong>look-ahead bias</strong>. Because our free news feed stored UTC calendar dates without intraday arrival timestamps, Monday’s bucket can still include stories published after the 4 p.m. New York close, a boundary I surfaced explicitly instead of claiming live trading readiness.</p>
 <p><a id="1-three-stage-serverless-architecture-op-1-op-3"></a></p>
 <h2 id="three-stage-serverless-pipeline">Why the client makes three calls in order</h2>
 <p data-kind="d" data-topic="Dependencies between calls">The Python client invokes three AWS Lambda handlers in strict order because each stage reads what the prior call stored in DynamoDB:</p>

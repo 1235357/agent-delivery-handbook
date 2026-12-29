@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w19" modified="2026-12-28T18:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="osef-cm-vs-map-joint-grounding">
+    <mxGraphModel dx="920" dy="460" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="460" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Pooling overlapping clips flips the selected video from V2 to V1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="872" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Cross-video procedure planning: match right video + window IoU &gt;= 0.5 + ordered steps" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="872" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="left" value="(a) Single-window MAP decoding (picks V2)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="78" width="422" height="358" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="Candidate clip scores&#xa;V2 [1, 7] plan d-e-f: 0.31&#xa;V1 [1, 7] plan a-b-c: 0.30" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="left">
+          <mxGeometry x="24" y="44" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="Take single highest row&#xa;Ignores V1 [1, 8] (0.29)&#xa;despite 6/7 overlap" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="left">
+          <mxGeometry x="24" y="152" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="Selects decoy V2 (0.31)&#xa;Wrong video or stage&#xa;Joint success = 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="left">
+          <mxGeometry x="24" y="260" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="el12" value="argmax" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="left" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="el23" value="0.31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="left" source="l2" target="l3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="right" value="(b) Compatible-mass pooling (our method)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="474" y="78" width="422" height="358" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="Find compatible V1 cuts&#xa;V1 [1, 7] (0.30) &amp; [1, 8] (0.29)&#xa;IoU = 6/7 &gt;= 0.5, same plan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="44" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="Sum compatible mass&#xa;0.30 + 0.29 = 0.59 in V1&#xa;vs. 0.31 in V2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="152" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="Selects V1 (0.59 &gt; 0.31)&#xa;+2.40 to +6.79 pp gain&#xa;across 4 native cohorts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6f3;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="260" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="er12" value="IoU&gt;=0.5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="right" source="r1" target="r2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="er23" value="0.59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="right" source="r2" target="r3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The three words the checker skipped · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -33,7 +33,13 @@ Transfer was weak.
 \end{document}
 </code></pre>
 <h2 id="count-the-words-in-the-last-line">Why the last sentence disappeared</h2>
-<p data-kind="d" data-topic="Which sentences count">The earlier sentence filter kept sentences with at least four words. It dropped “Transfer was weak.” The later version lowered the minimum to one word and kept all six sentences.</p>
+<p data-kind="d" data-topic="Which sentences count">The earlier sentence filter kept only sentences of four or more words, silently dropping <code>“Transfer was weak.”</code> Lowering <code>min_words</code> to <code>1</code> included all six sentences and shifted both the mean and spread without a single prose edit.</p>
+
+<figure class="kunling-figure" id="writing-min-words-filter-shift-figure">
+<div class="diagram-scroll-frame"><a href="figures/writing-min-words-filter-shift.svg"><img width="920" height="448" alt="Two-lane trace running two measure_prose_rhythm.py revisions on an unchanged 6-sentence LaTeX paragraph [6, 5, 6, 7, 5, 3]: min_words=4 drops the 3-word claim and reports 5.80 words/sent (CV 0.129), while min_words=1 keeps all 6 sentences and reports 5.33 words/sent (CV 0.234)." decoding="async" loading="eager" src="figures/writing-min-words-filter-shift.svg"/></a></div>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">How lowering min_words moved the average on an unchanged draft</div><div class="figure-label"><b>(a) Earlier checker (min_words = 4)</b><span>Splits [6, 5, 6, 7, 5, 3] (32 words) -> drops 'Transfer was weak.' -> reports 29 / 5 = 5.80 mean and CV = 0.129.</span></div><div class="figure-label"><b>(b) Later checker (min_words = 1)</b><span>Splits same 6 sentences -> retains 3-word finding -> reports 32 / 6 = 5.33 mean and CV = 0.234.</span></div></div></details>
+<figcaption>Figure 1 · A metric shift on an untouched file points to the measurement gate: lowering <code>min_words</code> from <code>4</code> to <code>1</code> kept the 3-word conclusion and nearly doubled relative spread (<code>CV 0.129 → 0.234</code>).<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/writing-min-words-filter-shift.drawio" download>Draw.io ↓</a><a href="figures/writing-min-words-filter-shift.svg">SVG ↗</a></div></details></figcaption>
+</figure>
 <p data-kind="e" data-topic="One unchanged paragraph" data-for="Which sentences count">The comparison uses the same file, <code>example.tex</code>, and the same command at two revisions of the writing guide.</p>
 <pre><code class="language-sh">python skills/research-english-academic-paper-writing-guide/scripts/measure_prose_rhythm.py example.tex
 </code></pre>

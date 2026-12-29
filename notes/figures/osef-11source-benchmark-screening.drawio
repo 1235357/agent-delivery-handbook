@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w19" modified="2026-12-28T18:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="osef-11source-benchmark-screening">
+    <mxGraphModel dx="920" dy="452" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="452" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Screening 25,750 videos across 11 sources before ranking planners" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="872" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="192,493 three-step windows audited for train-test leakage and constant-plan shortcuts" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="872" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="intake" value="11 instructional sources&#xa;25,750 eligible videos&#xa;192,493 3-step windows" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="24" y="194" width="224" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="gate" value="Two audit checks&#xa;1. Train query+plan overlap&#xa;2. Constant majority guess" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="314" y="194" width="232" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_in" value="audit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="intake" target="gate">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="out1" value="Native step labels (9,986)&#xa;147 + 7,341 + 2,498 videos&#xa;Clean split -&gt; Rank models" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6f3;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="644" y="84" width="252" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_b1" value="Clean" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.22;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gate" target="out1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="588" y="217.76"/><mxPoint x="588" y="132"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out2" value="Caption-derived (13,483)&#xa;EgoLearn fixed guess: 18&#xa;vs model 17 -&gt; Diagnostic" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="644" y="200" width="252" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_b2" value="Shortcut" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gate" target="out2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="out3" value="Guide split overlap (2,281)&#xa;933 / 1,291 (72.3%) val&#xa;pairs in train -&gt; Exclude" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="644" y="316" width="252" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_b3" value="72.3% leak" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.78;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="gate" target="out3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="588" y="278.24"/><mxPoint x="588" y="364"/></Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

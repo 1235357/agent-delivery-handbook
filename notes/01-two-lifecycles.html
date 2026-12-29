@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indexing a report once · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -68,8 +68,7 @@
 <div class="hchart-row is-hi"><span class="hchart-label">Two 180-token passages</span><div class="hchart-track"><span class="hchart-fill" style="--w:18.94%"></span></div><strong class="hchart-val">500 tokens</strong></div>
 <div class="hchart-row"><span class="hchart-label">Full 2,500-token filing</span><div class="hchart-track"><span class="hchart-fill" style="--w:100%"></span></div><strong class="hchart-val">2,640 tokens</strong></div>
 </div>
-<p data-kind="e" data-topic="Two passages or everything" data-for="Reading the prompt">A 140-token question and two 180-token passages total <code>500</code> tokens. Sending the whole <code>2,500</code>-token filing takes 2,640 tokens, about 5.3 times as many.</p>
-<p>A shorter prompt puts more weight on the search. If the model receives only the first five passages, a heading in sixth place might as well be missing.</p>
+<p data-kind="e" data-topic="Two passages or everything" data-for="Reading the prompt">A 140-token question plus two 180-token passages totals <code>500</code> tokens (5.3× smaller than stuffing a <code>2,500</code>-token filing), though capping the prompt at top-5 passages means any heading ranked sixth disappears.</p>
 <h2 id="offline-work-creates-a-reusable-representation">What the index keeps</h2>
 <p data-kind="d" data-topic="A reusable snapshot">The second reader asks about 2024. Why parse the PDF again? The first pass saved each passage and its position on the page. Together those records form an <strong>index snapshot</strong>. Figure 2 shows where each new question enters the process.</p>
 <p>An <strong>embedding model</strong> converts each passage into a vector of numbers. Using the same encoder on each question lets search rank stored vectors and keep only hits clearing a threshold.</p>
@@ -85,12 +84,12 @@
 <h3 id="system-functional-decomposition-diagram-nodes-1-6">From the PDF to a draft in six steps</h3>
 <p data-kind="d" data-topic="Building and searching">The first three steps run when the report changes. The last three run when a question arrives.</p>
 <ol class="process">
-<li><strong>Parse sources</strong> — <span>Preserve page numbers and table layout. In JavaScript, text positions count <strong>UTF-16</strong> code units, so a single character can take two positions.</span></li>
-<li><strong>Save passage boundaries</strong> — <span>Keep table rows intact and record each passage’s range on the page. In <code>[start, end)</code>, the end marks the position immediately after the last character.</span></li>
-<li><strong>Save a snapshot</strong> — <span>Record the version of the embedding model (the encoder) and a <strong>SHA-256</strong> digest, a fingerprint of the indexed content.</span></li>
-<li><strong>Encode the question</strong> — <span>Use the same encoder that produced the passage vectors.</span></li>
-<li><strong>Rank the passages</strong> — <span>Keep each passage with its source as a <code>(text, source)</code> pair. If none clears the threshold, return <code>REFUSE</code>.</span></li>
-<li><strong>Draft a reply (optional)</strong> — <span>Give the model the qualifying passages and ask it to cite their identifiers.</span></li>
+<li><strong>Parse sources.</strong> <span>Preserve page numbers and table layout. In JavaScript, text positions count <strong>UTF-16</strong> code units, so a single character can take two positions.</span></li>
+<li><strong>Save passage boundaries.</strong> <span>Keep table rows intact and record each passage’s range on the page. In <code>[start, end)</code>, the end marks the position immediately after the last character.</span></li>
+<li><strong>Save a snapshot.</strong> <span>Record the version of the embedding model (the encoder) and a <strong>SHA-256</strong> digest of the indexed content.</span></li>
+<li><strong>Encode the question.</strong> <span>Use the same encoder that produced the passage vectors.</span></li>
+<li><strong>Rank the passages.</strong> <span>Keep each passage with its source as a <code>(text, source)</code> pair. If none clears the 0.78 threshold, return <code>REFUSE</code>.</span></li>
+<li><strong>Draft a reply (optional).</strong> <span>Give the model the qualifying passages and ask it to cite their identifiers.</span></li>
 </ol>
 
 <p data-kind="e" data-topic="A heading moves" data-for="A reusable snapshot">Suppose we change the software that reads the PDF. The new version puts the heading at the end of one passage and the numbers at the start of another. Keeping the old snapshot lets us compare the two copies and see exactly where the year went missing.</p>

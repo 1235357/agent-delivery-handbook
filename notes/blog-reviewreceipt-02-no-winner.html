@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agreement without a winner · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -11,9 +11,9 @@
 <h1>Agreement without a winner</h1><p id="thought">Two reviewers read the same update ticket. The summary says they agree. Open <a class="wiki" href="blog-reviewreceipt-blind.html" data-hint="A and B are positions on a screen. Recover the draft behind each position before comparing the reviewers’ choices.">their ballots</a> and both have chosen “Cannot judge.” Which draft should go to the customer?</p></header>
 <div class="prose">
 <figure id="equal-ballots" class="evidence paths" data-outline="When equal votes name a draft" aria-labelledby="equal-ballots-name">
-<figcaption><strong id="equal-ballots-name">When equal votes name a draft</strong> Each row shows the stored choices of two distinct reviewers after reveal. A value of 1 means Update. A dash means the person abstained.</figcaption>
+<figcaption><strong id="equal-ballots-name">When equal votes name a draft</strong> Each row shows the stored choices of two distinct reviewers after reveal. A value of 1 means Update; <code>null</code> means the reviewer abstained.</figcaption>
 <dl>
-<div><dt>Both abstain</dt><dd><span class="chunks"><i>—</i><i>—</i></span><span class="reading-result">Inconclusive</span></dd></div>
+<div><dt>Both abstain</dt><dd><span class="chunks"><i>null</i><i>null</i></span><span class="reading-result">Inconclusive</span></dd></div>
 <div><dt>Both choose Update</dt><dd><span class="chunks"><i>1</i><i>1</i></span><span class="reading-result">Aligned on Update</span></dd></div>
 </dl>
 </figure>
@@ -47,7 +47,13 @@
 </tbody>
 </table></div>
 <p data-kind="d" data-topic="Translating screen positions">After both ballots lock, the <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/actions/blind.ts#L34-L41">server</a> translates each letter into a draft number. The <code>canonical</code> field holds <code>1</code> for Update. An abstention leaves the field <code>null</code>.</p>
-<p data-kind="d" data-topic="Matching abstentions">In JavaScript, <code>null === null</code> and <code>1 === 1</code> both return <code>true</code>. The first comparison describes two missing choices. Only the second identifies a draft.</p>
+<p data-kind="d" data-topic="Matching abstentions">In JavaScript, <code>null === null</code> and <code>1 === 1</code> both evaluate to <code>true</code>, yet the first pair records a double abstention rather than a winning draft.</p>
+
+<figure class="kunling-figure" id="reviewreceipt-abstention-vs-alignment-figure">
+<div class="diagram-scroll-frame"><a href="figures/reviewreceipt-abstention-vs-alignment.svg"><img width="920" height="460" alt="Side-by-side trace comparing naive canonical equality (null === null returning true and shipping an unverified reply) against ReviewReceipt's distinct-reviewer and non-null gate returning inconclusive on double abstention." decoding="async" loading="eager" src="figures/reviewreceipt-abstention-vs-alignment.svg"/></a></div>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Why matching ballot values do not always name a winning draft</div><div class="figure-label"><b>(a) Naive canonical equality</b><span>Both reviewers click 'Cannot judge' -> r1.canonical = null, r2.canonical = null -> null === null returns true -> false green Agreement ships reply with missing version.</span></div><div class="figure-label"><b>(b) Distinct-reviewer &amp; non-null gate</b><span>Checks r1 !== r2 (rejecting duplicate self-pairs) -> maps [1, 1] to aligned and [null, null] to inconclusive -> holds reply until caller supplies device version.</span></div></div></details>
+<figcaption>Figure 1 · Comparing unmasked ballot numbers with <code>c1 === c2</code> turns two <code>"Cannot judge"</code> clicks into a false green agreement. Checking distinct voter IDs and non-null canonical choices separates alignment from double abstention.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/reviewreceipt-abstention-vs-alignment.drawio" download>Draw.io ↓</a><a href="figures/reviewreceipt-abstention-vs-alignment.svg">SVG ↗</a></div></details></figcaption>
+</figure>
 
 <h2 id="applied-in-reviewreceipt-exports">How the report distinguishes those votes</h2>
 <p data-kind="d" data-topic="Reporting an outcome">The <a href="https://github.com/1235357/reviewreceipt-deepspace/blob/b123d672b911a29da43ff9708fbeec68d1a548b5/src/scope/decision-receipt.ts#L4-L25">receipt formatter</a> checks that two distinct reviewers have revealed their votes. It then looks at the choices themselves.</p>

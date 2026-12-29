@@ -1,20 +1,23 @@
 # Engineering notes and Agent Delivery Handbook
 
-I started [Agent Continue](notes/agent-continue-blog.html) to keep work moving across browser chats. With help from coding agents, I developed a Windows bridge for local tools. A browser can say “connected” even when a command fails. In [chapter 23](notes/blog-ac-03-l1-l6-recovery.html), two replies from the same computer reveal where the request stopped.
+My [portfolio](https://1235357.github.io/) shows what runs in 60 seconds. The [seven Case Labs](https://1235357.github.io/agent-delivery-handbook/cases.html) let you flip one variable in runnable code. The **51 illustrated notes** in [`notes/`](https://1235357.github.io/agent-delivery-handbook/notes/) record how I debugged concrete failures across my AI systems:
 
-My other notes follow the same question into the data an agent reads. In [chapter 9](notes/09-structured-data-rag.html), Compute sales stay fixed while a third division changes the reported share. The source table shows which total answers the question.
+1. **The symptom I hit**: a green badge, a `200 OK`, or an unchanged average that hid a broken answer.
+2. **A vector divergence diagram**: side-by-side paths showing the exact step where two designs separate.
+3. **The trade-off I picked**: why I rejected a simpler shortcut, pinned to the exact commit or fixture.
+4. **The counterexample**: what single condition shift breaks the assumption next.
 
-[Read the book](https://1235357.github.io/agent-delivery-handbook/notes/) · [Open the case lab](https://1235357.github.io/agent-delivery-handbook/cases.html) · [Portfolio](https://1235357.github.io/) · [Editing guide](EDITING.md)
+[Read the 51 notes](https://1235357.github.io/agent-delivery-handbook/notes/) · [Open the 7 Case Labs](https://1235357.github.io/agent-delivery-handbook/cases.html) · [Portfolio](https://1235357.github.io/) · [Editing guide](EDITING.md)
 
 ## Follow an agent decision
 
 | Observation | What the source establishes | Worked example |
 | --- | --- | --- |
-| Four browser tabs are ready. Three get a slot. | [Agent Continue 6.3.0](https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/task-pool.js#L1-L6) tracks up to eight tasks. It allows three concurrent dispatches and spaces dispatches to the same origin by 1.2 seconds. A quiet period can still defer the page action. | [Chapter 21](notes/agent-continue-blog.html) follows the waiting tab and separates scheduling from permission to use a Windows tool. |
-| A job says published. The room is still quiet. | [WeFlow-Harness 6.3.0](https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L273-L285) records the remote post ID its caller supplies. An empty ID sends the job to manual review. | [Chapter 15](notes/blog-weflow-05-evidence-and-completion.html) adds a local check for duplicate posts and messages in the wrong room. |
-| Two calls count, yet the judge has no comments. | [DebateEngine at 124c0e6](https://github.com/1235357/debate-engine/blob/124c0e661ba933ded5d5332fc78fa2bd5da22cb2/src/debate_engine/orchestration/evidence.py#L20-L46) counts replies and readable critiques separately. | [Chapter 40](notes/blog-debate-engine-02-quorum-and-partial-review.html#a-missing-count) follows the missing counts through two API routes. |
+| Four browser tabs are ready. Three get a slot. | [Agent Continue](https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/task-pool.js#L1-L6) (now `v6.8.3`, 84 test suites) tracks up to eight tasks, runs three dispatches at once, and spaces same-origin starts by 1.2 seconds. | [Chapter 21](notes/agent-continue-blog.html) traces the waiting tab and separates browser scheduling from Windows tool policy. |
+| A job says published. The room is still quiet. | [WeFlow-Harness 6.3.0](https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L273-L285) marks `PUBLISHED` only with a remote post ID; an empty ID routes to `AMBIGUOUS_MANUAL_CHECK`. | [Chapter 15](notes/blog-weflow-05-evidence-and-completion.html) reconciles timed-out posts by counting distinct destination event IDs. |
+| Two calls count, yet the judge has no comments. | [DebateEngine v0.2.0](https://github.com/1235357/debate-engine/blob/124c0e661ba933ded5d5332fc78fa2bd5da22cb2/src/debate_engine/orchestration/evidence.py#L20-L46) reports `qualifying_reviews` and `readable_critiques` separately across its API routes. | [Chapter 40](notes/blog-debate-engine-02-quorum-and-partial-review.html#a-missing-count) traces how parse-failed replies pass quorum while halting the judge. |
 
-The links above identify the public source snapshots used in the notes. The browser examples use sample records. A live client, a private installation or a recipient would need separate verification.
+Each note pins public source commits and reproducible local fixtures so every trace can be re-run offline without live credentials or private endpoints.
 
 In the reader, hover over a linked phrase or focus it with the keyboard. The right margin lists the chapter outline and both directions of each connection. Each backlink previews its own passage. On touchscreens, tap a linked phrase once for a preview. Use the link in the preview to read the full note.
 

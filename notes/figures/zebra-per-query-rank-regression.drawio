@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w19" modified="2026-12-28T18:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="zebra-per-query-rank-regression">
+    <mxGraphModel dx="920" dy="452" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="452" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="How an unchanged 2/3 first-place total hid a reboot FAQ regression" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="872" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="15 DataWedge 15.0 FAQs · Moving v0 -&gt; v1 raised MRR@3 (0.67 -&gt; 0.83) while breaking query 3" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="872" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="intake" value="3 developer FAQ queries&#xa;v0 pooled Top-1 = 2/3&#xa;v1 stop-word Top-1 = 2/3" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="24" y="194" width="224" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="gate" value="Compare per-query rank&#xa;before &amp; after stop words&#xa;(v2 adds 2x heading IDF)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="314" y="194" width="232" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_in" value="diff" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="intake" target="gate">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="out1" value="1. Scans miss target app&#xa;v0: #1 -&gt; v1: #1 -&gt; v2: #1&#xa;Unchanged top hit" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="644" y="84" width="252" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_b1" value="Steady" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.22;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gate" target="out1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="588" y="217.76"/><mxPoint x="588" y="132"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="out2" value="2. Capture NFC tag data?&#xa;v0: &gt;3 -&gt; v1: #1 -&gt; v2: #1&#xa;Gained +1.0 reciprocal" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6f3;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="644" y="200" width="252" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_b2" value="+1.00" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="gate" target="out2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="out3" value="3. Intent fails after reboot&#xa;v0: #1 -&gt; v1: #2 -&gt; v2: #1&#xa;Lost &#x27;just after&#x27; (-0.50)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="644" y="316" width="252" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_b3" value="-0.50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.78;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="gate" target="out3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="588" y="278.24"/><mxPoint x="588" y="364"/></Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

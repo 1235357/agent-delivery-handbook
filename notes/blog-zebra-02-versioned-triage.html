@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One scanner, two manuals · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -44,7 +44,7 @@
 </tbody>
 </table></div>
 
-<p data-kind="d" data-topic="Checking installed support">A build number identifies the installed release. An omitted row could mean the earlier manual overlooked a working feature. The feature could also have arrived later. The documentation alone leaves those possibilities open.</p>
+<p data-kind="d" data-topic="Checking installed support">A build number identifies the installed release. An omitted row in 11.2 could reflect an undocumented feature or a capability added in a later release, so triage must ask for the device build before recommending an API.</p>
 <p data-kind="t" data-topic="The same scanner" data-for="Checking installed support">In the <a href="https://1235357.github.io/projects/zebra-techdocs.html#case-state-1">interactive comparison</a>, switch from Guide 15.0 to Guide 11.2. The text option disappears from the table while the device details stay the same.</p>
 <h2 id="compare-the-same-field-across-editions">What happens when the next person picks up the scanner?</h2>
 <p data-kind="e" data-topic="A borrowed scanner" data-for="Saving a profile">Now suppose you have confirmed that the scanner supports OCR. The first app fills in <code>AB12</code>. A coworker opens a second app on the same scanner and gets a photo of the same label. In this example the second app loads a different profile, a saved set of scanner settings.</p>
@@ -59,6 +59,12 @@
 <p>“Which DataWedge build does the scanner show? Once we confirm it can read text, should the app remember that choice the next time it opens?”</p>
 </div>
 </div>
+
+<figure class="kunling-figure" id="zebra-versioned-manual-triage-figure">
+<div class="diagram-scroll-frame"><a href="figures/zebra-versioned-manual-triage.svg"><img width="920" height="460" alt="Side-by-side comparison of a shortcut reply recommending temporary Switch Data Capture without checking the device build versus three-step versioned triage checking full build ID, patch release notes, and app-scoped Set Config." decoding="async" loading="eager" src="figures/zebra-versioned-manual-triage.svg"/></a></div>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Why one scanner label requires installed build and profile checks</div><div class="figure-label"><b>(a) Shortcut reply without build</b><span>Reads 11.2 table alone (free_form_ocr absent) -> suggests temporary Switch API -> mode resets on next app switch and breaks on a shared scanner.</span></div><div class="figure-label"><b>(b) Three-step versioned triage</b><span>1. Ask for full build ID (compare 11.2 vs 15.0) -> 2. Confirm patch release notes list free_form_ocr -> 3. Persist via Set Config on that app's profile only.</span></div></div></details>
+<figcaption>Figure 1 · Recommending <code>Switch Data Capture</code> from the 11.2 table alone loses the OCR mode whenever another app opens on a shared handheld. Checking the installed build first and binding via <code>Set Config</code> isolates each app’s profile.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/zebra-versioned-manual-triage.drawio" download>Draw.io ↓</a><a href="figures/zebra-versioned-manual-triage.svg">SVG ↗</a></div></details></figcaption>
+</figure>
 <h2 id="try-routing-the-ticket">When to send the saved profile instructions</h2>
 <p data-kind="d" data-topic="Evidence for instructions">Before sending instructions for a saved profile, the writer needs a full build number, a matching manual and confirmation that the build supports the setting. The helper takes these checks as inputs. It relies on the writer to make them.</p>
 <pre><code class="language-python">def triage_ticket(build, field_listed, build_confirmed):

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two servers sharing a model name · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=92d9cefb5320" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -23,7 +23,13 @@
 <p data-kind="d" data-topic="Credit for a reply">Both successful replies came from the local graphics card. The primary server left one unanswered question. How much work did it do before the timeout?</p>
 <p>Usage attribution assigns each count to the server that returned it. Giving the primary server credit for 70 tokens would hide the local retry. The missing count stays unknown. A timeout tells us when the caller stopped waiting.</p>
 <span id="follow-the-request-from-name-to-result"></span><h2 id="1-visual-contrast-planned-vs-receipt-bound-accounting">Where the last 70 tokens went</h2>
-<p data-kind="t" data-topic="Plan versus receipt" data-for="Credit for a reply">The routing plan sent the scoring request to the primary server first. The reply for that task came from the standby worker. Replacing the planned server with the responding server moves the 70 tokens to the correct row.</p>
+<p data-kind="t" data-topic="Plan versus receipt" data-for="Credit for a reply">The routing plan sent the scoring request to the primary server first, yet the standby worker answered after failover. Crediting the responder’s receipt instead of the planned route moves all 70 retry tokens to the local GPU and flags the primary timeout explicitly.</p>
+
+<figure class="kunling-figure" id="strata-responder-usage-attribution-figure">
+<div class="diagram-scroll-frame"><a href="figures/strata-responder-usage-attribution.svg"><img width="920" height="460" alt="Side-by-side comparison of planned-route accounting (misattributing 70 failover tokens to the timed-out primary) versus responder-receipt accounting (crediting 270 tokens to the local GPU and recording 1 primary timeout)." decoding="async" loading="eager" src="figures/strata-responder-usage-attribution.svg"/></a></div>
+<details class="diagram-reading"><summary>Read the diagram as text</summary><div class="figure-transcript"><div class="figure-annotation">Crediting tokens to the responding worker instead of the planned route</div><div class="figure-label"><b>(a) Planned-route accounting</b><span>Task 1 local summary = 200 tok; Task 2 routed to primary, times out, local standby finishes 70 tok -> wrongly splits 200 / 70 and hides failover.</span></div><div class="figure-label"><b>(b) Responder-receipt accounting</b><span>Binds request_id + responding host + GGUF shard per attempt -> Attempt 2 logged as unknown timeout, Attempt 3 credited +70 tok locally -> true ledger = 270 tok local + 1 primary timeout.</span></div></div></details>
+<figcaption>Figure 1 · Logging tokens against the planned route hides standby failover and undercounts local GPU work. Responder-receipt accounting binds each token tally to the worker that actually finished the call.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/strata-responder-usage-attribution.drawio" download>Draw.io ↓</a><a href="figures/strata-responder-usage-attribution.svg">SVG ↗</a></div></details></figcaption>
+</figure>
 
 <p data-kind="c" data-topic="A timeout left open">Before routing another request, check <a href="blog-strata-04-request-admission.html">which slots are free</a>. The primary may still be working on the earlier one.</p>
 <p><a id="read-a-dated-engine-receipt"></a></p>
@@ -41,7 +47,7 @@
 }
 </code></pre>
 <p data-kind="d" data-topic="Matching a request">The suffix <code>00001-of-00006</code> identifies the first of six GGUF files. The six files occupied 158,286,406,650 bytes on disk. To associate an answer with that model, record the loaded weights alongside the request ID.</p>
-<p data-kind="t" data-topic="Two earlier streams" data-for="Matching a request">An earlier 16-token probe returned no text. Another probe allowed 128 tokens and started streaming after 512 ms. The probes lack IDs that would connect them to this snapshot. Testing the 262,144-token limit requires a separate input near that size.</p>
+<p data-kind="t" data-topic="Two earlier streams" data-for="Matching a request">An earlier 16-token probe returned empty text while a 128-token probe streamed after 512 ms; because neither carried a request ID tied to the loaded GGUF shard, our later <code>Strata v0.1.75</code> control plane binds shard identity per request rather than trusting catalog aliases.</p>
 <h3 id="worked-fallback-ledger">Counting work across three attempts</h3>
 <p data-kind="e" data-topic="Three attempts in Python" data-for="Credit for a reply">Each row pairs an attempt with its responding server and token count, separating timeouts for follow-up.</p>
 <pre><code class="language-python">def credit_usage(attempts):

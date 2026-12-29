@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w19" modified="2026-12-28T18:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="osef-iou-grid-reversal">
+    <mxGraphModel dx="920" dy="460" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="460" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="How rounding reference times reverses the winner on fixed clips" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="872" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="True action: [4.5, 6.5) s · Fixed cuts: MAP = [5, 6) s, CM = [6, 8) s · Pass cutoff: IoU &gt;= 0.5" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="872" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="left" value="(a) 16-bin rounded grid [4, 8) s (CM wins)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="78" width="422" height="358" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="Round 4.5..6.5 to bins 4..7&#xa;Reference widens to [4, 8)&#xa;(4.0 seconds total)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="left">
+          <mxGeometry x="24" y="44" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="Score fixed predictions&#xa;CM [6, 8): 2 / 4 = 1/2 (pass)&#xa;MAP [5, 6): 1 / 4 (fail)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="left">
+          <mxGeometry x="24" y="152" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="3-step benchmark: +2.40 pp&#xa;29.33% pooled vs 26.93% MAP&#xa;Favors wider pooled cut" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="left">
+          <mxGeometry x="24" y="260" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="el12" value="widen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="left" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="el23" value="IoU 0.5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="left" source="l2" target="l3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="right" value="(b) Unrounded times [4.5, 6.5) s (MAP wins)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="474" y="78" width="422" height="358" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="Keep exact boundaries&#xa;Reference stays [4.5, 6.5)&#xa;(2.0 seconds total)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="44" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="Score same predictions&#xa;MAP [5, 6): 1 / 2 (pass)&#xa;CM [6, 8): 0.5 / 3.5 = 1/7" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="152" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="3-step benchmark: MAP +3.10 pp&#xa;19.42% MAP vs 16.32% pooled&#xa;Lock rule before scoring" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6f3;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="260" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="er12" value="exact" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="right" source="r1" target="r2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="er23" value="IoU 0.5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="right" source="r2" target="r3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

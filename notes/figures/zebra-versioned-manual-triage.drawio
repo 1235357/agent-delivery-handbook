@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w19" modified="2026-12-28T18:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="zebra-versioned-manual-triage">
+    <mxGraphModel dx="920" dy="460" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="460" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Why one scanner label requires installed build and profile checks" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="872" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Developer scans &#x27;AB12&#x27; into an order form · Cites DataWedge 11.2 without a device build number" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="872" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="left" value="(a) Shortcut reply without device build" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="78" width="422" height="358" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="1. Check 11.2 table alone&#xa;Sees free_form_capture&#xa;free_form_ocr row absent" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="left">
+          <mxGeometry x="24" y="44" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="2. Suggest Switch API&#xa;Temporary mode switch&#xa;Lost on next app switch" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="left">
+          <mxGeometry x="24" y="152" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="3. Breaks on shared device&#xa;Coworker app gets photo&#xa;True OCR support unknown" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="left">
+          <mxGeometry x="24" y="260" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="el12" value="guess" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="left" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="el23" value="reset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="left" source="l2" target="l3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="right" value="(b) Three-step versioned triage (Forge x Zebra)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="474" y="78" width="422" height="358" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="1. Ask for full build ID&#xa;Compare 11.2 vs 15.0 guide&#xa;e.g., build 15.0.68" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="44" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="2. Confirm patch support&#xa;Verify release notes list&#xa;free_form_ocr workflow" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="152" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="3. Bind via Set Config&#xa;Save to app profile only&#xa;Other apps keep defaults" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6f3;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="right">
+          <mxGeometry x="24" y="260" width="374" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="er12" value="verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="right" source="r1" target="r2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="er23" value="persist" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="right" source="r2" target="r3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

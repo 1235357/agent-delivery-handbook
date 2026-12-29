@@ -99,7 +99,7 @@ window.bookGraph = {
       "When NVIDIA publishes a revised report, we can update the index. For each new question the search tool picks passages from that copy and gives them to the model before it writes. This is retrieval-augmented generation…",
       "Fine-tuning can teach a model to write in the style of a financial analyst, while fresh quarterly results still come from external filings. For one short report, long-context prompting puts the whole filing into the…",
       "That repeated reading carries a real speed cost. Before a language model writes its first word, it processes every input unit, called a token, in a step known as prefill.",
-      "A 140-token question and two 180-token passages total 500 tokens. Sending the whole 2,500-token filing takes 2,640 tokens, about 5.3 times as many.",
+      "A 140-token question plus two 180-token passages totals 500 tokens (5.3× smaller than stuffing a 2,500-token filing), though capping the prompt at top-5 passages means any heading ranked sixth disappears.",
       "The second reader asks about 2024. Why parse the PDF again? The first pass saved each passage and its position on the page. Together those records form an index snapshot. Figure 2 shows where each new question enters…",
       "The first three steps run when the report changes. The last three run when a question arrives.",
       "Suppose we change the software that reads the PDF. The new version puts the heading at the end of one passage and the numbers at the start of another. Keeping the old snapshot lets us compare the two copies and see…",
@@ -183,7 +183,7 @@ window.bookGraph = {
       "If a reader switches from PDF A to PDF B while A’s search is still running, incrementing documentEpoch makes the browser discard A’s late reply and keep B’s citations intact (Chapter 07).",
       "Only messages matching the active runtime, document version, and operation ID can update the screen (Figure 3).",
       "In NVIDIA Financial RAG, my POST /v1/query handler in api.py echoes the request ID into responses and logs to show whether retrieval succeeded. On the client side, my Browser RAG Inspector enforces worker contracts in…",
-      "At revision b94c92f, test_generation_failure_contract.py simulates dependency failures and checks the response fields and HTTP status. Measuring recovery time or checking a financial answer requires a different test."
+      "In test_generation_failure_contract.py (part of 605 automated CI checks in NVIDIA Financial RAG), injected generator faults verify that 503/504 responses retain retrieved passages instead of wiping the screen blank."
     ],
     "topics": [
       "Two blank answers",
@@ -224,8 +224,8 @@ window.bookGraph = {
       ],
       "blog-weflow-02-rbac-ledger.html": [
         {
-          "quote": "WeFlow permissions, Chapter 12 shows why the order of filtering matters. The browser demo searches only documents the customer can read. In the Python hybrid search, the keyword query takes up to 40 matches from the shared index and then checks their IDs…",
-          "label": "WeFlow permissions, Chapter 12"
+          "quote": "My Browser Inspector runs 384-d MiniLM vectors on local PDFs, NVIDIA Financial RAG indexes SEC filings offline, and Chapter 12 shows why permission filters must run before any 40-match keyword cap.",
+          "label": "Chapter 12"
         }
       ],
       "07-operational-receipts.html": [
@@ -249,7 +249,7 @@ window.bookGraph = {
       "In a fictional Horizon Photonics report, the annual note says that no single non-cloud enterprise or regional sovereign deployment accounted for more than 6% of fiscal 2025 revenue. A quarterly note says that one…",
       "The notebook represents a question and a passage as two lists of numbers called vectors. Their alignment gives a cosine similarity score. In the first run below, the annual note scored highest. Shared sales vocabulary…",
       "Start with the same question in each run. How much revenue did the company and its Compute division report in Q1 FY2026 compared with Q1 FY2025? In revision a6b103a, the notebook split 64 documents into 1,204 passages.…",
-      "The first two rows change only the period filter. In both editions, the Q1 FY2026 filter leaves 18 passages. It removes the annual report and promotes the 14% product note. That note would answer a different question.…",
+      "Filtering to Q1 FY2026 narrows 1,025 passages down to 18, dropping the annual note and promoting the 14% product note, which still answers the wrong question. Page 1 holds the four needed numbers: company totals of…",
       "Four decisions shape which figures reach the analyst. The final decision requires reading the source.",
       "An analyst writes Q1. A filing may say “three months ended.” For this question the notebook adds quarterly, three and months before searching. The Anyscale retrieval guide describes the broader approach.",
       "A rewrite can help a search find the language used in a filing. In this notebook, Multi-Query joins two extra phrases to the rewritten question for one search. The option for hypothetical document embeddings (HyDE)…",
@@ -260,7 +260,7 @@ window.bookGraph = {
       "In the design in Figure 4, the first search sends 50 candidates to another model. It can promote the fiftieth passage. It never sees the fifty-first.",
       "A cross-encoder reads the question alongside each passage. ColBERT stores a vector for each passage token. It finds the best match for each question token and adds those scores, a step called MaxSim. A listwise model…",
       "If specialist terms keep relevant passages out of the shortlist, check first that the index includes their headings and that the filter permits the source. When vocabulary is the problem, training can pair questions…",
-      "Open the quarterly preset. It starts with Q1 FY2026 selected. The company totals lead at 0.057465 in the 1,025-passage run. Choose all periods to reproduce the final row above. The same sentence still leads, now at…",
+      "In the quarterly preset (1,025 passages), the company-totals sentence leads at 0.057465 under Q1 FY2026 and 0.056546 across all periods. Two design shifts separate this run from revision 466bf45 and 8c65b74:…",
       "Anyscale Retrieval Strategies covers these methods."
     ],
     "topics": [
@@ -400,7 +400,7 @@ window.bookGraph = {
       "The browser checks the shape of the JSON and the citation IDs. Figure 3 takes claim verification further. For each statement, read the cited words and repeat the calculation from the source cells.",
       "An authority or effective-date rule resolves conflicting filings, while external code checks ratios (such as $1.5 million ÷ 10,000 orders = $150).",
       "A draft says “Revenue was $120 million” and cites page 1. The reader asked about FY2025. On our sample page, FY2024 revenue was $120 million and FY2025 revenue was $135 million. A search for “2025” and a search for…",
-      "Keep the page and the draft. Change the question to FY2024. Now $120 million answers it. The Python service checks the year, metric and amount together when the question asks for one annual figure and the cited text…",
+      "Flip the question to FY2024 on the same page and $120 million becomes right. In NVIDIA Financial RAG (f5b2e34, 605 CI tests), my deterministic same-row verifier checks fiscal year, metric, and amount together on annual…",
       "NVIDIA Financial RAG can return the retrieved passages with generation off. Anyscale Generation Strategies and Liu et al. (TACL 2024) discuss prompting and passage order."
     ],
     "topics": [
@@ -449,13 +449,13 @@ window.bookGraph = {
       ],
       "blog-reviewreceipt-blind.html": [
         {
-          "quote": "…with public project examples. The fictional policy in eval-14 shows why a correct lookup can leave a question open. ReviewReceipt changes the order of replies in a blind comparison. Forge × Zebra follows ranks one question at a time. Each approach keeps…",
+          "quote": "Across the 48-case browser benchmark, ReviewReceipt, and Forge × Zebra, I keep per-question traces alongside aggregate pass rates (Anyscale Evaluation) so a 48 / 48 badge never hides a PARTIAL policy answer like eval-14.",
           "label": "ReviewReceipt"
         }
       ],
       "blog-zebra-techdocs.html": [
         {
-          "quote": "…shows why a correct lookup can leave a question open. ReviewReceipt changes the order of replies in a blind comparison. Forge × Zebra follows ranks one question at a time. Each approach keeps the individual case available for review.",
+          "quote": "Across the 48-case browser benchmark, ReviewReceipt, and Forge × Zebra, I keep per-question traces alongside aggregate pass rates (Anyscale Evaluation) so a 48 / 48 badge never hides a PARTIAL policy answer like eval-14.",
           "label": "Forge × Zebra"
         }
       ]
@@ -486,13 +486,12 @@ window.bookGraph = {
       "Give the grader two drafts that people have already compared. Swap the order and repeat. If the winner changes, the grader may be rewarding the position on the screen.",
       "Figure 4 proposes grading drafts in batches with Ray Data so readers avoid waiting. It runs fixed questions under chosen search and generation settings. Saving (query_id, config_hash, evidence_ids, draft, judge_score)…",
       "In NVIDIA’s July 28, 2024 Form 10-Q (Chapter 05), net income was $16,599 million for three months and $31,480 million for six ending on the same date. A page label accepts either. Recording (metric, duration, end_date,…",
-      "The quarterly audit in NVIDIA Financial RAG reopened four PDFs. It ran 8,531 checks on 204 source cells, comparing values, periods, rows and locations on the page. A separate set of 35 requests produced 24 candidate…",
-      "The browser evaluation uses a separate collection that mixes fictional reports with public project examples. The fictional policy in eval-14 shows why a correct lookup can leave a question open. ReviewReceipt changes…",
-      "Finding the right report tells us where to look. We still have to check the column. The same distinction comes up when a shopper looks at a phone case online.",
-      "Imagine ordering a case to protect the camera. You can see a dark line around the opening in the preview. Is that edge raised high enough to keep the lens off the table?",
-      "Keep the shape fixed and move the light. The shadow can get longer while the rim stays exactly the same height. Now hold the light still and lower the rim. From straight above, the two cases can look almost identical.",
-      "Test each claim against the thing that determines it. A 3D viewer needs two separate checks. To check the reflection, turn the case. To check the modeled height, compare the rim with the back of the case in the model.",
-      "Suppose the rim and the lens both rise two millimeters above the same surface. The preview may show a ring of shadow. The two measurements tell us the lens would still touch a flat table. To check the fit of the…"
+      "In NVIDIA Financial RAG (605 CI tests), the quarterly audit ran 8,531 checks across 204 quarterly cells (plus 327 annual cells added in annual-income-selection.md to handle 53-week “Year Ended” headers); on 35 literal…",
+      "Across the 48-case browser benchmark, ReviewReceipt, and Forge × Zebra, I keep per-question traces alongside aggregate pass rates (Anyscale Evaluation) so a 48 / 48 badge never hides a PARTIAL policy answer like eval-14.",
+      "A dark shadow ring around a phone-case camera cutout poses the same evaluation trap as a page-level citation.",
+      "A shopper sees a crisp shadow in the 3D preview and assumes the raised bezel keeps the camera glass off a flat desk.",
+      "Move the virtual light source and the shadow lengthens without raising the rim; view straight from above and a flush rim looks identical to a raised one.",
+      "Test each claim against the coordinate that governs it: rotate the mesh to inspect lighting, and diff the bezel Z-height against the lens plane in geometry (if both sit at 2.0 mm, the lens still touches the table)."
     ],
     "topics": [
       "A passing mistake",
@@ -515,8 +514,7 @@ window.bookGraph = {
       "What the picture shows",
       "Looking at the camera opening",
       "Moving the light",
-      "Checking shape and light",
-      "Inspecting the example"
+      "Checking shape and light"
     ]
   },
   "07-operational-receipts.html": {
@@ -634,14 +632,14 @@ window.bookGraph = {
       "Keyword search starts with four files. The source manifest connects the records of the original reports to the passages extracted from them.",
       "A test passage points to page 3. Its manifest lists just two pages. All the fingerprints can match the builder’s records. The page check still rejects page 3 because it lies outside the recorded range.",
       "The installed command builds the application before it opens a network port. Figure 2 shows where the path splits.",
-      "An operator supplies the PDF directory, statement_source_dir, but omits the file of reviewed periods, statement_fiscal_declarations. The application stops before reading the corpus. The filename alone cannot establish…",
+      "Supplying statement_source_dir without statement_fiscal_declarations aborts boot before loading the corpus because filenames alone never bind fiscal periods.",
       "With both paths omitted, /readyz can return ready while /v1/statement-candidates returns STATEMENT_INDEX_NOT_CONFIGURED. The first response tells us keyword search is available. The second explains why a request for a…",
       "A local test adds one newline to a generated PDF. The running application still returns the same cell, 2860. A fresh keyword search still finds its saved passage. A fresh application with statements enabled rejects the…",
       "The final check repeats the keyword restart. Adding the same newline to the passage file changes a fingerprint the keyword loader actually compares. This time the manifest check stops the restart.",
-      "Suppose a reader wants to compare last year’s operating margin with this year’s target. In the design below, both lookups use the same saved set of reports. If the set contains the past margin but no target, the reply…",
+      "When comparing last year’s operating margin against this year’s target, both sub-queries read the same pinned snapshot; if the target hop is absent, the service abstains with a missing-hop refusal instead of guessing.",
       "Figure 4 proposes two more checks for a vector index. Compare the stored dimensions with the active encoder, then search for a known passage before reporting readiness.",
-      "At revision b94c92f of NVIDIA Financial RAG, a successful keyword restart leaves one question open. Does the page a reader opens today still match the copy used for extraction?",
-      "The startup code takes four initial fingerprints. The corpus loader checks the stored records. Only the optional statement loader reads the selected PDFs on this path."
+      "In NVIDIA Financial RAG (serving.py, corpus.py), I allowed lexical search to boot from four hashed JSON/JSONL artifacts without reopening raw PDFs for fast container startup, while requiring statement_startup.py to hash…",
+      "Verified on synthetic fixtures in test_serving.py (release receipt for CI run 38428973799 at 9687491, now part of 605 CI checks; see saved records in the browser notebook)."
     ],
     "topics": [
       "A silent file swap",
@@ -706,14 +704,14 @@ window.bookGraph = {
     "snippets": [
       "The notebook at revision 466bf45 displays two matching rows. Compute has $11,240 million in sales and Networking has $2,190 million. Together they account for $13,430 million. The 83.69% share describes that pair.",
       "The denominator is the amount we divide by. To find Compute’s share of company revenue, divide its sales by the sales of the whole company for the same year. For fiscal 2025, 11,240 ÷ 14,820 ≈ 75.84%.",
-      "Now ask the same question for FY2024. Both numbers move one column to the right. Compute brought in $6,530 million. Adding the three rows gives 6,530 + 1,810 + 1,070 = 9,410 million dollars. Compute’s share was 6,530 ÷…",
+      "Switch the notebook question to FY2024: Compute earned $6,530M out of 6,530 + 1,810 + 1,070 = $9,410M (69.39%), yet the older engine still returned 75.84% because it defaulted to the first numeric column, FY2025.",
       "Three questions about one report led me to different places.",
       "A colleague asks how much Compute’s sales grew from Q1 FY2025 to Q1 FY2026. We need two numbers from the same quarterly row. The denominator for growth is the division’s own sales a year earlier.",
       "Back at the annual table, the earlier lookup could return matched: true even for FY2023. The revised lookup stops because the table has no FY2023 column. Both versions still leave currency conversion to the reader. The…",
       "In a database-backed design using Structured Query Language (SQL), the model sees only approved table and column schemas while a read-only database role executes parameterized queries under strict row and time limits. A…",
       "This Node.js example runs the notebook engine at version 466bf45 from the site repository root. It records the answer the engine gives for FY2024, then independently computes the share from that year’s three cells.",
       "The notebook’s structured lookup runs in JavaScript. In version 466bf45 the SQL preview described two matching rows even though the calculation included three. The revised preview names the selected column and counts…",
-      "I tried to break the calculation a different way. I kept the question on fiscal 2025 and took Sovereign Cloud Systems out of a copy of the source table. This time the row was missing from the input. No amount of…",
+      "To stress-test the denominator further, I deleted Sovereign Cloud Systems from a copy of the FY2025 table: revision 8c65b74 summed the remaining two rows and reported 83.69% ($13,430M vs. page 1’s $14,820M). Our…",
       "For real SEC filings, NVIDIA Financial RAG verifies declared periods at startup (Chapter 08), and the Browser Inspector separates direct cell lookup from drafting an answer (Anyscale Structured Data)."
     ],
     "topics": [
@@ -751,7 +749,7 @@ window.bookGraph = {
           "label": "236,798 tokens"
         },
         {
-          "quote": "Strata KV memory math explains what fits in memory. NVIDIA Financial RAG supplies the statement example.",
+          "quote": "Unlike the queue-free notebook estimator, isolating prefix-cache savings requires replaying one prompt cold and warm on an idle worker, then replaying under slot contention. See Strata KV memory math and NVIDIA Financial RAG.",
           "label": "Strata KV memory math"
         }
       ],
@@ -769,8 +767,8 @@ window.bookGraph = {
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "The November Heterogeneous Systems log records a 35 ms response for the model list. For the short chats, the missing worker start times leave two possibilities open. A chat may have spent its whole deadline waiting, or the worker may have started with…",
-          "label": "worker start times"
+          "quote": "In our November Heterogeneous Systems log, GET /v1/models returned in 35 ms while short chats timed out behind a busy slot, an ambiguity closed only by logging worker admission timestamps.",
+          "label": "worker admission timestamps"
         }
       ]
     },
@@ -795,15 +793,15 @@ window.bookGraph = {
       "Suppose the prompt begins with the same instructions and report, followed by the question. The model may still have the work it did on that opening in memory. It can reuse those complete blocks of tokens and read the…",
       "The generated test report uses invented amounts. A local replay sent this question to the statement route, then changed one detail at a time.",
       "All five requests returned HTTP 200. The selector at b94c92f returned a candidate cell for only three. The generated rows explain those values. The replay tests cell selection. The proposed answer cache would need to…",
-      "The year changes by one digit. In the notebook’s 64-dimensional demonstration, the question above and its fiscal 2024 variant scored 0.961 on a cosine scale where 1 means the vectors point in the same direction. That…",
-      "I left both questions alone and updated the notebook. The score slipped below 0.96. Two things had changed at once. The notebook had new documents and a new way to split them into passages. Which change could move the…",
+      "In the notebook’s 64-d demo (1,207 passages at 8c65b74, normalized query dot product), the full FY2025 question and its FY2024 variant scored 0.961 (clearing a 0.96 semantic-cache threshold despite needing a missing…",
+      "Crossing old and new code against old and new document collections isolated why that cosine score later dipped below 0.96 on untouched questions:",
       "The estimator in cell 8 takes cache hit rates as inputs. It estimates 486 ms to the first token with no prefix hits and 246 ms with 75% prefix hits. The formula assumes a 20% answer hit rate in both cases. It never sees…",
       "Raise the request rate from 25 to 150 per second and keep prefix hits at 75%. The estimated wait stays at 246 ms. The formula says the service would need six copies of the model running in parallel, up from one. It…",
-      "Once the model starts writing, it can also use earlier text to suggest what comes next. Suppose “three months” appeared earlier, followed by “ended July 28.” An n-gram draft in llama.cpp can propose that continuation…",
+      "During decode, an n-gram draft in llama.cpp can propose repeated phrases like “three months ended July 28” for target-model verification, accelerating token emission without checking whether the caller actually asked…",
       "A separate choice comes earlier, when the service looks up the page. Compare databases on the same questions with the same access filters. After replacing a filing, check whether the search finds the corrected page,…",
       "A canary release sends a small share of requests to a changed system. In Figure 4 the proposed trial sends 5% to the new version. A test that asks only whether the correct page appears in the first five results can miss…",
-      "The November Heterogeneous Systems log records a 35 ms response for the model list. For the short chats, the missing worker start times leave two possibilities open. A chat may have spent its whole deadline waiting, or…",
-      "The notebook estimator cannot distinguish those cases. To measure prefix reuse, repeat one request on an idle worker using exactly the same prompt. Start with an empty prefix cache, then repeat with the opening cached.…"
+      "In our November Heterogeneous Systems log, GET /v1/models returned in 35 ms while short chats timed out behind a busy slot, an ambiguity closed only by logging worker admission timestamps.",
+      "Unlike the queue-free notebook estimator, isolating prefix-cache savings requires replaying one prompt cold and warm on an idle worker, then replaying under slot contention. See Strata KV memory math and NVIDIA…"
     ],
     "topics": [
       "A busy model slot",
@@ -874,7 +872,7 @@ window.bookGraph = {
       "The order matters for tool menus too. Suppose four tools fit on a menu and one can send a message. Returning the whole menu simply because it fits would offer a read-only assistant a Send action.",
       "A sales rep can read the internal pricing memos too. This time, all four documents qualify. With the sample scores above, the three memos take the available places.",
       "Two other checks handle disagreements in the records and in the code that reads them.",
-      "Compacting long conversations introduces a quieter risk: a customer still sees a delivery date or reference link near the end of a long message, while the model receives a truncated copy. Through self-host-v1.3.9,…",
+      "Compacting long conversations introduces a quieter risk: a customer still sees a delivery date near the end of a long message while the model receives a clipped copy. WeFlow retains full accepted turns in SQLite and…",
       "Take a 700-character update ending in WED. At the end of a 12-message chat, the history helper returns the first 600 characters. Add one short message at the beginning and a different branch keeps the whole update. See…",
       "SQLite’s BEGIN IMMEDIATE makes workers take turns claiming the last quota slot. A timed-out send enters AMBIGUOUS_MANUAL_CHECK so a reviewer can look for an earlier delivery.",
       "I worked on the access checks in WeFlow-Harness. In the four-record example, switching readers changes which documents the agent can use. The browser lets you inspect each list.",
@@ -933,9 +931,9 @@ window.bookGraph = {
     ],
     "keywords": "weflow A customer can open a delivery notice, but searching for Wednesday returns nothing. SQLite checks 40 matches. blog-weflow-02-rbac-ledger",
     "snippets": [
-      "In a local test, the search found a public notice saved after 39 internal memos. With one more memo ahead of it, the notice disappeared. Asking for 50 results still left the list empty.",
-      "A search can limit how many matches it checks and how many results it shows. Raising the second limit can’t recover a match the first one left out. Pre-filtering gives those 40 places to documents the customer can read.",
-      "Saving the notice first and then the same 40 memos brought it back. The database query has no ORDER BY, so it promises no particular order. The missing notice tells us which records came back in this run. It tells us…",
+      "In a local test, a public notice saved after 39 internal memos appeared in search; adding a 40th memo ahead of it wiped the result list empty even when I raised the display limit to 50, because the shared FTS5 scan…",
+      "A search can cap how many matches it checks and how many results it shows. Raising the display limit cannot recover a match dropped by the scan cap; Pre-filtering restricts those 40 slots to documents the caller is…",
+      "Inserting the public notice before the 40 memos brought it back only because the unscored SQLite subquery lacked an ORDER BY, exposing storage insertion order rather than document relevance.",
       "The browser demo starts with the documents the customer can read and checks their words. Its search function found the notice with either 39 or 40 internal memos. WeFlow’s standalone keyword search did too. It applies…",
       "The example above ran with vectors off. In a separate check, giving the query and the notice identical test vectors brought the notice back, even though the keyword search still missed it.",
       "Keep the 40 memos and switch from a customer to a sales representative. All 40 memos now belong in the readable set. The same search limit can still hide the public notice.",
@@ -1138,7 +1136,7 @@ window.bookGraph = {
       ],
       "blog-weflow-04-production-ops.html": [
         {
-          "quote": "In WeFlow, the distribution registry records PUBLISHED when the caller supplies a remote post ID. An empty ID produces AMBIGUOUS_MANUAL_CHECK. The registry test covers the empty ID. Chapter 14 follows the worker that owns the job.",
+          "quote": "In WeFlow v6.3.0, growth_registry.py records PUBLISHED only when given a remote post ID and holds empty IDs in AMBIGUOUS_MANUAL_CHECK (registry test; Chapter 14 covers worker lease ownership).",
           "label": "Chapter 14"
         }
       ]
@@ -1155,13 +1153,13 @@ window.bookGraph = {
     ],
     "keywords": "weflow A call timed out. Look for a separate event that tells you whether the action happened. blog-weflow-05-evidence-and-completion",
     "snippets": [
-      "The chat window shows a timeout. A teammate still sees the old total. Neither observation tells us whether the server saved the correction.",
-      "Delivery reconciliation starts with a record of what the worker tried to send. In this example the project is demo, the room is amber and the operation is correction-2. The worker also saves a SHA-256 fingerprint of the…",
-      "The worker first checks the project, room, operation and text fingerprint. For the rows that pass all four checks, it counts distinct event IDs.",
+      "The chat window shows a timeout while a teammate still sees the old total. Retrying blindly works if the socket dropped before the server write, and posts a duplicate if it dropped right after. The worker has to inspect…",
+      "Delivery reconciliation compares what I tried to send against what landed in the destination room. Before calling the API, the worker records project=\"demo\", room=\"amber\", operation=\"correction-2\", and a SHA-256 digest…",
+      "For rows matching all four fields, the reconciler counts distinct event_id values rather than raw page rows.",
       "A second page of results can repeat the last post from the first page. The worker counts event-17 once even if both pages include it. A second ID for the same correction sends the case to a person for review.",
       "The helper runs four searches. Only the last one finds exactly one distinct matching post. Change the operation on that post to original and the match disappears.",
-      "In WeFlow, the distribution registry records PUBLISHED when the caller supplies a remote post ID. An empty ID produces AMBIGUOUS_MANUAL_CHECK. The registry test covers the empty ID. Chapter 14 follows the worker that…",
-      "The helper adds a check at the destination. Its answer covers the events in the search window. A duplicate can arrive later, and a reader can miss a visible post. Confirming that someone read it takes a separate…"
+      "In WeFlow v6.3.0, growth_registry.py records PUBLISHED only when given a remote post ID and holds empty IDs in AMBIGUOUS_MANUAL_CHECK (registry test; Chapter 14 covers worker lease ownership).",
+      "I chose fail-closed manual review on 0 or 2+ IDs over automatic resend because duplicate totals confuse a room worse than a held draft. That rule breaks if an asynchronous relay delivers the post after my readback…"
     ],
     "topics": [
       "A request to resend",
@@ -1196,7 +1194,7 @@ window.bookGraph = {
       ],
       "blog-weflow-05-evidence-and-completion.html": [
         {
-          "quote": "Chapter 15 traces what happens when a send times out after approval, and the WeFlow-Harness brief describes the broader pipeline.",
+          "quote": "…reviewer’s copy; the trade-off is that callers must either version their campaign IDs or hash the body into the key. Chapter 15 covers post-approval send timeouts, and the WeFlow-Harness brief maps the full pipeline.",
           "label": "Chapter 15"
         }
       ]
@@ -1213,13 +1211,13 @@ window.bookGraph = {
     ],
     "keywords": "weflow Restart the queue with a draft pending. Check for duplicate drafts and count how many jobs can wait. blog-weflow-06-durable-draft",
     "snippets": [
-      "There is one item in the review queue. The app could have replaced the first draft with your edit, or it could have returned the first draft unchanged. The typo tells the two stories apart.",
-      "An idempotency key lets the app recognize another attempt at the same operation. WeFlow uses the project, campaign ID and platform. With space in the queue, a matching key returns the saved draft even if the caller…",
-      "The order of checks matters. WeFlow checks capacity before looking up a key. A full queue blocks even a repeat of an earlier save. The caller can still inspect existing drafts through list_publications().",
+      "The first save reached disk before the crash. When I restarted and saved my typo fix under the same campaign ID, the app matched the key and returned the stored wording untouched.",
+      "An idempotency key lets the queue recognize a repeated request. WeFlow keys drafts on (project, campaign, platform): while space remains, a matching key returns the existing draft instead of overwriting it, so staging a…",
+      "I check pending capacity before looking up the key. A full queue returns NOOP_WATERMARK_BRAKE immediately; callers read existing drafts through list_publications().",
       "Compare calls 3 and 5. Both send “Corrected” under the original ID. Call 3 returns “Original” while a slot remains free. By call 5 the second draft has filled that slot, so the request stops at the capacity check.",
       "The small SQLite example uses IDs 01 and 02 for the same sequence. Each call closes its connection. The next call must read the saved text from disk.",
       "The program prints “Original” three times, then “Second” and “Queue full.” Give call 3 a new ID, 03. It now stores “Corrected” and takes the last slot, so call 4 must wait.",
-      "I traced these saves through WeFlow’s SocialDistributionHub in connectors.py at revision c94f446. Reopening SQLite between calls reveals which version a reviewer would see. The test ends before publication."
+      "Measured across closed SQLite connections in connectors.py (c94f446, with explicit transaction handle cleanup in c1d4c72). I rejected upserting on the same key because a delayed retry from an older worker could silently…"
     ],
     "topics": [
       "A persistent typo",
@@ -1238,7 +1236,8 @@ window.bookGraph = {
     "intro": "Packaging asks whether Thursday is confirmed. A search finds “Thursday approved.” Only the source of that message reveals that a different team made the decision.",
     "out": [
       "blog-weflow-09-project-hint-and-scope.html",
-      "blog-weflow-05-evidence-and-completion.html"
+      "blog-weflow-05-evidence-and-completion.html",
+      "blog-weflow-10-window-identity.html"
     ],
     "incoming": [
       "blog-weflow-08-qualify-one-record.html",
@@ -1251,7 +1250,7 @@ window.bookGraph = {
           "label": "the source of that message"
         },
         {
-          "quote": "The Systems Lab example lets you change the access rules. Chapter 19 follows a search that gives one project a higher rank while still exposing another team’s records.",
+          "quote": "…desktop adapter misidentifies a recycled window (Chapter 20) or soft-boosts a project hint without hard filtering (Chapter 19), cross-room leakage returns. Try the access rules in the Systems Lab or read the WeFlow-Harness brief.",
           "label": "Chapter 19"
         }
       ],
@@ -1259,6 +1258,12 @@ window.bookGraph = {
         {
           "quote": "A queued sales email poses a similar question. A draft tells the team what it intended to send. A matching delivery record tells it what reached the destination.",
           "label": "matching delivery record"
+        }
+      ],
+      "blog-weflow-10-window-identity.html": [
+        {
+          "quote": "This design trusts the caller-supplied room binding; if a desktop adapter misidentifies a recycled window (Chapter 20) or soft-boosts a project hint without hard filtering (Chapter 19), cross-room leakage returns. Try the access rules in the Systems Lab…",
+          "label": "Chapter 20"
         }
       ]
     },
@@ -1276,15 +1281,15 @@ window.bookGraph = {
     "snippets": [
       "Three sample records mention the deadline or an approval. The date alone makes the private note look like the closest match.",
       "The Packaging team can read its own two revisions. The later one moves the deadline to Thursday and leaves approval open.",
-      "A reviewer comparing the sample records can see all three. The group reply must stay within Packaging. Even mentioning a decision in another team’s chat would reveal private information.",
-      "Room scope determines which records can inform a reply. Forge stores the notes and their revisions. Grass, the chat assistant, asks for records the current room may read. The same person can get a different answer after…",
+      "Mentioning another team’s private thread inside Packaging leaks a confidential decision and misstates Packaging’s own schedule.",
+      "Room scope restricts which records may inform a reply before ranking or recency runs. Forge stores project revisions; Grass queries only the scopes authorized for the active room.",
       "The second draft supplies both the new date and the status. A reply can cite the change in one sentence.",
       "Move the question to a different room. The same search now has a different set of sources to draw on.",
       "A deadline tells the team when work is due. Approval needs a decision from someone authorized to make it. If that person adds “Approved on Thursday” to the second draft, the answer changes with the permissions intact.",
       "The lookup selects the newest revision of each document after it has filtered by room. Taking the newest note across all rooms first could select a private revision and hide the usable one.",
       "A queued sales email poses a similar question. A draft tells the team what it intended to send. A matching delivery record tells it what reached the destination.",
-      "In WeFlow’s PowerContext engine, the scope resolver isolates private contexts before retrieval. The application supplies the room. For this example I added a separate rule that selects the latest Packaging revision.",
-      "The Systems Lab example lets you change the access rules. Chapter 19 follows a search that gives one project a higher rank while still exposing another team’s records."
+      "In WeFlow’s power_context/engine.py (test_v600_power_context.py), I isolated room scopes before retrieval and added prune-before-merge consolidation (compacting 1,099 raw ledger rows to 51 scoped summaries with zero…",
+      "This design trusts the caller-supplied room binding; if a desktop adapter misidentifies a recycled window (Chapter 20) or soft-boosts a project hint without hard filtering (Chapter 19), cross-room leakage returns. Try…"
     ],
     "topics": [
       "Thursday in Packaging",
@@ -1322,14 +1327,14 @@ window.bookGraph = {
       ],
       "blog-strata-05-context-to-generation.html": [
         {
-          "quote": "A reply can disappear after the model receives its sources. Before posting the results in a team conversation, the worker also needs permission to share each record there.",
-          "label": "after the model receives its sources"
+          "quote": "This check breaks if a model emits fit_score: 0.0 as a fallback on a garbled input excerpt, so empty source text must fail validation before scoring (Chapter 32) and respect room permissions before posting (Chapter 17).",
+          "label": "Chapter 32"
         }
       ],
       "blog-weflow-07-context-in-a-real-workflow.html": [
         {
-          "quote": "A reply can disappear after the model receives its sources. Before posting the results in a team conversation, the worker also needs permission to share each record there.",
-          "label": "a team conversation"
+          "quote": "This check breaks if a model emits fit_score: 0.0 as a fallback on a garbled input excerpt, so empty source text must fail validation before scoring (Chapter 32) and respect room permissions before posting (Chapter 17).",
+          "label": "Chapter 17"
         }
       ]
     },
@@ -1348,15 +1353,15 @@ window.bookGraph = {
       "In the WeFlow example, Forge compares prospective buyers with a product brief. Why did the report lose the first six scores? An early version saved the ten results together, only after it could read the whole list.",
       "The reply starts with [ and cuts off before the closing ]. The parser expects a complete JSON list. It rejects the whole reply before the report can save a single score.",
       "Sending one request per company repeats the instructions ten times. It also lets the report save each valid reply as it arrives. If only the seventh call fails, nine rows can still appear.",
-      "Each reply records a buyer type, a reason and a fit_score from 0 to 1. A score of zero means the company fails the buyer screen. Selective retry gives another turn only to companies whose calls failed or returned no…",
+      "Each reply records a buyer type, a reason, and a fit_score in [0, 1]. A score of 0.0 is a finished rejection; selective retry re-queues only records where the call failed and left fit_score as None.",
       "The smaller example follows three companies. A salesperson can review C01, skip the restaurant supplier C02 and wait for C03.",
       "Python represents the missing score as None. The other two values, including 0.0, are valid numbers.",
       "Both 0.0 and None fail a truth test. The first line therefore puts C02 and C03 back in the queue. The second asks whether the value is None. Only C03 returns.",
       "A salesperson needs two counts. How many leads look promising? How many companies have received a score?",
       "Here the screen can say “1 candidate · 2 of 3 companies scored.” C02 has a decision. C03 still needs one.",
       "Two colleagues open the same report. One requests another score for C03. What should the second see once that score arrives?",
-      "The sample checks which IDs go back into the queue. Testing the quality of a sales recommendation would require buyer labels. Measuring throughput would require timings from the workers.",
-      "A reply can disappear after the model receives its sources. Before posting the results in a team conversation, the worker also needs permission to share each record there."
+      "I paid the repeated system-prompt overhead of one call per company because one truncated batch array wiped out six finished leads. Our runtime readiness probe enforces the same null != 0 rule: a healthy HTTP socket…",
+      "This check breaks if a model emits fit_score: 0.0 as a fallback on a garbled input excerpt, so empty source text must fail validation before scoring (Chapter 32) and respect room permissions before posting (Chapter 17)."
     ],
     "topics": [
       "The empty lead list",
@@ -1435,7 +1440,8 @@ window.bookGraph = {
       "blog-strata-06-serving-identity.html"
     ],
     "incoming": [
-      "blog-weflow-05-evidence-and-completion.html"
+      "blog-weflow-05-evidence-and-completion.html",
+      "blog-weflow-07-context-in-a-real-workflow.html"
     ],
     "context": {
       "blog-strata-06-serving-identity.html": [
@@ -1462,10 +1468,10 @@ window.bookGraph = {
       "Windows exposes deeper control metadata through Windows UI Automation (UIA), its built-in accessibility tree. When Grass originally bound to Packaging’s chat, UIA reported identifier A, whereas recycled handle 101 now…",
       "Whenever a draft is ready to paste, Grass verifies the target window in three ordered steps:",
       "Checking the identifier also solves the flip side when a window title changes. In the three-window scenario below, both windows titled “Support” report identifier B and get skipped, while reopened window 103 still…",
-      "The December 11 update halts the window worker whenever live UIA identity diverges from the saved binding, backed by two local test harnesses covering handle reuse and permanently closed chats.",
+      "The December 11 update halts the window worker whenever live UIA identity diverges from the saved binding, and our December 28 pre-send paste-readback guard reads the chat input box back after pasting, normalizes…",
       "A window can change while a worker starts. The Python example records the first scan in found. The value now comes from a second scan just before the paste. All three sample windows have the expected class.",
       "The initial scan selects candidate 103, yet because window 103 switches to conversation B before paste time, the final check prints wait instead of ready. Closing the window altogether behaves like del now[103],…",
-      "Because a human sitting at the keyboard can still click into another chat between the final UIA check and the paste keystroke, direct API delivery keyed by conversation ID remains safer whenever the chat platform…"
+      "Reading the input box back before hitting Send catches mid-paste focus steals, though direct API delivery keyed by conversation ID still wins whenever a platform offers it. Adapting this UIA pattern to a new desktop…"
     ],
     "topics": [
       "The reused number",
@@ -1505,13 +1511,13 @@ window.bookGraph = {
           "label": "accept this browser’s key"
         },
         {
-          "quote": "The local regression test pauses the bridge, reads the result and checks that runtime identity still returns 423. A remote client needs a separate end-to-end check. Next, trace a click requested after permissions changed and a key rejected after a restart…",
+          "quote": "…runtime identity while preserving the diagnostic payload. Next, trace a click requested after permissions changed and a key rejected after a restart.",
           "label": "a key rejected after a restart"
         }
       ],
       "blog-ac-02-security-relay.html": [
         {
-          "quote": "The local regression test pauses the bridge, reads the result and checks that runtime identity still returns 423. A remote client needs a separate end-to-end check. Next, trace a click requested after permissions changed and a key rejected after a…",
+          "quote": "…bridge.test.mjs, pausing the bridge verifies HTTP 423 on runtime identity while preserving the diagnostic payload. Next, trace a click requested after permissions changed and a key rejected after a restart.",
           "label": "a click requested after permissions changed"
         }
       ]
@@ -1527,11 +1533,11 @@ window.bookGraph = {
     ],
     "keywords": "agent-continue A browser needs a GPU on a private Linux machine. See how a Windows computer connects the two. agent-continue-blog",
     "snippets": [
-      "Agent Continue showed a green badge. My file command never ran. I built the extension with help from coding agents, and I had to be more precise about what that badge meant. A local Windows process had answered. Was it…",
-      "When the bridge returns 403 with invalid_extension_token, pair the browser again. When the operator has paused execution (423), leave it paused. Retrying would work against the person who stopped the command.",
-      "Bridge diagnostics trace one request through six checks. Start with the extension’s permissions and the Windows process. Then check the connection, the paired key, the tool itself and any pause or revocation. Keep the…",
-      "A waiting prompt can have a simpler explanation. The browser scheduler tracks up to eight tabs and runs at most three at once. It spaces starts on the same site by 1.2 seconds. This works even with the bridge switched…",
-      "In the four-tab test, two ChatGPT tabs, one Gemini tab and one Claude tab are ready together. Three start first. The second ChatGPT tab waits. Checking that tab’s schedule can explain the delay before any tool request…",
+      "Agent Continue showed a green badge while my file command failed silently. That gap forced me to split “process alive” from “version matched and browser key trusted.”",
+      "An HTTP 403 (invalid_extension_token) means re-pair the browser; an HTTP 423 means the operator paused execution and automatic retries must back off.",
+      "Bridge diagnostics walk one failing call through six ordered layers: extension permissions (L1), local process (L2), transport channel (L3), paired key (L4), loopback tool execution (L5), and operator pause (L6).",
+      "Before blaming Windows, check tab scheduling: the browser scheduler tracks eight tabs, dispatches at most three concurrently, and spaces same-origin starts by 1.2 seconds even when the bridge is off.",
+      "In the four-tab test (two ChatGPT, one Gemini, one Claude), the second ChatGPT tab waits in the browser queue before any request touches Windows.",
       "The extension stops duplicate clicks on the page, while the Windows bridge enforces tool permissions and encrypts admin keys with the Windows Data Protection API (DPAPI). Each subsystem below owns one contract.",
       "Another app could claim the same port after a restart. A local client could also reach the bridge over standard input and output without using HTTP. The bridge has to check each incoming request.",
       "Web assistants need a reliable public address even when a laptop wakes from sleep. A Cloudflare Worker forwards OAuth-scoped requests to Windows, and an automatic Quick Tunnel steps in as backup if that relay drops,…",
@@ -1542,10 +1548,10 @@ window.bookGraph = {
       "Follow one stalled session from top to bottom:",
       "A successful echo and windows_status round trip covers two tools. The bridge has 18 core tools and eight desktop controls. The client’s grant and the current Windows policy determine which ones it may use.",
       "A handoff can name the active channel, the first failed check, any pause the operator requested and the remote checks still open.",
-      "If you configure an SSH tunnel, v6.8.3 can try to reconnect it. Once the port reopens, look for a reply to the command itself. The remote server can still refuse the request or time out.",
-      "The local regression test pauses the bridge, reads the result and checks that runtime identity still returns 423. A remote client needs a separate end-to-end check. Next, trace a click requested after permissions…",
-      "The project case follows one command from the browser to the bridge. For setup and data handling, see the product guide and privacy policy.",
-      "Suppose the operator paused commands before an upgrade. The self-test also pauses commands briefly. Seeing that brief pause tells us the control works. To check whether the earlier choice survived, inspect the saved…"
+      "Through v6.8.3 (84 test suites), a self-healing OpenSSH supervisor reconnects dropped jump-host tunnels automatically, while client-read marker checks confirm that ChatGPT or Dot actually read a local file rather than…",
+      "I rejected a single “connected” boolean because it hid expired browser tokens, paused kill switches, and stale relays behind the same green dot. In bridge.test.mjs, pausing the bridge verifies HTTP 423 on runtime…",
+      "See the project case, product guide, and privacy policy.",
+      "Because /ext/self-test briefly toggles the pause lock itself, checking whether an operator’s pre-upgrade pause survived requires reading the persisted pause flag and firing a real tool probe after restart (added to the…"
     ],
     "topics": [
       "The Windows bridge",
@@ -1656,7 +1662,7 @@ window.bookGraph = {
       ],
       "blog-ac-04-rollback-evidence.html": [
         {
-          "quote": "Each probe has its own timeout. A local reply leaves the remote relay to check separately. After an update, two saved paths determine which version starts. The project case covers the work behind the bridge, and the product guide explains setup.",
+          "quote": "…drops the response upstream, which is why v6.8.3 verifies a client-read marker on an actual file read. After an update, two saved paths determine which version starts; see the project case and product guide.",
           "label": "two saved paths determine which version starts"
         }
       ]
@@ -1676,8 +1682,8 @@ window.bookGraph = {
       "Browser pairing gives the extension a key. A health check can succeed even when that key has expired. Here’s how I’d interpret these two replies.",
       "Follow the browser request down the six layers. The first failed check tells us where to start investigating.",
       "Now test what happens when the failure shifts one step downstream. Suppose you re-pair the browser so both /readyz and /ext/status return 200, then run POST /ext/self-test: the basic echo check passes, yet…",
-      "The v6.3.0 status handler returns invalid_extension_token when the key check fails. Read that message alongside the HTTP status. A 403 on another endpoint can also mean a policy or origin check failed.",
-      "Each probe has its own timeout. A local reply leaves the remote relay to check separately. After an update, two saved paths determine which version starts. The project case covers the work behind the bridge, and the…"
+      "In streamable-http-server.mjs (retained through v6.8.3), /ext/status returns invalid_extension_token on key mismatch, while /ext/self-test returns HTTP 200 with ok: false and the exact failing layer so browser scripts…",
+      "A clean loopback self-test still breaks if the public OAuth relay or remote assistant drops the response upstream, which is why v6.8.3 verifies a client-read marker on an actual file read. After an update, two saved…"
     ],
     "topics": [
       "The rejected key",
@@ -1724,8 +1730,8 @@ window.bookGraph = {
       "The test uses folder names V3, V1 and V2 for the running build, the fallback and the candidate. The order below follows the update attempt.",
       "The last two rows describe alternatives after the same startup failure. Restarting the app gives the same result in both. Asking the launcher for the fallback reveals the difference.",
       "A second ambiguity appears when the candidate starts. An older V3 process could still answer the health check with HTTP 200. To identify the process, compare its reported release ID with the candidate’s ID.",
-      "Agent Continue v6.3.0 holds an installation lock while restoring and checking the two files. Its test fixture rejects V2, checks both saved paths and then rolls back to V1. The command runs that test from the project…",
-      "Release identity matters at two different points. The test checks which folder the launcher selects. A live check would also ask the bridge which release answered and confirm that the assistant can still use its session."
+      "Agent Continue (tracked at release-manager.mjs and expanded to 84 test suites in v6.8.3) holds an installation lock while restoring both pointers. Run the pointer-swap test under Node.js 22.13+:",
+      "Release identity must hold on disk and in memory: I chose immutable release folders plus a two-file lock over in-place overwrites so a running bridge never loads half-copied modules, and the installer rejects startup if…"
     ],
     "topics": [
       "A lost fallback",
@@ -1935,8 +1941,8 @@ window.bookGraph = {
           "label": "a conversation starts growing"
         },
         {
-          "quote": "Stepping up by 16 slots shows how sharp the GPU wall really is: 240 slots consume 24,548 MiB with just 16 MiB to spare, so slot 241 already overshoots the card by 46 MiB. That ceiling drops even lower whenever longer conversations claim more cache.",
-          "label": "longer conversations claim more cache"
+          "quote": "…24,548 MiB (16 MiB free), and slot 241 overshoots the card by 46 MiB. I keep hot-expert count below that ceiling because longer conversations claim more on-card KV cache.",
+          "label": "longer conversations claim more on-card KV cache"
         }
       ]
     },
@@ -1962,8 +1968,8 @@ window.bookGraph = {
       "In the Systems Lab model for a 262K-token chat, the first 32K tokens of eight-bit integer (INT8) cache sit on the GPU while 230K spill into 16.62 GiB of host RAM, exceeding the 16 GiB allowance above. Each expert slot…",
       "At 192 slots, the 24,564 MiB card keeps 2,992 MiB free; adding 64 slots costs 3,968 MiB, pushing it 976 MiB over budget even on the larger host.",
       "Once the model loads, ask the same question twice. Time the wait for the first word and the pace of the words that follow. A long pause before a fast answer points to a different part of the system than a slow stream of…",
-      "I worked on standby routing for a two-node Strata setup. Its standby workstation pairs a 24 GiB RTX A5000 with 250 GiB of DDR5 memory. The smaller 128 GiB machine is an example. The per-slot sizes come from the Systems…",
-      "Stepping up by 16 slots shows how sharp the GPU wall really is: 240 slots consume 24,548 MiB with just 16 MiB to spare, so slot 241 already overshoots the card by 46 MiB. That ceiling drops even lower whenever longer…"
+      "I built the standby routing around our heterogeneous MoE serving host (Heterogeneous Systems), pairing a 24 GiB workstation GPU with 250 GiB of DDR5 RAM under Strata v0.1.75 (q4-lite CUDA engine and control plane) to…",
+      "Stepping up by 16 slots in the Systems Lab simulator shows how sharp the GPU wall is: 240 slots take 24,548 MiB (16 MiB free), and slot 241 overshoots the card by 46 MiB. I keep hot-expert count below that ceiling…"
     ],
     "topics": [
       "A smaller workstation",
@@ -2144,8 +2150,8 @@ window.bookGraph = {
       "The script prints True, False, and False: worker B matches at load 12, runs old weights at 11, and worker A has no matching record.",
       "For a shorter trace, let Python keep the list [2, 3, 4]. The agent can refer to that list by name. This small example shows how a call reads the list and gives the sum a new name.",
       "The first call stores the sum under @ref_2. The second reads back 9. The last asks for a list that does not exist, so Python replies retry. If you send {\"tool\":\"median\",\"ref\":\"@ref_1\"} to this example, it also returns…",
-      "I worked on the routing and standby checks for Strata. On December 11, 2026, a read-only probe reported Qwen3.8-Flash-Next across six UD-Q5_K_XL shards, one slot, and a 262,144-token ceiling. Measuring sustained…",
-      "I compared plain prompting with a Python controller and tools in Northwestern CS 461. The model weights stayed fixed. I scored numeric answers within 1% of the reference and counted correct refusals. The plain prompt…",
+      "I built the routing and standby checks across our heterogeneous serving hosts. On December 11, 2026, a read-only probe reported Qwen3.8-Flash-Next across six UD-Q5_K_XL shards (one slot, 262,144-token ceiling); by late…",
+      "In Northwestern CS 461, holding Qwen2.5-3B weights frozen and scoring within 1% of reference, plain prompting passed 0 / 7 baseline tasks while my Python handle controller passed 7 / 7 (including an explicit refusal)…",
       "The next questions concern where the weights sit, how much memory a prompt needs and when a worker becomes free. The project pages cover Heterogeneous Systems and the Qwen Tool-Call Controller."
     ],
     "topics": [
@@ -2225,8 +2231,8 @@ window.bookGraph = {
     "snippets": [
       "A server can list available models while its only worker reads a long document. Generating a reply needs a free slot. The admission time tells us when a worker takes the next question out of the queue.",
       "The November 8 logs include arrival times and timeouts. Without worker start times, the waiting and processing portions of each delay remain unknown.",
-      "A useful replay would put a short chat behind a long document and request the model list at the same time. The log needs a request ID for each call, together with its arrival, worker start, first token and timeout where…",
-      "In the second replay, the worker starts with 0.2 seconds left. It needs 0.4 seconds to produce its first token. The caller leaves halfway through that work.",
+      "Putting a short chat behind a long document while polling GET /v1/models exposes why arrival and timeout timestamps alone fall short: the log must record request ID, arrival, worker admission, first token, and timeout.",
+      "When the slot opens at 2.8 seconds, the worker starts prefill with 0.2 seconds left on a 0.4-second pass, so the caller disconnects halfway through work the server already accepted.",
       "A long input fit in November. In December a different build advertised the same input limit. To compare response times, both builds would need the same mix of long and short requests and the same timing records.",
       "In the replay a chat arrives at second 1 and expires at second 3. With 0.4 seconds of work, a slot opening at 2.6 seconds is just early enough. The example counts a token at the cutoff as on time.",
       "The two callers who got a token waited 0.4 and 2 seconds, an average of 1.2 seconds. The other two timed out. Reporting both numbers keeps half the callers from disappearing from the result.",
@@ -2270,20 +2276,20 @@ window.bookGraph = {
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply depends on per-request logs.",
+          "quote": "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75).",
           "label": "the answering worker"
         }
       ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply depends on per-request logs.",
+          "quote": "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75).",
           "label": "slot wait"
         }
       ],
       "blog-strata-06-serving-identity.html": [
         {
-          "quote": "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply depends on per-request logs.",
-          "label": "engine snapshot"
+          "quote": "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75).",
+          "label": "the active Strata engine receipt"
         }
       ]
     },
@@ -2305,9 +2311,9 @@ window.bookGraph = {
       "Hybrid search combines keyword matches with an embedding search for similar meanings. If the embedding service times out, a keyword match can still supply W25. If the model times out after receiving W25, the app can…",
       "The first example showed what could go wrong if the 2024 clause slipped through. This replay stops before calling the model when the requested year is missing. Each simulated answer has a duration, a start event and a…",
       "Rows 1 and 3 produce the same supported reply. Row 2 stops before generation. In rows 4 and 5 the customer can still read the policy even though the model failed to supply a usable answer.",
-      "This helper compares three fields. A free-form reply needs a separate step to extract those fields. The helper also assumes a single candidate for each year.",
-      "WeFlow’s Forge retrieval worker combines multilingual embeddings with SQLite full-text search (FTS5). The source IDs tell us which passages to look for in the assembled prompt. WeFlow-Harness shows upstream access…",
-      "Request logs then tie those selected passages to the answering worker and slot wait. On December 11, Strata 0.1.73 reported Qwen3.8-Flash-Next (UD-Q5_K_XL); tying that engine snapshot to a specific customer reply…"
+      "I chose deterministic tuple extraction on a three-field fixture over an LLM judge so tests run in milliseconds; free-form prose replies still need a span-level claim extractor, and years with multiple amended addenda…",
+      "WeFlow’s Forge worker pairs multilingual embeddings with SQLite FTS5 so source IDs stay inspectable inside the assembled prompt (WeFlow-Harness, Financial RAG).",
+      "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75)."
     ],
     "topics": [
       "Two warranty clauses",
@@ -2370,11 +2376,11 @@ window.bookGraph = {
     "snippets": [
       "The local worker summarizes a document. It reads 160 tokens and writes 40, for a total of 200. A second task goes to the primary server, which times out. The local retry reads 60 tokens and writes 10.",
       "Both successful replies came from the local graphics card. The primary server left one unanswered question. How much work did it do before the timeout?",
-      "The routing plan sent the scoring request to the primary server first. The reply for that task came from the standby worker. Replacing the planned server with the responding server moves the 70 tokens to the correct row.",
+      "The routing plan sent the scoring request to the primary server first, yet the standby worker answered after failover. Crediting the responder’s receipt instead of the planned route moves all 70 retry tokens to the…",
       "Before routing another request, check which slots are free. The primary may still be working on the earlier one.",
       "On December 11 the catalog listed a legacy Qwen4 alias. The engine reported a Qwen3.8-Flash-Next weight file. Those two observations describe different parts of the service.",
       "The suffix 00001-of-00006 identifies the first of six GGUF files. The six files occupied 158,286,406,650 bytes on disk. To associate an answer with that model, record the loaded weights alongside the request ID.",
-      "An earlier 16-token probe returned no text. Another probe allowed 128 tokens and started streaming after 512 ms. The probes lack IDs that would connect them to this snapshot. Testing the 262,144-token limit requires a…",
+      "An earlier 16-token probe returned empty text while a 128-token probe streamed after 512 ms; because neither carried a request ID tied to the loaded GGUF shard, our later Strata v0.1.75 control plane binds shard…",
       "Each row pairs an attempt with its responding server and token count, separating timeouts for follow-up.",
       "Replace the retry row with (\"retry locally\", \"local\", None). The confirmed total drops to 200 and the unknown list grows to two attempts.",
       "WeFlow’s Forge review worker sees both the planned server and the router reply. On December 11, I updated the worker to save the responding server’s name and token counts in SQLite. A local test forces the primary…"
@@ -2438,18 +2444,18 @@ window.bookGraph = {
     "snippets": [
       "The file travels from the scanner to a server. A developer filling in the field needs to know which end it names. A writer proposing a correction needs both the label on the screen and the sentence in the manual.",
       "In Zebra’s StageNow setup screen the upload box reads Target URI. The StageNow 5.14 guide describes a handheld-to-server upload and calls that field a source file. Following the file gives us a concrete way to compare…",
-      "Our Forge team reviewed 54 forum questions by hand. In a separate review of the manuals, we verified nine findings. Dividing nine by 54 would give a plausible percentage with no clear meaning. One question can lead to…",
+      "Our Forge team reviewed 54 forum questions by hand and verified nine separate findings directly in the manuals. I kept those two denominators apart instead of dividing 9 by 54 because one forum thread can span multiple…",
       "One manual page can carry several leftover editing marks. Several forum threads can point to one confusing sentence. A writer can count the marks to plan cleanup. Measuring how often a reader gets stuck takes a count of…",
       "A writer can compare the upload instructions with the labels on the same page. For a question about removing a web shortcut, the first step is to identify the software release on the scanner.",
       "When a developer asks how to transfer files, tracing the direction from handheld to server exposes the conflict in the Target URI rule. The source file lives on the handheld, while the destination sits on the server at…",
       "When a developer wants to remove a web link, sharing the Link Removal section for Enterprise Home Screen 2.8 only starts the check. Asking for the installed version and observed behavior separates an older release from…",
       "A title such as “Why did scanning stop?” can hide the name of the product in the opening post. A follow-up audit examined 110 of 260 flagged opening posts. Reviewers excluded 18 and left eligibility open for five. That…",
       "The manual pilot examined 50 newly sampled questions. Keep those decisions separate from the title audit and the 54 editorial cases.",
-      "The two-page decision brief dated December 8 summarizes what to review next. The four-page report dated December 11 explains the study. To identify a copy of the earlier brief, compare the file’s fingerprint with the…",
+      "In our v1.2.0 archival release (61/61 Chrome Web Store package parity and rebuilt two-page decision brief alongside the four-page report), reviewers verify exact PDF bytes against DELIVERY.md:",
       "The checksum identifies the saved report. A publisher can revise the online manual afterward. Checking version-specific evidence means reopening the cited edition and finding the passage that supports the advice.",
       "In DataWedge 15.0, our team spotted a similar wording split: the description for Get Scanner Status refers to the active profile, even though its return values (WAITING and SCANNING) report scanner activity instead.",
       "The Northwestern FORGE team documented these examples in the public study. A writer reviewing a flagged sentence still has to ask which edition the developer had open.",
-      "The v0.62.0-r3 replay followed ten developer questions. The same model drafted and checked the answers in separate sessions. Six drafts reached review. No one tested the suggested changes on a device in this run.",
+      "In our ten-question replay (v0.62.0-r3 baseline, carried forward to v1.2.0), six drafts passed source checks for writer review and four abstained rather than guessing unsupported device behavior.",
       "A browser check can highlight “source file.” It takes a person following the upload from scanner to server to explain why the label matters. In my separate CS 496 project, I asked a related question: when should the…"
     ],
     "topics": [
@@ -2516,7 +2522,7 @@ window.bookGraph = {
       "A developer in this archived thread wanted an app to receive text. They cited the 11.2 guide for DataWedge, the software that passes scanner input to an app. The guide lists a setting for taking pictures.",
       "A photograph lets the operator read and type AB12. Optical character recognition (OCR) gives the app text it can place in the field.",
       "Hold the scanner fixed and open two manuals. In the 11.2 Set Config table and the 15.0 table, the row called selected_workflow_name lists tasks the app can request.",
-      "A build number identifies the installed release. An omitted row could mean the earlier manual overlooked a working feature. The feature could also have arrived later. The documentation alone leaves those possibilities…",
+      "A build number identifies the installed release. An omitted row in 11.2 could reflect an undocumented feature or a capability added in a later release, so triage must ask for the device build before recommending an API.",
       "In the interactive comparison, switch from Guide 15.0 to Guide 11.2. The text option disappears from the table while the device details stay the same.",
       "Now suppose you have confirmed that the scanner supports OCR. The first app fills in AB12. A coworker opens a second app on the same scanner and gets a photo of the same label. In this example the second app loads a…",
       "Switch Data Capture changes the active mode until the next profile change. To keep a choice for an app, use Set Config to update the profile that app uses. Another app can still load its own settings.",
@@ -2563,14 +2569,14 @@ window.bookGraph = {
       ],
       "blog-zebra-02-versioned-triage.html": [
         {
-          "quote": "These three questions formed the development set. A fresh set would test whether the gains carry over. The team’s 54-case editorial review had a separate purpose. Even the first result may come from another edition or leave a proposed fix unsupported.",
-          "label": "another edition"
+          "quote": "…ranking change must ablate one lever at a time on a fresh held-out FAQ set, separate from our 54-case editorial review, edition checks, and claim-support verification.",
+          "label": "edition checks"
         }
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "These three questions formed the development set. A fresh set would test whether the gains carry over. The team’s 54-case editorial review had a separate purpose. Even the first result may come from another edition or leave a proposed fix unsupported.",
-          "label": "leave a proposed fix unsupported"
+          "quote": "…ablate one lever at a time on a fresh held-out FAQ set, separate from our 54-case editorial review, edition checks, and claim-support verification.",
+          "label": "claim-support verification"
         }
       ]
     },
@@ -2595,12 +2601,12 @@ window.bookGraph = {
       "The table tracks the expected page for each question. A 1 means first place. A 2 means second. A result marked >3 fell outside the saved results.",
       "The original search returned three unrelated pages for Near Field Communication (NFC) tags, leaving the correct page’s true rank outside the saved top three.",
       "After the filter removed common words, the NFC guide rose to first. A page about multithreaded calls overtook the reboot guide. Restoring just the timing words in a new run would help isolate their effect.",
-      "Mean reciprocal rank at 3 gives one point for first place, ½ for second, ⅓ for third and zero for a miss. The NFC query gained a point. The reboot query lost half a point. Across three questions the average rose from…",
+      "Mean reciprocal rank at 3 gives 1 point for first place, ½ for second, ⅓ for third, and 0 for a miss: NFC gained +1.00 while reboot lost −0.50, lifting the three-query mean from 0.67 to 0.83 while Top-1 stayed flat at…",
       "A timeout calls for a retry. An empty list suggests trying other words. Three results look more promising, yet all three missed the expected guide in the first NFC search.",
       "An offline test has an answer key. A live search box needs a way for readers to report that none of the links helped.",
       "Version 2 counts a query word once per field, even if the body repeats it six times. Inverse document frequency (IDF) gives rarer words more weight.",
       "Suppose two entries each match three equally weighted words. The first earns 3 / √4 = 1.50 from its body alone. The second earns 2 × (2 / √4) from its heading plus 1 / 3 from its nine-word body, winning at 2.33.",
-      "The third run put all three expected pages first. Its Python implementation changed heading weights, length scaling and word counting together. That run leaves their individual effects open."
+      "In retrieve_v2.py (comparison_v2.json), bundling the 2× heading weight, set deduplication, and √|field| normalization put all three dev queries at rank 1. Because I changed those three levers together on a three-query…"
     ],
     "topics": [
       "Why an average hides pain",
@@ -2640,7 +2646,7 @@ window.bookGraph = {
           "label": "Forge × Zebra review"
         },
         {
-          "quote": "I built this prototype individually for Northwestern’s CS 496, separate from our team’s Forge × Zebra practicum.",
+          "quote": "…engine individually for Northwestern CS 496 (now verified across 80 stdlib unittest modules), separate from our team’s Forge × Zebra practicum. typed_precondition.py evaluates version and hardware atoms while precondition_policy.py short-circuits…",
           "label": "Forge × Zebra practicum"
         }
       ],
@@ -2652,8 +2658,8 @@ window.bookGraph = {
       ],
       "blog-cs496-02-audit-the-receipt.html": [
         {
-          "quote": "…COMPLETE.json. To find out whether the advice works on a customer’s device, someone still has to try it there. Even when every file matches, a reply can recommend the wrong connection.",
-          "label": "every file matches, a reply can recommend the wrong connection"
+          "quote": "…short-circuits drafting whenever UNMET beats UNKNOWN (test_typed_precondition.py, test_case_workbench.py). Next, see how a bundle with valid hashes can still recommend the wrong cable.",
+          "label": "a bundle with valid hashes can still recommend the wrong cable"
         }
       ]
     },
@@ -2681,7 +2687,7 @@ window.bookGraph = {
       "The rule returns MET. A power cut interrupts the save before the program writes the quoted page. The next reviewer can see the verdict. How can they tell a file is missing?",
       "The case workbench writer creates a fresh directory with Python’s exist_ok=False and writes COMPLETE.json last, recording every file’s byte count and fingerprint.",
       "A newer manual can match a caller’s phrasing more closely, so before reusing a rule the program verifies product, edition, and excerpt fingerprint, searching again if nothing qualifies.",
-      "I built this prototype individually for Northwestern’s CS 496, separate from our team’s Forge × Zebra practicum."
+      "I built this offline evidence-gating engine individually for Northwestern CS 496 (now verified across 80 stdlib unittest modules), separate from our team’s Forge × Zebra practicum. typed_precondition.py evaluates…"
     ],
     "topics": [
       "Why a helpful draft can mislead",
@@ -2745,7 +2751,7 @@ window.bookGraph = {
       "The reviewer opens handoff.html to see the records in handoff.json. The file COMPLETE.json lists the expected files and their fingerprints.",
       "The reviewer can follow the proposed connection step back to the manual in three checks.",
       "A manual can change at the same URL. A new text fingerprint sends the reviewer back to the updated passage.",
-      "I built this offline verifier for my individual CS 496 project. The handoff writer leaves answer_approved set to false in handoff.json so a human reviewer still confirms both the publisher and how well the passage…",
+      "Across the 80 stdlib unittest modules in my individual CS 496 engine (including reversible writer-patch checks), reviewer_handoff.py hardcodes answer_approved = false so automated hash verification never impersonates…",
       "The program first checks whether the instructions apply to the caller’s device. The CS 496 project brief covers both stages."
     ],
     "topics": [
@@ -2811,8 +2817,8 @@ window.bookGraph = {
       "Suppose the final report mentions the race only in a note about a minority view. A teammate reads that note and expects to see the same warning in the code scan. The exporter reads a different list.",
       "A detail can disappear before the first reviewer sees the code. Take the browser demo’s factorial example. For 5 the function returns the number 120. For -1 it returns the string \"Error: Negative number\". Multiplying…",
       "The comment changes the review while both return values stay the same. To keep the choice explicit, POST /api/quick-critique takes the source in content and the choice CODE_REVIEW in task_type. The response records…",
-      "In the updated demo, open Preview the request. Leave the Python example in place and switch from Code review to Answer against sources. The same text now travels with a different task. Choose Let the service choose and…",
-      "For a review that can include another round, POST /v1/debate returns a job ID. The round limit can be one or two. Poll GET /v1/debate/{job_id} to see what actually finished. The example below uses a constructed revision…",
+      "In the updated demo, switching Preview the request between Code review, Answer against sources, and Let the service choose shows how explicit task_type binding replaces keyword guessing inside QuickCritiqueEngine.",
+      "For multi-round reviews, POST /v1/debate queues a 1- or 2-round job (config.py) polled via GET /v1/debate/{job_id}.",
       "Before any warning can survive export, it has to be specific enough to act on. A vague comment like “Check concurrency” leaves an engineer guessing, whereas “Pause both requests after lookup, then release them together”…",
       "The critique schema records the affected code, defect, evidence, severity, proposed fix and reviewer confidence.",
       "In Figure 1, a model called the judge combines reviews. The human ballots on the right belong to another project.",
@@ -2823,7 +2829,7 @@ window.bookGraph = {
       "The first two lines of output come from the scorer. The next two come from the exporter. This local example builds only the lists needed to isolate the export step. It runs without a model or a GitHub upload.",
       "Changing the job issue from MAJOR to MINOR raised CIS from 0.5 to 1.0. Neither reviewer changed a word. The score is sensitive to the severity labels.",
       "Line three is empty. Keep the minority note and add the same risk as a MAJOR critique. Now the exporter finds a warning. With no source region, it fills in line one. You still have to locate the two queue operations.",
-      "I co-authored DebateEngine v0.2.0 with JerryshuaiwuDong as an open-source Python package built with Pydantic v2 and a GitHub Actions SARIF workflow.",
+      "I co-authored DebateEngine v0.2.0 (b08289d) with JerryshuaiwuDong, shipping Pydantic v2 schemas, a 3-tool MCP server, and a GitHub Actions SARIF PR gate. Before merging an export-queue fix, pause two requests sharing a…",
       "If a reviewer times out, the objection may never reach the judge."
     ],
     "topics": [
@@ -2868,8 +2874,8 @@ window.bookGraph = {
           "label": "automated reviewers"
         },
         {
-          "quote": "A comment that survives review can still disappear on its way to a GitHub alert.",
-          "label": "disappear on its way to a GitHub alert"
+          "quote": "Strip B’s valid JSON in that same test and both routes report (2, 0, NO_READABLE_CRITIQUES); any surviving critique still has to cross the SARIF export boundary.",
+          "label": "the SARIF export boundary"
         }
       ],
       "blog-weflow-08-qualify-one-record.html": [
@@ -2899,13 +2905,12 @@ window.bookGraph = {
       "This example changes only the second status. Each line shows that status, whether the calls reached quorum and how many counted.",
       "The middle row still says True 2. Both SUCCESS and PARSE_FAILED count. So far, the code has only looked at the status labels. We could tear up both comments and get exactly the same count.",
       "In the three-call illustration, choose “B unreadable.” A’s warning reaches the judge. Choose “Both unreadable.” The two calls still count, but the judge has nothing to read. The review stops with NO_READABLE_CRITIQUES.",
-      "In the current review code, a readable comment is a successful reply that the parser can turn into a structured critique. With budget left, the judge needs at least two qualifying calls and one such critique. The…",
-      "Now choose “Two timeouts.” A’s warning is back. This time only one call counts. The program returns that warning directly, without a verdict.",
-      "The first change fixed what the judge saw. The browser still lost both counts. Each of its two API routes had a separate list of fields to send, and both lists left out the new fields.",
-      "Follow one review into the shared response. Inside debate_metadata, qualifying_reviews counts the calls and readable_critiques counts the comments. Read termination_reason to find out why the review stopped.",
-      "A separate local test for both routes switches the roles. This time only B has a readable comment and the judge fails. The response keeps B’s comment and reports 2, 1 and JUDGE_FAILED. The older quorum_achieved flag…",
-      "Take away B’s usable comment in the same test. Both routes must now report two qualifying calls and zero readable comments. A zero is useful evidence here. A missing field would leave us guessing.",
-      "A comment that survives review can still disappear on its way to a GitHub alert."
+      "In evidence.py, a readable comment is a reply that parses into a valid CritiqueSchema. Running the judge requires at least two qualifying calls and at least one readable critique.",
+      "Switch to “Two timeouts” and A’s warning returns, now with only one qualifying call, so the engine skips the judge and surfaces A’s critique directly.",
+      "Even after fixing the orchestrator, the browser UI initially missed both numbers because two FastAPI routes maintained separate response whitelists that omitted the new fields.",
+      "Unifying the shared response builder guarantees qualifying_reviews, readable_critiques, and termination_reason travel together inside debate_metadata.",
+      "In test_demo_contract.py, when B returns one readable critique and the judge fails, both routes return B’s comment alongside (2, 1, JUDGE_FAILED), preventing the legacy quorum_achieved=false flag from blaming the…",
+      "Strip B’s valid JSON in that same test and both routes report (2, 0, NO_READABLE_CRITIQUES); any surviving critique still has to cross the SARIF export boundary."
     ],
     "topics": [
       "Why a completed badge is incomplete",
@@ -2922,8 +2927,7 @@ window.bookGraph = {
       "Two missing fields",
       "Following a review",
       "Two calls and a failed judge",
-      "Check the handoff",
-      "One more handoff"
+      "Check the handoff"
     ]
   },
   "blog-reviewreceipt-blind.html": {
@@ -3022,7 +3026,7 @@ window.bookGraph = {
       "The interface offers “Tie / cannot judge.” Choosing it twice makes a simple equality check return true. The next step is to ask for the missing version.",
       "To vary the screen position, the two reviewers see the same drafts in opposite orders. Update occupies A on the first screen and B on the second.",
       "After both ballots lock, the server translates each letter into a draft number. The canonical field holds 1 for Update. An abstention leaves the field null.",
-      "In JavaScript, null === null and 1 === 1 both return true. The first comparison describes two missing choices. Only the second identifies a draft.",
+      "In JavaScript, null === null and 1 === 1 both evaluate to true, yet the first pair records a double abstention rather than a winning draft.",
       "The receipt formatter checks that two distinct reviewers have revealed their votes. It then looks at the choices themselves.",
       "I tested sample votes in votes.mjs from the project root using node votes.mjs under Node.js 24.",
       "The columns show whether the values match and what outcome the room reports.",
@@ -3089,16 +3093,16 @@ window.bookGraph = {
       "In Cross-Video Scene Procedure Planning (CVSPP), the model receives a written description of the start and goal, candidate recordings and a step count. For joint success, a single annotated example must support all…",
       "Figure 1 marks clips 2–3 of V2 as the requested stage of a laptop repair. The same clip numbers in V3 mark a decoy. Suppose a plan fits only that decoy. Pairing it with the green window in V2 would score zero under the…",
       "Figure 3(b) gives one cut of V2 a score of 0.31. Two overlapping cuts of V1 score 0.30 and 0.29. A rule that picks the single highest score chooses V2. This rule is maximum a posteriori (MAP) decoding.",
-      "For each proposed cut and plan, compatible-mass (CM) decoding adds up the probabilities of that exact plan across cuts in the same recording that overlap the proposed cut by at least 0.5 IoU. Each cut can contribute…",
+      "For each proposed cut and plan, compatible-mass (CM) decoding sums the joint probability of that exact plan across intervals in the same recording that overlap the candidate by at least 0.5 IoU (§5.3, Appendix B.3).",
       "Each row below gives a video, two times, a complete plan and their joint probability. The code scores one proposed cut using the rows supplied. Here the numbers mark instants on a clock. From second 1 to second 7, six…",
-      "In the main NIV runs, each of four recordings has 16 clips. The first clip starts 16 possible windows, the second starts 15 and the last starts one. That yields 136 windows per video, or 4 × (16 × 17 / 2) = 544…",
+      "On 16-bin NIV recordings (four candidate videos), each video has 16 × 17 / 2 = 136 start-end intervals, totaling 544 candidates across 64 clips. NIV reads all 64 clips jointly, CrossTask pairs a window locator with an…",
       "The audit covered 25,750 eligible videos from 11 sources. NIV, COIN and CrossTask supplied native step labels. Some of the caption-derived collections repeated one plan often enough for a predictor that always guessed…",
       "We trained two versions of the planner with the same starting weights and training budget. The query-only version set visual features to zero. It kept the question, the positions of candidate clips and the model’s…",
       "In a separate comparison, MAP and CM used the same saved scores within each run. The table shows mean joint success over three runs on the 16-bin grid. T counts steps and Cases counts examples per run. We calculated the…",
       "Take the first row. At IoU 0.5, CM led MAP by 2.40 percentage points on the 16-bin grid. Scoring those same three-action NIV predictions against the unrounded annotation boundaries put CM 3.10 points behind (16.32%…",
       "Hand a model the right clip and it can try to name the actions. Ask it to find the clip and it must also choose a recording and a time range. A score on the first task leaves both choices untested.",
       "In Figure S4 we used 103 recordings from the NIV training set. For a single step, we supplied its start and end. For a three-step plan, we supplied the span from the first step through the last. Among the five sets of…",
-      "Keep those same 691 known windows and change the prediction rule. A model using text alone got 540 plans right. Combining that text prediction with InternVideo-Next gave 544 exact matches. Both counts include 11 windows…",
+      "On those 691 known windows, text alone matched 540 plans (log loss 0.669 nats) while combining text with InternVideo-Next matched 544 (including 11 text fallbacks) at a worse log loss of 0.700 nats, showing sharper…",
       "In the first DaRA pair below, one worker adds packing material before removing an elastic band. The other does those steps in reverse. Given both clips and the two possible orders, the model assigned the orders…",
       "For someone pressing play, the key questions are who found the clip and how the scorer marked its boundaries. Our preprint (PDF) reports results on data we used during development. The scores measure agreement with the…"
     ],
@@ -3167,13 +3171,13 @@ window.bookGraph = {
     "snippets": [
       "“Make salmon” can help a reader find the right recipe. To check a suggested clip, we also need a time mark for the moment the cook turns the fish.",
       "My co-authors and I audited 11 sources of instructional videos for OSEF. Across training and validation, we counted 25,750 eligible recordings and 192,493 three-step sequences. A tutorial with more annotated steps can…",
-      "The group of examples we use to compare planners is our validation set. Each example counts once, even when several examples ask the same question. To interpret the score, we need to know which examples entered the…",
+      "The group of examples we use to compare planners is our validation set. Each example counts once, so ranking models fairly means screening out sources with train-test split leakage or constant-plan shortcuts first.",
       "Follow COIN across Figure 2(b). A recording counts once on the left. On the right, each three-step window in that recording counts separately. COIN supplies 28.5% of the recordings and 10.0% of the windows.",
       "NIV supplied 147 recordings with native step labels, COIN supplied 7,341, and CrossTask supplied 2,498. Together those 9,986 videos represent 38.8% of all recordings, yet their 35,179 windows account for only 18.3% of…",
       "COIN’s original inventory of 19,269 windows included 14,569 for training and 4,700 for validation. The later comparison mixed recordings of the same task with one from another task. That version had 14,558 training…",
       "A planner can reuse an answer it saw with a familiar question. It can also guess the most common plan without reading the question at all. Counting repeated question–plan pairs checks the first possibility. Replacing…",
       "This example uses one designated reference per case, as in Table A.1. Each validation row holds the reference plan. Its loc_ok field records whether the stored prediction found that reference’s video and time window.…",
-      "One check looked for action names inside each question. In the mixed three-step validation sets, zero of 2,028 CrossTask questions and zero of 4,685 COIN questions contained an exact action phrase from the catalogue.",
+      "In the mixed three-step validation sets, 0 / 2,028 CrossTask queries and 0 / 4,685 COIN queries leaked exact catalogue action names, though 2,014 CrossTask and 4,312 COIN query strings recurred across disjoint video IDs…",
       "Of the 11 sources in OSEF v3 (§3), we used NIV, COIN and CrossTask for the planner comparison summarized in the OSEF brief. The other eight helped us investigate failures. Even with the same cases and predictions,…"
     ],
     "topics": [
@@ -3237,7 +3241,7 @@ window.bookGraph = {
       "A cut can also include footage outside the action. To count that extra time, divide the time shared by the cut and the reference by the total time either covers. Count each shared second only once in the denominator.…",
       "In the upper left plot, start at 0.5 on the horizontal axis. The blue circle sits above zero. On the paper’s grid, CM leads by 2.40 percentage points. Follow the same vertical line down to the orange square. With the…",
       "We counted a joint match only when the video, window and ordered actions agreed with one reference. Switching to unrounded boundaries brought CM down from 29.33% to 16.32% and MAP from 26.93% to 19.42%. CM lost more…",
-      "Why does the paper grid extend to 8 seconds? The grid divides a recording into 16 bins, numbered 0 through 15. In the clock example each bin lasts one second, so bin 7 ends at second 8. Rule A gives the first and last…",
+      "Dividing a recording into 16 bins (0..15) explains the reversal: Rule A widens [4.5, 6.5) out to bins 4..7 ([4, 8)), Rule B preserves exact unrounded boundaries, and Rule D takes the tightest whole-bin cover [4, 7)…",
       "Our two-second action lasts as long as two bins, but it starts halfway through one. Rule A multiplies each time by 15 and divides by 16. The start, 15 × 4.5 / 16, rounds down to 4. The end, 15 × 6.5 / 16, rounds up to…",
       "Under B, CM shares half a bin (6 to 6.5) with the reference. Together they span 3.5 bins (4.5 to 8), giving IoU 0.5 / 3.5 = 1/7.",
       "A second cutoff acts earlier. CM uses it to decide which clips can pool their scores. Changing it can change the predicted clip. For Figure S3 we fixed this earlier cutoff at 0.5, then varied how we scored the saved…",
@@ -3299,7 +3303,7 @@ window.bookGraph = {
       "The first line, 322 19 0, counts 322 distinct image-and-prompt pairs and 19 validation image IDs. It finds zero exact image, question and answer repeats across the two sets. The assertions also check for duplicate…",
       "The second line, 1 16, finds one shared image ID tied to 16 validation prompts. That leaves 306 prompts across 18 image IDs absent from the training list. Identifying duplicate photographs under different IDs would take…",
       "Once we know which question each answer belongs to, we can check the answer itself. Suppose the reference says “yes.” Both “yes” and “yes or no” contain the expected word. Only the first reply makes a choice.",
-      "For yes-or-no questions I would define the accepted formats before scoring and inspect hedged replies separately. For descriptions, CIDEr can compare word sequences with the references. These scores measure agreement…",
+      "For yes-or-no prompts I lock normalization rules before scoring and inspect hedged \"yes or no\" replies separately, while CIDEr scores open-ended descriptions, evaluated strictly as a non-clinical Kvasir-VQA dataset…",
       "The collaborative repository holds the training configuration, a companion trace follows one question into the model call, and the project overview summarizes the team effort."
     ],
     "topics": [
@@ -3334,8 +3338,8 @@ window.bookGraph = {
           "label": "the same blue circle"
         },
         {
-          "quote": "The echo test checks the text stream. Inspecting a model run requires the inputs to generation. The saved study files answer a separate question about overlap between training and validation images.",
-          "label": "overlap between training and validation images"
+          "quote": "I prefer calling model_vqa.py in-process over wrapping an interactive CLI in subprocess.run: it skips model reloads per row and lets an assertion verify distinct input_ids lengths before scoring, complementing our train–validation image overlap audit.",
+          "label": "train–validation image overlap audit"
         }
       ]
     },
@@ -3353,12 +3357,12 @@ window.bookGraph = {
       "The LLaVA-GI batch script from our Wenzhou-Kean University study has two places where a run can go wrong. The first comes before it opens an image. The second can leave a convincing log even if the question never…",
       "The first three entries in the batch command look familiar to anyone who has run the program from a Linux shell.",
       "A shell treats the first word as a graphics device setting. Python’s subprocess.run normally launches the first list item as a program. It therefore looks for an executable named CUDA_VISIBLE_DEVICES=0. On a typical…",
-      "The batch loop copies question into its log. It passes the image path to the interactive program, which expects the prompt on standard input through input(). With an open input stream it can wait for typing. With a…",
+      "The batch loop logs question in the parent, then launches the interactive CLI, which reads standard input via input(). Without piping the prompt, a closed stream hits EOF immediately and evaluates an empty question.",
       "A small Python program can echo the text it receives in place of calling a model. For each question the parent first closes an empty stream, then sends the question through the stream.",
       "The left column comes from the parent loop. The right column comes from the child. A blank on the right means that the child received no text even though the parent printed the question.",
       "The separate batch evaluator reads text, inserts an image marker and encodes the conversation into token IDs. It also turns the image into a numeric tensor. The call to model.generate gets both input_ids and images.",
       "For a live check, the two prompts should produce different token sequences paired with the same image tensor. The expected answers, “blue” and “circle,” belong with the scorer.",
-      "The echo test checks the text stream. Inspecting a model run requires the inputs to generation. The saved study files answer a separate question about overlap between training and validation images."
+      "I prefer calling model_vqa.py in-process over wrapping an interactive CLI in subprocess.run: it skips model reloads per row and lets an assertion verify distinct input_ids lengths before scoring, complementing our…"
     ],
     "topics": [
       "Tracing a batch run",
@@ -3408,7 +3412,7 @@ window.bookGraph = {
     "keywords": "newspulse Train on earlier dates, then compare tomorrow’s prediction with a simple guess that the market always goes up. blog-newspulse-cs310",
     "snippets": [
       "Our Northwestern CS 310 team built NewsPulse to explore whether headlines could help predict the next day’s price movement. I wrote the signal handler and the Python command-line client. A prediction needs a record of…",
-      "Using later information for an earlier decision introduces look-ahead bias. NewsPulse groups articles by calendar day in Coordinated Universal Time (UTC). Monday’s group can still receive articles after the New York…",
+      "Using later information for an earlier decision introduces look-ahead bias. Because our free news feed stored UTC calendar dates without intraday arrival timestamps, Monday’s bucket can still include stories published…",
       "The Python client invokes three AWS Lambda handlers in strict order because each stage reads what the prior call stored in DynamoDB:",
       "For day t, the program fits its rule using the preceding 30 calendar days. The mean and standard deviation of earlier sentiment scores show how unusual today’s score is. A closing price one to three trading days later…",
       "With a one-day delay (lag = 1), Tuesday’s return scores the prediction for Monday, July 20. Monday’s return stays out of the fit.",
@@ -3476,7 +3480,7 @@ window.bookGraph = {
     "snippets": [
       "A news chart can be accurate for three months and a price chart accurate for one. Align the right edges. Which observations still have a partner?",
       "In this example only the latest 30 days overlap. The extra 60 days of news have no prices to pair with them. The console catches the change before it builds that comparison.",
-      "Analyze saves four settings together. It records a normalized ticker, the number of days, the sample or live mode and the server address. The console checks all four before the next step.",
+      "Analyze pins four normalized inputs together (ticker, day count, sample/live mode, and endpoint) and blocks downstream steps whenever any field drifts.",
       "The Node.js example trims spaces and capitalizes the ticker. The first edit preserves the run. A change in dates or servers creates a different request.",
       "The script prints “Continue” once and “Reset first” twice. An analyst can restore the original 90 days to continue or reset and start a fresh 30-day analysis.",
       "Pasting a result skips the check. Here the mismatch runs in the other direction. The pasted record pairs 30 days of news with 90 days of prices.",
@@ -3608,7 +3612,7 @@ window.bookGraph = {
     "snippets": [
       "The writer wants to compare two drafts. Before crediting an edit for the shorter average, run both counters on a single paragraph and inspect the sentences they kept.",
       "The example ends with a short finding immediately before the closing LaTeX command.",
-      "The earlier sentence filter kept sentences with at least four words. It dropped “Transfer was weak.” The later version lowered the minimum to one word and kept all six sentences.",
+      "The earlier sentence filter kept only sentences of four or more words, silently dropping “Transfer was weak.” Lowering min_words to 1 included all six sentences and shifted both the mean and spread without a single…",
       "The comparison uses the same file, example.tex, and the same command at two revisions of the writing guide.",
       "The first five sentences contain 29 words. That gives 29 ÷ 5 = 5.8. Count “Transfer was weak” and both numbers change. We now have 32 words across six sentences, or about 5.3 words each.",
       "For a comparison between drafts, keep the script version fixed. To investigate a tool change, keep the paragraph fixed. In either case the list of sentence lengths makes the average easier to interpret.",
