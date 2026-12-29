@@ -490,3 +490,4 @@ body .contents .match-note:not([hidden]){display:block;margin-top:.24rem;font:46
 .contents li a[hidden],.chapter-hits a[hidden]{display:none}
 .rail.here .orbit-card .orbit-planet{min-height:44px}
 .rail.here .orbit-planet+.orbit-planet{border-top:1px solid var(--line);border-radius:0;margin-top:.25rem;padding-top:.6rem}
+.prose a.case-return{display:flex;align-items:center;width:fit-content;max-width:100%;min-height:2.75rem;margin-top:.35rem}
