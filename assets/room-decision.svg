@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 344" width="840" height="344" role="img" aria-labelledby="title desc">
+<title id="title">Can I answer this message?</title>
+<desc id="desc">In the same mixed room, an explicit mention permits both replies. An unidentified speaker receives only a read-only reply. A write requires a separate decision.</desc>
+<rect x="0" y="0" width="840" height="344" rx="0" fill="#FAF9F5" stroke="none"/>
+<text x="26" y="45" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#172337">Same room. Same @mention.</text>
+<text x="26" y="80" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#384C61">Only the speaker’s role changes.</text>
+<rect x="24" y="104" width="386" height="169" rx="13" fill="#E5ECFB" stroke="none"/>
+<text x="42" y="146" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#153FA6">Known client</text>
+<text x="42" y="195" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#384C61">Reply allowed</text>
+<rect x="42" y="209" width="344" height="2" rx="1" fill="#153FA6" stroke="none"/>
+<text x="42" y="248" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#172337">full_reply</text>
+<rect x="430" y="104" width="386" height="169" rx="13" fill="#DCF0E9" stroke="none"/>
+<text x="448" y="146" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#145D4A">Unknown speaker</text>
+<text x="448" y="195" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#384C61">Reply allowed</text>
+<rect x="448" y="209" width="344" height="2" rx="1" fill="#145D4A" stroke="none"/>
+<text x="448" y="248" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#172337">read_only_safe_reply</text>
+<text x="26" y="319" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#384C61">A write still needs its own permission check.</text>
+</svg>

@@ -1,29 +1,38 @@
-# Engineering notes and Agent Delivery Handbook
+# Engineering Notes
 
-My [portfolio](https://1235357.github.io/) shows what runs in 60 seconds. The [seven Case Labs](https://1235357.github.io/agent-delivery-handbook/cases.html) let you flip one variable in runnable code. The **51 illustrated notes** in [`notes/`](https://1235357.github.io/agent-delivery-handbook/notes/) record how I debugged concrete failures across my AI systems:
+A customer tags the assistant in a group chat. A second person whose role I can’t verify does the same. I get `allowed=True` twice. If I stop reading there, I miss the one field that changes what the assistant can say.
 
-1. **The symptom I hit**: a green badge, a `200 OK`, or an unchanged average that hid a broken answer.
-2. **A vector divergence diagram**: side-by-side paths showing the exact step where two designs separate.
-3. **The trade-off I picked**: why I rejected a simpler shortcut, pinned to the exact commit or fixture.
-4. **The counterexample**: what single condition shift breaks the assumption next.
+[![The same direct mention permits a full reply for a known client and a read-only reply for an unknown speaker. A write has its own permission check.](assets/room-decision.svg)](https://1235357.github.io/agent-delivery-handbook/governance/index.html#gate-1-title)
 
-[Read the 51 notes](https://1235357.github.io/agent-delivery-handbook/notes/) · [Open the 7 Case Labs](https://1235357.github.io/agent-delivery-handbook/cases.html) · [Portfolio](https://1235357.github.io/) · [Editing guide](EDITING.md)
+Run this from the repository root with Python 3.10 or later. Both messages mention the assistant in the same mixed room.
 
-## Follow an agent decision
+~~~sh
+python -c "from governance.governance_gate import evaluate_reply_trigger as reply; print(*(reply('mixed_external', role, True, False).reply_mode for role in ('client', 'unknown')))"
+~~~
+
+The two results are `full_reply` and `read_only_safe_reply`. In [the team chat simulation](https://1235357.github.io/agent-delivery-handbook/governance/index.html#gate-1-title), choose **unknown role** and look at the reply mode. To find out whether the assistant can change a record, follow the [separate write check](governance/governance_gate.py#L332).
+
+[Read the 51 illustrated notes](https://1235357.github.io/agent-delivery-handbook/notes/) · [Try the seven Case Labs](https://1235357.github.io/agent-delivery-handbook/cases.html) · [Portfolio](https://1235357.github.io/) · [Editable diagram](assets/room-decision.drawio)
+
+## Three decisions I had to trace
 
 | Observation | What the source establishes | Worked example |
 | --- | --- | --- |
-| Four browser tabs are ready. Three get a slot. | [Agent Continue](https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/task-pool.js#L1-L6) (now `v6.8.3`, 84 test suites) tracks up to eight tasks, runs three dispatches at once, and spaces same-origin starts by 1.2 seconds. | [Chapter 21](notes/agent-continue-blog.html) traces the waiting tab and separates browser scheduling from Windows tool policy. |
-| A job says published. The room is still quiet. | [WeFlow-Harness 6.3.0](https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L273-L285) marks `PUBLISHED` only with a remote post ID; an empty ID routes to `AMBIGUOUS_MANUAL_CHECK`. | [Chapter 15](notes/blog-weflow-05-evidence-and-completion.html) reconciles timed-out posts by counting distinct destination event IDs. |
+| Four browser tabs are ready. Three get a slot. | [Agent Continue](https://github.com/1235357/agent-continue/blob/6d10cf7b8af90c54147e25bede6f0383f13616eb/task-pool.js#L1-L6) sets limits of eight tracked tasks and three concurrent dispatches, with a 1.2-second interval between dispatches to the same origin. | [Chapter 21](notes/agent-continue-blog.html) traces the waiting tab and separates browser scheduling from Windows tool policy. |
+| A job says published. The room is still quiet. | [WeFlow Harness at `c94f446`](https://github.com/1235357/weflow-harness/blob/c94f446796f5ed0b0023cc0cc9dc6bd560408895/weflow/distribution/growth_registry.py#L273-L285) marks `PUBLISHED` only with a remote post ID. An empty ID routes to `AMBIGUOUS_MANUAL_CHECK`. | [Chapter 15](notes/blog-weflow-05-evidence-and-completion.html) reconciles timed-out posts by counting distinct destination event IDs. |
 | Two calls count, yet the judge has no comments. | [DebateEngine v0.2.0](https://github.com/1235357/debate-engine/blob/124c0e661ba933ded5d5332fc78fa2bd5da22cb2/src/debate_engine/orchestration/evidence.py#L20-L46) reports `qualifying_reviews` and `readable_critiques` separately across its API routes. | [Chapter 40](notes/blog-debate-engine-02-quorum-and-partial-review.html#a-missing-count) traces how parse-failed replies pass quorum while halting the judge. |
 
-Each note pins public source commits and reproducible local fixtures so every trace can be re-run offline without live credentials or private endpoints.
+<details>
+<summary>Reading a chapter and returning to the same passage</summary>
+
 
 In the reader, hover over a linked phrase or focus it with the keyboard. The right margin lists the chapter outline and both directions of each connection. Each backlink previews its own passage. On touchscreens, tap a linked phrase once for a preview. Use the link in the preview to read the full note.
 
 Open **Passages** to skim the argument or highlight a few kinds of material. **Concepts** searches the term, definition and chapter together. Choosing a result takes you to the passage that explains it. The reader remembers type size and the Sunlit Klein or Forest Ink palette on this device. **Alt + ↓** enters a preview and **Escape** returns to the link. The return link in the next chapter takes you back to the same passage and selection.
 
 The [agent map](https://1235357.github.io/#sky-23) links selected notes to their projects. The [book directory](notes/index.html#blog-directory) lists all 51 chapters. Each chapter keeps a stable number and URL. The first edition drew on [Zhentong Ye’s original engineering notes](https://github.com/1235357/1235357.github.io/tree/2306469). The current chapters and editable diagrams live here.
+
+</details>
 
 ## Seven independent simulations
 
@@ -61,11 +70,11 @@ node check-decisions.cjs
 
 Open [index.html](index.html) locally to read offline. The [editing guide](EDITING.md) covers chapter links, figures and the portfolio map. To update the map after a chapter changes, run `python refresh_sky.py PATH_TO_HANDBOOK` from the portfolio repository.
 
-The 197 Python checks cover the case logic and saved examples. The site check compares generated pages with their templates and checks local links, figures and fonts. The two Node scripts exercise previews, old bookmarks, label changes, selections, reloads and returns. Browser layout, live deployment and spoken screen reader output need separate observation.
+The Python checks cover the case logic and saved examples. The site check compares generated pages with their templates and checks local links, figures and fonts. The three Node scripts exercise previews, old bookmarks, label changes, selections, reloads and returns. Browser layout, live deployment and spoken screen reader output need separate observation.
 
 You can rebuild the poster view with `python -B renders/render.py --build`, the storefront view with `python -B storefront/build_storefront.py --build`, the outreach view with `python -B outreach/build_outreach.py --build`, the CUA view with `python -B cua/build_cua.py --build`, and the governance view with `python -B governance/build_governance.py --build`.
 
-The site uses relative links and can be previewed in a project subdirectory. The short English case study is the intended entry from a portfolio. This repository can be reviewed offline. It needs no platform account, model endpoint or build service.
+The site uses relative links and can be previewed in a project subdirectory. The saved examples run locally. The links to source commits open on GitHub.
 
 ## Boundaries and attribution
 

@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Two mentions in the same room" id="room-decision">
+    <mxGraphModel dx="840" dy="344" grid="1" gridSize="8" page="1" pageWidth="840" pageHeight="344" background="#FAF9F5">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="paper" value="" style="rounded=0;arcSize=12;fillColor=#FAF9F5;strokeColor=none;strokeWidth=1;html=0;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="840" height="344" as="geometry" />
+        </mxCell>
+        <mxCell id="title" value="Same room. Same @mention." style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=32;fontStyle=1;fontColor=#172337;" vertex="1" parent="1">
+          <mxGeometry x="26" y="13" width="785" height="37" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Only the speaker’s role changes." style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#384C61;" vertex="1" parent="1">
+          <mxGeometry x="26" y="57" width="785" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="card0-bg" value="" style="rounded=1;arcSize=12;fillColor=#E5ECFB;strokeColor=none;strokeWidth=1;html=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="104" width="386" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="card0-title" value="Known client" style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#153FA6;" vertex="1" parent="1">
+          <mxGeometry x="42" y="119" width="350" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="card0-status" value="Reply allowed" style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#384C61;" vertex="1" parent="1">
+          <mxGeometry x="42" y="172" width="350" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="card0-line" value="" style="rounded=1;arcSize=12;fillColor=#153FA6;strokeColor=none;strokeWidth=1;html=0;" vertex="1" parent="1">
+          <mxGeometry x="42" y="209" width="344" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="card0-mode" value="full_reply" style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#172337;" vertex="1" parent="1">
+          <mxGeometry x="42" y="221" width="350" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="card1-bg" value="" style="rounded=1;arcSize=12;fillColor=#DCF0E9;strokeColor=none;strokeWidth=1;html=0;" vertex="1" parent="1">
+          <mxGeometry x="430" y="104" width="386" height="169" as="geometry" />
+        </mxCell>
+        <mxCell id="card1-title" value="Unknown speaker" style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#145D4A;" vertex="1" parent="1">
+          <mxGeometry x="448" y="119" width="350" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="card1-status" value="Reply allowed" style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#384C61;" vertex="1" parent="1">
+          <mxGeometry x="448" y="172" width="350" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="card1-line" value="" style="rounded=1;arcSize=12;fillColor=#145D4A;strokeColor=none;strokeWidth=1;html=0;" vertex="1" parent="1">
+          <mxGeometry x="448" y="209" width="344" height="2" as="geometry" />
+        </mxCell>
+        <mxCell id="card1-mode" value="read_only_safe_reply" style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#172337;" vertex="1" parent="1">
+          <mxGeometry x="448" y="221" width="350" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="A write still needs its own permission check." style="text;html=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontFamily=Arial;fontSize=23;fontStyle=0;fontColor=#384C61;" vertex="1" parent="1">
+          <mxGeometry x="26" y="296" width="791" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
