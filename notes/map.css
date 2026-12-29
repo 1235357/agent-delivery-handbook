@@ -32,9 +32,9 @@ main:has(.selected){padding-block-start:clamp(1.5rem,4vw,3rem)}
 .role-card.is-here{--role-ink:var(--ikb,#002fa7);background:color-mix(in srgb,var(--ikb,#002fa7) 4.5%,var(--paper,#fffefc));border-color:color-mix(in srgb,var(--ikb,#002fa7) 34%,var(--line,#dfe2e4))}
 .role-card:hover,.role-card:focus-visible{border-color:var(--ikb,#002fa7);background:color-mix(in srgb,var(--wash,#ebf0fc) 55%,var(--paper,#fffefc))}
 .role-card svg{width:2.25rem;height:2.25rem;flex:none}
-.role-card small{display:block;font:600 .71rem/1.3 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--role-ink);margin-bottom:.14rem}
+.role-card small{display:block;font:600 .76rem/1.3 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--role-ink);margin-bottom:.14rem}
 .role-card strong{display:block;font:630 .94rem/1.3 var(--ui);color:var(--ink,#202734);margin-bottom:.14rem}
-.role-card span{display:block;font:420 .83rem/1.4 var(--ui);color:var(--muted,#56616f)}
+.role-card span{display:block;font:420 .9rem/1.4 var(--ui);color:var(--muted,#56616f)}
 @media(max-width:48rem){.cover small{max-width:62%}}
 @media(max-width:44rem){.role-strip{grid-template-columns:1fr;gap:.55rem}}
 .reading-lens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;padding:1.05rem 0 1.05rem;border-bottom:1px solid var(--line,#dfe2e4)}
@@ -44,7 +44,7 @@ main:has(.selected){padding-block-start:clamp(1.5rem,4vw,3rem)}
 .lens-step svg{width:2.55rem;height:2.55rem;flex:none}
 .lens-step small{display:block;font:600 .72rem/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--step-ink);margin-bottom:.16rem}
 .lens-step strong{display:block;font:620 .94rem/1.32 var(--ui);color:var(--ink,#202734);margin-bottom:.16rem}
-.lens-step span{display:block;font:420 .84rem/1.42 var(--ui);color:var(--muted,#56616f)}
+.lens-step span{display:block;font:420 .92rem/1.42 var(--ui);color:var(--muted,#56616f)}
 @media(max-width:44rem){.reading-lens{grid-template-columns:1fr;gap:.55rem}}
 .selected>a{display:grid;grid-template-columns:9rem 1fr;gap:clamp(1rem,3vw,2.1rem);align-items:center;padding:1.2rem .25rem;border-bottom:1px solid var(--line,#dfe2e4);text-decoration:none;color:var(--ink,#202734)}
 .selected strong{display:block;font:670 clamp(1.18rem,1.8vw,1.42rem)/1.32 var(--display);letter-spacing:-.023em;text-wrap:pretty}

@@ -1511,13 +1511,13 @@ window.bookGraph = {
           "label": "accept this browser’s key"
         },
         {
-          "quote": "…runtime identity while preserving the diagnostic payload. Next, trace a click requested after permissions changed and a key rejected after a restart.",
+          "quote": "…setting and a check after restart. The same distinction matters for a click requested after permissions changed and a key rejected after a restart.",
           "label": "a key rejected after a restart"
         }
       ],
       "blog-ac-02-security-relay.html": [
         {
-          "quote": "…bridge.test.mjs, pausing the bridge verifies HTTP 423 on runtime identity while preserving the diagnostic payload. Next, trace a click requested after permissions changed and a key rejected after a restart.",
+          "quote": "…earlier pause survived an upgrade, I need the saved setting and a check after restart. The same distinction matters for a click requested after permissions changed and a key rejected after a restart.",
           "label": "a click requested after permissions changed"
         }
       ]
@@ -1533,25 +1533,25 @@ window.bookGraph = {
     ],
     "keywords": "agent-continue A browser needs a GPU on a private Linux machine. See how a Windows computer connects the two. agent-continue-blog",
     "snippets": [
-      "Agent Continue showed a green badge while my file command failed silently. That gap forced me to split “process alive” from “version matched and browser key trusted.”",
-      "An HTTP 403 (invalid_extension_token) means re-pair the browser; an HTTP 423 means the operator paused execution and automatic retries must back off.",
-      "Bridge diagnostics walk one failing call through six ordered layers: extension permissions (L1), local process (L2), transport channel (L3), paired key (L4), loopback tool execution (L5), and operator pause (L6).",
-      "Before blaming Windows, check tab scheduling: the browser scheduler tracks eight tabs, dispatches at most three concurrently, and spaces same-origin starts by 1.2 seconds even when the bridge is off.",
-      "In the four-tab test (two ChatGPT, one Gemini, one Claude), the second ChatGPT tab waits in the browser queue before any request touches Windows.",
+      "I used to look at the green light first. Now I look for the reply to the file request. The light can tell me that a process answered on my PC. Only the request tells me what it let this browser do.",
+      "Suppose the file request comes back with 403 and invalid_extension_token. I check the browser pairing. If the same request comes back with 423 and bridge_paused, I leave the pause in place. Trying again would ignore an…",
+      "Bridge diagnostics help me find the first step I can’t confirm. I check browser permissions, the local process, the route, the paired key, a local tool call and any pause. The diagram labels those checks L1 through L6.",
+      "Sometimes there’s no Windows request to inspect. The browser scheduler can keep up to eight chats open, but it gives out only three slots at a time.",
+      "In the four-tab test, two tabs share the same site. The second must wait at least 1.2 seconds between starts. Even a recorded start has a limit. The next function can still defer the job during quiet hours. I check the…",
       "The extension stops duplicate clicks on the page, while the Windows bridge enforces tool permissions and encrypts admin keys with the Windows Data Protection API (DPAPI). Each subsystem below owns one contract.",
       "Another app could claim the same port after a restart. A local client could also reach the bridge over standard input and output without using HTTP. The bridge has to check each incoming request.",
       "Web assistants need a reliable public address even when a laptop wakes from sleep. A Cloudflare Worker forwards OAuth-scoped requests to Windows, and an automatic Quick Tunnel steps in as backup if that relay drops,…",
-      "Tearing down the backup the instant the primary relay recovers would slice open any reply still streaming over Quick Tunnel. The default two-minute delay gives those responses time to finish. A longer request can still…",
+      "If I close the backup as soon as the main relay recovers, a reply still streaming through the backup can end halfway through. The default two-minute delay gives those responses time to finish. A longer request can still…",
       "The self-test sends several requests to the same computer through 127.0.0.1. Each request has its own timeout. A separate check looks for the public endpoint when one is configured.",
       "An unauthenticated call should return 401; without a public relay configured, the report marks remote discovery as skipped.",
       "Reading L1 through L6 in order turns a vague disconnect into one concrete action at the first failing layer.",
       "Follow one stalled session from top to bottom:",
       "A successful echo and windows_status round trip covers two tools. The bridge has 18 core tools and eight desktop controls. The client’s grant and the current Windows policy determine which ones it may use.",
       "A handoff can name the active channel, the first failed check, any pause the operator requested and the remote checks still open.",
-      "Through v6.8.3 (84 test suites), a self-healing OpenSSH supervisor reconnects dropped jump-host tunnels automatically, while client-read marker checks confirm that ChatGPT or Dot actually read a local file rather than…",
-      "I rejected a single “connected” boolean because it hid expired browser tokens, paused kill switches, and stale relays behind the same green dot. In bridge.test.mjs, pausing the bridge verifies HTTP 423 on runtime…",
+      "If the local tools work, I still want to know whether a particular client can read a file. With Verify client read, I give that client the path to a temporary file. I watch for its answer, then check the returned value…",
+      "One detail changed how I read a test report. The pause test deliberately asks for something Windows should refuse. In that test, a 423 is the result I want. On my file request it tells me why I have to stop.",
       "See the project case, product guide, and privacy policy.",
-      "Because /ext/self-test briefly toggles the pause lock itself, checking whether an operator’s pre-upgrade pause survived requires reading the persisted pause flag and firing a real tool probe after restart (added to the…"
+      "A self-test can briefly set its own pause. To find out whether an earlier pause survived an upgrade, I need the saved setting and a check after restart. The same distinction matters for a click requested after…"
     ],
     "topics": [
       "The Windows bridge",
@@ -1941,8 +1941,8 @@ window.bookGraph = {
           "label": "a conversation starts growing"
         },
         {
-          "quote": "…24,548 MiB (16 MiB free), and slot 241 overshoots the card by 46 MiB. I keep hot-expert count below that ceiling because longer conversations claim more on-card KV cache.",
-          "label": "longer conversations claim more on-card KV cache"
+          "quote": "In the memory simulator, 240 slots take 24,548 MiB at the default prompt length and INT8 cache setting. That leaves 16 MiB. The next slot costs 62 MiB, putting us 46 MiB over budget. I’d check the cache reservation before making a change to the real…",
+          "label": "cache reservation"
         }
       ]
     },
@@ -1968,8 +1968,8 @@ window.bookGraph = {
       "In the Systems Lab model for a 262K-token chat, the first 32K tokens of eight-bit integer (INT8) cache sit on the GPU while 230K spill into 16.62 GiB of host RAM, exceeding the 16 GiB allowance above. Each expert slot…",
       "At 192 slots, the 24,564 MiB card keeps 2,992 MiB free; adding 64 slots costs 3,968 MiB, pushing it 976 MiB over budget even on the larger host.",
       "Once the model loads, ask the same question twice. Time the wait for the first word and the pace of the words that follow. A long pause before a fast answer points to a different part of the system than a slow stream of…",
-      "I built the standby routing around our heterogeneous MoE serving host (Heterogeneous Systems), pairing a 24 GiB workstation GPU with 250 GiB of DDR5 RAM under Strata v0.1.75 (q4-lite CUDA engine and control plane) to…",
-      "Stepping up by 16 slots in the Systems Lab simulator shows how sharp the GPU wall is: 240 slots take 24,548 MiB (16 MiB free), and slot 241 overshoots the card by 46 MiB. I keep hot-expert count below that ceiling…"
+      "Our standby workstation pairs a 24 GiB graphics card with 250 GiB of system memory. When I planned the split, keeping another expert on the card looked appealing. It would save a trip to system memory. How much room…",
+      "In the memory simulator, 240 slots take 24,548 MiB at the default prompt length and INT8 cache setting. That leaves 16 MiB. The next slot costs 62 MiB, putting us 46 MiB over budget. I’d check the cache reservation…"
     ],
     "topics": [
       "A smaller workstation",
@@ -2007,14 +2007,14 @@ window.bookGraph = {
           "label": "memory left after loading the model"
         },
         {
-          "quote": "To check a 262K limit on a running machine, record how much cache the worker allocated and how long a full turn took. Pair those measurements with weight placement and worker routing.",
-          "label": "weight placement"
+          "quote": "…settings to 262K and 32K and budgets 74 MiB per thousand tokens. To check an actual request I would still need the allocation record, the worker that answered and the time to its first token.",
+          "label": "allocation record"
         }
       ],
       "qwen-serving-cutover.html": [
         {
-          "quote": "To check a 262K limit on a running machine, record how much cache the worker allocated and how long a full turn took. Pair those measurements with weight placement and worker routing.",
-          "label": "worker routing"
+          "quote": "…32K and budgets 74 MiB per thousand tokens. To check an actual request I would still need the allocation record, the worker that answered and the time to its first token.",
+          "label": "worker that answered"
         }
       ]
     },
@@ -2038,9 +2038,9 @@ window.bookGraph = {
       "Eight-bit integer (INT8) takes 1 GiB at 32,768 tokens and 8 GiB at 262,144, half the 2 GiB and 16 GiB required by 16-bit floating-point (FP16) before paging overhead.",
       "Now follow the reply as the model writes it. Imagine a draft that proposes four words, “request 42 failed yesterday.” The verifier agrees on the first two and expects “succeeded” in third place.",
       "Multi-token prediction (MTP) checks several draft tokens together yet keeps only the prefix before the first mismatch:",
-      "I checked the memory budget for a Strata setup that shares 24 GiB of graphics memory between active expert weights and the KV cache. Systems Lab models that trade-off with its own estimates of storage per token.",
-      "In that simulator at 192 expert slots with INT8 quantization, the first 32K tokens consume 74 MiB per thousand tokens on the GPU (2,368 MiB), while the remaining 230K tokens spill cleanly into 16.62 GiB of host memory.",
-      "To check a 262K limit on a running machine, record how much cache the worker allocated and how long a full turn took. Pair those measurements with weight placement and worker routing."
+      "Two numbers on the standby worker caught my eye. The context limit was 262,144 tokens. The GPU cache setting was 32,768 tokens. If I had budgeted for the entire conversation on the graphics card, I would have reserved…",
+      "I can show the difference in Systems Lab. Keep the default 192 expert slots and INT8. Move the prompt from 32K to 34K. The GPU cache stays at 2,368 MiB. The extra 2K adds 148 MiB to system memory. At 262K that portion…",
+      "Why does the lab give a different number from Figure 1? The figure counts raw values for one example model. The lab rounds the two settings to 262K and 32K and budgets 74 MiB per thousand tokens. To check an actual…"
     ],
     "topics": [
       "Reusing the opening tokens",
@@ -2063,8 +2063,8 @@ window.bookGraph = {
     "intro": "Imagine a server with a single slot. A reply from local-default streams at 55 tokens a second. The next question faces a half-minute queue delay. How long before the first word appears? Check which worker answered and when it started.",
     "out": [
       "blog-strata-06-serving-identity.html",
-      "blog-strata-01-moe-offload.html",
       "blog-strata-02-kv-mtp-262k.html",
+      "blog-strata-01-moe-offload.html",
       "blog-strata-04-request-admission.html"
     ],
     "incoming": [
@@ -2081,16 +2081,20 @@ window.bookGraph = {
           "label": "which worker answered"
         }
       ],
+      "blog-strata-02-kv-mtp-262k.html": [
+        {
+          "quote": "…check of the standby worker showed six UD-Q5_K_XL files for Qwen3.8-Flash-Next and a single slot. A later check found a 262,144-token limit and a 32,768-token GPU cache setting. Those settings describe what the worker can accept. To find out who answered…",
+          "label": "262,144-token limit and a 32,768-token GPU cache setting"
+        },
+        {
+          "quote": "The next questions concern where the weights sit, how much memory a prompt needs and when a worker becomes free. The project pages cover Heterogeneous Systems and the Qwen Tool-Call Controller.",
+          "label": "how much memory a prompt needs"
+        }
+      ],
       "blog-strata-01-moe-offload.html": [
         {
           "quote": "The next questions concern where the weights sit, how much memory a prompt needs and when a worker becomes free. The project pages cover Heterogeneous Systems and the Qwen Tool-Call Controller.",
           "label": "where the weights sit"
-        }
-      ],
-      "blog-strata-02-kv-mtp-262k.html": [
-        {
-          "quote": "The next questions concern where the weights sit, how much memory a prompt needs and when a worker becomes free. The project pages cover Heterogeneous Systems and the Qwen Tool-Call Controller.",
-          "label": "how much memory a prompt needs"
         }
       ],
       "blog-strata-04-request-admission.html": [
@@ -2150,7 +2154,7 @@ window.bookGraph = {
       "The script prints True, False, and False: worker B matches at load 12, runs old weights at 11, and worker A has no matching record.",
       "For a shorter trace, let Python keep the list [2, 3, 4]. The agent can refer to that list by name. This small example shows how a call reads the list and gives the sum a new name.",
       "The first call stores the sum under @ref_2. The second reads back 9. The last asks for a list that does not exist, so Python replies retry. If you send {\"tool\":\"median\",\"ref\":\"@ref_1\"} to this example, it also returns…",
-      "I built the routing and standby checks across our heterogeneous serving hosts. On December 11, 2026, a read-only probe reported Qwen3.8-Flash-Next across six UD-Q5_K_XL shards (one slot, 262,144-token ceiling); by late…",
+      "On December 11, 2026, a check of the standby worker showed six UD-Q5_K_XL files for Qwen3.8-Flash-Next and a single slot. A later check found a 262,144-token limit and a 32,768-token GPU cache setting. Those settings…",
       "In Northwestern CS 461, holding Qwen2.5-3B weights frozen and scoring within 1% of reference, plain prompting passed 0 / 7 baseline tasks while my Python handle controller passed 7 / 7 (including an explicit refusal)…",
       "The next questions concern where the weights sit, how much memory a prompt needs and when a worker becomes free. The project pages cover Heterogeneous Systems and the Qwen Tool-Call Controller."
     ],
@@ -2258,8 +2262,8 @@ window.bookGraph = {
     "intro": "A customer asks about the 2025 warranty. The assistant says “12 months.” Look at the policy it cites. One reply quotes last year’s clause accurately. Another cites the right year but changes the number.",
     "out": [
       "05-generation-is-not-verification.html",
-      "qwen-serving-cutover.html",
       "blog-strata-04-request-admission.html",
+      "qwen-serving-cutover.html",
       "blog-strata-06-serving-identity.html"
     ],
     "incoming": [
@@ -2274,22 +2278,22 @@ window.bookGraph = {
           "label": "policy it cites"
         }
       ],
-      "qwen-serving-cutover.html": [
-        {
-          "quote": "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75).",
-          "label": "the answering worker"
-        }
-      ],
       "blog-strata-04-request-admission.html": [
         {
-          "quote": "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75).",
+          "quote": "A passage ID tells me what the search returned. To connect it to a particular answer, I need to follow the request ID through the slot wait to the worker that replied. I then compare its recorded model with the one I expected.",
           "label": "slot wait"
+        }
+      ],
+      "qwen-serving-cutover.html": [
+        {
+          "quote": "A passage ID tells me what the search returned. To connect it to a particular answer, I need to follow the request ID through the slot wait to the worker that replied. I then compare its recorded model with the one I expected.",
+          "label": "the worker that replied"
         }
       ],
       "blog-strata-06-serving-identity.html": [
         {
-          "quote": "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75).",
-          "label": "the active Strata engine receipt"
+          "quote": "A passage ID tells me what the search returned. To connect it to a particular answer, I need to follow the request ID through the slot wait to the worker that replied. I then compare its recorded model with the one I expected.",
+          "label": "recorded model"
         }
       ]
     },
@@ -2313,7 +2317,7 @@ window.bookGraph = {
       "Rows 1 and 3 produce the same supported reply. Row 2 stops before generation. In rows 4 and 5 the customer can still read the policy even though the model failed to supply a usable answer.",
       "I chose deterministic tuple extraction on a three-field fixture over an LLM judge so tests run in milliseconds; free-form prose replies still need a span-level claim extractor, and years with multiple amended addenda…",
       "WeFlow’s Forge worker pairs multilingual embeddings with SQLite FTS5 so source IDs stay inspectable inside the assembled prompt (WeFlow-Harness, Financial RAG).",
-      "Per-request trace logs bind those selected passage IDs to the answering worker, slot wait, and the active Strata engine receipt (tracked from Dec 11 0.1.73 through late-December v0.1.75)."
+      "A passage ID tells me what the search returned. To connect it to a particular answer, I need to follow the request ID through the slot wait to the worker that replied. I then compare its recorded model with the one I…"
     ],
     "topics": [
       "Two warranty clauses",
@@ -2380,7 +2384,7 @@ window.bookGraph = {
       "Before routing another request, check which slots are free. The primary may still be working on the earlier one.",
       "On December 11 the catalog listed a legacy Qwen4 alias. The engine reported a Qwen3.8-Flash-Next weight file. Those two observations describe different parts of the service.",
       "The suffix 00001-of-00006 identifies the first of six GGUF files. The six files occupied 158,286,406,650 bytes on disk. To associate an answer with that model, record the loaded weights alongside the request ID.",
-      "An earlier 16-token probe returned empty text while a 128-token probe streamed after 512 ms; because neither carried a request ID tied to the loaded GGUF shard, our later Strata v0.1.75 control plane binds shard…",
+      "A probe with a 16-token cap came back empty. A second probe, capped at 128, started streaming after 512 ms. Neither record tied a request ID to the loaded weights. That leaves me with two observations about the stream…",
       "Each row pairs an attempt with its responding server and token count, separating timeouts for follow-up.",
       "Replace the retry row with (\"retry locally\", \"local\", None). The confirmed total drops to 200 and the unknown list grows to two attempts.",
       "WeFlow’s Forge review worker sees both the planned server and the router reply. On December 11, I updated the worker to save the responding server’s name and token counts in SQLite. A local test forces the primary…"

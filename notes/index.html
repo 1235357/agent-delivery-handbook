@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering notes · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><link rel="stylesheet" href="map.css?v=5ed60952dcb8"><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><script src="map.js?v=053364ef926a" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><link rel="stylesheet" href="map.css?v=dc4623db92de"><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script src="network.js?v=8ab5d7a8a8f8" defer></script><script src="read.js?v=c8332e75e63f" defer></script><script src="map.js?v=053364ef926a" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -11,7 +11,7 @@
 <div class="title-page">
 <small>51 illustrated notes · Six parts</small>
 <h1>Field notes on <em class="brush-accent">AI agents<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em></h1>
-<p>My portfolio shows what runs in 60 seconds. Each note here records how I debugged one failure: the symptom I hit, a diagram of where two designs diverge, the trade-off I picked, and the counterexample that breaks it.</p>
+<p>My browser said “connected.” I still couldn’t open a file. I followed the request into Windows to find out what the green light actually meant.</p>
 <div class="jump"><a id="resume" hidden></a><a href="agent-continue-blog.html" class="start">Start with Agent Continue →</a><a href="../cases.html">Try 7 Case Labs</a><a href="#blog-directory">Contents ↓</a></div>
 </div>
 <div class="plate"><img src="bookplate.svg" width="494" height="302" alt=""></div>
@@ -19,29 +19,29 @@
 <section class="role-strip" aria-label="How this handbook fits with my portfolio and case labs">
 <a class="role-card" href="https://1235357.github.io/">
 <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="4" y="6" width="28" height="24" rx="3" fill="#ebf0fc" stroke="#002fa7" stroke-width="1.5"/><path d="M4 13h28M11 9.5h1.5m3 0H17" stroke="#002fa7" stroke-width="1.5" stroke-linecap="round"/><path d="M10 20h9m-9 4.5h15" stroke="#202734" stroke-width="1.5" stroke-linecap="round"/></svg>
-<div><small>60 seconds · Portfolio ↗</small><strong>What runs</strong><span>Live systems, hardware budgets, and shipped results.</span></div>
+<div><small>60 seconds · Portfolio ↗</small><strong>Explore my projects</strong><span>See the problem each agent tackles.</span></div>
 </a>
 <a class="role-card" href="../cases.html">
 <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="5" y="7" width="26" height="9" rx="4.5" fill="#ebf0fc" stroke="#002fa7" stroke-width="1.5"/><circle cx="26" cy="11.5" r="2.7" fill="#002fa7"/><rect x="5" y="20" width="26" height="9" rx="4.5" fill="#f8e8dd" stroke="#9e3b28" stroke-width="1.5"/><circle cx="10" cy="24.5" r="2.7" fill="#9e3b28"/></svg>
-<div><small>3 minutes · 7 Case Labs →</small><strong>Flip one variable</strong><span>Toggle timeouts, schemas, and permissions in code.</span></div>
+<div><small>3 minutes · 7 Case Labs →</small><strong>Change one condition</strong><span>See who can still read the same file.</span></div>
 </a>
 <a class="role-card is-here" href="#blog-directory">
 <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="4" y="13" width="9" height="10" rx="1.5" fill="#ffffff" stroke="#202734" stroke-width="1.5"/><rect x="23" y="6" width="9" height="9" rx="1.5" fill="#d7ede5" stroke="#155e4a" stroke-width="1.5"/><rect x="23" y="21" width="9" height="9" rx="1.5" fill="#f8e8dd" stroke="#9e3b28" stroke-width="1.5"/><path d="M13 18h5V10.5h5M18 18v7.5h5" stroke="#002fa7" stroke-width="1.5" stroke-linejoin="round"/></svg>
-<div><small>You are here · 51 chapters ↓</small><strong>How I think through a bug</strong><span>Symptom → divergence diagram → trade-off → counterexample.</span></div>
+<div><small>5–10 minutes · 51 notes ↓</small><strong>Follow my reasoning</strong><span>Find the first step that went wrong.</span></div>
 </a>
 </section>
 <section class="reading-lens" aria-label="A worked example from the Qwen experiment, with invented prices">
 <div class="lens-step">
 <svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M12 5h22v28H12a3 3 0 0 0 0 6h22M9 36V8a3 3 0 0 1 3-3M14 5v28" fill="#ebf0fc" stroke="#002fa7" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 13h10m-10 5h7m6 15v6" stroke="#202734" stroke-width="1.6" stroke-linecap="round"/></svg>
-<div><small>One book</small><strong>Both answers say $7</strong><span>Suppose a book sells for $12 and costs $5 to print. Both formulas pass.</span></div>
+<div><small>One book</small><strong>Both answers say $7</strong><span>A book sells for $12. Printing one copy costs $5.</span></div>
 </div>
 <div class="lens-step">
 <svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><g stroke-width="1.6" stroke-linejoin="round"><path d="M37 7H11a4 4 0 0 0 0 8h26Zm0 3v2" fill="#ebf0fc" stroke="#002fa7"/><path d="M40 18H14a4 4 0 0 0 0 8h26Zm-3 3v2M35 29H9a4 4 0 0 0 0 8h26Zm-3 3v2" fill="#f8e8dd" stroke="#9e3b28"/></g></svg>
-<div><small>Three books</small><strong>$31 or $21?</strong><span>One formula deducts $5 once. The other deducts $5 for each copy.</span></div>
+<div><small>Three books</small><strong>$31 or $21?</strong><span>One formula charges for one copy. The other charges for all three.</span></div>
 </div>
 <div class="lens-step">
 <svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect x="4" y="11" width="36" height="8" rx="2" fill="#ebf0fc" stroke="#002fa7" stroke-width="1.5"/><path d="M16 11v8m12-8v8" stroke="#002fa7"/><rect x="4" y="25" width="15" height="8" rx="2" fill="#f8e8dd" stroke="#9e3b28" stroke-width="1.5"/><rect x="19" y="25" width="21" height="8" rx="2" fill="#d7ede5" stroke="#155e4a" stroke-width="1.5"/></svg>
-<div><small>Check the cost</small><strong>$36 − $15 = $21</strong><span>Changing the quantity exposes the missing $10. <a href="qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7">See what Qwen missed</a>.</span></div>
+<div><small>Check the cost</small><strong>$36 − $15 = $21</strong><span>The gap is two missed charges. <a href="qwen-serving-cutover.html#worked-trace-frozen-qwen25-3b-0-7-7-7">See what Qwen missed</a>.</span></div>
 </div>
 </section>
 <nav class="selected" aria-label="Selected notes">

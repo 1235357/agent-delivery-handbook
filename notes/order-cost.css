@@ -1,0 +1,25 @@
+.cost-proof {
+  margin: 1.25rem 0;
+  padding: clamp(.8rem, 2.4vw, 1.25rem);
+  border: 1px solid var(--line, #c7c4c0);
+  border-radius: .45rem;
+  font: 470 1rem/1.45 var(--ui, system-ui);
+  color: var(--ink, #202734);
+  background: var(--paper, #fbfaf8);
+}
+.cost-proof h4 { margin: 0 0 .75rem; font: 670 1rem/1.42 var(--ui, system-ui); }
+.cost-proof .charge-row { display: grid; gap: .2rem; margin: .65rem 0 1rem; }
+.cost-proof .charge-row strong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.cost-proof .cost-bar { height: 1.4rem; display: flex; overflow: hidden; border-radius: 3px; }
+.cost-proof .cost-bar i {
+  flex: 5; box-shadow: inset -2px 0 var(--paper, #fbfaf8);
+  background: repeating-linear-gradient(-45deg,#9e3b28 0 2px,#f6e2db 2px 6px);
+}
+.cost-proof .cost-bar b { flex: var(--kept); background: var(--ikb, #002fa7); }
+.cost-proof small { font: 460 .94rem/1.4 var(--ui, system-ui); }
+.cost-proof summary { cursor: pointer; display: list-item; color: var(--ikb,#002fa7); padding-block: .72rem; }
+.cost-proof a { display: inline-block; padding-block: .625rem; }
+@media (forced-colors: active) {
+  .cost-proof .cost-bar i { background: Canvas; border: 1px solid CanvasText; }
+  .cost-proof .cost-bar b { background: Highlight; forced-color-adjust: none; }
+}

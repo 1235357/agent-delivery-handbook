@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two servers sharing a model name · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=e8b5796f0baa" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=8ab5d7a8a8f8" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=0c460d9d9275"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -47,7 +47,7 @@
 }
 </code></pre>
 <p data-kind="d" data-topic="Matching a request">The suffix <code>00001-of-00006</code> identifies the first of six GGUF files. The six files occupied 158,286,406,650 bytes on disk. To associate an answer with that model, record the loaded weights alongside the request ID.</p>
-<p data-kind="t" data-topic="Two earlier streams" data-for="Matching a request">An earlier 16-token probe returned empty text while a 128-token probe streamed after 512 ms; because neither carried a request ID tied to the loaded GGUF shard, our later <code>Strata v0.1.75</code> control plane binds shard identity per request rather than trusting catalog aliases.</p>
+<p data-kind="t" data-topic="Two earlier streams" data-for="Matching a request">A probe with a 16-token cap came back empty. A second probe, capped at 128, started streaming after 512 ms. Neither record tied a request ID to the loaded weights. That leaves me with two observations about the stream and no way to tell which weights produced either one.</p>
 <h3 id="worked-fallback-ledger">Counting work across three attempts</h3>
 <p data-kind="e" data-topic="Three attempts in Python" data-for="Credit for a reply">Each row pairs an attempt with its responding server and token count, separating timeouts for follow-up.</p>
 <pre><code class="language-python">def credit_usage(attempts):
