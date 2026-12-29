@@ -1662,8 +1662,8 @@ window.bookGraph = {
       ],
       "blog-ac-04-rollback-evidence.html": [
         {
-          "quote": "…drops the response upstream, which is why v6.8.3 verifies a client-read marker on an actual file read. After an update, two saved paths determine which version starts; see the project case and product guide.",
-          "label": "two saved paths determine which version starts"
+          "quote": "When an update changes what you see, check which version starts next.",
+          "label": "which version starts next"
         }
       ]
     },
@@ -1682,8 +1682,12 @@ window.bookGraph = {
       "Browser pairing gives the extension a key. A health check can succeed even when that key has expired. Here’s how I’d interpret these two replies.",
       "Follow the browser request down the six layers. The first failed check tells us where to start investigating.",
       "Now test what happens when the failure shifts one step downstream. Suppose you re-pair the browser so both /readyz and /ext/status return 200, then run POST /ext/self-test: the basic echo check passes, yet…",
-      "In streamable-http-server.mjs (retained through v6.8.3), /ext/status returns invalid_extension_token on key mismatch, while /ext/self-test returns HTTP 200 with ok: false and the exact failing layer so browser scripts…",
-      "A clean loopback self-test still breaks if the public OAuth relay or remote assistant drops the response upstream, which is why v6.8.3 verifies a client-read marker on an actual file read. After an update, two saved…"
+      "I read the two responses differently. On /ext/status, the bridge checks the browser’s key. On /ext/self-test, a 200 means the bridge returned a report. Inside it, ok and failingLayer tell me whether the checks passed…",
+      "Even a clean report leaves one question open. Can this chat read a file on this PC? I use Verify client read to make a fresh file, give the chat its path and compare the reply with the marker in the file. Follow the…",
+      "When the bridge reports 404, I’d look for that number in the server log. Here’s a case where I’d find it and still be looking at the wrong call.",
+      "In this local replay, a tool call carries an old session ID. The server replies 404. The bridge gets a new ID and tries once more. Keep the first reply fixed and change what the server says about the new session.",
+      "Once the retry fails, report the status of that attempt. In v6.8.4 the error message always said 404. The patch reads the final status and stops at the same point.",
+      "Why keep the retry so narrow? A 404 for an expired MCP session calls for a fresh session. Some servers say “Session not found” with 400 instead. The bridge recognizes that reply on a request expecting a response and…"
     ],
     "topics": [
       "The rejected key",
@@ -1691,7 +1695,11 @@ window.bookGraph = {
       "Matching each symptom",
       "One failed tool",
       "Results in both places",
-      "Local timing limits"
+      "Local timing limits",
+      "Two rejections",
+      "One fresh session",
+      "Which attempt to report",
+      "An ordinary bad request"
     ]
   },
   "blog-ac-04-rollback-evidence.html": {
@@ -1730,7 +1738,7 @@ window.bookGraph = {
       "The test uses folder names V3, V1 and V2 for the running build, the fallback and the candidate. The order below follows the update attempt.",
       "The last two rows describe alternatives after the same startup failure. Restarting the app gives the same result in both. Asking the launcher for the fallback reveals the difference.",
       "A second ambiguity appears when the candidate starts. An older V3 process could still answer the health check with HTTP 200. To identify the process, compare its reported release ID with the candidate’s ID.",
-      "Agent Continue (tracked at release-manager.mjs and expanded to 84 test suites in v6.8.3) holds an installation lock while restoring both pointers. Run the pointer-swap test under Node.js 22.13+:",
+      "What would I check if version 3 worked and the next update failed? Seeing version 3 start again tells me only half the story. I also want version 1 to stay available for a rollback. In Agent Continue v6.8.4, the…",
       "Release identity must hold on disk and in memory: I chose immutable release folders plus a two-file lock over in-place overwrites so a running bridge never loads half-copied modules, and the installer rejects startup if…"
     ],
     "topics": [

@@ -1,0 +1,35 @@
+.reply-log {
+  margin: 1.3rem 0; padding: clamp(.75rem,2vw,1.35rem);
+  border: 1px solid var(--line,#ccc); border-radius: .6rem;
+  color:var(--ink,#202734); background:var(--paper,#fbfaf8);
+  font: 520 1rem/1.4 var(--ui,system-ui);
+  font-variant-numeric: tabular-nums;
+}
+.reply-path {display:grid; grid-template-columns:1fr auto 1fr; gap:.75rem; text-align:center; align-items:center;}
+.reply-path small,.reply-path strong {display:block}
+.reply-path strong,.reply-path>span {font-size:1.2rem; color:var(--ikb,#002fa7)}
+.reply-log fieldset {min-inline-size:0; padding:0; margin:1rem 0 0; border:none; text-align:center}
+.reply-log legend {margin:auto; font-size:.96rem; padding:0 0 .45rem; font-weight:640}
+.reply-log label {display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1rem;margin:0 .15rem;cursor:pointer;border:1px solid var(--line,#ccc);border-radius:.4rem}
+.reply-log label:has(:checked) {color:var(--ikb,#002fa7);border-color:currentColor;background:color-mix(in srgb, currentColor 6%, transparent);}
+.reply-log label:has(:focus-visible) {outline: 2px solid currentColor; outline-offset:3px}
+.reply-log input {width:1rem;height:1rem;margin:0;accent-color:var(--ikb,#002fa7)}
+.reply-branch {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:.9rem 0; border-top:1px solid var(--line,#ccc);padding-top:1rem; margin-top:1rem;}
+.reply-branch div+div {border-left:1px solid var(--line,#ccc)}
+.reply-branch span,.reply-log small {font-size:.935rem}
+.reply-branch b {display:block; font-size:clamp(1.45rem,3vw,1.95rem); color:var(--ikb,#002fa7)}
+.reply-branch .miss {color:#973222; text-decoration:underline wavy 1.5px; text-underline-offset:.2rem;}
+.reply-branch small {grid-column:1/-1;text-align:left;line-height:1.5;}
+.reply-log fieldset:has([value="400"]:checked) .final-404,
+.reply-log fieldset:has([value="404"]:checked) .final-400 {display:none}
+.reply-proof {margin-block:1.2rem;}
+.reply-proof summary {cursor:pointer;color:var(--ikb,#002fa7);padding-block:.8rem;}
+.reply-proof a {display:inline-block;padding:.35rem 0;}
+.reply-proof pre {max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (forced-colors:active) {
+ .reply-log label:has(:checked) {border:2px solid Highlight;}
+}
+@media print {
+ .reply-log fieldset .reply-branch {display:grid!important}
+ .reply-log label {display:none}
+}
