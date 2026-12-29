@@ -3245,9 +3245,9 @@ window.bookGraph = {
       "A cut can also include footage outside the action. To count that extra time, divide the time shared by the cut and the reference by the total time either covers. Count each shared second only once in the denominator.…",
       "In the upper left plot, start at 0.5 on the horizontal axis. The blue circle sits above zero. On the paper’s grid, CM leads by 2.40 percentage points. Follow the same vertical line down to the orange square. With the…",
       "We counted a joint match only when the video, window and ordered actions agreed with one reference. Switching to unrounded boundaries brought CM down from 29.33% to 16.32% and MAP from 26.93% to 19.42%. CM lost more…",
-      "Dividing a recording into 16 bins (0..15) explains the reversal: Rule A widens [4.5, 6.5) out to bins 4..7 ([4, 8)), Rule B preserves exact unrounded boundaries, and Rule D takes the tightest whole-bin cover [4, 7)…",
+      "I first checked which seconds the scorer counted. It can mark the same action three ways. The paper grid (A) gives [4, 8). The original times (B) give [4.5, 6.5). The tightest set of whole bins (D) gives [4, 7). Compare…",
       "Our two-second action lasts as long as two bins, but it starts halfway through one. Rule A multiplies each time by 15 and divides by 16. The start, 15 × 4.5 / 16, rounds down to 4. The end, 15 × 6.5 / 16, rounds up to…",
-      "Under B, CM shares half a bin (6 to 6.5) with the reference. Together they span 3.5 bins (4.5 to 8), giving IoU 0.5 / 3.5 = 1/7.",
+      "Under B, the long clip and the reference each last two seconds. They share half a second, from 6 to 6.5. I subtract that half second once to avoid counting it twice. The union lasts 3.5 seconds, so the overlap score is…",
       "A second cutoff acts earlier. CM uses it to decide which clips can pool their scores. Changing it can change the predicted clip. For Figure S3 we fixed this earlier cutoff at 0.5, then varied how we scored the saved…",
       "In OSEF v3 (§6.5 & Appendix C.3), we recommend locking the time scale, boundary convention, pass threshold, and evaluation split before comparing methods. A discrete grid fits whole-clip playback, while picking a rule…"
     ],
