@@ -723,7 +723,7 @@ window.bookGraph = {
     "brief": {
       "project": "Financial RAG",
       "role": "Independent RAG benchmark + team media & studio QA",
-      "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a team animation and audio QA pipeline, grading retrieval quality, answer completeness, and physical media defects separately.",
+      "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a team 3D customizer and virtual exhibition storefront media QA pipeline, grading retrieval quality, answer completeness, physical video and audio defects, and playback state transitions separately.",
       "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
       "visual_steps": [
         {
@@ -742,8 +742,8 @@ window.bookGraph = {
           "state": "fix"
         },
         {
-          "step": "4. Gate physical axes",
-          "detail": "Apply the same rule to 3D previews and video/audio QA: measure Z-height, edge sharpness, occlusion, and F0 pitch directly.",
+          "step": "4. Gate defects & states",
+          "detail": "Enforce Z-height, edge sharpness, VAE seam_ssim, F0 pitch, typed asset unions, and explicit playback states.",
           "state": "fix"
         }
       ],
@@ -754,21 +754,21 @@ window.bookGraph = {
         },
         {
           "term": "MRR & Recall@K",
-          "plain": "Recall@K measures if required documents appeared in the top K results; MRR rewards placing the first right document near rank 1."
+          "plain": "Recall@K checks if required documents appeared in the top K results; Mean Reciprocal Rank (MRR) rewards placing the first right hit near rank 1."
         },
         {
           "term": "RAG triad",
           "plain": "Three pairwise checks on a RAG reply: context relevance, faithfulness to passages, and relevance to the user's question."
         },
         {
-          "term": "PSNR vs LapVar / F0",
-          "plain": "PSNR is a pixel-average score that can reward blurry frames; LapVar measures edge sharpness and F0 tracks vocal pitch separation."
+          "term": "PSNR vs LapVar, seam_ssim & F0",
+          "plain": "PSNR averages pixels and can reward blur; LapVar checks edge sharpness, seam_ssim checks loop closure, and F0 tracks vocal pitch."
         }
       ],
       "tradeoff": {
         "instinct": "Track a single headline metric like pass rate or PSNR and assume a higher average means no regressions shipped.",
-        "rule": "Grade retrieval and generation in separate failure buckets, keep per-question traces visible, and measure the exact axis that fails.",
-        "cost": "Writing fine-grained per-cell labels (metric, duration, end date, unit) and defect-specific gates takes far more upfront curation."
+        "rule": "Grade retrieval and generation in separate buckets, measure the exact physical defect axis, and enforce asset types and playback states.",
+        "cost": "Writing fine-grained per-cell labels, defect-specific seam gates, and explicit playback transitions takes more upfront curation and culls weak outputs."
       }
     },
     "project": "Financial RAG",
@@ -802,7 +802,11 @@ window.bookGraph = {
       "On a 12-to-24 fps holdout of watercolor animation frames, naive linear blending reached 30.83 dB PSNR (29.43 dB on fast motion) because averaging adjacent frames smoothed out paper grain, yet it cut edge sharpness by…",
       "Score each artifact on the physical axis that fails: pair edge acutance (LapVar), bidirectional optical-flow occlusion (fb_occ), and cut-boundary barriers instead of trusting pixel-average PSNR alone, and gate masters…",
       "The same blind spot appeared in our team’s five-curator English narration tracks. Overall loudness passed while two distinct curators collided within 0.451 semitones in fundamental vocal pitch (F0) and a male curator…",
-      "Our team’s Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and bilingual Post #18…"
+      "Our team’s Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and bilingual Post #18…",
+      "In V28 of our team’s 3D case customizer and virtual exhibition storefront, the same rule that aggregate badges hide concrete defects applied across three layers: gallery metadata, looping video encodes, and browser…",
+      "First, static artwork cards previously carried an optional motion flag that let CSS-zoom animations display misleading “Live Preview” badges. Replacing loose flags with a typed ArtworkAsset union (native_video |…",
+      "Encode evaluation invariants into types, seam gates, and explicit state machines: make invalid UI badges fail at compile time, cull weak encodes on the exact defect metric rather than averaging them into a batch, and…",
+      "In the storefront’s silent-cinema player (PR #170), replacing scattered playback flags with an explicit playback state machine changed how autoplay rejections and rapid episode switches behave: cinema key art and a…"
     ],
     "topics": [
       "A passing mistake",
@@ -830,7 +834,11 @@ window.bookGraph = {
       "Linear blend versus flow",
       "Measuring the defect directly",
       "Checking voice separation",
-      "Shipped V27 and R42 gates"
+      "Shipped V27 and R42 gates",
+      "Three V28 UI and video traps",
+      "Typed assets and VAE loop seams",
+      "Encoding invariants in types and states",
+      "Silent-cinema playback state machine"
     ]
   },
   "07-operational-receipts.html": {
@@ -1497,8 +1505,8 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "WeFlow-Harness",
-      "role": "Open-source agent harness · SQLite RBAC hybrid search & ledger",
-      "what_it_is": "WeFlow-Harness's hybrid search combines SQLite FTS5 keyword matching with dense vector similarity and a lossless conversation ledger so agents can look up notices without exposing private team memos.",
+      "role": "Open-source agent harness · SQLite Role-based access control (RBAC) hybrid search & ledger",
+      "what_it_is": "WeFlow-Harness's hybrid search combines SQLite full-text keyword search (FTS5) with semantic vector matching and a lossless conversation ledger so AI agents can look up public notices under Role-based access control (RBAC) without exposing private team memos.",
       "why_this_happened": "A customer opened a public delivery notice from a direct link and searched for 'Wednesday', a word printed right inside the notice. With 39 internal memos saved before it, the notice appeared; adding one more private memo (40 total) suddenly wiped the customer's search results completely empty.",
       "visual_steps": [
         {
@@ -5299,7 +5307,7 @@ window.bookGraph = {
       "glossary": [
         {
           "term": "Joint success",
-          "plain": "A strict pass criterion requiring one reference annotation to match the predicted video, overlapping time window (IoU >= 0.5), and exact step order."
+          "plain": "A strict pass criterion requiring one reference annotation to match the predicted video, an overlapping time window whose Intersection over Union (IoU) is at least 0.5 (IoU >= 0.5, shared time divided by combined time), and exact step order."
         },
         {
           "term": "CVSPP",
