@@ -256,8 +256,8 @@
   },
   "6": {
     "project": "Financial RAG",
-    "role": "Independent RAG benchmark + collaborative open-source studio QA",
-    "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a collaborative open-source 3D customizer and virtual exhibition storefront media QA pipeline, grading retrieval quality, answer completeness, physical video and audio defects, and explicit playback state transitions from open PR #170 (not yet merged) separately.",
+    "role": "Independent RAG benchmark and collaborative Studio project",
+    "what_it_is": "I check which parts of an answer the benchmark actually scored. A phone case preview raises a similar question. Can a shadow prove that the rim protects the lens?",
     "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
     "visual_steps": [
       {

@@ -722,8 +722,8 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Financial RAG",
-      "role": "Independent RAG benchmark + collaborative open-source studio QA",
-      "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a collaborative open-source 3D customizer and virtual exhibition storefront media QA pipeline, grading retrieval quality, answer completeness, physical video and audio defects, and explicit playback state transitions from open PR #170 (not yet merged) separately.",
+      "role": "Independent RAG benchmark and collaborative Studio project",
+      "what_it_is": "I check which parts of an answer the benchmark actually scored. A phone case preview raises a similar question. Can a shadow prove that the rim protects the lens?",
       "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
       "visual_steps": [
         {
@@ -796,17 +796,18 @@ window.bookGraph = {
       "Across the 48-case browser benchmark, ReviewReceipt, and Forge × Zebra, I keep per-question traces alongside aggregate pass rates (Anyscale Evaluation) so a 48 / 48 badge never hides a PARTIAL policy answer like eval-14.",
       "A dark shadow ring around a phone-case camera cutout poses the same evaluation trap as a page-level citation.",
       "A shopper sees a crisp shadow in the 3D preview and assumes the raised bezel keeps the camera glass off a flat desk.",
-      "Move the virtual light source and the shadow lengthens without raising the rim; view straight from above and a flush rim looks identical to a raised one.",
-      "Test each claim against the coordinate that governs it: rotate the mesh to inspect lighting, and diff the bezel Z-height against the lens plane in geometry (if both sit at 2.0 mm, the lens still touches the table).",
-      "On the collaborative open-source V26 animation post pipeline, a single pixel-average score can reward blurry frames in the same way a 48/48 pass badge hid eval-14’s missing period rule.",
+      "I can lengthen the shadow by moving the light. From directly above, even a flush rim can look raised.",
+      "Measure the gap between the top of the rim and the lens plane. If both sit at 2.0 mm, the glass still touches the desk. A real case needs a physical fit check.",
+      "Here is a second check in the Studio customizer. Start with the same 1440 × 3120 artwork at 100% zoom and no vertical offset. Avoid Camera Cutout set both previews to 115%. Did they get the same crop? On a Galaxy S25…",
+      "On the team’s V26 animation post pipeline, a single pixel-average score can reward blurry frames in the same way a 48/48 pass badge hid eval-14’s missing period rule.",
       "On a 12-to-24 fps holdout of watercolor animation frames, naive linear blending reached 30.83 dB PSNR (29.43 dB on fast motion) because averaging adjacent frames smoothed out paper grain, yet it cut edge sharpness by…",
       "Score each artifact on the physical axis that fails: pair edge acutance (LapVar), bidirectional optical-flow occlusion (fb_occ), and cut-boundary barriers instead of trusting pixel-average PSNR alone, and gate masters…",
-      "The same blind spot appeared in the collaborative open-source five-curator English narration tracks. Overall loudness passed while two distinct curators collided within 0.451 semitones in fundamental vocal pitch (F0)…",
-      "The collaborative open-source Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and…",
-      "In V28 of the collaborative open-source 3D case customizer and virtual exhibition storefront, the same rule that aggregate badges hide concrete defects applied across three layers: gallery metadata, looping video…",
-      "First, static artwork cards previously carried an optional motion flag that let CSS-zoom animations display misleading “Live Preview” badges. Replacing loose flags with a typed ArtworkAsset union (native_video |…",
-      "Encode evaluation invariants into types, seam gates, and explicit state machines: make invalid UI badges fail at compile time, cull weak encodes on the exact defect metric rather than averaging them into a batch, and…",
-      "In open PR #170 (not yet merged) for the open-source storefront’s silent-cinema player, replacing scattered playback flags with an explicit playback state machine specifies how autoplay rejections and rapid episode…"
+      "The same blind spot appeared in the team’s five-curator English narration tracks. Overall loudness passed while two distinct curators collided within 0.451 semitones in fundamental vocal pitch (F0) and a male curator…",
+      "The team’s Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and bilingual Post #18…",
+      "A visitor sees a moving picture in Studio. Does the card contain a video, or is the browser zooming in on a still?",
+      "The team distinguishes native_video from still_only in its ArtworkAsset type. A still can move on screen and still be a still. For a video loop, I would also compare the last frame with the first. A good average across…",
+      "Check the claim at the point where it can fail. The asset type tells me what the card can play. The browser tells me whether playback started.",
+      "Suppose I select another episode while the first is loading. A late success for the first episode says nothing about the second. In open PR #170 (not yet merged), I proposed ignoring those late replies, keeping the…"
     ],
     "topics": [
       "A passing mistake",
@@ -830,6 +831,7 @@ window.bookGraph = {
       "Looking at the camera opening",
       "Moving the light",
       "Checking shape and light",
+      "Changing the phone",
       "Pixel averages in animation",
       "Linear blend versus flow",
       "Measuring the defect directly",
