@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The missing passage in a bad answer · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="32"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 32</small>
-<h1>The missing passage in a bad answer</h1><p id="thought">A customer asks about the 2025 warranty. The assistant says “12 months.” Look at the <a class="wiki" href="05-generation-is-not-verification.html" data-hint="The citation identifies a page. To verify the answer, check the claim against the period and wording in the passage on that page.">policy it cites</a>. One reply quotes last year’s clause accurately. Another cites the right year but changes the number.</p></header>
+<h1>The missing passage in a bad answer</h1><p id="thought">In a retrieval-augmented support pipeline where WeFlow’s Forge search worker feeds company policies to Strata’s local language model, a customer asks about the 2025 warranty and receives the wrong answer, “12 months.” Checking the <a class="wiki" href="05-generation-is-not-verification.html" data-hint="The citation identifies a page. To verify the answer, check the claim against the period and wording in the passage on that page.">assembled prompt and cited clause</a> splits two very different root causes: either the filter dropped the 2025 policy before the model ever saw it, or the model read the right clause and got the number wrong anyway.</p></header>
 <div class="prose">
 <figure id="clause-paths" class="evidence paths" data-outline="One answer, two places to look" aria-labelledby="clause-paths-name">
 <figcaption><strong id="clause-paths-name">One answer, two places to look</strong> Both sample replies say “12 months.” The first cites W24. The second cites W25, which promises eight months from the invoice date.</figcaption>
@@ -18,19 +18,19 @@
 </dl>
 </figure>
 <span id="from-retrieved-evidence-to-a-routed-model"></span>
-<p data-kind="e" data-topic="Two warranty clauses" data-for="Search and selection">In this example, the company changed both the duration of the warranty and the event that starts the clock. The index holds both policies.</p>
+<p data-kind="e" data-topic="Two warranty clauses" data-for="Search and selection">In this worked example, the company shortened its warranty and changed when the coverage clock starts, while the search index still keeps both years on file:</p>
 <ul>
-<li><strong>W24</strong> grants 12 months from delivery under the 2024 policy.</li>
-<li><strong>W25</strong> grants 8 months from the invoice date under the 2025 policy.</li>
+<li><strong>W24</strong> grants 12 months starting from delivery under the 2024 policy.</li>
+<li><strong>W25</strong> grants 8 months starting from the invoice date under the 2025 policy.</li>
 </ul>
-<p>The 2024 clause would give the customer four extra months and start the clock on the wrong day.</p>
-<p data-kind="d" data-topic="Search and selection">Search returns candidate clauses. Passage selection decides which ones reach the prompt. Compare those two lists before changing a model setting. A missing clause in one list tells a different story from a missing clause in both.</p>
+<p>Quoting the 2024 clause to a 2025 buyer promises four extra months and starts the clock on the wrong event.</p>
+<p data-kind="d" data-topic="Search and selection">Search and prompting are two separate stages. Search returns candidate passages from the index, while <strong>passage selection</strong> filters which candidates actually enter the prompt handed to the language model. Comparing those two lists before tuning prompts or swapping models tells you immediately whether a clause vanished during search or during selection.</p>
 <h2 id="1-visual-contrast-retrieval-vs-generation-faults">Where the 2025 policy can go missing</h2>
-<p data-kind="d" data-topic="Locating a missing passage">The last place to look before the model answers is the assembled prompt. From there the investigation can go in three directions.</p>
+<p data-kind="d" data-topic="Locating a missing passage">The cleanest diagnostic checkpoint sits right at the assembled prompt handed to the model. Inspecting that single snapshot splits the fault tree into three actionable branches:</p>
 <ol>
-<li>Inspect the assembled prompt first: did <code>W25</code> actually reach the language model?</li>
-<li>If <code>W25</code> is missing, inspect search candidates to separate a passage-selection filter bug from a missing index entry.</li>
-<li>If <code>W25</code> was present yet the model contradicted it or timed out, hold the prompt fixed and show the customer the verified <code>W25</code> excerpt directly.</li>
+<li>Check the assembled prompt first by trace ID: did <code>W25</code> actually reach the language model’s input?</li>
+<li>If <code>W25</code> is missing from the prompt, check the raw search candidates to tell a year-filter bug apart from a document missing from the index.</li>
+<li>If <code>W25</code> was inside the prompt yet the model contradicted it (“12 months”) or timed out, keep retrieval fixed and display the verified <code>W25</code> excerpt directly to the customer.</li>
 </ol>
 
 <figure class="kunling-figure" id="strata-passage-selection-fault-tree-figure">
@@ -41,7 +41,7 @@
 
 
 <h2 id="2-five-branch-isolation-table-replay">Five requests you can replay locally</h2>
-<p data-kind="t" data-topic="Two kinds of timeout" data-for="Locating a missing passage">Hybrid search combines keyword matches with an embedding search for similar meanings. If the embedding service times out, a keyword match can still supply W25. If the model times out after receiving W25, the app can display the verified clause directly.</p>
+<p data-kind="t" data-topic="Two kinds of timeout" data-for="Locating a missing passage">Hybrid search pairs exact keyword search (such as SQLite FTS5 full-text search) with semantic embedding search (matching by meaning). That pairing degrades gracefully in two ways: if the embedding service times out, exact keyword search can still supply <code>W25</code>; if the language model itself times out after receiving <code>W25</code>, the app can still show the customer the verified 2025 clause directly.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -90,7 +90,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="Replaying the five requests" data-for="Locating a missing passage">The first example showed what could go wrong if the 2024 clause slipped through. This replay stops before calling the model when the requested year is missing. Each simulated answer has a duration, a start event and a citation.</p>
+<p data-kind="e" data-topic="Replaying the five requests" data-for="Locating a missing passage">The Python replay below models all five branches cleanly: it refuses to call the model when no policy matches the requested year, and compares any model reply tuple (months, start event, clause ID) against the selected clause before showing it to the user.</p>
 <pre><code class="language-python">policies = {"W24": (2024, 12, "delivery"), "W25": (2025, 8, "invoice")}
 
 def replay(candidates, reply, year=2025):
@@ -112,9 +112,9 @@ print(replay(["W25"], correct))  # Keyword search found W25.
 print(replay(["W25"], None))
 print(replay(["W25"], (12, "invoice", "W25")))
 </code></pre>
-<p data-kind="t" data-topic="Missing and conflicting replies" data-for="Locating a missing passage">Rows 1 and 3 produce the same supported reply. Row 2 stops before generation. In rows 4 and 5 the customer can still read the policy even though the model failed to supply a usable answer.</p>
-<p data-kind="c" data-topic="Limits of the replay">I chose deterministic tuple extraction on a three-field fixture over an LLM judge so tests run in milliseconds; free-form prose replies still need a span-level claim extractor, and years with multiple amended addenda break the single-policy-per-year assumption.</p>
+<p data-kind="t" data-topic="Missing and conflicting replies" data-for="Locating a missing passage">Notice how each failure degrades safely: rows 1 and 3 return the same verified answer even after an embedding timeout, row 2 abstains cleanly before wasting a model call, and rows 4 and 5 fall back to displaying the real <code>W25</code> clause instead of guessing or printing “12 months.”</p>
+<p data-kind="c" data-topic="Limits of the replay">I chose deterministic tuple checks on a three-field fixture over an LLM-as-judge check so tests run in milliseconds without flakiness. Free-form prose answers in production still require a span-level claim extractor, and years with multiple amended addenda break the single-policy-per-year assumption in this toy script.</p>
 <h2 id="3-applied-in-my-project">Following a passage from WeFlow’s Forge to Strata</h2>
-<p data-kind="c" data-topic="Sources in Forge">WeFlow’s Forge worker pairs multilingual embeddings with SQLite FTS5 so source IDs stay inspectable inside the assembled prompt (<a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a>, <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a>).</p>
-<p data-kind="c" data-topic="Following the request">A passage ID tells me what the search returned. To connect it to a particular answer, I need to follow the request ID through the <a href="blog-strata-04-request-admission.html">slot wait</a> to <a href="qwen-serving-cutover.html">the worker that replied</a>. I then compare its <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">recorded model</a> with the one I expected.</p>
+<p data-kind="c" data-topic="Sources in Forge">In production, WeFlow’s Forge worker pairs multilingual embeddings with SQLite FTS5 keyword search so every selected passage keeps its source ID visible inside the assembled prompt (<a href="https://1235357.github.io/projects/weflow-harness.html">WeFlow-Harness</a>, <a href="https://1235357.github.io/projects/financial-rag.html">Financial RAG</a>).</p>
+<p data-kind="c" data-topic="Following the request">Knowing which passage entered the prompt is step one. Connecting it all the way to a user’s reply means following the same request ID through the <a href="blog-strata-04-request-admission.html">slot queue wait</a> to <a href="qwen-serving-cutover.html">the worker that answered</a>, then checking its <a href="blog-strata-06-serving-identity.html#read-a-dated-engine-receipt">recorded model receipt</a> against what you expected to run.</p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-strata-04-request-admission.html" rel="prev"><span aria-hidden="true">←</span> A healthy service with a queue</a> <a href="blog-strata-06-serving-identity.html" rel="next">Two servers sharing a model name <span aria-hidden="true">→</span></a></nav></article></main></body></html>

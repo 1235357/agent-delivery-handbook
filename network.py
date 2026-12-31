@@ -8,6 +8,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import chapter_domain
+
 ROOT = Path(__file__).resolve().parent / 'notes'
 
 
@@ -140,6 +142,7 @@ def search_fields(n, raw, keywords):
 
 def render():
     concepts = json.loads((ROOT/'concepts.json').read_text(encoding='utf8'))
+    briefs = chapter_domain.validate_briefs(ROOT.parent) if (ROOT/'chapter-context.json').is_file() else {}
     # Give the book rail the same curated terms as the contents page.
     contents = (ROOT/'index.html').read_text(encoding='utf8')
     terms = {url: plain(words) for words, url in re.findall(
@@ -177,6 +180,8 @@ def render():
         if not targets or 'class="wiki"' not in body:
             raise ValueError(f'Add a meaningful inline link in {path.name}')
         notes[path.name] = dict(n=n, part=plain(part), title=title, intro=intro, out=targets, incoming=[], context=context, concept=concepts[str(n)])
+        if str(n) in briefs:
+            notes[path.name]['brief'] = briefs[str(n)].to_dict()
         if len(passages.snippets) != len(passages.segments) or not all(passages.snippets):
             raise ValueError(f'Check passage excerpts in {path.name}')
         notes[path.name].update(search_fields(n, raw, terms[path.name]))

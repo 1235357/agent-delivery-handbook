@@ -64,7 +64,66 @@
     44: [25750, 9986],
     46: [322, 16],
   }[current.n]
-  if(pair && !main.querySelector('.trace,.requests,.experiment,.timing-comparison,.evidence')) {
+  const opening = main.querySelector('.opening')
+  let briefEl = null
+  if (current.brief && opening) {
+    const b = current.brief
+    const stateLabels = { ok: 'OK', warn: 'Risk', fail: 'Fail', fix: 'Fix' }
+    briefEl = $('section', '', null, 'chapter-brief')
+    briefEl.setAttribute('aria-label', 'Before you read')
+    const kicker = $('div', '', briefEl, 'brief-kicker')
+    $('span', b.project, kicker, 'brief-project')
+    $('span', b.role, kicker, 'brief-role')
+    const context = $('div', '', briefEl, 'brief-context')
+    const sysCard = $('div', '', context, 'brief-card')
+    $('span', 'What this system does', sysCard, 'brief-label')
+    $('p', b.what_it_is, sysCard)
+    const incCard = $('div', '', context, 'brief-card brief-card-incident')
+    $('span', 'What just went wrong', incCard, 'brief-label')
+    $('p', b.why_this_happened, incCard)
+    if (Array.isArray(b.visual_steps) && b.visual_steps.length) {
+      const flowBlock = $('div', '', briefEl, 'brief-block')
+      $('span', 'Step-by-step flow', flowBlock, 'brief-label')
+      const flow = $('ol', '', flowBlock, 'brief-flow')
+      flow.dataset.steps = String(b.visual_steps.length)
+      for (const item of b.visual_steps) {
+        const li = $('li', '', flow, 'brief-step')
+        li.dataset.state = item.state || 'ok'
+        const head = $('div', '', li, 'brief-step-head')
+        const badge = $('span', stateLabels[item.state] || 'Step', head, 'brief-badge')
+        badge.setAttribute('aria-hidden', 'true')
+        $('strong', item.step, head)
+        $('p', item.detail, li)
+      }
+    }
+    if (Array.isArray(b.glossary) && b.glossary.length) {
+      const glossBlock = $('div', '', briefEl, 'brief-block brief-glossary-wrap')
+      $('span', 'Terms in this note', glossBlock, 'brief-label')
+      const dl = $('dl', '', glossBlock, 'brief-glossary')
+      for (const item of b.glossary) {
+        const row = $('div', '', dl)
+        $('dt', item.term, row)
+        $('dd', item.plain, row)
+      }
+    }
+    if (b.tradeoff) {
+      const tradeBlock = $('div', '', briefEl, 'brief-block')
+      $('span', 'Engineering trade-off', tradeBlock, 'brief-label')
+      const strip = $('div', '', tradeBlock, 'brief-tradeoff')
+      for (const [tone, heading, copy] of [
+        ['instinct', 'First instinct', b.tradeoff.instinct],
+        ['rule', 'Rule enforced', b.tradeoff.rule],
+        ['cost', 'Trade-off accepted', b.tradeoff.cost],
+      ]) {
+        const col = $('div', '', strip, 'brief-tradeoff-col')
+        col.dataset.tone = tone
+        $('small', heading, col)
+        $('p', copy, col)
+      }
+    }
+    opening.after(briefEl)
+  }
+  if(pair && (!current.brief || current.n === 37) && !main.querySelector('.trace,.requests,.experiment,.timing-comparison,.evidence')) {
     const compare = pair.some(s=>s.includes('|'))
     const figure = $('div','',null,compare?'contrast':'contrast flow')
     // These repeat the same data in the lead for sighted readers.
@@ -80,7 +139,7 @@
         bar.style.setProperty('--fill', (100 * values[index] / maximum) + '%')
       }
     }
-    main.querySelector('.opening').after(figure)
+    ;(briefEl || opening).after(figure)
   }
   // Each example also works as a static illustration in the HTML.
   const demo = main.querySelector('.experiment')
@@ -214,7 +273,7 @@
       while(nodes.nextNode()){
         const node=nodes.currentNode
         if(!node.parentElement.closest('.passage p, .passage li, .prose > p, #thought') ||
-           node.parentElement.closest('a,code,pre,button,svg,summary,.tagline,h1,h2,h3,h4,h5,h6,figcaption,table,.experiment,.contrast'))continue
+           node.parentElement.closest('a,code,pre,button,svg,summary,.tagline,h1,h2,h3,h4,h5,h6,figcaption,table,.experiment,.contrast,.chapter-brief'))continue
         const offset=node.data.toLowerCase().indexOf(name.toLowerCase())
         if(offset<0 || /[a-z0-9]/i.test((node.data[offset-1]||'')+(node.data[offset+name.length]||'')))continue
         const token=node.splitText(offset)

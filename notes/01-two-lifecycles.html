@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indexing a report once · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="1"><header class="opening"><small><a href="index.html#part-1">Reading financial reports</a> &nbsp; / &nbsp; 01</small>
-<h1>Indexing a report once</h1><p id="thought">“How much revenue did NVIDIA earn in fiscal 2025?” The assistant quotes a number and links to the right row. A second question about 2024 points to that very row. How can the assistant <a class="wiki" href="10-production-scalability.html#prefix-caching-and-multi-level-cache-design" data-gloss="What a second question can reuse" data-hint="Two questions can share an index. When the year changes, the saved answer may no longer fit.">reuse the report</a> and still tell the years apart?</p></header>
+<h1>Indexing a report once</h1><p id="thought">I built Financial RAG to answer questions over long SEC filings without sending an entire PDF to an AI model every time. When someone asks how much revenue NVIDIA earned in fiscal 2025, the service looks up a saved index, quotes a dollar figure, and links back to the right table row. If a second reader asks about fiscal 2024, search lands on that exact same row, so the system needs a way to <a class="wiki" href="10-production-scalability.html#prefix-caching-and-multi-level-cache-design" data-gloss="What a second question can reuse" data-hint="Two questions can share an index. When the year changes, the saved answer may no longer fit.">reuse the report</a> while still keeping neighboring year columns apart.</p></header>
 <figure class="experiment filing" aria-label="One report, two fiscal years">
 <div class="switch" role="group" aria-label="Choose a fiscal year" hidden><button type="button" data-caption="Fiscal 2025 revenue is $130,497 million.">Fiscal 2025</button><button type="button" data-caption="Fiscal 2024 revenue is $60,922 million.">Fiscal 2024</button></div>
 <div class="revenue-row"><span>2025</span><i style="--amount:100%"></i><b>$130,497</b></div>
@@ -17,12 +17,12 @@
 <output class="sr-only" aria-label="Revenue in millions of US dollars" aria-live="polite" aria-atomic="true"></output>
 </figure>
 <div class="prose"><span id="one-financial-question-two-software-lifecycles"></span>
-<p data-kind="e" data-topic="The older revenue figure" data-for="Two places to look">Suppose the first answer is <strong>$60,922 million</strong>. The number appears in the annual report. Follow its column up to the heading and you find <strong>2024</strong>. One column over, fiscal 2025 shows <strong>$130,497 million</strong>.</p>
-<p data-kind="d" data-topic="Two places to look">A search tool keeps a searchable copy of the report, called an <strong>index</strong>. Start with the row in that copy. A missing year points to the way the table was split. If both years survived, inspect the passage that reached the model. How much of the heading did it get?</p>
+<p data-kind="e" data-topic="The older revenue figure" data-for="Two places to look">Suppose you ask for fiscal 2025 revenue and the draft answers <strong>$60,922 million</strong>. That number really does sit on the revenue row of NVIDIA’s annual report, but following its column straight up to the header shows <strong>2024</strong>. One column to the left, fiscal 2025 is <strong>$130,497 million</strong>.</p>
+<p data-kind="d" data-topic="Two places to look">To avoid re-reading the raw PDF on every question, a search pipeline saves a pre-processed copy called an <strong>index</strong>. Whenever a wrong year slips into an answer, there are two places to debug: first check whether the index kept both column headers intact when it split the table, and if it did, inspect the exact passage that reached the language model to see how much of the heading came along.</p>
 
 <h2 id="choosing-rag-vs-fine-tuning-vs-long-context">What changes when a new filing arrives?</h2>
-<p data-kind="d" data-topic="Updating searchable facts">When NVIDIA publishes a <a class="wiki" href="08-source-bound-startup.html" data-hint="A new file can keep yesterday’s name. Compare its contents with the source recorded when the index was built.">revised report</a>, we can update the index. For each new question the search tool picks passages from that copy and gives them to the model before it writes. This is <strong>retrieval-augmented generation (RAG)</strong>. It lets a model use figures published after training (<a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a>).</p>
-<p data-kind="t" data-topic="Style and context" data-for="Updating searchable facts"><strong>Fine-tuning</strong> can teach a model to write in the style of a financial analyst, while fresh quarterly results still come from external filings. For one short report, <strong>long-context prompting</strong> puts the whole filing into the request, and serving engines with prefix caching avoid recomputing that unchanged prompt on follow-up questions.</p>
+<p data-kind="d" data-topic="Updating searchable facts">When NVIDIA publishes a <a class="wiki" href="08-source-bound-startup.html" data-hint="A new file can keep yesterday’s name. Compare its contents with the source recorded when the index was built.">revised report</a>, we rebuild the index rather than retraining the language model. On each question, the search layer fetches only the matching passages from that copy and passes them to the model right before it writes. This pattern is called <strong>retrieval-augmented generation (RAG)</strong>, and it lets an assistant work with numbers published long after model training ended (<a href="https://docs.anyscale.com/rag/basics">Anyscale RAG Basics</a>).</p>
+<p data-kind="t" data-topic="Style and context" data-for="Updating searchable facts"><strong>Fine-tuning</strong> adjusts model weights to teach analyst phrasing or output format, yet fresh quarterly figures still have to come from external filings. For a one-off review of a single short PDF, <strong>long-context prompting</strong> sends the whole document in the prompt, and serving engines with prefix caching can skip re-reading that unchanged opening on follow-up questions.</p>
 
 <figure class="kunling-figure" id="rag-vs-finetuning-figure">
 <div class="diagram-scroll-frame">
@@ -70,8 +70,8 @@
 </div>
 <p data-kind="e" data-topic="Two passages or everything" data-for="Reading the prompt">A 140-token question plus two 180-token passages totals <code>500</code> tokens (5.3× smaller than stuffing a <code>2,500</code>-token filing), though capping the prompt at top-5 passages means any heading ranked sixth disappears.</p>
 <h2 id="offline-work-creates-a-reusable-representation">What the index keeps</h2>
-<p data-kind="d" data-topic="A reusable snapshot">The second reader asks about 2024. Why parse the PDF again? The first pass saved each passage and its position on the page. Together those records form an <strong>index snapshot</strong>. Figure 2 shows where each new question enters the process.</p>
-<p>An <strong>embedding model</strong> converts each passage into a vector of numbers. Using the same encoder on each question lets search rank stored vectors and keep only hits clearing a threshold.</p>
+<p data-kind="d" data-topic="A reusable snapshot">When a second reader asks about 2024, there is no reason to parse the PDF a second time. The offline build pass already extracted each passage and recorded its exact position on the page, bundling those records into an immutable <strong>index snapshot</strong>. Figure 2 shows how offline indexing feeds the online query path.</p>
+<p>During that build, an <strong>embedding model</strong> turns every passage into a numeric vector that captures its wording and topic. Running the exact same encoder on each incoming question lets the database rank stored vectors and keep only candidates that clear a similarity cutoff.</p>
 
 <figure class="kunling-figure" id="rag-anyscale-architecture-figure">
 <div class="diagram-scroll-frame">
@@ -92,7 +92,7 @@
 <li><strong>Draft a reply (optional).</strong> <span>Give the model the qualifying passages and ask it to cite their identifiers.</span></li>
 </ol>
 
-<p data-kind="e" data-topic="A heading moves" data-for="A reusable snapshot">Suppose we change the software that reads the PDF. The new version puts the heading at the end of one passage and the numbers at the start of another. Keeping the old snapshot lets us compare the two copies and see exactly where the year went missing.</p>
+<p data-kind="e" data-topic="A heading moves" data-for="A reusable snapshot">Imagine upgrading the PDF parser next month, and the new version accidentally drops the year heading into the end of passage 1 while leaving the revenue numbers at the top of passage 2. Keeping the older snapshot pinned to its build digest lets us compare both copies side by side and spot immediately where the year column detached.</p>
 
 <figure class="kunling-figure" id="online-vs-offline-lifecycles-figure">
 <div class="diagram-scroll-frame">
@@ -102,7 +102,7 @@
 <figcaption>Figure 3 · A new build produces a new snapshot. Queries read a saved snapshot and skip the work of parsing the PDF.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/01b-online-vs-offline-lifecycles.excalidraw" download>Excalidraw ↓</a><a href="figures/01b-online-vs-offline-lifecycles.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="The Python snapshot" data-for="A reusable snapshot">Here is a small version of that split. Each nonempty page becomes one record. The same encoder turns pages and questions into unit-length vectors, so a dot product measures their similarity. The example uses 0.78 as a cutoff. If no page clears it, the caller gets <code>REFUSE</code> and an empty evidence list. A qualifying page still needs a reader to check the year.</p>
+<p data-kind="e" data-topic="The Python snapshot" data-for="A reusable snapshot">The Python snippet below shows this two-lifecycle boundary in twenty lines. Build time turns each nonempty page into a record and seals the snapshot with a SHA-256 fingerprint (a short hash computed from the exact input bytes). Query time embeds the question with the same encoder, scores unit-length vectors via dot product, and returns <code>REFUSE</code> with an empty evidence list whenever no page clears the 0.78 threshold. Even when a page passes, a reader still checks which year column applies.</p>
 <pre><code class="language-python">import hashlib
 from dataclasses import dataclass
 
@@ -150,7 +150,7 @@ def query_online(snap: IndexSnapshot, q: str, encoder, threshold: float = 0.78, 
 </figure>
 
 <h2 id="a-real-failure-at-the-generation-boundary">A citation can lead to the wrong year</h2>
-<p data-kind="e" data-topic="A misleading citation" data-for="Two places to look">Both tables say “revenue.” If the FY2024 passage ranks first, the model can copy $60,922 million and cite the right page even when the reader asked about FY2025. <a href="05-generation-is-not-verification.html#applied-in-my-project">Putting both years on one page</a> makes the mistake harder to catch.</p>
+<p data-kind="e" data-topic="A misleading citation" data-for="Two places to look">Because both columns share the label “revenue,” a FY2024 passage that ranks first can lead the model to copy $60,922 million and cite the real page even when the user asked about FY2025. <a href="05-generation-is-not-verification.html#applied-in-my-project">Placing both fiscal years on the same page</a> makes that column swap easy to miss unless you inspect the source table directly.</p>
 <div class="compare-pair">
 <div class="compare-card is-positive">
 <p class="compare-badge">With a saved index</p>

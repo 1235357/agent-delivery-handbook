@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Keeping a backtest together · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="49"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 49</small>
-<h1>Keeping a backtest together</h1><p id="thought">An analyst scores 90 days of Apple news and then selects 30 days for prices. The ticker still says AAPL. Changing the dates changes <a class="wiki" href="blog-newspulse-cs310.html" data-hint="An article published after the market closes can share the same date as the closing price. A timestamp tells us when the story became available.">which headlines belong in the comparison</a>.</p></header>
+<h1>Keeping a backtest together</h1><p id="thought">In NewsPulse (our Northwestern CS 310 three-stage AWS stock-sentiment dashboard), an analyst runs Stage 1 on 90 days of Apple (<code>AAPL</code>) headlines and then edits the lookback box to 30 days before requesting stock prices. Even though the ticker still reads <code>AAPL</code>, changing the date window mid-run silently alters <a class="wiki" href="blog-newspulse-cs310.html" data-hint="An earnings article arriving after the 4 p.m. market close can share a calendar date with that day's price, so exact arrival timestamps control what a trader could know.">which headlines belong in the comparison</a> unless every stage pins one shared run key.</p></header>
 <div class="prose">
 <figure id="lookback" class="evidence timeline aligned" data-outline="One end date, two windows" aria-labelledby="lookback-name">
 <figcaption><strong id="lookback-name">One end date, two windows</strong> This is the pairing the console prevents. Both windows end on the right. Only the most recent third of the news window has matching price dates.</figcaption>
@@ -19,10 +19,10 @@
 </figure>
 <span id="when-does-one-newspulse-run-end"></span>
 
-<p data-kind="c" data-topic="Why multi-step dashboards drift">A news chart can be accurate for three months and a price chart accurate for one. Align the right edges. Which observations still have a partner?</p>
-<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">In this example only the latest 30 days overlap. The extra 60 days of news have no prices to pair with them. The console catches the change before it builds that comparison.</p>
+<p data-kind="c" data-topic="Why multi-step dashboards drift">A three-month news chart and a one-month price chart can each look completely accurate on their own. Line up their end dates, however, and you immediately see the trap: two-thirds of the analyzed headlines have no matching price partner.</p>
+<p data-kind="e" data-topic="Two AAPL charts" data-for="Comparing the run settings">In this Apple example, only the most recent 30 days overlap while the earlier 60 days of analyzed headlines hang off the left edge with zero prices beside them. Catching that parameter drift inside the console stops the pipeline before it renders a mismatched correlation.</p>
 <h2 id="pin-normalized-inputs-across-stages">What the console remembers</h2>
-<p data-kind="d" data-topic="Comparing the run settings">Analyze pins four normalized inputs together (ticker, day count, sample/live mode, and endpoint) and blocks downstream steps whenever any field drifts.</p>
+<p data-kind="d" data-topic="Comparing the run settings">As soon as Stage 1 (Analyze) succeeds, the NewsPulse console pins a normalized four-field run key (trimmed uppercase ticker, day count, sample or live mode, and API endpoint) and blocks Stage 2 or Stage 3 whenever any of those four settings drifts.</p>
 
 <figure class="kunling-figure" id="newspulse-pinned-run-and-join-fanout-figure">
 <div class="diagram-scroll-frame"><a href="figures/newspulse-pinned-run-and-join-fanout.svg"><img width="920" height="452" alt="Fork diagram showing Stage-1 run key ['AAPL', 90, 'sample', '/demo'] allowing normalized ' aapl ' edits, blocking a 90-to-30-day window drift with 'Reset first', and preventing 1:N team-join fan-out from inflating $300 payroll to $400." decoding="async" loading="eager" src="figures/newspulse-pinned-run-and-join-fanout.svg"/></a></div>
@@ -30,7 +30,7 @@
 <figcaption>Figure 1 · Pinning the normalized four-field tuple stops an analyst from pairing 90 days of news with 30 days of prices, while pre-join entity totals catch 1:N membership fan-out.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/newspulse-pinned-run-and-join-fanout.drawio" download>Draw.io ↓</a><a href="figures/newspulse-pinned-run-and-join-fanout.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="Three edits to a request" data-for="Comparing the run settings">The Node.js example trims spaces and capitalizes the ticker. The first edit preserves the run. A change in dates or servers creates a different request.</p>
+<p data-kind="e" data-topic="Three edits to a request" data-for="Comparing the run settings">In this Node.js check, trimming whitespace and capitalizing <code>" aapl "</code> preserves the exact same run key, whereas changing the day count or API server creates a brand-new key and blocks continuation:</p>
 <pre><code class="language-js">const key = r =&gt; JSON.stringify([
   r.ticker.trim().toUpperCase(), r.days, r.mode, r.endpoint
 ]);
@@ -40,7 +40,7 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
   console.log(key({...first, ...edit}) === saved ? "Continue" : "Reset first");
 }
 </code></pre>
-<p data-kind="e" data-topic="Which edits trigger resets" data-for="Comparing the run settings">The script prints “Continue” once and “Reset first” twice. An analyst can restore the original 90 days to continue or reset and start a fresh 30-day analysis.</p>
+<p data-kind="e" data-topic="Which edits trigger resets" data-for="Comparing the run settings">The script prints <code>Continue</code> once (for harmless ticker casing) and <code>Reset first</code> twice (for date or server drift), giving the analyst a clean choice: restore 90 days to finish the current run, or reset and re-run cleanly at 30 days.</p>
 <h2 id="replay-import-provenance">What changes when someone pastes a result</h2>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -64,14 +64,14 @@ for (const edit of [{ticker: " aapl "}, {days: 30}, {endpoint: "/other"}]) {
 </tr>
 </tbody>
 </table></div>
-<p data-kind="t" data-topic="A pasted result" data-for="Comparing the run settings">Pasting a result skips the check. Here the mismatch runs in the other direction. The pasted record pairs 30 days of news with 90 days of prices.</p>
+<p data-kind="t" data-topic="A pasted result" data-for="Comparing the run settings">Offline JSON imports bypass that live Stage-1 lock completely. In the pasted payload below, the drift runs in reverse, quietly pairing 30 days of news analysis with 90 days of stock prices:</p>
 <pre><code class="language-json">{"analyze":{"ticker":"AAPL","articles":90,"days":30},"correlation":{"ticker":"AAPL","pairs":72,"days":90},"signal":{"ticker":"AAPL","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}}
 </code></pre>
 <h2 id="applied-in-newspulse-cs-310">Matching dates can still hide a change</h2>
-<p data-kind="c" data-topic="Imported results">The <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> labels a pasted result as an unverified import. Even two 90-day windows could cover different articles if the server fetched an update between calls.</p>
-<p data-kind="d" data-topic="Matching data revisions">One possible improvement is a data revision on each reply. A shared revision would let the analyst check whether <a href="blog-newspulse-cs310.html">all three steps</a> read the same snapshot. The <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> shows where the requests run.</p>
+<p data-kind="c" data-topic="Imported results">Because pasted payloads skip live validation, the <a href="https://github.com/1235357/newspulse-cs310-demo/blob/d518d179664774395e2ecab5c945fa9ffc935457/index.html#L4-L5">NewsPulse console</a> explicitly labels them as unverified imports. Even two matching 90-day API runs can inspect slightly different articles if the upstream news feed ingested a new story between calls.</p>
+<p data-kind="d" data-topic="Matching data revisions">To close that gap in production pipelines, attach an explicit <strong>data revision</strong> ID to every stage response so an analyst can verify that <a href="blog-newspulse-cs310.html">all three serverless stages</a> read the exact same underlying snapshot (the <a href="https://1235357.github.io/projects/newspulse-cs310.html">project brief</a> maps each handler).</p>
 <h2 id="try-it-on-two-monthly-reports">Three employees, four rows on the dashboard</h2>
-<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">A payroll report and a dashboard both show three active employees in March. Compare the employee IDs and the agreement disappears.</p>
+<p data-kind="t" data-topic="Two March reports" data-for="Matching data revisions">The exact same snapshot trap shows up in everyday business reporting. Suppose a payroll sheet and an executive dashboard both report three active employees in March; compare their underlying employee IDs and that apparent match falls apart:</p>
 <pre><code class="language-js">const payroll = {revision: 8, ids: ["A", "B", "D"]};
 const dashboard = {revision: 7, ids: ["A", "B", "C"]};
 function compare(a, b) {
@@ -81,9 +81,9 @@ function compare(a, b) {
 console.log(JSON.stringify(compare(payroll, dashboard)));
 console.log(JSON.stringify(compare(payroll, {...dashboard, revision: 8})));
 </code></pre>
-<p data-kind="e" data-topic="Two missing names" data-for="Matching data revisions">The first line prints <code>[false,["D"],["C"]]</code>, showing D only in payroll and C only on the dashboard.</p>
-<p>Relabeling the revision changes the first flag to <code>true</code>. The names still differ. Rebuilding both lists requires one definition of “active,” one cutoff and one data snapshot.</p>
-<p data-kind="e" data-topic="Two teams for D" data-for="Counting each payment once">Now suppose both lists include A, B and D. Each employee receives $100. A and B belong to one team apiece. D belongs to two. Joining payments to team memberships gives D two rows.</p>
+<p data-kind="e" data-topic="Two missing names" data-for="Matching data revisions">The first output line, <code>[false,["D"],["C"]]</code>, shows mismatched revisions with employee D only in payroll and employee C only on the dashboard.</p>
+<p>Simply overwriting the dashboard’s revision tag to <code>8</code> flips the first boolean to <code>true</code> while the employee lists still disagree; reconciling both reports takes one shared definition of “active,” one cutoff timestamp, and one frozen snapshot.</p>
+<p data-kind="e" data-topic="Two teams for D" data-for="Counting each payment once">Even when both tables agree on the exact three employees (A, B, and D, each paid $100), a one-to-many (<code>1:N</code>) table join introduces a second bug called join fan-out: if A belongs to Sales, B belongs to Support, and D belongs to both teams, joining payments to team memberships turns D’s single $100 payment into two rows:</p>
 <pre><code class="language-js">const payments = [["A", 100], ["B", 100], ["D", 100]];
 const teams = {A: ["Sales"], B: ["Support"], D: ["Sales", "Support"]};
 const rows = payments.flatMap(([id, amount]) =&gt;
@@ -94,6 +94,6 @@ for (const report of [payments, rows]) {
               report.reduce((sum, r) =&gt; sum + r[1], 0));
 }
 </code></pre>
-<p data-kind="e" data-topic="An extra hundred dollars" data-for="Counting each payment once">The program prints <code>3 300</code> and then <code>3 400</code>. The count of distinct people stays at three while D’s payment enters the total twice.</p>
-<p data-kind="d" data-topic="Counting each payment once">Total the original payments first. If the teams agree to split D’s $100 equally, each team accounts for $150. Raise D’s payment to $120 and each team accounts for $160, matching the $320 payroll total.</p>
+<p data-kind="e" data-topic="An extra hundred dollars" data-for="Counting each payment once">The snippet prints <code>3 300</code> on the original payment table and <code>3 400</code> after the team join: the distinct headcount stays accurately at three while employee D’s $100 salary is quietly double-counted into the sum.</p>
+<p data-kind="d" data-topic="Counting each payment once">Always compute entity-level totals before any 1:N join, and apply an explicit allocation rule if costs split across teams: dividing D’s $100 equally allocates $150 to Sales and $150 to Support ($300 total), and raising D to $120 moves each team to $160 while still tying cleanly to the $320 payroll total.</p>
 <span id="quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-newspulse-cs310.html" rel="prev"><span aria-hidden="true">←</span> The last headline before the cutoff</a> <a href="blog-academic-writing-skill.html" rel="next">A shorter title, a harder choice <span aria-hidden="true">→</span></a></nav></article></main></body></html>

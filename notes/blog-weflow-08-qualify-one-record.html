@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An empty score column · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="18"><header class="opening"><small><a href="index.html#part-2">Memory and permissions</a> &nbsp; / &nbsp; 18</small>
-<h1>An empty score column</h1><p id="thought">A sales team asks a model to score ten companies in one list. The reply cuts off midway through the seventh entry. Six entries are complete, yet all ten scores are blank in the report. Which companies need <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html" data-hint="A completed review can lack the one opinion that matters for a decision. Identify the missing work before asking anyone to repeat it.">another review</a>?</p></header>
+<h1>An empty score column</h1><p id="thought">In WeFlow-Harness’s automated lead screener, a sales team asks a language model to score ten prospective buyer companies in one batch. When the response cuts off midway through the seventh company, strict JSON parsing rejects the whole list and leaves all ten score cells blank even though six companies finished cleanly. Once you split the run into one request per company, you still need to tell a genuine 0.0 rejection apart from a failed blank call so only unfinished records get <a class="wiki" href="blog-debate-engine-02-quorum-and-partial-review.html" data-hint="A completed review can lack the one opinion that matters for a decision. Identify the missing work before asking anyone to repeat it.">another review</a>.</p></header>
 <div class="prose">
 <figure id="score-retry" class="evidence paths" data-outline="Three companies, one request each" aria-labelledby="score-retry-name">
 <figcaption><strong id="score-retry-name">Three companies, one request each</strong> In this smaller example, C01 scores 0.8. C02 scores zero because it sells only restaurant equipment. Only C03 has no score.</figcaption>
@@ -18,11 +18,11 @@
 </dl>
 </figure>
 <span id="what-to-do-when-a-lead-screening-batch-comes-back-empty"></span>
-<p data-kind="c" data-topic="The empty lead list">In the WeFlow example, Forge compares prospective buyers with a product brief. Why did the report lose the first six scores? An early version saved the ten results together, only after it could read the whole list.</p>
-<p data-kind="e" data-topic="Six stranded scores" data-for="Independent replies">The reply starts with <code>[</code> and cuts off before the closing <code>]</code>. The parser expects a complete JSON list. It rejects the whole reply before the report can save a single score.</p>
+<p data-kind="c" data-topic="The empty lead list">Forge compares prospective industrial buyers against a product brief to help salespeople prioritize outreach. The first prototype tried to save prompt tokens by asking for all ten company scores in one JSON array and writing them to the database only after the entire list parsed.</p>
+<p data-kind="e" data-topic="Six stranded scores" data-for="Independent replies">When the output hit a token limit on entry seven, the string started with <code>[</code> and stopped before the closing <code>]</code>. Because a strict JSON parser refuses any truncated array, the job threw away all six completed company scores before saving a single row.</p>
 <h2 id="what-should-we-retry">Saving each company’s score separately</h2>
-<p data-kind="d" data-topic="Independent replies">Sending one request per company repeats the instructions ten times. It also lets the report save each valid reply as it arrives. If only the seventh call fails, nine rows can still appear.</p>
-<p data-kind="d" data-topic="Missing scores">Each reply records a buyer type, a reason, and a <code>fit_score</code> in <code>[0, 1]</code>. A score of <code>0.0</code> is a finished rejection; selective retry re-queues only records where the call failed and left <code>fit_score</code> as <code>None</code>.</p>
+<p data-kind="d" data-topic="Independent replies">Switching to one model call per company repeats the instructions ten times, yet it lets Forge commit each valid score in its own transaction the moment it arrives. If company seven truncates or times out, the other nine rows stay safely on disk.</p>
+<p data-kind="d" data-topic="Missing scores">Each completed reply stores a buyer type, a short reason, and a numeric <code>fit_score</code> from <code>0.0</code> to <code>1.0</code>. A score of <code>0.0</code> is a valid finished rejection (for example, a restaurant supplier that does not buy industrial valves), so <strong>selective retry</strong> re-queues only records whose call failed and left <code>fit_score</code> as <code>None</code>.</p>
 
 <figure class="kunling-figure" id="weflow-selective-retry-null-vs-zero-figure">
 <div class="diagram-scroll-frame"><a href="figures/weflow-selective-retry-null-vs-zero.svg"><img width="920" height="452" alt="Fork diagram showing per-company persistence saving C01 (0.8) for human review, keeping C02 (0.0) without retry, and retrying only C03 (None) using score is None." decoding="async" loading="eager" src="figures/weflow-selective-retry-null-vs-zero.svg"/></a></div>
@@ -67,10 +67,10 @@
 print([key for key, score in scores.items() if not score])
 print([key for key, score in scores.items() if score is None])
 </code></pre>
-<p data-kind="t" data-topic="Two Python tests" data-for="Missing scores">Both <code>0.0</code> and <code>None</code> fail a truth test. The first line therefore puts C02 and C03 back in the queue. The second asks whether the value <code>is None</code>. Only C03 returns.</p>
+<p data-kind="t" data-topic="Two Python tests" data-for="Missing scores">In Python, both <code>0.0</code> and <code>None</code> evaluate as falsy, so writing <code>if not score</code> accidentally re-queues finished non-buyer C02 alongside failed record C03. Testing explicitly with <code>if score is None</code> isolates C03 alone.</p>
 <h2 id="what-should-the-sales-team-see">What the sales team sees</h2>
-<p data-kind="d" data-topic="Progress and results">A salesperson needs two counts. How many leads look promising? How many companies have received a score?</p>
-<p data-kind="e" data-topic="One pending company" data-for="Progress and results">Here the screen can say “1 candidate · 2 of 3 companies scored.” C02 has a decision. C03 still needs one.</p>
+<p data-kind="d" data-topic="Progress and results">A clear report separates qualification counts from completion progress so salespeople know both how many leads look promising and how many companies still await a score.</p>
+<p data-kind="e" data-topic="One pending company" data-for="Progress and results">In our three-company example, the status bar reads “1 candidate · 2 of 3 companies scored,” making it obvious that C02 already received a zero while C03 is still pending.</p>
 <p data-kind="c" data-topic="Two open reports">Two colleagues open the same report. One requests another score for C03. What should the second see once that score arrives?</p>
 <details>
 <summary>Two clicks on the same company</summary>

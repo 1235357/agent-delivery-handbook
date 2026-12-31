@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>An unchanged total hid a regression · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="36"><header class="opening"><small><a href="index.html#part-5">Support and review</a> &nbsp; / &nbsp; 36</small>
-<h1>An unchanged total hid a regression</h1><p id="thought">A search update moves the guide to reading NFC tags into first place. The reboot guide slips to second. <a class="wiki" href="06-evaluation-labels-before-scores.html" data-hint="A search check can accept the right report and miss a wrong number. Give each question an expected answer and the evidence needed to support it.">Two of the three searches still put the right page first</a>. One developer now has to look farther.</p></header>
+<h1>An unchanged total hid a regression</h1><p id="thought">While building an offline FAQ search prototype for Zebra’s DataWedge 15.0 scanner documentation during our Northwestern Forge practicum, I filtered out common words like “just” and “after.” That tweak lifted the Near Field Communication (NFC) tag guide into first place, yet quietly pushed the post-reboot troubleshooting guide down to second. Because <a class="wiki" href="06-evaluation-labels-before-scores.html" data-hint="A search check can accept the right overall report while missing a broken individual answer. Pair each question with an expected answer and the exact evidence required.">two of the three test searches still put the right page first</a>, the summary total stayed flat even though a real developer’s query got worse.</p></header>
 <div class="prose">
 <figure id="three-queries" class="evidence paths" data-outline="Which question lost its first result?" aria-labelledby="three-queries-name">
 <figcaption><strong id="three-queries-name">Which question lost its first result?</strong> The first two versions each put the expected guide first twice. The improvement for NFC masks a loss on reboot.</figcaption>
@@ -19,12 +19,12 @@
 </dl>
 </figure>
 <span id="why-did-the-right-faq-rank-lower"></span>
-<p data-kind="c" data-topic="Why an average hides pain">For the developer whose scanner just restarted, only the reboot query matters. Its rank tells us something the total hides.</p>
-<p data-kind="e" data-topic="A reboot clue" data-for="Tracking each question">One developer’s question can be paraphrased as “My DataWedge Intent API call fails just after a reboot. What should I check?”</p>
-<p>“Just after” narrows the time of the failure. The search filter drops those common words. Comparing the individual results shows what changed alongside that filter.</p>
-<p data-kind="d" data-topic="Tracking each question">In the Forge × Zebra practicum at Northwestern, I tested three questions against 15 entries in the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/">DataWedge 15.0 FAQ</a>. Saving the top three results for each question let me follow the reboot guide through three versions of the search.</p>
+<p data-kind="c" data-topic="Why an average hides pain">If your handheld scanner just restarted and stopped delivering barcode scans, you do not care that another query improved. Only the rank of the reboot guide matters, and an aggregate score hides that slip.</p>
+<p data-kind="e" data-topic="A reboot clue" data-for="Tracking each question">Consider a developer asking, “My DataWedge Intent API call fails just after a reboot. What should I check?” (DataWedge’s Intent API is the Android messaging interface apps use to control the scanner.)</p>
+<p>The short phrase “just after” pinpoints when the bug happens, right during startup. A standard stop-word filter strips common words like “just” and “after,” so comparing each query’s rank before and after filtering shows the hidden cost of that rule.</p>
+<p data-kind="d" data-topic="Tracking each question">Inside our Northwestern Forge × Zebra practicum, I tested three representative developer queries across all 15 entries in the official <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/">DataWedge 15.0 FAQ</a>. Saving the top three returned pages for every query let me trace the reboot guide across three search prototypes instead of watching one blended average.</p>
 <h2 id="one-developer-gained-a-result-and-another-lost-first-place">Where the expected answer landed</h2>
-<p data-kind="c" data-topic="Reading the ranks">The table tracks the expected page for each question. A 1 means first place. A 2 means second. A result marked &gt;3 fell outside the saved results.</p>
+<p data-kind="c" data-topic="Reading the ranks">Each cell below records where the expected FAQ page landed for that query: <code>1</code> means first place, <code>2</code> means second place, and <code>&gt;3</code> means the right answer missed the saved top three completely.</p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -67,9 +67,9 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="The missing tag answer" data-for="Tracking each question">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/5b9861e2426065b7f202a878f70849c9a728eaa0/prototype/retrieval/comparison_v0.json">original search</a> returned three unrelated pages for Near Field Communication (NFC) tags, leaving the correct page’s true rank outside the saved top three.</p>
-<p data-kind="t" data-topic="One gain and one loss" data-for="Tracking each question">After <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/5b9861e2426065b7f202a878f70849c9a728eaa0/prototype/retrieval/comparison_v1.json">the filter removed common words</a>, the NFC guide rose to first. A page about multithreaded calls overtook the reboot guide. Restoring just the timing words in a new run would help isolate their effect.</p>
-<p data-kind="d" data-topic="Credit by position">Mean reciprocal rank at 3 gives 1 point for first place, ½ for second, ⅓ for third, and 0 for a miss: NFC gained +1.00 while reboot lost −0.50, lifting the three-query mean from 0.67 to 0.83 while Top-1 stayed flat at 2/3.</p>
+<p data-kind="e" data-topic="The missing tag answer" data-for="Tracking each question">The <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/5b9861e2426065b7f202a878f70849c9a728eaa0/prototype/retrieval/comparison_v0.json">original baseline search (v0)</a> returned three unrelated entries when asked about Near Field Communication (NFC) tap-to-scan tags, pushing the right guide completely outside the saved top three. (In row 1, DWDemo is Zebra’s built-in test app used to check whether scans reach the device at all.)</p>
+<p data-kind="t" data-topic="One gain and one loss" data-for="Tracking each question">After <a href="https://github.com/1235357/zebra-techdocs-practicum/blob/5b9861e2426065b7f202a878f70849c9a728eaa0/prototype/retrieval/comparison_v1.json">v1 stripped common stop words</a>, the NFC guide jumped to first place, yet an unrelated page about multithreaded API calls overtook the reboot guide. Testing a run that restores only those timing words would isolate how much damage stripping “just after” caused.</p>
+<p data-kind="d" data-topic="Credit by position"><strong>Mean reciprocal rank</strong> at 3 (MRR@3) scores each query as 1 point for first place, ½ for second, ⅓ for third, and 0 for a miss, then averages across queries. Here NFC gained +1.00 while reboot lost −0.50, lifting the three-query average from 0.67 to 0.83 even as first-place accuracy stayed flat at 2/3.</p>
 
 <figure class="kunling-figure" id="zebra-per-query-rank-regression-figure">
 <div class="diagram-scroll-frame"><a href="figures/zebra-per-query-rank-regression.svg"><img width="920" height="452" alt="Fork diagram showing three DataWedge FAQ queries from v0 to v1 and v2: query 1 stays at #1, NFC query 2 jumps from &gt;3 to #1 (+1.00), and reboot query 3 slips from #1 to #2 (-0.50) when stop-word filtering strips 'just after'." decoding="async" loading="eager" src="figures/zebra-per-query-rank-regression.svg"/></a></div>
@@ -77,7 +77,7 @@
 <figcaption>Figure 1 · Watching aggregate Top-1 (<code>2/3 → 2/3</code>) or MRR@3 (<code>0.67 → 0.83</code>) hid the reboot regression in <code>v1</code>. Diffing per-query ranks exposed the stripped timing phrase <code>"just after"</code>.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/zebra-per-query-rank-regression.drawio" download>Draw.io ↓</a><a href="figures/zebra-per-query-rank-regression.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 <h2 id="what-should-the-support-screen-say">Three results can still leave someone stuck</h2>
-<p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">A timeout calls for a retry. An empty list suggests trying other words. Three results look more promising, yet all three missed the expected guide in the first NFC search.</p>
+<p data-kind="t" data-topic="Three search outcomes" data-for="Feedback on relevance">A search interface handles three very different states. A network timeout calls for a retry, and an empty list prompts the user to try different terms. Returning three hits looks healthy on screen, yet in our v0 NFC search all three returned links missed the answer completely.</p>
 <pre><code class="language-python">def message(results):
     if results is None:  # the request timed out in this example
         return "Search timed out. Try again."
@@ -88,12 +88,12 @@
 for result in (None, [], ["A", "B", "C"]):
     print(message(result))
 </code></pre>
-<p data-kind="d" data-topic="Feedback on relevance">An offline test has an answer key. A live search box needs a way for readers to report that none of the links helped.</p>
+<p data-kind="d" data-topic="Feedback on relevance">An offline benchmark knows which page is right because it holds an answer key. A live developer search box has no answer key, so it needs a simple feedback button letting users flag when none of the top links solved their issue.</p>
 <h2 id="why-a-short-heading-can-beat-a-long-answer">Why a short heading can beat a long answer</h2>
-<p data-kind="d" data-topic="Weighting page headings">Version 2 counts a query word once per field, even if the body repeats it six times. Inverse document frequency (IDF) gives rarer words more weight.</p>
-<p>For entry <code>d</code>, sets <code>H</code> and <code>B</code> hold the distinct heading and body words. Each field sums the IDF weights of terms <code>t</code> matching query <code>q</code>, divides by the square root of its distinct word count, and doubles the heading contribution before adding the body.</p>
+<p data-kind="d" data-topic="Weighting page headings">To fix the ranking in version 2, I deduplicated query matches so a word counts at most once inside a heading or body, preventing a long answer from winning merely by repeating one keyword six times. Each matched term is weighted by Inverse Document Frequency (IDF), which rewards rare, specific words like “NFC” or “reboot” more than generic words appearing across every FAQ.</p>
+<p>For each FAQ entry <code>d</code>, sets <code>H</code> and <code>B</code> store the distinct words in its heading and body. Each field sums the IDF weights of query words <code>t</code> that match it, divides by the square root of that field’s distinct word count (so concise matches score higher), and gives heading matches twice the weight of body matches.</p>
 <div class="math-formula"><code>Score(q, d) = 2 × (Σ IDF(t ∈ q∩H) / √|H|) + (Σ IDF(t ∈ q∩B) / √|B|)</code></div>
-<p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">Suppose two entries each match three equally weighted words. The first earns <code>3 / √4 = 1.50</code> from its body alone. The second earns <code>2 × (2 / √4)</code> from its heading plus <code>1 / 3</code> from its nine-word body, winning at 2.33.</p>
+<p data-kind="e" data-topic="Three equal matches" data-for="Weighting page headings">Suppose two FAQ entries both match three equally weighted query words. Entry A matches all three inside a four-word body and zero in its heading, earning <code>3 / √4 = 1.50</code>. Entry B matches two words in a four-word heading plus one word in a nine-word body, earning <code>2 × (2 / √4) + 1 / √9 = 2.33</code> and taking first place.</p>
 <pre><code class="language-python">import math
 
 def score_faq(q_terms: set[str], heading: set[str], body: set[str], idf: dict[str, float]) -&gt; float:

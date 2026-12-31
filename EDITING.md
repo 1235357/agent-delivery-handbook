@@ -1,6 +1,20 @@
 # Editing a chapter for a reader who just arrived
 
+Every chapter in this handbook must work as a standalone, plain-English engineering article for a reader arriving cold from the portfolio or a search link. Read [AGENTS.md](AGENTS.md) and [docs/STANDALONE-CHAPTER-CONTRACT.md](docs/STANDALONE-CHAPTER-CONTRACT.md) alongside this guide before making structural edits.
+
 The [cover](notes/index.html) opens with Agent Continue and offers three short examples. A number changes when one row comes back, a working service refuses a browser and two apparently different votes agree. A new story belongs on the cover if its opening picture makes a different problem easier to understand. Keep earlier links working when replacing a selection.
+
+## Start with the standalone chapter brief
+
+Each chapter (`"1"` through `"51"`) has a typed `ChapterBrief` entry in [notes/chapter-context.json](notes/chapter-context.json), validated by [chapter_domain.py](chapter_domain.py) and embedded into `window.bookGraph` by `network.py`. `notes/reader.js` renders this brief immediately below `<header class="opening">` as `<section class="chapter-brief" aria-label="Before you read">`:
+
+- **Project and role:** Name the exact project and state honestly whether it is a solo tool, a team practicum, or a course prototype.
+- **What this system does / What just went wrong:** Explain the tool and the exact moment before failure in plain English (`>= 60` characters each), assuming zero prior knowledge of the codebase.
+- **Step-by-step flow:** Provide 3 to 4 concrete hops (`state` in `ok`, `warn`, `fail`, `fix`) showing what succeeded and where the failure started. Avoid bare 3-word sequence pills.
+- **Terms in this note:** Define 2 to 4 insider codes, acronyms, or domain terms (`>= 25` characters each) before the reader hits them in prose.
+- **Engineering trade-off:** State the **First instinct**, **Rule enforced**, and **Trade-off accepted** (`>= 30` characters each).
+
+Avoid em-dashes (`—`) and AI filler clichés in chapter briefs and `#thought` leads. Keep SVG figure version labels and `.figure-transcript` blocks synchronized with the current release (`chapter_domain.py` rejects stale `v6.3.0` tags automatically).
 
 ## Try the picture first
 
@@ -42,8 +56,8 @@ Write one glossary entry for each chapter in [concepts.json](notes/concepts.json
 
 ## Before publishing
 
-1. Read the opening and picture without the implementation details. Identify the action, its consequence and who did the work. Label proposed designs, examples and measurements where the distinction matters. The [writing guide](https://github.com/1235357/research-english-academic-paper-writing-guide/tree/00ff354) gives the same priority to figures and captions.
-2. Run `python -B network.py`, `python -B network.py --check` and `python -B check.py`. Check the portfolio snapshot when a title, lead, URL or chapter connection changes.
+1. Read the opening, standalone brief, and picture without the implementation details. Identify what the system does, what the user tried, its consequence and who did the work. Label proposed designs, examples and measurements where the distinction matters. The [writing guide](https://github.com/1235357/research-english-academic-paper-writing-guide/tree/00ff354) gives the same priority to figures and captions.
+2. Run `python -B chapter_domain.py --check`, `python -B network.py`, `python -B network.py --check` and `python -B check.py`. Check the portfolio snapshot (`scripts/check-project-sources.py`) when a title, lead, URL or chapter connection changes.
 3. Open a concept from another chapter. Follow an example back to its idea. Verify each occurrence of a repeated citation points to its own sentence. On a phone, check the list and the chapter outline independently.
 4. Hover, tab, dismiss with Escape and try enlarged text in both themes. Keep [hovered material reachable](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). Check motion and native controls against [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance).
 

@@ -3,24 +3,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The last headline before the cutoff · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="48"><header class="opening"><small><a href="index.html#part-6">Video, data and writing</a> &nbsp; / &nbsp; 48</small>
-<h1>The last headline before the cutoff</h1><p id="thought">An earnings headline arrives in New York at 5:30 p.m. The stock market closed at 4 p.m. Both events have the same date. A <a class="wiki" href="blog-newspulse-02-keep-the-run-together.html" data-hint="Even with a valid cutoff, a change in dates can pair three months of news with one month of prices. Record the settings for every stage.">backtest</a> that groups by date could give a simulated trader a headline from the future.</p></header>
+<h1>The last headline before the cutoff</h1><p id="thought">In NewsPulse, our Northwestern CS 310 serverless AWS pipeline that tests whether financial headlines predict short-term stock moves, an earnings story arrives in New York at 5:30 p.m., ninety minutes after the stock market closed at 4:00 p.m., yet both events carry the same calendar date. Any <a class="wiki" href="blog-newspulse-02-keep-the-run-together.html" data-hint="Even with a valid time cutoff, changing the lookback box mid-workflow can accidentally pair 90 days of news with 30 days of prices unless every stage pins its run settings.">backtest</a> that buckets news strictly by calendar date risks handing a simulated trader headlines from the future.</p></header>
 <div class="prose"><p><a id="newspulse-cs-310-pipeline-staged-aws-lambda-execution-walk-forward-backtests-and-honest-demo-boundaries"></a></p>
 <span id="when-newspulse-can-use-a-headline-in-its-backtest"></span>
 
-<p data-kind="c" data-topic="The project decision">Our Northwestern CS 310 team built NewsPulse to explore whether headlines could help predict the next day’s price movement. I wrote the signal handler and the Python command-line client. A prediction needs a record of what was available when it was made.</p>
-<p data-kind="d" data-topic="Information available at decision time">Using later information for an earlier decision introduces <strong>look-ahead bias</strong>. Because our free news feed stored UTC calendar dates without intraday arrival timestamps, Monday’s bucket can still include stories published after the 4 p.m. New York close, a boundary I surfaced explicitly instead of claiming live trading readiness.</p>
+<p data-kind="c" data-topic="The project decision">Our Northwestern CS 310 team (Hong-ming Tan, Jintao Wang, and I) built NewsPulse to explore whether scored news headlines help predict stock returns over the next few trading days. I implemented the signal Lambda handler and Python CLI client, where every historical backtest must record exactly which facts existed at decision time.</p>
+<p data-kind="d" data-topic="Information available at decision time">Allowing future information to influence an earlier simulated trade creates <strong>look-ahead bias</strong>. Because our free news feed only stored Coordinated Universal Time (UTC) calendar dates without exact minute-by-minute arrival timestamps, Monday’s date bucket can still include stories published after New York’s 4:00 p.m. close, a limitation I documented openly rather than claiming live trading readiness.</p>
 <p><a id="1-three-stage-serverless-architecture-op-1-op-3"></a></p>
 <h2 id="three-stage-serverless-pipeline">Why the client makes three calls in order</h2>
-<p data-kind="d" data-topic="Dependencies between calls">The Python client invokes three AWS Lambda handlers in strict order because each stage reads what the prior call stored in DynamoDB:</p>
-<ol><li><strong>Analyze</strong> scores incoming headlines and saves the articles and daily sentiment.</li>
-<li><strong>Correlation</strong> combines those daily scores with market prices and saves the price history.</li>
-<li><strong>Signal</strong> reads both histories to fit a decision rule and score predictions.</li></ol>
-<p>The Signal step reads the prices that Correlation saved. If that write fails, the client stops before evaluating an incomplete price history.</p>
+<p data-kind="d" data-topic="Dependencies between calls">The Python client invokes three AWS Lambda serverless functions in strict sequence because each stage depends on records the previous stage saved into Amazon DynamoDB (our cloud key-value database):</p>
+<ol><li><strong>Analyze</strong> scores incoming headlines and stores the articles alongside daily average sentiment.</li>
+<li><strong>Correlation</strong> reads those daily sentiment scores, fetches daily stock prices, and caches the price history.</li>
+<li><strong>Signal</strong> reads both stored histories to fit a rolling decision rule and backtest predictions against a simple always-up baseline.</li></ol>
+<p>Because Signal relies directly on the price cache written by Correlation, any failed write halts the client immediately instead of scoring an incomplete history.</p>
 
 <figure class="kunling-figure" id="newspulse-serverless-pipeline-figure">
 <div class="diagram-scroll-frame"><a href="figures/newspulse-serverless-pipeline.svg"><img width="1160" height="660" alt="Client calls Analyze, Correlation, and Signal sequentially over DynamoDB while separating prior-data signal fitting from demo modes." decoding="async" loading="eager" src="figures/newspulse-serverless-pipeline.svg"/></a></div>
@@ -49,14 +49,14 @@
 </tr>
 <tr>
 <td><strong>Signal</strong></td>
-<td>Reads the saved values and fits delays of 1–3 days using earlier data</td>
+<td>Reads the saved values and fits delays of 1 to 3 days using earlier data</td>
 <td>Latest signal and accuracy compared with always predicting an increase</td>
 </tr>
 </tbody>
 </table></div>
 <p><a id="2-worked-causal-boundary-walk-forward-window-at-day-t"></a></p>
 <h2 id="walk-forward-causal-window-at-day-t">What Monday’s score can use</h2>
-<p data-kind="d" data-topic="Setting the baseline">For day <code>t</code>, the program fits its rule using the preceding 30 calendar days. The mean and standard deviation of earlier sentiment scores show how unusual today’s score is. A closing price one to three trading days later determines the outcome. More than one news date can lead to the same trading day, so counting forecasts can give a larger number than counting distinct price dates.</p>
+<p data-kind="d" data-topic="Setting the baseline">For each decision day <code>t</code>, the backtester fits its sentiment baseline strictly over the preceding 30 calendar days: it calculates the mean and standard deviation of earlier sentiment to see how unusual today’s score is (its Z-score), then grades the prediction against a closing price one to three trading days later. Because weekend and weekday news dates can both map onto the next open trading day, total scored forecasts can exceed distinct market dates.</p>
 
 <figure class="kunling-figure" id="newspulse-walkforward-window-figure">
 <div class="diagram-scroll-frame"><a href="figures/newspulse-walkforward-window.svg"><img width="1160" height="660" alt="Timeline separating prior fit window, decision-date UTC sentiment feature, and later trading-day target return." decoding="async" loading="eager" src="figures/newspulse-walkforward-window.svg"/></a></div>
@@ -76,7 +76,7 @@
 <tbody>
 <tr>
 <td>Sentiment and returns over the 30 days before Monday</td>
-<td>Set the delay (<code>1–3</code> days) and baseline</td>
+<td>Set the delay (<code>1 to 3</code> days) and baseline</td>
 </tr>
 <tr>
 <td>Monday’s UTC headlines</td>
@@ -92,7 +92,7 @@
 </tr>
 </tbody>
 </table></div>
-<p data-kind="e" data-topic="Changing Tuesday’s news" data-for="Setting the baseline">Earlier scores of 1 and 3 have mean 2 and population standard deviation 1, placing Monday’s 4 two standard deviations above average, so changing Tuesday from 5 to 500 must leave Monday untouched.</p>
+<p data-kind="e" data-topic="Changing Tuesday’s news" data-for="Setting the baseline">To verify that future days never bleed backward into the rolling baseline, check this invariance test: if Thursday and Friday scored 1 and 3 (mean 2, standard deviation 1), Monday’s score of 4 sits exactly 2.0 standard deviations above average, so mutating Tuesday’s future score from 5 to 500 must leave Monday’s Z-score untouched:</p>
 <pre><code class="language-python">from statistics import mean, pstdev
 
 def score(values, t):
@@ -112,11 +112,11 @@ assert before == after == 2.0
 <p><a id="3-why-the-public-demo-separates-synthetic-mode-from-live-aws-api-mode"></a>
 <a id="4-concrete-stage-to-stage-json-contracts-op-1-op-2-op-3"></a></p>
 <h2 id="json-contract-and-denominator-guards">Why 270 articles produce 20 predictions</h2>
-<p data-kind="e" data-topic="Ninety sample days" data-for="Counting comparable predictions">The public console’s sample contains 270 articles across 90 days of AAPL data. Several articles share a date. Grouping them by day and matching those dates to prices leaves 72 trading days. Only 20 predictions enter the comparison.</p>
+<p data-kind="e" data-topic="Ninety sample days" data-for="Counting comparable predictions">In the public console’s built-in Apple (<code>AAPL</code>) sample, 270 headlines span 90 calendar days. Grouping multiple headlines onto each date and joining against open market days narrows the table to 72 trading days, and after skipping neutral calls and boundary days only 20 concrete predictions enter the accuracy score:</p>
 <pre><code class="language-json">{"ticker":"AAPL","signal":"neutral","backtest_days":20,"backtest_accuracy":0.45,"baseline_accuracy":0.55}
 </code></pre>
-<p data-kind="d" data-topic="Counting comparable predictions">Both the strategy and the always-up baseline skip neutral calls, missing future returns, and flat prices. Across those same 20 predictions, the rule got 9 right while always predicting an increase got 11.</p>
-<p data-kind="t" data-topic="A second sample" data-for="Counting comparable predictions">On a second set of weekday inputs, the order flipped: the rule got 11 of 14 right against 5 for the baseline, with both scored on the exact same 14 cases.</p>
+<p data-kind="d" data-topic="Counting comparable predictions">Both the sentiment strategy and the always-up baseline are evaluated on the exact same denominator, skipping neutral calls, missing future returns, and flat closing prices. On those 20 scored calls, the rule got 9 right (45%) while always predicting up got 11 (55%).</p>
+<p data-kind="t" data-topic="A second sample" data-for="Counting comparable predictions">On a second weekday test sample, that ranking reversed: the sentiment rule got 11 of 14 right versus 5 of 14 for the always-up baseline, with both graded on the exact same 14 cases so small-sample swings stay transparent.</p>
 <p><a id="failure-mode-guards-across-serverless-hops"></a></p>
 <h3 id="incomplete-window-guards">When the program skips a day</h3>
 <p data-kind="c" data-topic="Incomplete histories">Missing price records trigger a request to rerun Correlation, while Signal skips any day with too few prior observations or zero variation in earlier sentiment.</p>

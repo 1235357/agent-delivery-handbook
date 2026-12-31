@@ -3,19 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The cost of a longer conversation · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=3edee0eddf08" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=cfb03f10a523" defer></script><link rel="stylesheet" href="edition.css?v=42312ace85ae"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=996aeb42e626" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=c9fdd2a627dd" defer></script><link rel="stylesheet" href="edition.css?v=e77427935883"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
 <main id="main"><article data-note="29"><header class="opening"><small><a href="index.html#part-4">Running models locally</a> &nbsp; / &nbsp; 29</small>
-<h1>The cost of a longer conversation</h1><p id="thought">You paste a long server log into chat. A follow-up asks for just the line number. Why might that short question take nearly as long as the first? Start with the <a class="wiki" href="blog-strata-01-moe-offload.html" data-hint="Some weights can stay in host memory while the graphics card does part of the computation. The space left on both devices limits what else can stay loaded.">memory left after loading the model</a>.</p></header>
+<h1>The cost of a longer conversation</h1><p id="thought">Strata runs long-context local language models up to 262,144 tokens on workstation hardware. When you paste a huge server log into chat and ask a five-word follow-up for a line number, that short question can still take nearly as long as the first turn if the server could not keep the earlier prompt state in memory. How much conversation fits without re-reading the log depends directly on the <a class="wiki" href="blog-strata-01-moe-offload.html" data-hint="Some weights can stay in host memory while the graphics card does part of the computation. The space left on both devices limits what else can stay loaded.">memory left after loading the model</a>.</p></header>
 <div class="prose"><p><a id="heterogeneous-local-llm-ch-02-262k-context-budgeting-deltanet-int8-kv-4-token-mtp"></a></p>
 <span id="strata-context-how-much-memory-does-a-longer-prompt-need"></span>
-<p data-kind="d" data-topic="Reusing the opening tokens">The model reads pieces of text called tokens. It may need to read the entire log again before answering five new words. <strong>Prefix reuse</strong> lets it resume from an earlier point when the opening tokens match and their saved state still fits in memory.</p>
+<p data-kind="d" data-topic="Reusing the opening tokens">Language models read text in small chunks called tokens. Without saved state, every follow-up turn forces the server to re-read the entire pasted log before answering five new words. <strong>Prefix reuse</strong> lets the server skip straight to the new question whenever the opening tokens match and their saved attention state still fits in memory.</p>
 <p><a id="1-hybrid-deltanet-two-tier-int8-kv-paging-4-token-mtp"></a></p>
 <h2 id="1-visual-walkthrough-hybrid-state-int8-kv-4-token-mtp">What the server keeps from the first question</h2>
-<p data-kind="d" data-topic="The growing cache">Each full-attention layer saves a key and a value for each token in the key-value (KV) cache. Holding the layer size and storage format fixed, twice as many tokens require twice the raw cache space.</p>
-<p data-kind="t" data-topic="The fixed alternative" data-for="The growing cache">Recurrent layers such as DeltaNet update a fixed-size state instead, so only the attention layers grow toward 262,144 tokens in Figure 1.</p>
+<p data-kind="d" data-topic="The growing cache">Inside every full-attention layer, the server saves a key vector and a value vector for each token it reads in the key-value (KV) cache. Holding layer width and numeric precision fixed, doubling the conversation length doubles the raw KV cache bytes.</p>
+<p data-kind="t" data-topic="The fixed alternative" data-for="The growing cache">Hybrid architectures soften that growth: recurrent layers such as DeltaNet compress past text into a fixed-size state vector, so only the full-attention layers expand as prompts stretch toward 262,144 tokens in Figure 1.</p>
 
 <figure class="kunling-figure" id="strata-kv-mtp-figure">
 <div class="diagram-scroll-frame"><a href="figures/strata-deltanet-kv-mtp-262k.svg"><img width="1160" height="640" alt="Hybrid DeltaNet and attention memory diagram combining two KV cache tiers with four-token candidate verification." decoding="async" loading="eager" src="figures/strata-deltanet-kv-mtp-262k.svg"/></a></div>
@@ -25,9 +25,9 @@
 
 <p><a id="exact-context-speculation-flags-on-node-b-a5000-standby"></a></p>
 <h2 id="2-kv-cache-math-knob-trade-offs">How much space a longer log takes</h2>
-<p data-kind="e" data-topic="Counting one token" data-for="The growing cache">With 16 attention layers, eight KV heads, and 128 elements per vector, one token needs 16 × 8 × 128 × 2 = 32,768 numbers: 32 KiB at one byte each, or 64 KiB at two.</p>
+<p data-kind="e" data-topic="Counting one token" data-for="The growing cache">In a sample model with 16 attention layers, 8 KV heads, and 128 numbers per head, a single token stores <code>16 × 8 × 128 × 2 = 32,768</code> values (counting both key and value tensors): 32 KiB at 1 byte per number, or 64 KiB at 2 bytes.</p>
 <div class="math-formula"><code>32,768 tokens × 32 KiB per token = 1 GiB</code></div>
-<p data-kind="c" data-topic="Two parts of the wait">The code compares 32,768 and 262,144 tokens, then counts surviving draft predictions during decode.</p>
+<p data-kind="c" data-topic="Two parts of the wait">The short script below computes raw KV cache footprints at 32,768 and 262,144 tokens, then measures how many speculated tokens survive verification during decoding.</p>
 <pre><code class="language-python">def kv_gib(tokens: int, bytes_per_elem: int, layers: int = 16, heads: int = 8, dim: int = 128) -&gt; float:
     return (layers * tokens * heads * dim * 2 * bytes_per_elem) / (1024 ** 3)
 
@@ -38,16 +38,16 @@ for n in (32_768, 262_144):
     print(n, kv_gib(n, 1), kv_gib(n, 2))
 print(accepted_prefix([True, True, False, True]))
 </code></pre>
-<p data-kind="t" data-topic="Two storage formats" data-for="The growing cache">Eight-bit integer (INT8) takes 1 GiB at 32,768 tokens and 8 GiB at 262,144, half the 2 GiB and 16 GiB required by 16-bit floating-point (FP16) before paging overhead.</p>
+<p data-kind="t" data-topic="Two storage formats" data-for="The growing cache">Storing cache values as 8-bit integers (INT8, 1 byte each) needs 1 GiB at 32,768 tokens and 8 GiB at 262,144 tokens, cutting memory in half compared with 16-bit floating point (FP16, 2 bytes each) at 2 GiB and 16 GiB before paging overhead.</p>
 <h2 id="why-the-fourth-guess-can-be-right-and-still-get-discarded">Why the fourth guess can be right and still get discarded</h2>
-<p data-kind="e" data-topic="A changed verb" data-for="Consecutive predictions">Now follow the reply as the model writes it. Imagine a draft that proposes four words, “request 42 failed yesterday.” The verifier agrees on the first two and expects “succeeded” in third place.</p>
-<p data-kind="d" data-topic="Consecutive predictions">Multi-token prediction (MTP) checks several draft tokens together yet keeps only the prefix before the first mismatch:</p>
+<p data-kind="e" data-topic="A changed verb" data-for="Consecutive predictions">Prompt cache sizing covers reading your input; speculative decoding tries to speed up writing the answer. Imagine a draft head proposes four words in one pass: “request 42 failed yesterday.” The main model agrees on “request” and “42,” yet chooses “succeeded” in third place.</p>
+<p data-kind="d" data-topic="Consecutive predictions">Multi-token prediction (MTP) checks several proposed tokens in parallel, yet can commit only the uninterrupted prefix before the very first disagreement:</p>
 <ol>
-<li>The draft proposes “request,” “42,” “failed,” and “yesterday.”</li>
+<li>The draft proposes four tokens: “request,” “42,” “failed,” and “yesterday.”</li>
 <li>The verifier accepts “request” and “42,” then replaces “failed” with “succeeded.”</li>
-<li>Because “yesterday” depended on “failed,” position four must be re-checked from the mismatch onward.</li>
+<li>Because “yesterday” was guessed assuming the word before it was “failed,” position four must be discarded and recomputed after “succeeded.”</li>
 </ol>
-<p>The helper returns <strong>2</strong>. Because prompt reading drives time to first token (TTFT) while MTP governs decode pace, track each setting below with its own metric.</p>
+<p>That is why <code>accepted_prefix([True, True, False, True])</code> returns <strong>2</strong> rather than 3. Because reading the prompt governs time to first token (TTFT) while MTP governs output decode pace, measure each knob with its own metric below.</p>
 <p><a id="2-worked-trade-off-table-where-each-knob-pays-off-and-where-it-hurts"></a></p>
 <div aria-label="Scrollable data table" class="reading-table" role="region" tabindex="0"><table>
 <thead>
@@ -81,8 +81,8 @@ print(accepted_prefix([True, True, False, True]))
 </tbody>
 </table></div>
 <h2 id="3-applied-in-my-project">How Strata budgets memory for longer prompts</h2>
-<p data-kind="c" data-topic="Strata and the simulator">Two numbers on the <a href="https://1235357.github.io/projects/heterogeneous-systems.html">standby worker</a> caught my eye. The context limit was <strong>262,144 tokens</strong>. The GPU cache setting was <strong>32,768 tokens</strong>. If I had budgeted for the entire conversation on the graphics card, I would have reserved eight times as many token slots as the worker called for.</p>
-<p data-kind="e" data-topic="A split cache" data-for="The growing cache">I can show the difference in <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a>. Keep the default 192 expert slots and INT8. Move the prompt from 32K to 34K. The GPU cache stays at 2,368 MiB. The extra 2K adds 148 MiB to system memory. At 262K that portion reaches 16.62 GiB.</p>
-<p data-kind="c" data-topic="Checking the workstation">Why does the lab give a different number from Figure 1? The figure counts raw values for one example model. The lab rounds the two settings to 262K and 32K and budgets 74 MiB per thousand tokens. To check an actual request I would still need the <a href="blog-strata-01-moe-offload.html">allocation record</a>, the <a href="qwen-serving-cutover.html">worker that answered</a> and the time to its first token.</p>
+<p data-kind="c" data-topic="Strata and the simulator">Two numbers on my <a href="https://1235357.github.io/projects/heterogeneous-systems.html">standby worker</a> look contradictory at first glance: the worker advertises a <strong>262,144-token</strong> context window, yet reserves only <strong>32,768 tokens</strong> of KV cache on the graphics card. Trying to hold all 262K tokens directly in VRAM would reserve eight times more GPU cache than the card can spare.</p>
+<p data-kind="e" data-topic="A split cache" data-for="The growing cache">You can watch the two-tier split happen in <a href="https://1235357.github.io/browser-rag/systems-lab.html#sl-cell-strata">Systems Lab</a>. Keep 192 expert slots and INT8 enabled, then nudge the prompt from 32K to 34K tokens: GPU cache stays flat at 2,368 MiB while the extra 2K tokens add 148 MiB in host RAM, scaling up to 16.62 GiB in RAM at 262K tokens.</p>
+<p data-kind="c" data-topic="Checking the workstation">Notice why the simulator’s numbers differ from Figure 1: Figure 1 calculates raw tensor bytes for a clean 16-layer textbook example, whereas Systems Lab models the standby worker at 74 MiB per thousand tokens across rounded 32K and 262K tiers. To verify an actual production turn, I still check the <a href="blog-strata-01-moe-offload.html">allocation record</a>, <a href="qwen-serving-cutover.html">which worker answered</a>, and measured TTFT.</p>
 <p><a id="3-honest-boundary-unseen-diagnostic-self-check"></a></p>
 <span id="4-quick-unseen-self-check"></span></div><nav class="turn" aria-label="Next and previous"><a href="blog-strata-01-moe-offload.html" rel="prev"><span aria-hidden="true">←</span> Where the model weights live</a> <a href="qwen-serving-cutover.html" rel="next">A fast reply from the standby model <span aria-hidden="true">→</span></a></nav></article></main></body></html>

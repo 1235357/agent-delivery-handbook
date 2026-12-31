@@ -126,7 +126,9 @@ def check_sanitization():
 
 
 def main():
+    import chapter_domain
     from network import render
+    briefs = chapter_domain.validate_briefs(ROOT)
     require(render() == (ROOT / "notes/network.js").read_text(encoding="utf8"),
             "Rebuild the chapter graph with python -B network.py")
     if sys.version_info < (3, 10):
@@ -333,6 +335,7 @@ def main():
     print(json.dumps(dict(
         passed=results,
         total_tests=sum(results.values()),
+        chapter_briefs=len(briefs),
         html=len(pages),
         local_links=checked,
         style_links=style_links,

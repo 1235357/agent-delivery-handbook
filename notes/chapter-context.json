@@ -1,0 +1,2603 @@
+{
+  "1": {
+    "project": "Financial RAG",
+    "role": "Independent project · Python retrieval API & browser lab",
+    "what_it_is": "Financial RAG is a question-answering tool for SEC filings like NVIDIA annual reports. Instead of feeding an entire PDF into an AI model on every question, it parses the filing once into a searchable index snapshot and sends only the matching passages with their page locations.",
+    "why_this_happened": "A reader asked for NVIDIA's fiscal 2025 revenue ($130,497 million) and received a cited answer. A follow-up question about fiscal 2024 pointed to the exact same table row, exposing how reusing an index without preserving column headings can mix up neighboring fiscal years.",
+    "visual_steps": [
+      {
+        "step": "1. Build snapshot once",
+        "detail": "Parse the PDF into passages with page numbers, text spans, and a SHA-256 content digest.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Query asks for FY2025",
+        "detail": "Encode the question with the pinned embedding model and rank stored passages by similarity.",
+        "state": "ok"
+      },
+      {
+        "step": "3. Adjacent column drifts",
+        "detail": "Both 2025 and 2024 share one revenue row, so a split heading lets the model quote $60,922M for 2025.",
+        "state": "warn"
+      },
+      {
+        "step": "4. Inspect evidence first",
+        "detail": "Return ranked (text, source) pairs with generation off by default, or REFUSE below the 0.78 cutoff.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "RAG",
+        "plain": "Retrieval-augmented generation: searching an external document store first and handing matching passages to an AI model."
+      },
+      {
+        "term": "Index snapshot",
+        "plain": "A saved, versioned copy of searchable passages, vectors, and page offsets built once from a source PDF."
+      },
+      {
+        "term": "Prefill",
+        "plain": "The pass where a language model reads every token in your prompt before writing the first word of its reply."
+      },
+      {
+        "term": "SHA-256",
+        "plain": "A cryptographic fingerprint computed from a file's bytes so any silent edit changes the digest immediately."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Re-parse the PDF or stuff the full filing into every prompt so nothing is missed, which burns tokens and hides which chunk changed.",
+      "rule": "Separate offline index building from online querying, pin the encoder and SHA-256 digest, and inspect retrieved passages before drafting.",
+      "cost": "Top-k passage limits can drop a table heading ranked sixth, and every revised filing requires an explicit index rebuild."
+    }
+  },
+  "2": {
+    "project": "Financial RAG",
+    "role": "Independent project · Python retrieval API & browser lab",
+    "what_it_is": "Financial RAG exposes a FastAPI endpoint (/v1/query) that searches indexed financial filings and optionally asks a language model to draft a cited answer for a browser dashboard.",
+    "why_this_happened": "Two readers both saw a blank answer box on screen. For the first reader, search finished cleanly and found no supporting passage. For the second, search found the right table before the drafting model timed out, yet an untyped empty reply left both readers guessing.",
+    "visual_steps": [
+      {
+        "step": "1. Validate request first",
+        "detail": "Check the bearer token and reject unknown parameters like top_k with HTTP 422 before running search.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Search returns passages",
+        "detail": "Retrieve matching table passages statelessly and echo X-Request-ID into headers and logs.",
+        "state": "ok"
+      },
+      {
+        "step": "3. Drafting stage fails",
+        "detail": "The optional language model times out or raises an outage error after evidence was already found.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Return typed contract",
+        "detail": "Emit HTTP 503 or 504 with error_code while keeping the retrieved evidence array visible on screen.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "HTTP 422",
+        "plain": "Unprocessable Entity: the server rejected unsupported or malformed fields (such as top_k) before running business logic."
+      },
+      {
+        "term": "HTTP 503 / 504",
+        "plain": "Service Unavailable or Gateway Timeout: a downstream dependency failed or timed out after the request was accepted."
+      },
+      {
+        "term": "Response contract",
+        "plain": "The strict agreement on status codes, error_code labels, and payload fields so the UI knows why an answer is blank."
+      },
+      {
+        "term": "X-Request-ID",
+        "plain": "A unique identifier echoed in response headers and server logs so one dashboard error maps cleanly to one backend trace."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Return HTTP 200 with an empty string whenever anything fails, or silently ignore extra parameters the caller passed in.",
+      "rule": "Enforce strict Pydantic input validation and expose separate HTTP status, error_code, evidence_passed, and evidence fields.",
+      "cost": "Clients must handle each error code explicitly, and strict schema validation breaks callers that send undocumented extra fields."
+    }
+  },
+  "3": {
+    "project": "Financial RAG",
+    "role": "Independent project · Browser RAG notebook & search lab",
+    "what_it_is": "The Browser RAG Notebook is an interactive search workbench over 64 sample financial documents that lets you compare keyword search, vector search, rank fusion, and reranking on the exact same query.",
+    "why_this_happened": "An analyst asked for Horizon Photonics company and Compute division revenue in Q1 FY2026 versus Q1 FY2025. Vector search ranked an annual customer note saying 6% first, and filtering to Q1 FY2026 ranked a product note saying 14% first, while the four dollar totals stayed hidden.",
+    "visual_steps": [
+      {
+        "step": "1. Dense vector search",
+        "detail": "Shared sales vocabulary puts an annual 6% customer note at rank 1 (cosine 0.631) despite the wrong period.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Period filter applied",
+        "detail": "Restricting to Q1 FY2026 narrows 1,025 chunks to 18, yet a 14% product shipment note still beats the table.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Hybrid BM25 + RRF",
+        "detail": "Combining exact-term BM25 ranks with vector ranks via 1 / (60 + rank) lifts exact division terminology.",
+        "state": "ok"
+      },
+      {
+        "step": "4. Rerank + verify cells",
+        "detail": "Hybrid plus rerank puts company totals ($4,480M vs $3,180M) and Compute rows ($3,560M vs $2,410M) in top 3.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Cosine similarity",
+        "plain": "A score measuring how closely two embedding vectors point in the same direction, capped at 1.0."
+      },
+      {
+        "term": "BM25",
+        "plain": "A classic keyword ranking formula that rewards exact matches on rare terms like 'Data Center Compute'."
+      },
+      {
+        "term": "Reciprocal rank fusion",
+        "plain": "A method that blends keyword and vector lists by adding 1 / (k + rank) instead of adding scores on incompatible scales."
+      },
+      {
+        "term": "Bi-encoder vs cross-encoder",
+        "plain": "A bi-encoder embeds queries and passages separately for fast lookup; a cross-encoder reads both together to rerank a shortlist."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Trust the rank-1 vector similarity match as the right answer, or add raw cosine and BM25 scores directly together.",
+      "rule": "Combine keyword and vector rankings via rank-based RRF, expand filing terms like Q1, rerank candidates, and verify the table cells.",
+      "cost": "Adding query expansion, hybrid fusion, and a reranker adds latency, and any passage missing the initial top-50 shortlist stays invisible."
+    }
+  },
+  "4": {
+    "project": "Financial RAG",
+    "role": "Independent project · Browser PDF Inspector & Financial RAG",
+    "what_it_is": "The Browser PDF Inspector extracts text directly from local financial PDFs in your browser, slices pages into searchable passages with exact character offsets, and links every search hit back to the original page.",
+    "why_this_happened": "A search result for Horizon Photonics net income correctly paired $5,310 with FY2025 and $3,020 with FY2024, yet the passage began mid-phrase at 'millions)', cutting off the start of the table heading and obscuring whether the numbers were in thousands or millions.",
+    "visual_steps": [
+      {
+        "step": "1. Extract PDF items",
+        "detail": "PDF.js pulls item 8 (the full table title and unit) at positions [385, 458) on page 1 alongside year and value items.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Fixed 512-unit cut",
+        "detail": "With 64 units of overlap, passage 2 starts at offset 448, landing inside item 8 and slicing off '(Synthetic Demo, In'.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Record UTF-16 spans",
+        "detail": "Save exact [start, end) UTF-16 character offsets before embedding and nudge cuts past surrogate pairs.",
+        "state": "ok"
+      },
+      {
+        "step": "4. Expand to parent table",
+        "detail": "Follow saved offsets or parent-child links back to the enclosing table header so the scale and columns stay verified.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "UTF-16 code units",
+        "plain": "How JavaScript indexes characters in strings; emojis and rare symbols use two units called a surrogate pair that must not be split."
+      },
+      {
+        "term": "Chunk overlap",
+        "plain": "Extra characters repeated between adjacent text slices so a sentence or header straddling a boundary has a chance to survive."
+      },
+      {
+        "term": "Parent-child retrieval",
+        "plain": "Indexing short, precise child rows for search while returning the larger parent table block that holds units and dates."
+      },
+      {
+        "term": "OCR",
+        "plain": "Optical character recognition: reading text from scanned page images, which often flattens table columns if layout is ignored."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Increase fixed chunk overlap until one broken header fits, or embed flattened table text without saving source coordinates.",
+      "rule": "Record immutable page and UTF-16 character spans before embedding, and link matched rows to their full parent table.",
+      "cost": "Preserving offsets, parent documents, and separate table stores adds storage and ingestion complexity over flat fixed-size splits."
+    }
+  },
+  "5": {
+    "project": "Financial RAG",
+    "role": "Independent project · Browser PDF Inspector & Financial RAG",
+    "what_it_is": "Financial RAG uses a local browser language model (Qwen via WebGPU) and a Python verifier to draft and audit answers to SEC filing questions, requiring structured JSON output with explicit citation IDs.",
+    "why_this_happened": "On page 4 of NVIDIA's Form 10-Q for the period ended July 28, 2024, net income appears twice on the same row: $16,599 million for three months and $31,480 million for six months. A draft passed every JSON and citation check pointing to passage E4, even though flattened text blurred which column matched the question.",
+    "visual_steps": [
+      {
+        "step": "1. Retrieve and budget",
+        "detail": "Rank passage E4 first, fit 1,745 input tokens inside the 1,920-token prompt cap, and reserve 128 tokens for output.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Generate JSON draft",
+        "detail": "With sampling off, the model emits 33 tokens citing ['E4'] and stops cleanly at end-of-sequence (EOS).",
+        "state": "ok"
+      },
+      {
+        "step": "3. Format gate passes",
+        "detail": "Schema and citation-ID checks pass, yet flattened text removes the column geometry linking $16,599M to three months.",
+        "state": "warn"
+      },
+      {
+        "step": "4. Verify row and column",
+        "detail": "Mark browser output UNVERIFIED and bind metric, duration, end date, and unit on the source table or deterministic verifier.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "EOS",
+        "plain": "End-of-sequence token: the signal proving a language model finished its reply normally instead of getting cut off mid-sentence."
+      },
+      {
+        "term": "Claim verification",
+        "plain": "Checking whether a cited passage actually proves the exact statement, period, and math rather than just existing in the prompt."
+      },
+      {
+        "term": "Lost in the middle",
+        "plain": "A documented language model quirk where facts placed at the start or end of a prompt are recalled better than facts in the middle."
+      },
+      {
+        "term": "Form 10-Q",
+        "plain": "A quarterly financial report filed with the US SEC that often places three-month and six-month totals side by side on the same row."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Treat valid JSON plus an in-prompt citation ID like [E4] as proof that the quoted dollar figure answers the user's question.",
+      "rule": "Separate format checks from factual verification, label unchecked model replies as UNVERIFIED drafts, and run deterministic row-and-math checks.",
+      "cost": "Users see explicit UNVERIFIED warnings or PARTIAL/REFUSE states whenever table geometry or fiscal qualifiers cannot be bound unambiguously."
+    }
+  },
+  "6": {
+    "project": "Financial RAG",
+    "role": "Independent RAG benchmark + team media & studio QA",
+    "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a team animation and audio QA pipeline, grading retrieval quality, answer completeness, and physical media defects separately.",
+    "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
+    "visual_steps": [
+      {
+        "step": "1. Aggregate badge green",
+        "detail": "Hybrid plus rerank scores 48/48 passing and 100% Recall@K across the 48-question benchmark.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Drill into eval-14",
+        "detail": "The answer checker marks eval-14 PARTIAL because page 1's fiscal-year reuse rule never entered the draft.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Split error buckets",
+        "detail": "Assign distinct buckets: D (wrong refusal), A (missing doc), B (wrong period), and C (table value error).",
+        "state": "fix"
+      },
+      {
+        "step": "4. Gate physical axes",
+        "detail": "Apply the same rule to 3D previews and video/audio QA: measure Z-height, edge sharpness, occlusion, and F0 pitch directly.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Evaluation label",
+        "plain": "The ground-truth target for a test question specifying which documents, exact values, or refusal behavior count as correct."
+      },
+      {
+        "term": "MRR & Recall@K",
+        "plain": "Recall@K measures if required documents appeared in the top K results; MRR rewards placing the first right document near rank 1."
+      },
+      {
+        "term": "RAG triad",
+        "plain": "Three pairwise checks on a RAG reply: context relevance, faithfulness to passages, and relevance to the user's question."
+      },
+      {
+        "term": "PSNR vs LapVar / F0",
+        "plain": "PSNR is a pixel-average score that can reward blurry frames; LapVar measures edge sharpness and F0 tracks vocal pitch separation."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Track a single headline metric like pass rate or PSNR and assume a higher average means no regressions shipped.",
+      "rule": "Grade retrieval and generation in separate failure buckets, keep per-question traces visible, and measure the exact axis that fails.",
+      "cost": "Writing fine-grained per-cell labels (metric, duration, end date, unit) and defect-specific gates takes far more upfront curation."
+    }
+  },
+  "7": {
+    "project": "Browser RAG Evidence Inspector",
+    "role": "Individual project · Northwestern CS 381 browser PDF lab",
+    "what_it_is": "Browser RAG Evidence Inspector is a local-first web app built for Northwestern CS 381 that parses PDFs, runs BM25 or WebGPU MiniLM vector search, and highlights citations inside the browser using background Web Workers.",
+    "why_this_happened": "A user opened a second financial PDF while the browser was still searching the first one. Two seconds later, the background worker finished the old search and returned a citation for page 4. Because both PDFs had a page 4, an unchecked reply could paint income-statement citations onto a balance sheet.",
+    "visual_steps": [
+      {
+        "step": "1. Start search on PDF A",
+        "detail": "The session controller tags the Web Worker job with runtimeId, documentEpoch 0, and operationId op-1.",
+        "state": "ok"
+      },
+      {
+        "step": "2. User opens PDF B",
+        "detail": "Switching files increments documentEpoch to 1, revokes op-1 locally, and starts op-2 for PDF B.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Late reply from PDF A",
+        "detail": "Two seconds later, PDF A's worker posts a page-4 result carrying the retired documentEpoch 0 and op-1.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Drop on mismatch",
+        "detail": "The controller compares all three IDs, rejects the stale message with identity-mismatch, and leaves PDF B intact.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Web Worker",
+        "plain": "A separate browser background thread used for heavy PDF parsing and vector math so buttons and scrolling stay responsive."
+      },
+      {
+        "term": "Document epoch",
+        "plain": "A monotonically increasing counter that ticks up every time you replace or clear the open PDF, invalidating older jobs."
+      },
+      {
+        "term": "WebGPU",
+        "plain": "A browser API that lets local web apps run embedding or language models directly on your device's graphics card."
+      },
+      {
+        "term": "WASM",
+        "plain": "WebAssembly: a fast binary format browsers use to run compiled PDF parsers and math libraries locally without a server."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Use a single boolean isCancelled flag to ignore cancelled searches, or trust that worker.terminate() sends a final acknowledgement.",
+      "rule": "Stamp every worker message with runtimeId, documentEpoch, and operationId, and have the session record cancellation locally.",
+      "cost": "Work already running on the old PDF is discarded when a user switches files, spending compute to protect screen integrity."
+    }
+  },
+  "8": {
+    "project": "Financial RAG",
+    "role": "Independent project · Python retrieval API & startup gate",
+    "what_it_is": "Financial RAG's Python server serves keyword search (/v1/query) from pre-built JSONL artifacts and optionally serves exact table-cell lookups (/v1/statement-candidates) directly from declared PDFs.",
+    "why_this_happened": "Someone corrected a table on page 4 of Q2-report.pdf overnight while keeping the exact same filename. After a restart, the keyword search service reported ready and returned the stale passage from yesterday's build, leaving readers looking at a different number when they opened page 4.",
+    "visual_steps": [
+      {
+        "step": "1. PDF swapped on disk",
+        "detail": "A revised PDF overwrites Q2-report.pdf while chunks.jsonl and manifest.json still hold yesterday's extracted passages.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Boot checks manifest",
+        "detail": "Lexical startup hashes all four corpus artifacts (registry, manifest, chunks, build receipt) and checks page bounds.",
+        "state": "ok"
+      },
+      {
+        "step": "3. Statement mode hashes PDF",
+        "detail": "When statement options are enabled, startup hashes the actual PDF bytes and aborts with identity mismatch.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Recheck before bind",
+        "detail": "Re-verify retained hashes right before opening the Uvicorn HTTP port so mid-boot file edits cannot slip into /readyz.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Source manifest",
+        "plain": "A JSON ledger listing each report's file fingerprint, page count, and passage count for one exact index build."
+      },
+      {
+        "term": "TF-IDF",
+        "plain": "Term frequency times inverse document frequency: a keyword weight favoring words common in one passage but rare overall."
+      },
+      {
+        "term": "/readyz",
+        "plain": "A readiness HTTP endpoint that returns healthy only after all startup integrity checks finish and the index is loaded."
+      },
+      {
+        "term": "Fail-closed startup",
+        "plain": "Refusing to open the server port whenever a hash, page bound, or paired configuration option disagrees."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Trust matching filenames on disk at startup, or boot the HTTP server first and lazily report missing files when a user queries.",
+      "rule": "Verify cryptographic SHA-256 digests, page bounds, and paired statement settings twice before binding the server socket.",
+      "cost": "Lexical-only deployments skip hashing raw PDFs for fast container boot, meaning operators must rebuild chunks.jsonl after replacing a PDF."
+    }
+  },
+  "9": {
+    "project": "Financial RAG",
+    "role": "Independent project · Browser RAG notebook & SQL design",
+    "what_it_is": "Financial RAG combines passage search with structured table lookups so analysts can compute segment revenue shares and year-over-year growth accurately instead of letting an AI model do mental arithmetic.",
+    "why_this_happened": "In the Horizon Photonics FY2025 report, Data Center Compute earned $11,240 million. When an earlier view showed only Compute and Networking ($13,430M combined), Compute looked like 83.69% of revenue. Adding back the omitted Sovereign Cloud row ($1,390M) dropped the real share to 75.84%.",
+    "visual_steps": [
+      {
+        "step": "1. Omitted division row",
+        "detail": "Summing only two displayed rows ($11,240M + $2,190M = $13,430M) inflates Compute's share to 83.69%.",
+        "state": "fail"
+      },
+      {
+        "step": "2. Full 3-row denominator",
+        "detail": "Restoring Sovereign Cloud ($1,390M) matches consolidated revenue ($14,820M), giving the true share of 75.84%.",
+        "state": "fix"
+      },
+      {
+        "step": "3. Year column bug",
+        "detail": "Switching the query to FY2024 still returned 75.84% in the older engine because it defaulted to the first numeric column.",
+        "state": "warn"
+      },
+      {
+        "step": "4. Bind column & halt",
+        "detail": "Bind the exact fiscal column (FY2024 = 69.39%), refuse unindexed years like FY2023, and check sums against totals.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Denominator",
+        "plain": "The bottom number in a division; for revenue share it must equal total company revenue for the exact same fiscal year."
+      },
+      {
+        "term": "Consolidated revenue",
+        "plain": "The company-wide revenue total on the income statement used to confirm no business segment was dropped."
+      },
+      {
+        "term": "Read-only SQL sandbox",
+        "plain": "A restricted database account with row and time caps that runs deterministic table math outside language model weights."
+      },
+      {
+        "term": "Scale conversion",
+        "plain": "Translating units such as USD millions into USD billions; leaving units unchecked causes 1,000x reporting errors."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Let semantic search grab the top matching rows and divide by whatever numbers made it into the prompt.",
+      "rule": "Route numeric questions to structured table lookup, bind the requested fiscal column explicitly, and verify segment sums against consolidated totals.",
+      "cost": "Questions asking for missing years (FY2023) or unsupported currencies (Japanese yen) return an explicit refusal instead of a guessed ratio."
+    }
+  },
+  "10": {
+    "project": "Financial RAG",
+    "role": "Independent project · Financial RAG & local serving logs",
+    "what_it_is": "This note covers how a RAG service scales both offline document indexing (CPU parsing and GPU embedding) and online serving (prefix caching, answer caching, and admission tracking) without leaking stale or mis-scoped answers.",
+    "why_this_happened": "On a live local serving log, GET /v1/models answered in 35 milliseconds while a short chat request timed out behind a single 236,798-token request occupying the GPU slot. Meanwhile, a 0.96 semantic cache threshold treated an FY2024 question as a hit for an FY2025 answer.",
+    "visual_steps": [
+      {
+        "step": "1. Health check misleads",
+        "detail": "GET /v1/models returns in 35 ms because it bypasses the single GPU worker currently blocked on a 3-hour prefill.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Ingestion bottleneck",
+        "detail": "If CPU parses 120 chunks/s, GPU embeds 200/s, and DB writes 160/s, adding another GPU still caps throughput at 120/s.",
+        "state": "ok"
+      },
+      {
+        "step": "3. Semantic cache leaks",
+        "detail": "FY2025 and FY2024 questions score 0.961 cosine similarity, so a threshold-only cache returns the wrong year's answer.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Keyed reuse & admission",
+        "detail": "Require exact fiscal qualifiers for answer reuse, share KV prefixes only on unchanged openings, and log admission wait times.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Time to first token",
+        "plain": "TTFT: total time from sending a request until the first reply token appears, including queue wait and prefill."
+      },
+      {
+        "term": "Prefix KV cache",
+        "plain": "Saved attention key-value states for the unchanged opening tokens of a prompt so follow-up requests skip re-reading the document."
+      },
+      {
+        "term": "Parquet staging",
+        "plain": "Saving computed embeddings to disk before database loading so a failed write retries without recomputing on GPUs."
+      },
+      {
+        "term": "Canary rollout",
+        "plain": "Routing a small slice (such as 5%) of live traffic to a new version and rolling back if retrieval or faithfulness drops."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Reuse cached answers whenever query cosine similarity clears 0.96, or trust queue-free TTFT calculators under heavy load.",
+      "rule": "Key answer caches on exact company, metric, period, unit, and permission scope, and separate queue wait from GPU prefill.",
+      "cost": "Strict qualifier keys lower answer-cache hit rates, and warm prefix caching only helps when requests hit the same replica with an identical opening."
+    }
+  },
+  "11": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Access control & context ledger",
+    "what_it_is": "WeFlow-Harness is a multi-agent workspace harness that manages chat rooms, shared knowledge search, tool menus, and durable conversation memory across different user roles (clients, welcoming bots, sales reps, and developers).",
+    "why_this_happened": "A customer asked the welcoming bot 'What does the starter plan cost?' The answer sat right there in a public onboarding FAQ, yet three private internal memos scored higher on the words in the question, took all three search slots, and were then stripped out, leaving the customer with an empty list.",
+    "visual_steps": [
+      {
+        "step": "1. Search all docs first",
+        "detail": "Searching before checking permissions ranks three internal memos (scores 14.2, 13.8, 12.9) ahead of the public FAQ (6.4).",
+        "state": "warn"
+      },
+      {
+        "step": "2. Cap at top 3 results",
+        "detail": "Taking LIMIT 3 drops the fourth-place public FAQ before the permission filter even sees it.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Post-filter strips memos",
+        "detail": "Removing documents the welcoming role cannot read leaves zero results for a question with a public answer.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Filter inside SQL first",
+        "detail": "Move the role's allowed domains into the SQL WHERE clause before ranking so the public FAQ takes rank 1.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Role-based access control",
+        "plain": "RBAC: mapping each caller role (client, welcoming, sales, dev) to the exact document domains and tools it may use."
+      },
+      {
+        "term": "SQLite FTS5",
+        "plain": "SQLite's built-in full-text search index used to rank keyword matches quickly inside a local database."
+      },
+      {
+        "term": "Context ledger",
+        "plain": "An append-only database log of full conversation turns with privacy flags so shorter prompt summaries never erase history."
+      },
+      {
+        "term": "Provenance rank",
+        "plain": "A conflict rule (user_fact > verified_system > ai_candidate) ensuring human-confirmed facts outrank AI guesses."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Run one global top-k search across all documents and filter out unauthorized rows afterward in application code.",
+      "rule": "Apply role and domain eligibility inside the database query before any ranking cutoff or result limit.",
+      "cost": "Queries cannot share one global top-k cache across roles, and hybrid search must carefully guard its keyword scan window."
+    }
+  },
+  "12": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · SQLite RBAC hybrid search & ledger",
+    "what_it_is": "WeFlow-Harness's hybrid search combines SQLite FTS5 keyword matching with dense vector similarity and a lossless conversation ledger so agents can look up notices without exposing private team memos.",
+    "why_this_happened": "A customer opened a public delivery notice from a direct link and searched for 'Wednesday', a word printed right inside the notice. With 39 internal memos saved before it, the notice appeared; adding one more private memo (40 total) suddenly wiped the customer's search results completely empty.",
+    "visual_steps": [
+      {
+        "step": "1. Shared 40-row FTS5 cap",
+        "detail": "The hybrid keyword subquery scans at most 40 matching rows across the whole index without an ORDER BY or role filter.",
+        "state": "warn"
+      },
+      {
+        "step": "2. 40 private memos fill scan",
+        "detail": "With 40 internal memos saved ahead of the notice, every slot goes to private rows and match 41 is never inspected.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Intersect permitted IDs",
+        "detail": "Filtering out the 40 private memos afterward leaves zero keyword hits, even if the caller raises display limit to 50.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Pre-filter in SQL query",
+        "detail": "Restrict the FTS5 scan to the caller's permitted domains before applying LIMIT so private volume never crowds out public docs.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Pre-filtering",
+        "plain": "Restricting database candidates to authorized rows before applying any scan cap, ranking, or result limit."
+      },
+      {
+        "term": "Scan cap vs display limit",
+        "plain": "A scan cap bounds how many rows the database inspects internally; raising the display limit cannot recover dropped rows."
+      },
+      {
+        "term": "SQLite WAL",
+        "plain": "Write-ahead logging mode in SQLite that lets readers query safely while full conversation turns are appended."
+      },
+      {
+        "term": "Reciprocal rank fusion",
+        "plain": "Combining keyword rank and vector rank via 1 / (60 + rank); dropping off the keyword list cuts a document's score roughly in half."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Grab a quick 40-row sample from the shared full-text table and intersect it in Python with the user's allowed document IDs.",
+      "rule": "Push role and domain filters directly into SQLite before LIMIT, and keep full raw turns in an immutable ledger behind summaries.",
+      "cost": "Shared FTS5 word-frequency statistics can still shift slightly as private memos grow, and unknown roles fail closed with PermissionError."
+    }
+  },
+  "13": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Tool menu pruner & Git AST gate",
+    "what_it_is": "WeFlow-Harness controls which MCP tools an AI assistant is offered in its prompt (filtering 34 tools down to 11 read-only ones when required) and runs a Python syntax-tree check before merging parallel agent branches.",
+    "why_this_happened": "A read-only meeting assistant was supposed to see only two tools: check the clock and read a brief. Because the workspace had only four tools total, an early-exit shortcut for short menus ('if total <= 20, return all') bypassed the read-only filter and exposed a live Send button.",
+    "visual_steps": [
+      {
+        "step": "1. Short-menu shortcut fires",
+        "detail": "With 4 tools under a 20-tool cap, returning early before filtering exposes write actions like Send to a read-only session.",
+        "state": "fail"
+      },
+      {
+        "step": "2. Filter allowlist first",
+        "detail": "Apply the read-only tool allowlist before any size shortcut; if the registry is missing, fail closed with an empty menu.",
+        "state": "fix"
+      },
+      {
+        "step": "3. Parallel Git rebase passes",
+        "detail": "Branch A adds a required tax argument to calc(a, b) while Branch B calls calc(1, 2) in a new file with zero text conflict.",
+        "state": "warn"
+      },
+      {
+        "step": "4. AST gate blocks merge",
+        "detail": "Parse the merged Python syntax trees, catch the 2-vs-3 argument mismatch at zero token cost, and reject integration.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Tool allowlist",
+        "plain": "An explicit list naming which tools a role may see and call; missing allowlists fail closed instead of allowing defaults."
+      },
+      {
+        "term": "AST",
+        "plain": "Abstract syntax tree: Python's structured parse tree of functions and calls, used to catch mismatched arguments without an LLM."
+      },
+      {
+        "term": "MCP",
+        "plain": "Model Context Protocol: a standard interface for exposing tools like file lookup, calendars, or messaging to an AI agent."
+      },
+      {
+        "term": "Prefix-cache stability",
+        "plain": "Keeping approved tools in their original deterministic order so repeated prompts reuse saved KV cache blocks."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Skip filtering when a tool list is already small, and trust a conflict-free Git rebase to mean parallel code edits still match.",
+      "rule": "Enforce the read-only allowlist before any size shortcut, verify permissions again at execution, and run a cross-file Python AST gate.",
+      "cost": "Missing allowlist configs return an empty tool menu, and static AST checks cannot verify arguments unpacked dynamically with *args."
+    }
+  },
+  "14": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Queue leases, OOM guards & console UI",
+    "what_it_is": "WeFlow-Harness coordinates background agent workers through a SQLite job queue, host memory guards, and a multi-panel operations console so stalled workers, double timers, or slow endpoints do not corrupt state.",
+    "why_this_happened": "Worker A claimed job 42 with a 30-second lease and went silent. At second 31, Worker B reclaimed job 42. One second later, Worker A woke up and tried to publish its stale result under the same job ID 42, threatening to overwrite Worker B's active run.",
+    "visual_steps": [
+      {
+        "step": "1. Worker A claims job 42",
+        "detail": "SQLite BEGIN IMMEDIATE assigns job 42 to owner A with unique lease token tok_A for 30 seconds.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Lease expires; B takes over",
+        "detail": "At second 31, Worker B atomically reclaims job 42 and replaces tok_A with a fresh token tok_B.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Stale A posts at 32s",
+        "detail": "Worker A wakes up and submits tok_A; the hub rejects the stale token even though job 42 matches.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Active B commits at 33s",
+        "detail": "Worker B submits active owner B and tok_B, committing the result cleanly while memory and timer guards fence new batches.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Job lease",
+        "plain": "Temporary ownership of a queued job paired with a per-attempt token so a stalled worker loses write authority after timeout."
+      },
+      {
+        "term": "BEGIN IMMEDIATE",
+        "plain": "A SQLite transaction command that grabs the write lock upfront so two workers cannot claim the same job simultaneously."
+      },
+      {
+        "term": "OOM watermark",
+        "plain": "A host RAM and GPU memory ceiling that defers new background batches before the OS kills active workers."
+      },
+      {
+        "term": "Promise.all stall",
+        "plain": "A JavaScript UI bug where waiting for every panel request together leaves fast panels blank behind one slow endpoint."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Accept any completion carrying a valid job ID, and load every dashboard panel inside a single Promise.all call.",
+      "rule": "Require both current owner and fresh lease_token on job completion, decouple console panel fetches, and stage web builds before cutover.",
+      "cost": "A lease token guards queue writes only; it cannot undo an external email or chat message a stalled worker already dispatched."
+    }
+  },
+  "15": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Outbound delivery reconciliation",
+    "what_it_is": "WeFlow-Harness's distribution registry tracks outbound messages sent from an agent to team chat rooms and prevents duplicate posts when network connections drop mid-request.",
+    "why_this_happened": "An agent sent a corrected total ('Total: 42') to the Amber room and the network connection dropped before a reply came back. A teammate still saw the old total and asked for a resend, yet retrying blindly would post a second copy if the server had already saved the first one.",
+    "visual_steps": [
+      {
+        "step": "1. Record intent first",
+        "detail": "Save project, room ('amber'), operation_key ('correction-2'), and SHA-256 of the exact text before calling the API.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Network drops mid-send",
+        "detail": "The HTTP send times out; the worker has no remote event_id and leaves delivery status open.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Read back target room",
+        "detail": "Query the Amber room for rows matching all four fields and deduplicate returned event_id values across pages.",
+        "state": "ok"
+      },
+      {
+        "step": "4. Require 1 unique ID",
+        "detail": "Mark PUBLISHED only when exactly 1 distinct event_id matches; hold 0 or 2+ matches in AMBIGUOUS_MANUAL_CHECK.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Delivery reconciliation",
+        "plain": "Comparing a recorded send intent against destination room records after a timeout to learn whether a post landed."
+      },
+      {
+        "term": "operation_key",
+        "plain": "A unique identifier for one logical send (like 'correction-2') so readback never confuses a new fix with an earlier post."
+      },
+      {
+        "term": "event_id deduplication",
+        "plain": "Counting distinct destination IDs so one post repeated across two pagination pages ([event-17, event-17]) still counts as 1."
+      },
+      {
+        "term": "AMBIGUOUS_MANUAL_CHECK",
+        "plain": "A fail-closed hold state pausing automated retries until a human verifies whether zero or multiple copies exist."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Retry immediately whenever a chat or mail API times out because the caller received no confirmation.",
+      "rule": "Record intent with a body digest before sending, read back the destination room, and publish only on one unique matching event_id.",
+      "cost": "Timed-out messages stay held for human review when 0 or 2+ IDs match, trading automatic retry speed to prevent duplicate totals."
+    }
+  },
+  "16": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Durable SQLite draft queue",
+    "what_it_is": "WeFlow-Harness's SocialDistributionHub stages agent-written posts in a SQLite review queue with a fixed pending cap so every draft survives restarts and awaits human approval before publishing.",
+    "why_this_happened": "The app crashed right as a user saved a weekly update draft. After restarting, the user fixed a typo and clicked save again under the same campaign ID (weekly-01), only for the reviewer to open the draft and find the original typo still sitting there.",
+    "visual_steps": [
+      {
+        "step": "1. First save hits disk",
+        "detail": "SQLite persists draft (A, weekly-01, offline-fixture) with body 'Original' before the crash.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Restart + edit same key",
+        "detail": "Saving 'Corrected' under the exact same key weekly-01 hits INSERT OR IGNORE and replays 'Original' untouched.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Mint new campaign ID",
+        "detail": "Assigning a fresh key weekly-03 writes 'Corrected' into the free slot without overwriting the reviewer's copy.",
+        "state": "fix"
+      },
+      {
+        "step": "4. Capacity brake fires",
+        "detail": "Once 2 of 2 pending slots fill, further stage calls stop immediately with NOOP_WATERMARK_BRAKE before key lookup.",
+        "state": "ok"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Idempotency key",
+        "plain": "A composite key (project, campaign, platform) that lets the queue recognize a network retry and return the existing draft."
+      },
+      {
+        "term": "INSERT OR IGNORE",
+        "plain": "A SQLite command that inserts a new row if the primary key is unused and leaves the existing row untouched on collision."
+      },
+      {
+        "term": "NOOP_WATERMARK_BRAKE",
+        "plain": "A queue-capacity guard that blocks new draft writes once pending drafts reach the configured limit."
+      },
+      {
+        "term": "Upsert",
+        "plain": "An insert-or-overwrite database write; avoided here so a delayed retry from an older worker cannot clobber a newer draft."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Overwrite the stored draft body whenever a save request arrives with an existing campaign ID.",
+      "rule": "Treat same-key writes as idempotent replays via INSERT OR IGNORE, check queue capacity first, and require a new key for edits.",
+      "cost": "Callers cannot edit a draft in place under the same ID; they must version campaign IDs or fold a body hash into the key."
+    }
+  },
+  "17": {
+    "project": "WeFlow-Harness",
+    "role": "Team agent harness · PowerContext, Grass memory & Forge console",
+    "what_it_is": "In WeFlow-Harness, Forge tracks versioned project drafts while Grass answers questions inside team chat rooms using PowerContext room-scoped retrieval, an append-only memory ledger, and bounded fault recovery.",
+    "why_this_happened": "The Packaging team asked in its group chat whether Thursday was approved. Searching all records by newest timestamp surfaced 'Thursday approved' from another project's private chat, both leaking a secret decision and falsely telling Packaging its pending deadline was approved.",
+    "visual_steps": [
+      {
+        "step": "1. Global recency leaks",
+        "detail": "Picking the newest matching note across all rooms returns another team's private 'Thursday approved' thread.",
+        "state": "fail"
+      },
+      {
+        "step": "2. Filter by room scope",
+        "detail": "Bind the query to Packaging's authorized scope first, dropping private threads and returning Revision 2 (Thursday, pending).",
+        "state": "fix"
+      },
+      {
+        "step": "3. Append-only DAG ledger",
+        "detail": "Record memory compaction in append-only compaction_dag_edges and wrap external quotes in <untrusted_evidence>.",
+        "state": "fix"
+      },
+      {
+        "step": "4. Bound transport stalls",
+        "detail": "Trip a 3-state circuit breaker after 2 vision timeouts, retry stale MCP 404 once, and step poller backoff (3s, 15s, 60s).",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Room scope",
+        "plain": "The exact set of project records an assistant is allowed to read when replying inside a specific group chat."
+      },
+      {
+        "term": "DAG compaction",
+        "plain": "Linking summarized memory checkpoints to raw turns in an append-only directed acyclic graph so audit trails stay intact."
+      },
+      {
+        "term": "Circuit breaker",
+        "plain": "A 3-state fault guard (closed, open, half_open) that pauses calls to a dead local vision service for 300s after two failures."
+      },
+      {
+        "term": "MCP 404 session",
+        "plain": "An expired remote tool session ID; clearing it once for a fresh initialize handshake recovers cleanly without retry loops."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Rank every note by recency or edit summary rows in place, and keep retrying stalled local vision or MCP endpoints until they respond.",
+      "rule": "Filter by room scope before picking the latest revision, compact via append-only DAG edges, and bound every dependency failure.",
+      "cost": "Strict room scoping depends on accurate caller room binding, and an open circuit breaker skips local vision calls for 300s during outages."
+    }
+  },
+  "18": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Lead screening & selective retry",
+    "what_it_is": "WeFlow's Forge lead screener asks a language model to compare prospective industrial buyers against a product brief and record a fit_score between 0.0 and 1.0 alongside a short reason.",
+    "why_this_happened": "A sales team asked the model to score ten companies in one big JSON array. The model cut off midway through company seven, breaking JSON parsing and throwing away all six finished scores. Later, a naive Python retry check ('if not score') mistakenly re-queued genuine 0.0 rejections.",
+    "visual_steps": [
+      {
+        "step": "1. Batch JSON truncates",
+        "detail": "Asking for all 10 companies in one JSON array loses all 6 completed rows when company 7 cuts off before ']'.",
+        "state": "fail"
+      },
+      {
+        "step": "2. Save one call per row",
+        "detail": "Run and commit one request per company so C01 (0.8) and C02 (0.0) persist even when C03 returns an empty reply.",
+        "state": "fix"
+      },
+      {
+        "step": "3. Zero vs null bug",
+        "detail": "In Python, 'if not score' treats valid 0.0 (restaurant gear non-buyer) the same as None, wasting retries on C02.",
+        "state": "warn"
+      },
+      {
+        "step": "4. Retry only score is None",
+        "detail": "Check 'score is None' so only unfinished C03 re-enters the queue, and report '1 candidate · 2 of 3 scored'.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Selective retry",
+        "plain": "Re-queuing only records whose scoring call failed and left fit_score as None, never re-running completed 0.0 decisions."
+      },
+      {
+        "term": "fit_score 0.0 vs None",
+        "plain": "0.0 means the model finished reviewing the company and rejected it; None means no valid score arrived yet."
+      },
+      {
+        "term": "JSON truncation",
+        "plain": "An incomplete structured reply cut off before its closing bracket, causing strict JSON parsers to reject the entire batch."
+      },
+      {
+        "term": "Readiness vs health",
+        "plain": "An HTTP socket can respond healthy while zero valid scores exist; readiness requires positive evidence of completed work."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Pack ten companies into one prompt to save input tokens, then re-run any row where 'not score' is truthy.",
+      "rule": "Persist each company's score in its own transaction and retry strictly on 'score is None' while validating non-empty source excerpts.",
+      "cost": "One request per company repeats the system prompt ten times, and an explicit pre-check is needed so garbled inputs do not emit 0.0."
+    }
+  },
+  "19": {
+    "project": "WeFlow-Harness",
+    "role": "Open-source agent harness · Room-scoped retrieval & Systems Lab",
+    "what_it_is": "WeFlow-Harness's PowerContext retrieval engine lets teammates search announcements across chats while enforcing hard room boundaries so a project hint can rank results without leaking another team's private schedule.",
+    "why_this_happened": "A Packaging teammate searched for 'release window' with a Packaging preference boost turned on. Packaging's Thursday note appeared first, making the screen look right at a glance, yet result #2 exposed Training's private Tuesday onboarding schedule to someone without Training access.",
+    "visual_steps": [
+      {
+        "step": "1. Soft 2x boost loses",
+        "detail": "Heading matches give Training 6 points while body matches with a 2x Packaging boost give only 4, so Training ranks #1.",
+        "state": "warn"
+      },
+      {
+        "step": "2. 4x boost hides leak",
+        "detail": "Raising the boost to 4x puts Packaging first (8 vs 6), yet Training's private Tuesday date still leaks in slot #2.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Hard access filter first",
+        "detail": "Remove every document outside Packaging's allowed room before scoring so Training never enters the candidate list.",
+        "state": "fix"
+      },
+      {
+        "step": "4. Distinguish no-match",
+        "detail": "Verify that Packaging's rollback message P2 dropped out for lacking 'release window', not because of permissions.",
+        "state": "ok"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Access filtering",
+        "plain": "Removing unauthorized records before search scores or ranks anything, so no boost or keyword score can pull them back."
+      },
+      {
+        "term": "Project hint / boost",
+        "plain": "A soft ranking multiplier favoring one project's notes; useful for ordering permitted results, never safe for access control."
+      },
+      {
+        "term": "PowerContext",
+        "plain": "WeFlow's context retrieval layer that resolves authorized room scopes before reading messages or project records."
+      },
+      {
+        "term": "Excerpt truncation",
+        "plain": "Cutting a search snippet too early (like stopping at 'Thursday') and hiding critical qualifiers ('Approval is pending')."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Boost the user's current project in the search formula so its notes float to the top of a shared index.",
+      "rule": "Apply hard room-scope access filtering before ranking, and keep project hints strictly as a tie-breaker inside permitted records.",
+      "cost": "Callers must pass an explicit verified room scope on every query; relying on an obvious project hint alone will fail closed."
+    }
+  },
+  "20": {
+    "project": "WeFlow-Harness",
+    "role": "Team agent harness · Windows UI Automation desktop adapter",
+    "what_it_is": "Grass's Windows desktop adapter connects WeFlow-Harness to a local desktop chat client using Windows UI Automation (UIA) so an agent can read room threads and paste approved drafts into the right conversation window.",
+    "why_this_happened": "Grass remembered window handle 101 for Packaging's 'Support' chat. After the chat app closed and restarted, Windows recycled handle number 101 for a different team's chat that was also titled 'Support'. Both the handle and window title still matched right as Grass prepared to paste.",
+    "visual_steps": [
+      {
+        "step": "1. Handle 101 recycled",
+        "detail": "After restart, IsWindow(101) still returns true and the title reads 'Support', yet another team now owns handle 101.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Check UIA AutomationId",
+        "detail": "Live UIA metadata on handles 101 and 102 reports identifier B instead of Packaging's saved identifier A, halting the worker.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Rediscover handle 103",
+        "detail": "Scanning open chat windows finds identifier A on reopened window 103, even though its display title was renamed.",
+        "state": "ok"
+      },
+      {
+        "step": "4. Re-verify right at paste",
+        "detail": "Re-check identifier A right before pasting and read the input box back before Send; hold the draft if identity drifts.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "HWND (window handle)",
+        "plain": "A temporary numeric ID Windows assigns to an open window; once closed, Windows can recycle the same number for another window."
+      },
+      {
+        "term": "Window identity",
+        "plain": "Proof of which actual conversation lives inside a desktop window, verified via persistent UIA properties rather than title or handle."
+      },
+      {
+        "term": "UIA & AutomationId",
+        "plain": "Windows UI Automation is the OS accessibility tree; AutomationId is a control identifier that identifies a chat across title changes."
+      },
+      {
+        "term": "Paste-readback guard",
+        "plain": "Reading the chat input box back after pasting and aborting Send if focus theft caused text mismatch."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Trust IsWindow(hwnd) plus a matching window title to confirm a desktop chat window is still the same conversation.",
+      "rule": "Treat HWND as a cache hint only, verify window class and UIA AutomationId before and right at paste, and read back text before Send.",
+      "cost": "Drafts pause for rediscovery whenever a window switches mid-startup, and the adapter breaks on desktop apps that randomize AutomationId."
+    }
+  },
+  "21": {
+    "project": "Agent Continue",
+    "role": "Creator & maintainer · Browser extension + Windows bridge",
+    "what_it_is": "Agent Continue lets web AI chats like ChatGPT or Claude run tools on your Windows PC through a Chrome extension paired with a local helper service called the Windows bridge.",
+    "why_this_happened": "Right after a Windows restart, the extension popup showed a green Connected badge, yet asking the chat to open a local file still failed with an access error.",
+    "visual_steps": [
+      {
+        "step": "1. Popup checks /readyz",
+        "detail": "A local server answers HTTP 200 on loopback, so the browser lights up its green Connected badge.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Chat requests a local file",
+        "detail": "The extension sends its stored pairing key over loopback to the protected file-tool endpoint.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Bridge rejects the request",
+        "detail": "HTTP 403 invalid_extension_token flags a stale key; HTTP 423 bridge_paused flags a deliberate human pause.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Run L1 to L6 in order",
+        "detail": "Six layered checks locate the exact failing boundary without erasing an active operator pause.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "403 invalid_extension_token",
+        "plain": "HTTP Forbidden reply showing the Windows bridge rejected this browser profile's stored pairing key."
+      },
+      {
+        "term": "423 bridge_paused",
+        "plain": "HTTP Locked reply showing a person deliberately paused tool execution with the kill switch."
+      },
+      {
+        "term": "MV3 & DPAPI",
+        "plain": "Chrome Manifest V3 (browser extension runtime) and Windows Data Protection API (per-user key encryption)."
+      },
+      {
+        "term": "stdio & L1 to L6",
+        "plain": "Standard input/output (direct local pipe between programs) and six ordered diagnostic layers from browser to kill switch."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Trust the green Connected badge and reinstall or restart the bridge whenever a file call fails.",
+      "rule": "Read the protected endpoint error code and trace layers L1 through L6 before touching pairing or pause state.",
+      "cost": "Debugging takes one extra diagnostic pass instead of a one-click reset, because blind restarts can hide a deliberate pause."
+    }
+  },
+  "22": {
+    "project": "Agent Continue",
+    "role": "Creator & maintainer · Browser extension + Windows bridge",
+    "what_it_is": "Agent Continue exposes 18 core file, shell, and SSH tools plus 8 toggleable Computer Use desktop controls to both web AI chats and local command-line clients on one Windows host.",
+    "why_this_happened": "Desktop control was turned on at 9 a.m. and switched off at noon, yet at 1 p.m. the chat assistant still requested a mouse click from the tool list it had cached in the morning.",
+    "visual_steps": [
+      {
+        "step": "1. Client caches morning tools",
+        "detail": "At 9 a.m. the AI assistant fetches the full 26-tool menu while Computer Use desktop control is enabled.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Operator disables desktop",
+        "detail": "At noon you switch Computer Use off on Windows; the assistant's cached tool menu stays unchanged.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Stale click reaches host",
+        "detail": "At 1 p.m. a click request arrives over either the web HTTP relay or a local stdio pipe.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Host re-reads disk policy",
+        "detail": "Windows checks pause first, then Computer Use on disk, and returns computer_use_disabled before moving the cursor.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Per-call authorization",
+        "plain": "Re-checking the current permission file on disk every time a tool runs instead of trusting a startup tool list."
+      },
+      {
+        "term": "MCP (Model Context Protocol)",
+        "plain": "A standard protocol that lets AI assistants discover available tools and send structured tool calls."
+      },
+      {
+        "term": "Computer Use tools",
+        "plain": "Eight optional desktop actions for mouse clicks, keyboard input, and screenshots kept behind a separate switch."
+      },
+      {
+        "term": "HTTP relay vs stdio",
+        "plain": "Two ways into the Windows host: web tabs arrive over relayed HTTP, while local apps connect over standard input/output."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Enforce desktop permissions only inside the web relay or rely on the AI client to refresh its tool menu.",
+      "rule": "Re-read the local disk policy inside the shared Windows host on every call across both HTTP and stdio routes.",
+      "cost": "Every tool call pays a small local policy check and needs an audit write, even when permissions have not changed."
+    }
+  },
+  "23": {
+    "project": "Agent Continue",
+    "role": "Creator & maintainer · Browser extension + Windows bridge",
+    "what_it_is": "Agent Continue separates open health probes from authenticated browser access so you can tell whether the Windows bridge process is alive, whether your browser key matches, or whether a tool failed.",
+    "why_this_happened": "After restarting the computer, the health check returned HTTP 200 OK, yet the browser extension's next status request came back HTTP 403 invalid_extension_token.",
+    "visual_steps": [
+      {
+        "step": "1. Health probe returns 200",
+        "detail": "GET /readyz succeeds, proving a bridge process is listening locally, though not yet which build or key it accepts.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Extension probe returns 403",
+        "detail": "GET /ext/status fails with invalid_extension_token, pinning the break to browser pairing at layer L4.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Re-pair without killing host",
+        "detail": "Pairing the browser again restores L4 while keeping the running bridge and any active L6 pause intact.",
+        "state": "fix"
+      },
+      {
+        "step": "4. Report final retry status",
+        "detail": "When an expired upstream MCP session retries once and gets 400, report the final 400 instead of masking it as 404.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "GET /readyz (HTTP 200)",
+        "plain": "An unauthenticated local check confirming that a bridge process is running and answering on the port."
+      },
+      {
+        "term": "GET /ext/status (HTTP 403)",
+        "plain": "A protected endpoint that validates the browser's paired secret key and rejects stale or mismatched keys."
+      },
+      {
+        "term": "POST /ext/self-test",
+        "plain": "A loopback diagnostic suite that returns HTTP 200 with a structured report naming ok and the first failingLayer."
+      },
+      {
+        "term": "HTTP 404 vs 400 on retry",
+        "plain": "An expired MCP session returns 404 (Not Found); if a single fresh-session retry returns 400 (Bad Request), surface 400."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Treat any error after a reboot as a crashed service and automatically restart or reinstall the local daemon.",
+      "rule": "Read the exact status code and error label at the first failing layer from L1 to L6, and log the final retry status.",
+      "cost": "Operators inspect two or three short status fields instead of relying on a single red or green health icon."
+    }
+  },
+  "24": {
+    "project": "Agent Continue",
+    "role": "Creator & maintainer · Browser extension + Windows bridge",
+    "what_it_is": "Agent Continue installs each Windows bridge build into its own versioned folder and uses two small JSON pointer files so upgrades can activate cleanly or roll back to a known-good release.",
+    "why_this_happened": "Candidate build V2 failed startup, so recovery put yesterday's build V3 back into startup, yet clicking Rollback later booted V3 again because the older V1 fallback pointer had been overwritten.",
+    "visual_steps": [
+      {
+        "step": "1. Before update: V3 and V1",
+        "detail": "current-release.json points to running build V3 while previous-release.json holds fallback target V1.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Candidate V2 shifts pointers",
+        "detail": "Activating V2 sets current to V2 and moves V3 into previous while the startup probe checks V2.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Single-file undo loses V1",
+        "detail": "If V2 fails and recovery resets only current to V3, both files point to V3 and the rollback path to V1 vanishes.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Restore pointer pair under lock",
+        "detail": "Snapshotting and restoring both JSON files together brings V3 back for startup and keeps V1 ready for rollback.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "current-release.json",
+        "plain": "The pointer file telling the Windows launcher which verified release folder to boot on the next start."
+      },
+      {
+        "term": "previous-release.json",
+        "plain": "The pointer file naming the rollback target folder that Rollback restores if the active release misbehaves."
+      },
+      {
+        "term": "Immutable release folder",
+        "plain": "Storing each version in its own untouched directory so an update never overwrites files a running process still uses."
+      },
+      {
+        "term": "Release ID probe",
+        "plain": "An authenticated loopback check verifying the running process's release ID so an old healthy daemon cannot mask a failed start."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Overwrite files in place during an upgrade, or reset only current-release.json when a new version fails to start.",
+      "rule": "Keep immutable release folders, snapshot and restore both pointer files under one lock, and verify the running release ID.",
+      "cost": "Disk keeps multiple versioned folders and the updater holds a lock during swaps instead of doing quick single-file edits."
+    }
+  },
+  "25": {
+    "project": "Universal Email MCP",
+    "role": "Creator & maintainer · Multi-provider email server for AI assistants",
+    "what_it_is": "Universal Email MCP lets AI assistants search inboxes, stage inspectable drafts, and send mail only after explicit approval across a 9-tool local desktop server or a 27-tool cloud worker.",
+    "why_this_happened": "The network dropped mid-send while replying to a supplier: the draft still sat in the app and the Sent folder looked empty, leaving no proof of whether the mail server accepted the message.",
+    "visual_steps": [
+      {
+        "step": "1. Draft staged and approved",
+        "detail": "Inbound email is tagged untrusted-external; only an inspectable draft with explicit approval can enter dispatch.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Connection drops mid-send",
+        "detail": "The worker hands the message to SMTP and loses the network reply before saving a confirmation receipt.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Mark outcome UNKNOWN",
+        "detail": "A replacement worker sees an interrupted SENDING row, records an unknown send outcome, and halts auto-retries.",
+        "state": "warn"
+      },
+      {
+        "step": "4. Reconcile before resending",
+        "detail": "Check the mail provider's receipt or Sent folder by recipient, timestamp, and content before trying again.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Unknown send outcome",
+        "plain": "A recorded state meaning the app crashed or timed out mid-send and cannot prove whether the mail server accepted the email."
+      },
+      {
+        "term": "SMTP & IMAP",
+        "plain": "Standard email protocols: SMTP sends outgoing mail to a server, while IMAP reads folders and messages from the mailbox."
+      },
+      {
+        "term": "Prompt injection",
+        "plain": "Hidden instructions tucked inside an incoming email that try to trick an AI assistant into forwarding sensitive data."
+      },
+      {
+        "term": "Cloud grant scope",
+        "plain": "A rule allowing automated sends only when every To, Cc, and Bcc address and message type matches an active permission."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Automatically retry any timed-out send job so the assistant finishes the task without bothering a person.",
+      "rule": "Separate drafting from sending, halt automatic retries on interrupted SENDING jobs, and require provider-side reconciliation.",
+      "cost": "Interrupted email sends wait for a manual check instead of self-healing automatically, preventing duplicate messages to suppliers."
+    }
+  },
+  "26": {
+    "project": "Universal Email MCP",
+    "role": "Creator & maintainer · Multi-provider email server for AI assistants",
+    "what_it_is": "Universal Email MCP separates human approval from the AI assistant's tool loop so a person reviews the exact email text and recipients before the mail worker dials the outgoing server.",
+    "why_this_happened": "After you approved a draft saying Rehearsal at noon, a teammate changed noon to one in the same draft; because the draft ID stayed d_42, a naive Send check would mail the edited time.",
+    "visual_steps": [
+      {
+        "step": "1. Hash reviewed draft fields",
+        "detail": "Serialize account, lowercased recipients, subject, body, and attachments in fixed order to build a SHA-256 fingerprint.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Draft edited after review",
+        "detail": "Changing noon to one keeps draft ID d_42 intact, creating a gap between what was checked and what will be sent.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Lock and re-verify hash",
+        "detail": "Before dialing SMTP, the send gate checks flags, allowlists, and the live draft hash, rejecting mismatches as APPROVAL_INVALID.",
+        "state": "fix"
+      },
+      {
+        "step": "4. Burn single-use token first",
+        "detail": "Under a lock, write used_at before calling SMTP so two concurrent workers can never send the same approval twice.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "TOCTOU gap",
+        "plain": "Time-of-check to time-of-use: a race where data changes between the moment you approve it and the moment code uses it."
+      },
+      {
+        "term": "SHA-256 fingerprint",
+        "plain": "A deterministic cryptographic hash of the exact draft fields; changing even one word produces a completely different string."
+      },
+      {
+        "term": "Single-use approval",
+        "plain": "A short-lived approval token bound to one account, draft ID, and hash that records used_at on first claim."
+      },
+      {
+        "term": "TTL (time-to-live)",
+        "plain": "An automatic expiration window after which an unused approval token stops working and returns APPROVAL_EXPIRED."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Bind human approval to the draft ID alone so minor cleanup edits do not interrupt the sending flow.",
+      "rule": "Bind every single-use approval token to a canonical SHA-256 content hash and consume used_at under a lock before SMTP.",
+      "cost": "Any real edit to the body or recipients invalidates the token and requires a fresh human sign-off before sending."
+    }
+  },
+  "27": {
+    "project": "Universal Email MCP",
+    "role": "Creator & maintainer · Multi-provider email server for AI assistants",
+    "what_it_is": "Universal Email MCP runs cloud deployments on Vercel with OAuth 2.1 login for AI clients and separate Postgres databases so preview testing never touches live customer mailboxes.",
+    "why_this_happened": "Two preview sites both passed OAuth sign-in and had outgoing email switched off, yet Preview B was still wired to the live production database where saving a test draft would alter real records.",
+    "visual_steps": [
+      {
+        "step": "1. OAuth 2.1 PKCE login passes",
+        "detail": "The client proves possession of the verifier, exchanges one single-use code, and receives a scoped one-hour token.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Outbound Send stays off",
+        "detail": "Both Preview A and Preview B disable SMTP sending, creating a false sense of safety for draft testing.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Preview B points to live DB",
+        "detail": "A miswired EMAIL_PREVIEW_DB_URL links Preview B to mail-live, so saving a test draft would pollute customer state.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Audit database target first",
+        "detail": "Compare the active database ID against the deployment record before saving a single draft, keeping secrets out of logs.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "OAuth 2.1 with PKCE (S256)",
+        "plain": "A secure login flow where the client sends a SHA-256 hash of a secret verifier so stolen authorization codes cannot be replayed."
+      },
+      {
+        "term": "400 invalid_grant",
+        "plain": "The error returned when an authorization code is replayed, has the wrong verifier, or targets the wrong server resource."
+      },
+      {
+        "term": "Preview isolation",
+        "plain": "Wiring preview deployments to a dedicated test database so test drafts and configuration checks can never mutate live data."
+      },
+      {
+        "term": "Bearer token",
+        "plain": "A short-lived credential proving an AI client is allowed to call the server, without deciding which database the server writes to."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Assume that passing OAuth tests and keeping Send disabled makes a cloud preview safe to test against.",
+      "rule": "Treat authentication and storage routing as separate boundaries, and verify the active preview database ID before any write.",
+      "cost": "Maintaining isolated preview databases and pre-write target checks adds deployment setup work for every hosted environment."
+    }
+  },
+  "28": {
+    "project": "Strata",
+    "role": "Solo engineering + team 8-GPU cluster · Local LLM serving",
+    "what_it_is": "Strata runs large open-weight Mixture-of-Experts language models locally by splitting weights across GPU video memory (VRAM), host DDR5 RAM, and solid-state storage.",
+    "why_this_happened": "A 163.3 GB model file had to serve on a workstation with a 24 GiB graphics card, and adding 64 more expert slots pushed the card over its VRAM ceiling even though host RAM still had 105 GiB free.",
+    "visual_steps": [
+      {
+        "step": "1. Convert GB to GiB first",
+        "detail": "163.3 decimal GB equals 152.085 binary GiB, so a 128 GiB host plus 24 GiB GPU is already short before OS overhead.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Check whole-host RAM ceiling",
+        "detail": "A 250 GiB workstation leaves 105.92 GiB free after weights and 16 GiB overhead, passing startup capacity.",
+        "state": "ok"
+      },
+      {
+        "step": "3. Extra slots overflow VRAM",
+        "detail": "Jumping from 192 to 256 expert slots on the GPU adds 3,968 MiB and breaks the 24,564 MiB card by 976 MiB.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Pin hot experts, lease batch GPUs",
+        "detail": "Keep VRAM room for KV cache on single cards, and use reversible mode switches plus subprocess leases on 8-GPU hosts.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "MoE (Mixture-of-Experts)",
+        "plain": "A model design where each token runs only a small slice of sub-networks called experts, while all weights stay resident in RAM or VRAM."
+      },
+      {
+        "term": "GB vs GiB",
+        "plain": "Decimal gigabytes (10^9 bytes, used for file sizes) versus binary gibibytes (2^30 bytes, used by operating systems and GPUs)."
+      },
+      {
+        "term": "GPU memory budget (VRAM)",
+        "plain": "The strict ceiling on everything a graphics card holds simultaneously: base weights, pinned experts, KV cache, and runtime buffers."
+      },
+      {
+        "term": "Subprocess GPU lease",
+        "plain": "Running a local job in a single-GPU child process with CUDA_VISIBLE_DEVICES and a lock so CUDA never touches protected cards."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Pin as many expert layers onto the GPU as possible to avoid slow host-RAM transfers.",
+      "rule": "Budget host memory and GPU VRAM separately, leaving explicit headroom for KV cache and runtime buffers on the card.",
+      "cost": "Colder experts stream across host memory at lower bandwidth instead of sitting in VRAM, trading peak decode speed for stability."
+    }
+  },
+  "29": {
+    "project": "Strata",
+    "role": "Solo engineering · Local LLM context & cache sizing",
+    "what_it_is": "Strata serves long-context local conversations up to 262,144 tokens by combining a two-tier INT8 key-value (KV) cache, hybrid DeltaNet layers, prefix reuse, and four-token speculative drafting.",
+    "why_this_happened": "After pasting a huge server log into chat, a five-word follow-up question took almost as long as the first turn because the saved prompt state no longer fit on the GPU.",
+    "visual_steps": [
+      {
+        "step": "1. Cache grows with attention tokens",
+        "detail": "Each full-attention layer stores keys and values per token, while recurrent DeltaNet layers keep a fixed-size state.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Long log overflows GPU tier",
+        "detail": "Past 32K tokens, extra context spills into host RAM (16.62 GiB at 262K), and missing prefix state forces a full re-read.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Token 3 mismatch drops token 4",
+        "detail": "In four-token speculative drafting, rejecting token 3 invalidates token 4 even if token 4 looks right on its own.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Split cache and track metrics",
+        "detail": "Use INT8 KV cache to halve bytes, keep 32K on GPU and overflow in RAM, and track TTFT separately from decode pace.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "KV cache & Prefix reuse",
+        "plain": "Saved attention tensors from earlier tokens so a follow-up question with the same prompt start skips re-reading the log."
+      },
+      {
+        "term": "INT8 vs FP16",
+        "plain": "Storing each cache number in 1 byte (8-bit integer) instead of 2 bytes (16-bit float), cutting raw KV cache size in half."
+      },
+      {
+        "term": "MTP (Multi-Token Prediction)",
+        "plain": "Speculatively drafting several next tokens at once and keeping only the uninterrupted prefix before the first rejection."
+      },
+      {
+        "term": "TTFT (Time To First Token)",
+        "plain": "How long a user waits from submitting a prompt until the very first piece of the reply starts streaming back."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Reserve the full 262K-token KV cache directly in GPU memory and rely on speculative decoding to cure slow follow-ups.",
+      "rule": "Quantize KV cache to INT8, cap the GPU tier at 32K with host-RAM overflow, and measure prompt-reading TTFT separately from decode.",
+      "cost": "Turns beyond 32K tokens spill across host memory and INT8 quantization needs long-context accuracy checks instead of assuming FP16 parity."
+    }
+  },
+  "30": {
+    "project": "Strata",
+    "role": "Solo engineering · Local LLM failover + Northwestern CS 461 controller",
+    "what_it_is": "This note pairs two related lessons: routing requests safely during a local Strata model cutover behind a shared alias, and isolating tool-call arithmetic bugs in a frozen Qwen2.5-3B Python controller for CS 461.",
+    "why_this_happened": "A short chat hit a 30-second wait behind a long document despite 55 tokens/s decode speed on local-default, while in a separate course suite a 3B agent returned $31 instead of $21 with zero tool errors.",
+    "visual_steps": [
+      {
+        "step": "1. Alias hides worker and load",
+        "detail": "Clients call local-default even after weights swap, so you must join request_id to worker name and load number.",
+        "state": "warn"
+      },
+      {
+        "step": "2. Queue wait swamps decode speed",
+        "detail": "Sitting 30 seconds behind a long document dwarfs a 1-second 55-token reply; doubling decode speed saves only 0.5 s.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Zero tool errors, wrong math",
+        "detail": "In CS 461, Qwen2.5-3B deducted a $5 per-book printing cost once per order instead of once per copy ($31 vs $21).",
+        "state": "fail"
+      },
+      {
+        "step": "4. Bind receipts and handle traces",
+        "detail": "Log worker load plus queue, prefill, and decode separately, and pass Python @ref handles so each arithmetic step is auditable.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Queue delay, prefill, decode",
+        "plain": "Three separate slices of server time: waiting for a free slot, reading the input prompt, and generating output tokens."
+      },
+      {
+        "term": "Q5 / UD-Q5_K_XL weights",
+        "plain": "Compressed 5-bit quantized model weight files; two different releases can share the Q5 label, so check load IDs too."
+      },
+      {
+        "term": "Handle-based tool controller",
+        "plain": "A Python wrapper that keeps data under short names like @ref_1 so a small model operates on arrays without mis-copying rows."
+      },
+      {
+        "term": "Circuit breaker failover",
+        "plain": "Router logic that sends traffic to a standby worker after errors or timeouts, while letting a slow but live call stay put."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Validate a model cutover with a single fast 15-token smoke test, and trust tool-calling outputs whenever no runtime exception fires.",
+      "rule": "Verify loaded weight IDs under mixed long-and-short traffic, and inspect ordered handle operations to catch silent arithmetic errors.",
+      "cost": "Release checks take longer than an idle health ping, and handle traces require structured logging on every intermediate tool step."
+    }
+  },
+  "31": {
+    "project": "Strata",
+    "role": "Solo engineering · Local LLM queue & slot telemetry",
+    "what_it_is": "Strata runs a local OpenAI-compatible inference server whose metadata endpoints respond immediately while actual chat generation shares a limited number of GPU execution slots.",
+    "why_this_happened": "GET /v1/models answered HTTP 200 in 35 milliseconds, yet short chat requests timed out because a 236,798-token job held the single execution slot and logs lacked worker start timestamps.",
+    "visual_steps": [
+      {
+        "step": "1. Model list replies in 35 ms",
+        "detail": "GET /v1/models skips the GPU execution slot, so monitoring sees a healthy 200 while real chat work stalls.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Chat queues behind long job",
+        "detail": "A chat arriving at 1.0 s with a 2.0 s deadline sits idle until the single execution slot finally clears.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Late admit causes wasted work",
+        "detail": "When the slot opens at 2.8 s for a 0.4 s prefill, the server starts working and the caller times out at 3.0 s.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Log admission time and timeouts",
+        "detail": "Recording admission time splits queue wait from prefill, and counting timeouts stops average latency from hiding lost users.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Admission time",
+        "plain": "The exact timestamp when a worker pulls a queued request out of line and assigns it an active GPU execution slot."
+      },
+      {
+        "term": "GET /v1/models",
+        "plain": "A lightweight metadata endpoint that lists configured models without waiting for a busy GPU inference slot."
+      },
+      {
+        "term": "timeout_after_admit",
+        "plain": "A failure where the server finally starts reading the prompt too close to the caller's deadline, so the caller drops mid-work."
+      },
+      {
+        "term": "Execution slot",
+        "plain": "One active inference lane on the model server; a single-slot server processes only one generation request at a time."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Monitor GET /v1/models for uptime and report average TTFT across requests that returned a first token.",
+      "rule": "Log request arrival, worker admission time, and first token together, and report timeout counts beside completed latencies.",
+      "cost": "Dashboards track more fields and expose ugly tail timeouts that a simple average of successful replies would smoothly conceal."
+    }
+  },
+  "32": {
+    "project": "Strata",
+    "role": "Solo engineering · Retrieval-to-generation debugging",
+    "what_it_is": "WeFlow's Forge retrieval worker searches indexed company policies using keywords and embeddings, selects relevant passages, and passes the assembled prompt to Strata's local language model.",
+    "why_this_happened": "A customer asked about the 2025 warranty and the assistant answered 12 months, which could mean either the 2025 clause never reached the model or the model saw it and contradicted it.",
+    "visual_steps": [
+      {
+        "step": "1. Hybrid search finds clauses",
+        "detail": "Keyword search (FTS5) and semantic embeddings return both 2024 clause W24 (12 months) and 2025 clause W25 (8 months).",
+        "state": "ok"
+      },
+      {
+        "step": "2. Inspect the assembled prompt",
+        "detail": "Before tweaking prompts or weights, check the exact passages sent into the language model for this request ID.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Split filter vs model faults",
+        "detail": "Missing W25 points to a year-filter or index bug; present W25 with a 12-month reply points to a generation fault.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Abstain or show verified text",
+        "detail": "Stop before calling the model if the requested year is missing, or display the verified W25 excerpt on model conflict or timeout.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Passage selection",
+        "plain": "The filtering step that chooses which retrieved search candidates actually get placed into the prompt sent to the model."
+      },
+      {
+        "term": "Hybrid search (FTS5 + embeddings)",
+        "plain": "Combining exact SQLite full-text keyword matches with meaning-based vector search so one can back up the other."
+      },
+      {
+        "term": "Assembled prompt",
+        "plain": "The exact text package of instructions, user question, and retrieved passages handed to the language model."
+      },
+      {
+        "term": "Abstention & excerpt fallback",
+        "plain": "Refusing to guess when evidence for the asked year is missing, or showing the verified source text directly on a model error."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Rewrite the system prompt or swap to a larger model whenever a RAG assistant returns a wrong policy number.",
+      "rule": "Inspect the assembled prompt first to separate retrieval-selection drops from generation contradictions, and verify claims against the selected clause.",
+      "cost": "Saving assembled prompt passage IDs adds trace storage and deterministic verification still needs span extractors for free-form prose."
+    }
+  },
+  "33": {
+    "project": "Strata",
+    "role": "Solo engineering · Local LLM routing & token accounting",
+    "what_it_is": "When WeFlow's Forge worker routes inference across a primary server and a local Strata GPU standby behind one shared model name, an accounting ledger tracks which host handled each attempt and how many tokens it processed.",
+    "why_this_happened": "Two usage reports both summed to 270 tokens, yet one credited the local GPU with 200 and the primary server with 70 because it logged the planned route instead of the standby worker that actually replied after a timeout.",
+    "visual_steps": [
+      {
+        "step": "1. Task 1 runs on local GPU",
+        "detail": "A local summary reads 160 input tokens and writes 40 output tokens, confirming 200 tokens on the local worker.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Primary server times out",
+        "detail": "Task 2 routes to the primary server and times out; how much work the primary did before disconnect stays unknown.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Standby finishes 70-token retry",
+        "detail": "The local standby server completes the retry with 60 input and 10 output tokens behind the same model alias.",
+        "state": "warn"
+      },
+      {
+        "step": "4. Credit the responder receipt",
+        "detail": "Binding request_id, responding host, and loaded GGUF weight file credits 270 tokens locally and logs 1 unknown primary timeout.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Usage attribution",
+        "plain": "Crediting each reported token count to the exact server that returned the reply for a specific attempt, not the planned target."
+      },
+      {
+        "term": "GGUF weight shard",
+        "plain": "A standardized local model file format; filenames like 00001-of-00006 identify the exact loaded model weights on disk."
+      },
+      {
+        "term": "Model catalog alias",
+        "plain": "A friendly routing name like qwen4-35b that can stay unchanged even after the underlying server loads different weights."
+      },
+      {
+        "term": "Responder receipt",
+        "plain": "A saved record pairing request ID, answering server name, loaded model file, and token counts while keeping timeouts unknown."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Log token usage against whichever server the router planned to call and ignore failed primary attempts once retry succeeds.",
+      "rule": "Bind every attempt's token count to the actual responding host and loaded weight file, and keep timed-out primary usage explicitly unknown.",
+      "cost": "The database tracks per-attempt responder records and explicit unknown buckets instead of simple per-task totals."
+    }
+  },
+  "34": {
+    "project": "Forge × Zebra",
+    "role": "Course practicum team · Device documentation audit (Northwestern Forge)",
+    "what_it_is": "A Northwestern Forge practicum project auditing official developer manuals (TechDocs) for Zebra enterprise Android barcode scanners and StageNow device-setup tools.",
+    "why_this_happened": "A developer setting up a handheld-to-server file upload saw the screen box labeled Target URI, opened the StageNow 5.14 manual, and found the guide calling that exact box a source file.",
+    "visual_steps": [
+      {
+        "step": "1. Trace the upload",
+        "detail": "Follow a file traveling from a handheld barcode scanner to a remote server in StageNow 5.14.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Spot wording split",
+        "detail": "The device screen names the input Target URI, while the manual calls the same input a source file.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Mix audit counts",
+        "detail": "Dividing 9 manual findings by 54 forum threads blurs reader complaints with pages that need edits.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Pin guide edition",
+        "detail": "Keep forum triage and live guide checks separate, tying every edit proposal to one versioned URL.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "StageNow",
+        "plain": "Zebra's configuration tool that generates barcodes or XML profiles to set up enterprise Android scanners."
+      },
+      {
+        "term": "Target URI",
+        "plain": "The network address telling a file transfer where the uploaded file should land on the receiving server."
+      },
+      {
+        "term": "SHA-256 checksum",
+        "plain": "A unique digital fingerprint computed from a file's bytes so teammates can verify they opened the exact same report."
+      },
+      {
+        "term": "Version-specific evidence",
+        "plain": "Proof tied to the exact manual edition and software release where a writer or engineer can reproduce the wording."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Divide 9 verified manual findings by 54 forum threads into one headline defect rate and let an assistant rewrite the page.",
+      "rule": "Keep forum threads and live manual findings as separate denominators, verify wording on the cited edition, and keep editorial sign-off human.",
+      "cost": "Writers cannot publish one combined fix percentage and must verify each live manual version plus hardware behavior by hand."
+    }
+  },
+  "35": {
+    "project": "Forge × Zebra",
+    "role": "Course practicum team · Scanner support triage (Northwestern Forge)",
+    "what_it_is": "A support triage case from our Northwestern Forge practicum for Zebra DataWedge, the Android service that feeds scanned barcodes, photos, or text from a handheld device into warehouse apps.",
+    "why_this_happened": "A developer wanted a scanner to fill the four letters AB12 directly into an order form instead of saving a photo, cited the DataWedge 11.2 manual where OCR is absent, and omitted the device's installed build.",
+    "visual_steps": [
+      {
+        "step": "1. Capture label",
+        "detail": "A handheld scanner snaps a sharp photo of AB12, yet the app order form stays blank because no text was extracted.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Compare manuals",
+        "detail": "DataWedge 11.2 Set Config omits free_form_ocr, whereas the DataWedge 15.0 table lists it alongside photo capture.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Skip build check",
+        "detail": "Suggesting temporary Switch Data Capture without confirming the build loses OCR whenever another app opens.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Bind app profile",
+        "detail": "Ask for the full installed build, verify patch release notes, and save OCR to that app's profile with Set Config.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "DataWedge",
+        "plain": "Zebra's built-in Android service that captures barcode or camera input and delivers it directly to apps without custom scanner code."
+      },
+      {
+        "term": "OCR (Optical Character Recognition)",
+        "plain": "Software that converts letters and numbers in a camera image into editable text an app can paste into a form."
+      },
+      {
+        "term": "Build number",
+        "plain": "The full release identifier installed on a specific handheld scanner, including minor and patch digits that determine supported features."
+      },
+      {
+        "term": "Set Config vs Switch Data Capture",
+        "plain": "Set Config saves settings permanently to one app's profile, while Switch Data Capture changes the active mode only until another profile loads."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Assume the 11.2 table tells the whole story and recommend Switch Data Capture as a fast workaround.",
+      "rule": "Require the scanner's full installed build, confirm patch-note support, and persist OCR settings per app using Set Config.",
+      "cost": "Support spends an extra message asking for the device build and waits on engineering to confirm undocumented older releases."
+    }
+  },
+  "36": {
+    "project": "Forge × Zebra",
+    "role": "Individual prototype inside course practicum · FAQ search ranking",
+    "what_it_is": "An offline search-ranking prototype I built inside the Northwestern Forge practicum to rank 15 official Zebra DataWedge 15.0 FAQ pages for developer troubleshooting queries.",
+    "why_this_happened": "Adding a stop-word filter moved an NFC tag FAQ from outside the top 3 up to first place, keeping the headline total at 2 of 3 first-place hits while silently dropping a reboot guide from first to second.",
+    "visual_steps": [
+      {
+        "step": "1. Run baseline",
+        "detail": "Original pooled search ranks app-delivery and reboot FAQs at #1, while missing the NFC tag FAQ outside top 3.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Strip stop words",
+        "detail": "Filtering common words lifts NFC to #1 and raises MRR@3 from 0.67 to 0.83 while Top-1 stays flat at 2/3.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Lose timing cue",
+        "detail": "Dropping 'just after' knocks the reboot FAQ from #1 to #2 behind a multithreading page, hurting that developer.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Diff per query",
+        "detail": "Inspect individual query rank diffs alongside 2x heading weighting so no hidden regression slips past an average.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Mean reciprocal rank (MRR@3)",
+        "plain": "A search score giving 1 point for rank 1, 1/2 for rank 2, 1/3 for rank 3, and 0 for misses, then averaging across queries."
+      },
+      {
+        "term": "Stop words",
+        "plain": "Very common words like 'just', 'after', or 'the' that search engines often strip out, sometimes erasing meaningful timing cues."
+      },
+      {
+        "term": "IDF (Inverse Document Frequency)",
+        "plain": "A search weight that rewards rare, specific words like 'NFC' or 'reboot' more than words appearing on every page."
+      },
+      {
+        "term": "NFC (Near Field Communication)",
+        "plain": "Short-range wireless technology that lets a handheld scanner read tap-to-scan smart tags and badges."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Approve any search tweak as soon as overall Top-1 accuracy stays flat or mean reciprocal rank rises.",
+      "rule": "Diff every query's individual rank before shipping and test each ranking lever one at a time on a fresh held-out FAQ set.",
+      "cost": "Small ranking edits take extra query-by-query review and held-out evaluation sets instead of trusting one summary score."
+    }
+  },
+  "37": {
+    "project": "CS 496 Evidence Agent",
+    "role": "Individual course prototype · Northwestern CS 496 support gate",
+    "what_it_is": "An individual Python prototype I built for Northwestern CS 496 that checks software versions and hardware prerequisites offline before an AI support assistant can draft device instructions.",
+    "why_this_happened": "Against an authored test rule requiring release 15.0.90 or newer, a caller reported only '15.0' without the third patch number, which could be an ineligible 15.0.9 scanner or a qualifying 15.0.90 scanner.",
+    "visual_steps": [
+      {
+        "step": "1. Parse release",
+        "detail": "Split the caller's reported version string into integer parts and check hardware labels against the saved rule.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Flag partial input",
+        "detail": "Return UNKNOWN on '15.0' because two numeric parts cannot tell whether the hidden patch is 9 or 90.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Halt old build",
+        "detail": "Return UNMET on '15.0.9' and stop drafting immediately, even if another hardware label is still missing.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Seal receipt last",
+        "detail": "Write COMPLETE.json last with byte counts and SHA-256 hashes so a crashed save cannot masquerade as ready.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Fail-closed check",
+        "plain": "A safety rule that blocks an automated action whenever a required condition fails or cannot be confirmed from the inputs."
+      },
+      {
+        "term": "RAG (Retrieval-Augmented Generation)",
+        "plain": "A pattern where an assistant searches manuals for relevant passages and hands them to a language model to draft a reply."
+      },
+      {
+        "term": "UNKNOWN / UNMET / MET",
+        "plain": "Three-valued gate verdicts separating missing information (ask caller) from confirmed mismatch (stop) and satisfied rules (review)."
+      },
+      {
+        "term": "COMPLETE.json receipt",
+        "plain": "A manifest file written last in an offline output folder listing every file's byte size and SHA-256 hash to detect crashes."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Let the language model draft a helpful fix from a partial string like '15.0' and trust any output folder left on disk.",
+      "rule": "Require full typed version tuples, let confirmed UNMET override UNKNOWN, and reject any bundle missing a valid COMPLETE.json written last.",
+      "cost": "Callers face a follow-up question when version digits are incomplete, and human reviewers still approve every MET bundle manually."
+    }
+  },
+  "38": {
+    "project": "CS 496 Evidence Agent",
+    "role": "Individual course prototype · Northwestern CS 496 evidence verifier",
+    "what_it_is": "The offline handoff-verification stage of my individual CS 496 support-agent prototype, built to audit saved evidence bundles before a human reviewer releases drafted technical instructions.",
+    "why_this_happened": "Every SHA-256 file hash and saved-excerpt lookup in a handoff folder passed cleanly, yet the drafted advice said 'Recover over Bluetooth' while the cited manual line explicitly required a USB cable.",
+    "visual_steps": [
+      {
+        "step": "1. Verify file hashes",
+        "detail": "Check every filename, byte length, and SHA-256 digest in the handoff directory against COMPLETE.json.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Re-check quote",
+        "detail": "Recompute the lookup for selected_passages to confirm the quote matches one stored capture without text drift.",
+        "state": "ok"
+      },
+      {
+        "step": "3. Catch claim split",
+        "detail": "Read the quoted manual sentence: the draft advises Bluetooth recovery, while the source says connect by USB.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Hold human sign-off",
+        "detail": "Keep answer_approved hardcoded to false so a reviewer must verify entailment and narrow the advice to USB.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Entailment",
+        "plain": "The logical check asking whether a drafted statement actually follows from what the cited source passage says."
+      },
+      {
+        "term": "text_sha256",
+        "plain": "A fingerprint of the exact quoted manual text that detects if the publisher edited the webpage at the same URL."
+      },
+      {
+        "term": "Handoff bundle",
+        "plain": "An offline folder pairing the drafted reply, captured manual excerpts, metadata, and COMPLETE.json for human review."
+      },
+      {
+        "term": "answer_approved",
+        "plain": "A boolean flag kept false by the offline verifier so green file-integrity checks never impersonate human sign-off."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Auto-approve any support draft once its file hashes match COMPLETE.json and its citation resolves to an official manual page.",
+      "rule": "Separate file integrity, excerpt freshness, and claim entailment into three distinct gates while hardcoding answer_approved to false.",
+      "cost": "Every reply requires a human reviewer to read the cited clause before release, trading speed for protection against contradicted advice."
+    }
+  },
+  "39": {
+    "project": "DebateEngine",
+    "role": "Co-authored open-source tool (with JerryshuaiwuDong) · Multi-reviewer code critique",
+    "what_it_is": "A co-authored multi-AI code review system that runs parallel model reviewers, lets them critique each other anonymously, tracks peer conformity, and exports pull-request warnings to GitHub in SARIF format.",
+    "why_this_happened": "Two rapid clicks on Export triggered a race condition that launched two duplicate export jobs; one AI reviewer caught the bug, yet the warning vanished from GitHub because it lived in minority notes rather than the critique summary read by the SARIF exporter.",
+    "visual_steps": [
+      {
+        "step": "1. Bind review mode",
+        "detail": "Send task_type=CODE_REVIEW explicitly instead of letting keyword matching fall back to a generic critique.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Spot queue race",
+        "detail": "A reviewer flags that two overlapping export clicks both see an empty queue slot and launch duplicate jobs.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Drop from SARIF",
+        "detail": "The SARIF exporter reads critiques_summary only, silently omitting warnings stored solely in minority opinions.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Carry into export",
+        "detail": "Keep validated high-severity critiques in critiques_summary and verify the fix with a two-request pause test.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Race condition",
+        "plain": "A concurrency bug where two overlapping operations check shared state at the same time and corrupt the outcome depending on timing."
+      },
+      {
+        "term": "SARIF",
+        "plain": "Static Analysis Results Interchange Format, the standard JSON schema GitHub reads to display inline code-scan warnings on pull requests."
+      },
+      {
+        "term": "CIS (Conformity Impact Score)",
+        "plain": "DebateEngine's metric tracking the share of reviewer stance revisions that did not adopt a MAJOR or CRITICAL critique."
+      },
+      {
+        "term": "Pydantic v2 schema",
+        "plain": "A strict Python data model that validates required fields like severity, evidence, and suggested fix before downstream export."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Let the judge fold minority objections into prose notes and guess the review type automatically from prompt keywords.",
+      "rule": "Pass task_type explicitly, feed validated critiques directly into SARIF export, and inspect how severity labels move CIS.",
+      "cost": "Pull requests surface more structured warnings for engineers to inspect and callers must choose a review mode explicitly."
+    }
+  },
+  "40": {
+    "project": "DebateEngine",
+    "role": "Co-authored open-source tool · Multi-reviewer quorum and API contracts",
+    "what_it_is": "The orchestration and FastAPI response layer of DebateEngine that coordinates three AI critics, checks whether enough replies arrived to run the judge, and reports partial coverage to the browser interface.",
+    "why_this_happened": "While reviewing a hospital shift-roster edit spanning 10 p.m. Tuesday to 6 a.m. Wednesday, the midnight-boundary specialist timed out and a second reviewer returned malformed JSON, yet status-only quorum counting still marked 2 of 3 calls ready.",
+    "visual_steps": [
+      {
+        "step": "1. Dispatch critics",
+        "detail": "Three reviewers inspect an overnight nursing shift edit; the specialist checking midnight boundaries times out.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Count call status",
+        "detail": "check_quorum counts both SUCCESS and PARSE_FAILED responses as qualifying calls, passing 2 of 3.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Starve the judge",
+        "detail": "When both returning calls fail JSON parsing, quorum passes with zero readable critiques to hand the judge.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Expose both counts",
+        "detail": "Return qualifying_reviews, readable_critiques, and termination_reason together from one shared API builder.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Quorum",
+        "plain": "The minimum number of qualifying reviewer responses required before the orchestrator allows the synthesis judge to run."
+      },
+      {
+        "term": "PARSE_FAILED vs ROLE_FAILED",
+        "plain": "PARSE_FAILED means a model replied with unusable structure, whereas ROLE_FAILED means the call timed out or crashed."
+      },
+      {
+        "term": "readable_critiques",
+        "plain": "The count of reviewer replies that actually parsed into a valid CritiqueSchema object the judge can inspect."
+      },
+      {
+        "term": "termination_reason",
+        "plain": "An explicit status code explaining whether a run ended as COMPLETED, QUORUM_FAILED, NO_READABLE_CRITIQUES, or JUDGE_FAILED."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Use one boolean quorum flag based on completed API calls so partial reviews finish without extra state fields.",
+      "rule": "Require both at least two qualifying calls and at least one readable parsed critique, emitting all three status fields from one builder.",
+      "cost": "The UI and API carry extra diagnostic counters and halt with NO_READABLE_CRITIQUES instead of forcing a thin summary."
+    }
+  },
+  "41": {
+    "project": "ReviewReceipt",
+    "role": "Solo web app prototype · Blind human side-by-side voting",
+    "what_it_is": "A blind side-by-side human review web app I built with React and Hono so two evaluators can compare two candidate answers without seeing author names or unconsciously favoring the left column.",
+    "why_this_happened": "Two reviewers judged shortened summaries of an internship posting requiring a January start; Reader 1 clicked button B and Reader 2 clicked button A, looking like disagreement until their opposite screen orders were revealed.",
+    "visual_steps": [
+      {
+        "step": "1. Align criteria",
+        "detail": "Hide model names and give both reviewers the exact same question: would an applicant know when to start?",
+        "state": "ok"
+      },
+      {
+        "step": "2. Swap slot order",
+        "detail": "Place the January draft in slot B for Reader 1 and slot A for Reader 2 so left-column habits cancel out.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Misread raw clicks",
+        "detail": "Reading B vs A literally looks like a split, while A vs A looks unanimous even when each clicked a different draft.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Lock then unmask",
+        "detail": "Keep individual choices private until both ballots lock, then translate every click back through its saved screen order.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Order masking",
+        "plain": "Swapping which candidate draft appears in slot A versus slot B across reviewers so screen position never identifies one fixed draft."
+      },
+      {
+        "term": "Column bias",
+        "plain": "The human habit of preferring whichever option sits first or on the left side of a side-by-side comparison screen."
+      },
+      {
+        "term": "Dual ballot lock",
+        "plain": "A server rule hiding all choices and draft authors until both assigned reviewers have submitted final votes."
+      },
+      {
+        "term": "Canonical draft ID",
+        "plain": "The true underlying candidate number (1 or 2) recovered after mapping a reviewer's screen letter back through their assigned order."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Put Draft 1 on the left and Draft 2 on the right for every reviewer and tally the raw A and B button clicks.",
+      "rule": "Assign complementary A/B orders per reviewer, withhold individual votes until both lock, and map clicks back to canonical draft IDs.",
+      "cost": "Raw click logs cannot be read without the server's order mapping, and neither reviewer sees results until the partner votes."
+    }
+  },
+  "42": {
+    "project": "ReviewReceipt",
+    "role": "Solo web app prototype · Blind voting receipt logic",
+    "what_it_is": "The ballot-outcome and receipt-formatting module of my ReviewReceipt blind voting app, which classifies two revealed human ballots into explicit states: aligned, inconclusive, disagreement, or null.",
+    "why_this_happened": "On a device-update ticket missing the installed software version, both human reviewers clicked 'Cannot judge' (stored as null), yet a naive equality check turned null === null into a true agreement badge with no winning draft.",
+    "visual_steps": [
+      {
+        "step": "1. Reveal ballots",
+        "detail": "Translate each reviewer's click into candidate ID 1 or 2, mapping 'Tie / cannot judge' abstentions to null.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Both abstain",
+        "detail": "Because the ticket omits the device version, both reviewers decline to choose, leaving [null, null].",
+        "state": "warn"
+      },
+      {
+        "step": "3. Trigger false green",
+        "detail": "Comparing ballot1.canonical === ballot2.canonical evaluates null === null as true, flashing a misleading Agreement flag.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Gate non-null IDs",
+        "detail": "Verify two distinct reviewer IDs first, route [null, null] to inconclusive, and require matching non-null IDs for aligned.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Abstention",
+        "plain": "A recorded vote where a reviewer explicitly selects 'Tie / cannot judge' instead of endorsing either candidate draft."
+      },
+      {
+        "term": "Canonical value",
+        "plain": "The decoded choice stored after reveal: 1 or 2 for a selected draft, or null when the reviewer abstained."
+      },
+      {
+        "term": "Inconclusive outcome",
+        "plain": "A receipt status meaning both distinct reviewers abstained, telling the support team to gather missing facts before replying."
+      },
+      {
+        "term": "Distinct-reviewer guard",
+        "plain": "A check rejecting pairs where the same reviewer ID appears twice so one person cannot manufacture a two-vote consensus."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Check whether two revealed canonical values are equal with === to label a review pair as agreed.",
+      "rule": "Require two distinct reviewer IDs, map double-null abstentions to inconclusive, and reserve aligned strictly for matching non-null drafts.",
+      "cost": "Downstream tools must handle four explicit receipt outcomes instead of one true/false agreement flag and hold tickets until facts arrive."
+    }
+  },
+  "43": {
+    "project": "OSEF",
+    "role": "First-author research preprint (team) · Cross-video procedure planning",
+    "what_it_is": "One-Step Evidence Fusion (OSEF), a first-author research preprint and model that reads a start and goal description alongside four candidate instructional videos and must pick the right video, time clip, and ordered steps together.",
+    "why_this_happened": "A single-clip baseline picked bin [7, 7] for both a soap tutorial and a salmon recipe; on soap it matched the reference video V1, while on salmon it chose wrong video V4 and misnamed step 2 even though planner attention peaked on V2.",
+    "visual_steps": [
+      {
+        "step": "1. Score 16-bin cuts",
+        "detail": "Split each of four candidate videos into 16 equal intervals and score candidate start-end clips with step plans.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Split mass on MAP",
+        "detail": "Single-window MAP picks decoy V2 (0.31) because true video V1 splits probability across [1,7] (0.30) and [1,8] (0.29).",
+        "state": "warn"
+      },
+      {
+        "step": "3. Miss joint check",
+        "detail": "On Make Salmon, predicting bin [7, 7] inside wrong video V4 scores zero because video, window, and steps must all pass.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Pool compatible mass",
+        "detail": "Compatible-Mass (CM) sums overlapping V1 clips (0.30 + 0.29 = 0.59) to recover V1 without retraining the model.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Joint success",
+        "plain": "A strict pass criterion requiring one reference annotation to match the predicted video, overlapping time window (IoU >= 0.5), and exact step order."
+      },
+      {
+        "term": "CVSPP",
+        "plain": "Cross-Video Scene Procedure Planning: finding both the step sequence and the matching video clip given start and goal states."
+      },
+      {
+        "term": "MAP decoding",
+        "plain": "Maximum a posteriori decoding, which selects only the single highest-scoring (video, time window, plan) tuple."
+      },
+      {
+        "term": "Compatible-Mass (CM) decoding",
+        "plain": "A decoding rule that adds together probabilities from overlapping windows (IoU >= 0.5) in the same video supporting the same exact plan."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Grade action plans separately from video retrieval or pick only the single highest-scoring clip via MAP decoding.",
+      "rule": "Require joint success against one reference and pool probability mass across overlapping compatible clips in the same video at decode time.",
+      "cost": "Joint scores look much lower than text-only plan accuracy (26.93% vs 71.87% on NIV), and pooling remains sensitive to boundary conventions."
+    }
+  },
+  "44": {
+    "project": "OSEF",
+    "role": "First-author research preprint (team) · Instructional video benchmark audit",
+    "what_it_is": "The dataset-screening audit behind our OSEF research paper, checking 25,750 videos (192,493 three-step windows) across 11 public instructional-video sources before ranking any video planners.",
+    "why_this_happened": "Pooling all 11 video datasets masked two severe benchmark shortcuts: 72.3% (933 of 1,291) of GUIDE validation question-plan pairs already appeared in training, and on EgoLearn always guessing one constant plan beat the model (18 vs 17 joint hits).",
+    "visual_steps": [
+      {
+        "step": "1. Census 11 sources",
+        "detail": "Count 25,750 videos and 192,493 three-step windows across native-labeled and caption-derived datasets.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Separate units",
+        "detail": "COIN holds 28.5% of recordings yet only 10.0% of windows because multi-step tutorials yield many sliding clips.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Expose shortcuts",
+        "detail": "GUIDE leaks 72.3% of validation query-plan pairs from training, while a fixed guess ties or beats EgoLearn models.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Quarantine rankings",
+        "detail": "Rank models strictly on 9,986 native-label videos (NIV, COIN, CrossTask) and keep the other 8 sources diagnostic only.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Validation set",
+        "plain": "The held-out collection of examples used as the scoring denominator when comparing how accurately different models perform."
+      },
+      {
+        "term": "Split overlap (leakage)",
+        "plain": "When validation questions and their exact reference answers already appeared together in training, inflating accuracy without real generalization."
+      },
+      {
+        "term": "Majority-plan baseline",
+        "plain": "A sanity check that replaces every model plan with the single most frequent training plan to test whether a dataset rewards blind guessing."
+      },
+      {
+        "term": "Native step labels",
+        "plain": "Human-annotated step boundaries created directly for procedural tasks (NIV, COIN, CrossTask), rather than converted from loose captions."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Pool all 25,750 videos from every available source into one massive benchmark to maximize headline dataset size.",
+      "rule": "Audit every source for query-plan split overlap and majority-plan shortcuts first, restricting primary rankings to clean native-label cohorts.",
+      "cost": "Over 60% of audited recordings are excluded from leaderboard rankings and kept solely for diagnostic failure analysis."
+    }
+  },
+  "45": {
+    "project": "OSEF",
+    "role": "First-author research preprint (team) · Temporal evaluation sensitivity",
+    "what_it_is": "An evaluation-sensitivity analysis in our OSEF research paper showing how rounding annotated video start and end times alters overlap scores (IoU) and flips which decoding algorithm wins on unchanged model predictions.",
+    "why_this_happened": "On the exact same 333 three-action NIV video predictions, scoring against the paper's 16-bin rounded grid gave Compatible-Mass decoding a +2.40 pp lead, whereas scoring against exact unrounded timestamps put it 3.10 pp behind MAP.",
+    "visual_steps": [
+      {
+        "step": "1. Fix both cuts",
+        "detail": "Hold short MAP cut [5, 6) and long CM cut [6, 8) unchanged against a true action from 4.5 to 6.5 seconds.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Round to grid",
+        "detail": "Widening the reference to whole bins [4, 8) lets CM reach 1/2 IoU (pass) while MAP drops to 1/4 (fail).",
+        "state": "warn"
+      },
+      {
+        "step": "3. Flip on exact times",
+        "detail": "Scoring against unrounded [4.5, 6.5) reverses the lead: MAP passes at 1/2 while CM plunges to 1/7.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Lock rule first",
+        "detail": "Fix the time scale, boundary rounding rule, and pass cutoff before comparing models, and report sensitivity across conventions.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Intersection over union (IoU)",
+        "plain": "Shared time between a predicted clip and the reference divided by total combined time covered by either clip, counting overlap once."
+      },
+      {
+        "term": "16-bin rounded grid",
+        "plain": "A discrete timeline dividing a video into 16 equal slots where continuous human timestamps are snapped outward to bin boundaries."
+      },
+      {
+        "term": "Evaluation pass cutoff",
+        "plain": "The minimum IoU score (such as 0.5) a predicted window must reach for the scorer to count the clip as a match."
+      },
+      {
+        "term": "Decoding pooling cutoff",
+        "plain": "An earlier threshold inside Compatible-Mass decoding that decides which neighboring predicted windows are allowed to combine scores."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Snap timestamps onto one convenient discrete grid and report a +2.40 percentage-point gain as an unconditional win.",
+      "rule": "Lock the time scale, boundary rule, and cutoff before viewing test scores, and publish paired results on both binned and continuous times.",
+      "cost": "Reporting takes extra sensitivity plots and forces claims to stay scoped to the exact temporal convention used during playback."
+    }
+  },
+  "46": {
+    "project": "LLaVA-GI",
+    "role": "Student-faculty research team (Wenzhou-Kean) · Endoscopy VQA dataset audit",
+    "what_it_is": "A data-split and metric audit for LLaVA-GI, a Wenzhou-Kean University student-faculty project adapting the LLaVA-13B vision-language model to gastrointestinal endoscopy photos from Kvasir-VQA for non-clinical benchmark research.",
+    "why_this_happened": "Checking for repeated (image, question, answer) triples found zero duplicates across all 322 validation rows, yet intersecting image IDs alone revealed that one training endoscopy photograph powered 16 validation questions under different phrasing.",
+    "visual_steps": [
+      {
+        "step": "1. Join saved replies",
+        "detail": "Match all 322 saved model answers one-to-one against validation questions using the (image_id, prompt) pair.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Check exact triples",
+        "detail": "Zero exact (image, prompt, answer) triples repeat across train and validation, making the split look clean.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Intersect image IDs",
+        "detail": "Dropping the question text reveals 1 training image ID shared by 16 of the 322 validation prompts.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Audit clean subset",
+        "detail": "Report the 306 prompts on 18 unseen image IDs separately and guard yes/no answers against hedged ROUGE-1 hacks.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Image overlap",
+        "plain": "Data leakage where the exact same photograph appears in both the training and validation splits, even when asked a different question."
+      },
+      {
+        "term": "LoRA (Low-Rank Adaptation)",
+        "plain": "A memory-efficient fine-tuning method that freezes the large base model weights and trains small adapter matrices instead."
+      },
+      {
+        "term": "Kvasir-VQA",
+        "plain": "A public research dataset pairing gastrointestinal endoscopy images with short yes/no and descriptive question-answer pairs."
+      },
+      {
+        "term": "ROUGE-1 recall vs Exact match",
+        "plain": "ROUGE-1 recall gives full credit to hedged replies like 'yes or no' because 'yes' appears inside it, whereas exact match demands one choice."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Deduplicate splits by full question-and-answer text and grade short yes/no answers with ROUGE-1 word recall.",
+      "rule": "Check train-validation separation by image ID alone, report unseen images separately, and lock strict normalization for binary answers.",
+      "cost": "The verified unseen validation count shrinks from 322 to 306 prompts, and strict scoring requires explicit punctuation normalization."
+    }
+  },
+  "47": {
+    "project": "LLaVA-GI",
+    "role": "Student-faculty research team (Wenzhou-Kean) · Batch inference debugging",
+    "what_it_is": "An inference-pipeline debugging trace for our Wenzhou-Kean LLaVA-GI medical vision-language project, checking how questions actually cross from a batch runner script into the model process.",
+    "why_this_happened": "The batch script placed 'CUDA_VISIBLE_DEVICES=0' first in Python's subprocess argument list (crashing before launch) and then invoked an interactive CLI expecting stdin without sending prompt text, leaving normal parent logs while the model read an empty string.",
+    "visual_steps": [
+      {
+        "step": "1. Log parent prompt",
+        "detail": "The batch loop reads 'What color?' and 'What shape?' for the same image and prints each prompt to the parent log.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Crash on argv[0]",
+        "detail": "Putting 'CUDA_VISIBLE_DEVICES=0' first in subprocess.run makes Python look for an executable with that literal name.",
+        "state": "fail"
+      },
+      {
+        "step": "3. Starve child stdin",
+        "detail": "Launching interactive cli.py without piping text closes stdin immediately, so the child reads '' while logs look healthy.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Run batch evaluator",
+        "detail": "Move GPU flags to env or call model_vqa.py in-process, asserting distinct token input_ids for each question.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Standard input (stdin)",
+        "plain": "The text stream a child program reads from when it calls input(), fed either by a human keyboard or piped from a parent script."
+      },
+      {
+        "term": "EOF (End of File)",
+        "plain": "The signal a program receives when its input stream closes with no more characters left to read."
+      },
+      {
+        "term": "subprocess.run argv vs env",
+        "plain": "In Python, the command list starts with the executable program name, while environment variables like GPU IDs belong in the env dictionary."
+      },
+      {
+        "term": "Token IDs (input_ids)",
+        "plain": "The numeric sequence representing an encoded text prompt that is passed alongside the image tensor into model.generate."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Wrap an interactive terminal demo inside subprocess.run and trust the parent loop's printed log as proof the model saw each prompt.",
+      "rule": "Pass GPU settings via env, verify what reaches child stdin, and run model_vqa.py in-process with assertions on distinct input_ids.",
+      "cost": "Wiring directly into the batch evaluator takes more upfront code than a shell wrapper, yet eliminates per-row model reloads and silent empty prompts."
+    }
+  },
+  "48": {
+    "project": "NewsPulse",
+    "role": "Course project team (with Hong-ming Tan & Jintao Wang, CS 310) · Financial news backtester",
+    "what_it_is": "A Northwestern CS 310 serverless AWS Lambda and DynamoDB pipeline that scores stock-news headlines, joins them with daily prices, and backtests whether sentiment predicts 1-to-3-day price moves against an always-up baseline.",
+    "why_this_happened": "An earnings story arrived in New York at 5:30 p.m. after the 4:00 p.m. market close yet shared the same UTC calendar date, showing how date-only news buckets leak post-close facts into simulated trading decisions.",
+    "visual_steps": [
+      {
+        "step": "1. Chain three Lambdas",
+        "detail": "Invoke Analyze, Correlation, and Signal sequentially over DynamoDB so missing price caches stop downstream scoring.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Fit prior 30 days",
+        "detail": "Compute each day's sentiment Z-score baseline strictly from earlier calendar days [t-30d, t).",
+        "state": "ok"
+      },
+      {
+        "step": "3. Leak intraday clock",
+        "detail": "Free news feeds store UTC dates without arrival timestamps, letting 5:30 p.m. stories enter Monday's 4 p.m. bucket.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Test future invariance",
+        "detail": "Assert mutating Tuesday news leaves Monday's score untouched, compare both models on identical days, and flag the UTC limit.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Look-ahead bias",
+        "plain": "A simulation flaw where a model uses information that only became available after the real-world decision moment it pretends to model."
+      },
+      {
+        "term": "Backtest",
+        "plain": "Replaying a trading rule over historical dates to measure how often its predictions would have matched later price moves."
+      },
+      {
+        "term": "AWS Lambda & DynamoDB",
+        "plain": "Amazon serverless functions (Lambda) that run each pipeline stage on demand and a cloud database (DynamoDB) passing saved results between stages."
+      },
+      {
+        "term": "Z-score baseline",
+        "plain": "How many standard deviations today's sentiment sits above or below the average of the preceding 30 calendar days."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Bucket free news feeds by calendar date and compute sentiment averages across the entire dataset in one pass.",
+      "rule": "Fit baselines strictly on prior windows [t-30d, t), score strategy and baseline on the same non-neutral days, and document intraday limits.",
+      "cost": "Filtering neutral and incomplete days narrows 90 sample days down to 20 scored calls, and free date-only feeds cannot support live trading claims."
+    }
+  },
+  "49": {
+    "project": "NewsPulse",
+    "role": "Course project team (Northwestern CS 310) · Multi-stage pipeline consistency",
+    "what_it_is": "The multi-stage run-consistency guard in our NewsPulse CS 310 web console (paired with a payroll-reporting parallel), preventing dashboards and joined tables from quietly mixing mismatched date windows, revisions, or row grains.",
+    "why_this_happened": "An analyst analyzed 90 days of Apple (AAPL) news in Stage 1 and then changed the input box to 30 days before running Stage 2 for stock prices, leaving 60 days of analyzed news with no partner price records.",
+    "visual_steps": [
+      {
+        "step": "1. Pin Stage-1 key",
+        "detail": "Save normalized [ticker, days, mode, endpoint] as ['AAPL', 90, 'sample', '/demo'] right after Analyze finishes.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Edit date window",
+        "detail": "The analyst changes days from 90 to 30 while leaving AAPL untouched and clicks Run correlation.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Drift or double-count",
+        "detail": "Unchecked edits mix 90d news with 30d prices; similarly, joining one dual-team employee turns $300 payroll into $400.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Block & aggregate",
+        "detail": "Force 'Reset first' on key drift, tag pasted JSON unverified, track data revisions, and sum payments before 1:N joins.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Data revision",
+        "plain": "A version number tagging the exact underlying data snapshot a calculation read so two reports can confirm they saw the same rows."
+      },
+      {
+        "term": "Normalized run key",
+        "plain": "A standardized tuple of trimmed uppercase ticker, day count, mode, and endpoint pinned at Stage 1 to detect mid-run drift."
+      },
+      {
+        "term": "1:N join fan-out",
+        "plain": "A database join trap where matching one payment row to two team rows duplicates the dollar amount in downstream sums."
+      },
+      {
+        "term": "Unverified import",
+        "plain": "A dashboard label warning that pasted JSON bypassed live stage-to-stage parameter checks and may combine mismatched windows."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Let users adjust date filters mid-pipeline without resetting and sum dollar columns directly after joining team tables.",
+      "rule": "Pin normalized Stage-1 inputs, surface data revisions across snapshots, and sum entity-level totals before any 1:N join.",
+      "cost": "Changing the lookback window forces a full reset back to Stage 1, and offline pasted imports are always marked unverified."
+    }
+  },
+  "50": {
+    "project": "Academic Research & Writing",
+    "role": "Solo open-source writing toolkit · Academic paper diagnostics",
+    "what_it_is": "A zero-dependency Python academic-writing diagnostic toolkit I built to check research paper titles and prose rhythm locally before authors audit whether their claims stay inside experimental evidence.",
+    "why_this_happened": "Deleting the flagged filler word 'novel' from 'A Novel Framework for Visual Question Answering' cleared every warning in check_title.py, even though the script never reads experimental tables and cannot catch claims that reverse under continuous timestamps.",
+    "visual_steps": [
+      {
+        "step": "1. Lint title string",
+        "detail": "Run check_title.py locally on one title string to flag filler words like 'novel' and check word length.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Clear linter alert",
+        "detail": "Removing 'novel' turns every automated script check green without adding any verifiable technical detail.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Hide table flip",
+        "detail": "Claiming a method 'improves everywhere' conceals that OSEF pooling led +2.40 pp on a grid but lost -3.10 pp on exact times.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Bind claim scope",
+        "detail": "Manually compare every revised title and claim against the exact dataset split, baseline, and boundary rule.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Claim scope",
+        "plain": "The exact set of datasets, baselines, and scoring conventions under which a paper's measured evidence actually supports a claim."
+      },
+      {
+        "term": "Zero-dependency linter",
+        "plain": "A lightweight Python standard-library script that checks surface text rules without calling external models or reading paper tables."
+      },
+      {
+        "term": "Sensitivity reversal",
+        "plain": "A result where the winning method flips to losing when a reasonable evaluation convention (such as timestamp rounding) changes."
+      },
+      {
+        "term": "Evidence-bound revision",
+        "plain": "An editing rule requiring every shortened title or claim to preserve the tested conditions and link back to its table."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Treat a clean zero-warning title linter report as proof that a paper's headline wording is scientifically sound.",
+      "rule": "Use deterministic Python scripts strictly for surface wording flags while manually auditing every claim against tables and sensitivity checks.",
+      "cost": "A green script output never ends the revision; authors must inspect tables and qualify headline claims whenever boundary checks flip."
+    }
+  },
+  "51": {
+    "project": "Academic Research & Writing",
+    "role": "Solo open-source writing toolkit · Sentence-length measurement",
+    "what_it_is": "The prose-rhythm measurement script (measure_prose_rhythm.py) in my zero-dependency Python academic writing toolkit, which parses LaTeX drafts and summarizes sentence lengths and variation.",
+    "why_this_happened": "Running two commits of measure_prose_rhythm.py on the exact same untouched LaTeX paragraph shifted the reported average from 5.8 to 5.3 words per sentence, solely because lowering min_words from 4 to 1 stopped hiding the 3-word ending 'Transfer was weak.'",
+    "visual_steps": [
+      {
+        "step": "1. Parse LaTeX draft",
+        "detail": "Run the checker on one unchanged 6-sentence LaTeX paragraph with sentence lengths [6, 5, 6, 7, 5, 3].",
+        "state": "ok"
+      },
+      {
+        "step": "2. Skip short ending",
+        "detail": "The earlier script sets min_words=4, silently dropping 'Transfer was weak.' and reporting 29 / 5 = 5.8 words.",
+        "state": "warn"
+      },
+      {
+        "step": "3. Shift metric silently",
+        "detail": "The later script lowers min_words=1, shifting the average to 5.3 and CV from 0.129 to 0.234 with zero prose edits.",
+        "state": "fail"
+      },
+      {
+        "step": "4. Hold tool constant",
+        "detail": "Pin one script commit when comparing drafts, pin one draft when auditing tool updates, and inspect raw length lists.",
+        "state": "fix"
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Sentence filter (min_words)",
+        "plain": "The minimum word-count cutoff a prose script uses to decide whether a parsed sentence enters its summary statistics."
+      },
+      {
+        "term": "Coefficient of variation (CV)",
+        "plain": "A measure of relative spread calculated as standard deviation divided by the mean, showing whether sentence lengths vary."
+      },
+      {
+        "term": "LaTeX command",
+        "plain": "Markup tags like \\section{} or \\begin{document} inside academic paper source files that prose checkers strip before counting words."
+      },
+      {
+        "term": "Control variable",
+        "plain": "Holding either the script version or the draft text fixed so you know whether a changed number came from writing or tooling."
+      }
+    ],
+    "tradeoff": {
+      "instinct": "Compare average sentence-length metrics printed across separate editing sessions without checking which checker revision ran.",
+      "rule": "Hold the script revision constant when comparing drafts, hold the draft constant when testing a script change, and print per-sentence counts.",
+      "cost": "Authors must track tool commits and scan raw sentence-length arrays rather than relying on one summary average."
+    }
+  }
+}
