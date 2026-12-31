@@ -22,7 +22,7 @@ Every chapter (`"1"` through `"51"`) must have a validated entry in `notes/chapt
 | Field | Type / Bounds | Purpose |
 | --- | --- | --- |
 | `project` | `str` (`>= 2` chars) | Exact project name matching the chapter's project card in `network.py`. |
-| `role` | `str` (`>= 5` chars) | Honest provenance and scope (for example, `"Creator & maintainer · Browser extension + Windows bridge"` or `"Course prototype · Solo engineering"`). |
+| `role` | `str` (`>= 5` chars) | Honest provenance and scope (for example, `"Open-source project creator & maintainer · Browser extension + Windows bridge"` or `"Course prototype · Solo engineering"`). |
 | `what_it_is` | `str` (`>= 60` chars) | Plain-English explanation of what the system or tool does and why someone uses it, assuming zero prior context. |
 | `why_this_happened` | `str` (`>= 60` chars) | Concrete real-world moment right before the failure occurred. |
 | `visual_steps` | `list` of `3..4` objects | Each step has `step` (`1..36` chars), `detail` (`20..150` chars), and `state` in `{"ok", "warn", "fail", "fix"}`. |
@@ -79,3 +79,11 @@ python -B check_fragments.py <PORTFOLIO_DIST> <ZEBRA_DOCS>
 ```
 
 After pushing a new `main` commit to `1235357/agent-delivery-handbook`, update the reviewed handbook SHA in `1235357/1235357.github.io` (`scripts/check-project-sources.py`) so the portfolio stays pinned to the deployed edition.
+
+## 7. Project vs. Employment Attribution Boundary
+
+Every contributor and coding agent must maintain a strict boundary between **open-source / collaborative GitHub organization projects**, **academic coursework or research**, and **paid employment or internships** across chapter briefs (`notes/chapter-context.json`), chapter prose, portfolio cards, and profile documents:
+
+1. **Separate open-source GitHub organization projects from employment:** Never describe collaborative repositories hosted under a shared GitHub organization as paid employment, a job title, or work experience. Label their `role` fields explicitly as open-source projects, project contributors, maintainers, or open-source infrastructure projects (for example, `"Open-source project creator & maintainer · Browser extension + Windows bridge"`, `"Open-source project contributor · Multi-provider email server for AI assistants"`, or `"Open-source infrastructure project · Local LLM serving"`). Reserve employment framing strictly for verified paid roles and internships.
+2. **Separate authored PRs, co-authored commits, and unmerged proposals:** Never collapse co-authored commits inside another contributor's pull request into an authored PR range, and never claim an open or unmerged pull request as live, merged, or shipped production code. Any reference to an unmerged proposal must explicitly mark its status (for example, `open PR #170 (not yet merged)`) and describe what it proposes rather than claiming production deployment.
+3. **Preserve public sanitization while staying honest:** Maintain accurate solo vs. collaborative attribution without introducing any blocked identifier from `check.py`'s `_ENCODED_BLOCKLIST`. Always verify with `python -B chapter_domain.py --check` and `python -B check.py` before committing.

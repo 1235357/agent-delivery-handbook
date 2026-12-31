@@ -722,8 +722,8 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Financial RAG",
-      "role": "Independent RAG benchmark + team media & studio QA",
-      "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a team 3D customizer and virtual exhibition storefront media QA pipeline, grading retrieval quality, answer completeness, physical video and audio defects, and playback state transitions separately.",
+      "role": "Independent RAG benchmark + collaborative open-source studio QA",
+      "what_it_is": "This evaluation harness tests both the 48-question Browser RAG Notebook benchmark and a collaborative open-source 3D customizer and virtual exhibition storefront media QA pipeline, grading retrieval quality, answer completeness, physical video and audio defects, and explicit playback state transitions from open PR #170 (not yet merged) separately.",
       "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
       "visual_steps": [
         {
@@ -743,7 +743,7 @@ window.bookGraph = {
         },
         {
           "step": "4. Gate defects & states",
-          "detail": "Enforce Z-height, edge sharpness, VAE seam_ssim, F0 pitch, typed asset unions, and explicit playback states.",
+          "detail": "Enforce Z-height, LapVar, VAE seam_ssim, F0 pitch, typed asset unions, and open PR #170 (not yet merged) playback states.",
           "state": "fix"
         }
       ],
@@ -798,15 +798,15 @@ window.bookGraph = {
       "A shopper sees a crisp shadow in the 3D preview and assumes the raised bezel keeps the camera glass off a flat desk.",
       "Move the virtual light source and the shadow lengthens without raising the rim; view straight from above and a flush rim looks identical to a raised one.",
       "Test each claim against the coordinate that governs it: rotate the mesh to inspect lighting, and diff the bezel Z-height against the lens plane in geometry (if both sit at 2.0 mm, the lens still touches the table).",
-      "On our team’s V26 animation post pipeline, a single pixel-average score can reward blurry frames in the same way a 48/48 pass badge hid eval-14’s missing period rule.",
+      "On the collaborative open-source V26 animation post pipeline, a single pixel-average score can reward blurry frames in the same way a 48/48 pass badge hid eval-14’s missing period rule.",
       "On a 12-to-24 fps holdout of watercolor animation frames, naive linear blending reached 30.83 dB PSNR (29.43 dB on fast motion) because averaging adjacent frames smoothed out paper grain, yet it cut edge sharpness by…",
       "Score each artifact on the physical axis that fails: pair edge acutance (LapVar), bidirectional optical-flow occlusion (fb_occ), and cut-boundary barriers instead of trusting pixel-average PSNR alone, and gate masters…",
-      "The same blind spot appeared in our team’s five-curator English narration tracks. Overall loudness passed while two distinct curators collided within 0.451 semitones in fundamental vocal pitch (F0) and a male curator…",
-      "Our team’s Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and bilingual Post #18…",
-      "In V28 of our team’s 3D case customizer and virtual exhibition storefront, the same rule that aggregate badges hide concrete defects applied across three layers: gallery metadata, looping video encodes, and browser…",
+      "The same blind spot appeared in the collaborative open-source five-curator English narration tracks. Overall loudness passed while two distinct curators collided within 0.451 semitones in fundamental vocal pitch (F0)…",
+      "The collaborative open-source Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and…",
+      "In V28 of the collaborative open-source 3D case customizer and virtual exhibition storefront, the same rule that aggregate badges hide concrete defects applied across three layers: gallery metadata, looping video…",
       "First, static artwork cards previously carried an optional motion flag that let CSS-zoom animations display misleading “Live Preview” badges. Replacing loose flags with a typed ArtworkAsset union (native_video |…",
       "Encode evaluation invariants into types, seam gates, and explicit state machines: make invalid UI badges fail at compile time, cull weak encodes on the exact defect metric rather than averaging them into a batch, and…",
-      "In the storefront’s silent-cinema player (PR #170), replacing scattered playback flags with an explicit playback state machine changed how autoplay rejections and rapid episode switches behave: cinema key art and a…"
+      "In open PR #170 (not yet merged) for the open-source storefront’s silent-cinema player, replacing scattered playback flags with an explicit playback state machine specifies how autoplay rejections and rapid episode…"
     ],
     "topics": [
       "A passing mistake",
@@ -2108,7 +2108,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "WeFlow-Harness",
-      "role": "Team agent harness · PowerContext, Grass memory & Forge console",
+      "role": "Collaborative open-source agent harness · PowerContext, Grass memory & Forge console",
       "what_it_is": "In WeFlow-Harness, Forge tracks versioned project drafts while Grass answers questions inside team chat rooms using PowerContext room-scoped retrieval, an append-only memory ledger, and bounded fault recovery.",
       "why_this_happened": "The Packaging team asked in its group chat whether Thursday was approved. Searching all records by newest timestamp surfaced 'Thursday approved' from another project's private chat, both leaking a secret decision and falsely telling Packaging its pending deadline was approved.",
       "visual_steps": [
@@ -2461,7 +2461,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "WeFlow-Harness",
-      "role": "Team agent harness · Windows UI Automation desktop adapter",
+      "role": "Collaborative open-source agent harness · Windows UI Automation desktop adapter",
       "what_it_is": "Grass's Windows desktop adapter connects WeFlow-Harness to a local desktop chat client using Windows UI Automation (UIA) so an agent can read room threads and paste approved drafts into the right conversation window.",
       "why_this_happened": "Grass remembered window handle 101 for Packaging's 'Support' chat. After the chat app closed and restarted, Windows recycled handle number 101 for a different team's chat that was also titled 'Support'. Both the handle and window title still matched right as Grass prepared to paste.",
       "visual_steps": [
@@ -2583,7 +2583,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Agent Continue",
-      "role": "Creator & maintainer · Browser extension + Windows bridge",
+      "role": "Open-source project creator & maintainer · Browser extension + Windows bridge",
       "what_it_is": "Agent Continue lets web AI chats like ChatGPT or Claude run tools on your Windows PC through a Chrome extension paired with a local helper service called the Windows bridge.",
       "why_this_happened": "Right after a Windows restart, the extension popup showed a green Connected badge, yet asking the chat to open a local file still failed with an access error.",
       "visual_steps": [
@@ -2714,7 +2714,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Agent Continue",
-      "role": "Creator & maintainer · Browser extension + Windows bridge",
+      "role": "Open-source project creator & maintainer · Browser extension + Windows bridge",
       "what_it_is": "Agent Continue exposes 18 core file, shell, and SSH tools plus 8 toggleable Computer Use desktop controls to both web AI chats and local command-line clients on one Windows host.",
       "why_this_happened": "Desktop control was turned on at 9 a.m. and switched off at noon, yet at 1 p.m. the chat assistant still requested a mouse click from the tool list it had cached in the morning.",
       "visual_steps": [
@@ -2830,7 +2830,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Agent Continue",
-      "role": "Creator & maintainer · Browser extension + Windows bridge",
+      "role": "Open-source project creator & maintainer · Browser extension + Windows bridge",
       "what_it_is": "Agent Continue separates open health probes from authenticated browser access so you can tell whether the Windows bridge process is alive, whether your browser key matches, or whether a tool failed.",
       "why_this_happened": "After restarting the computer, the health check returned HTTP 200 OK, yet the browser extension's next status request came back HTTP 403 invalid_extension_token.",
       "visual_steps": [
@@ -2936,7 +2936,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Agent Continue",
-      "role": "Creator & maintainer · Browser extension + Windows bridge",
+      "role": "Open-source project creator & maintainer · Browser extension + Windows bridge",
       "what_it_is": "Agent Continue installs each Windows bridge build into its own versioned folder and uses two small JSON pointer files so upgrades can activate cleanly or roll back to a known-good release.",
       "why_this_happened": "Candidate build V2 failed startup, so recovery put yesterday's build V3 back into startup, yet clicking Rollback later booted V3 again because the older V1 fallback pointer had been overwritten.",
       "visual_steps": [
@@ -3049,7 +3049,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Universal Email MCP",
-      "role": "Creator & maintainer · Multi-provider email server for AI assistants",
+      "role": "Open-source project contributor · Multi-provider email server for AI assistants",
       "what_it_is": "Universal Email MCP lets AI assistants search inboxes, stage inspectable drafts, and send mail only after explicit approval across a 9-tool local desktop server or a 27-tool cloud worker.",
       "why_this_happened": "The network dropped mid-send while replying to a supplier: the draft still sat in the app and the Sent folder looked empty, leaving no proof of whether the mail server accepted the message.",
       "visual_steps": [
@@ -3163,7 +3163,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Universal Email MCP",
-      "role": "Creator & maintainer · Multi-provider email server for AI assistants",
+      "role": "Open-source project contributor · Multi-provider email server for AI assistants",
       "what_it_is": "Universal Email MCP separates human approval from the AI assistant's tool loop so a person reviews the exact email text and recipients before the mail worker dials the outgoing server.",
       "why_this_happened": "After you approved a draft saying Rehearsal at noon, a teammate changed noon to one in the same draft; because the draft ID stayed d_42, a naive Send check would mail the edited time.",
       "visual_steps": [
@@ -3266,7 +3266,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Universal Email MCP",
-      "role": "Creator & maintainer · Multi-provider email server for AI assistants",
+      "role": "Open-source project contributor · Multi-provider email server for AI assistants",
       "what_it_is": "Universal Email MCP runs cloud deployments on Vercel with OAuth 2.1 login for AI clients and separate Postgres databases so preview testing never touches live customer mailboxes.",
       "why_this_happened": "Two preview sites both passed OAuth sign-in and had outgoing email switched off, yet Preview B was still wired to the live production database where saving a test draft would alter real records.",
       "visual_steps": [
@@ -3372,7 +3372,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Strata",
-      "role": "Solo engineering + team 8-GPU cluster · Local LLM serving",
+      "role": "Open-source infrastructure project · Local LLM serving & 8-GPU cluster",
       "what_it_is": "Strata runs large open-weight Mixture-of-Experts language models locally by splitting weights across GPU video memory (VRAM), host DDR5 RAM, and solid-state storage.",
       "why_this_happened": "A 163.3 GB model file had to serve on a workstation with a 24 GiB graphics card, and adding 64 more expert slots pushed the card over its VRAM ceiling even though host RAM still had 105 GiB free.",
       "visual_steps": [
@@ -3503,7 +3503,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Strata",
-      "role": "Solo engineering · Local LLM context & cache sizing",
+      "role": "Open-source infrastructure project · Local LLM context & cache sizing",
       "what_it_is": "Strata serves long-context local conversations up to 262,144 tokens by combining a two-tier INT8 key-value (KV) cache, hybrid DeltaNet layers, prefix reuse, and four-token speculative drafting.",
       "why_this_happened": "After pasting a huge server log into chat, a five-word follow-up question took almost as long as the first turn because the saved prompt state no longer fit on the GPU.",
       "visual_steps": [
@@ -3640,7 +3640,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Strata",
-      "role": "Solo engineering · Local LLM failover + Northwestern CS 461 controller",
+      "role": "Open-source infrastructure project · Local LLM failover + Northwestern CS 461 controller",
       "what_it_is": "This note pairs two related lessons: routing requests safely during a local Strata model cutover behind a shared alias, and isolating tool-call arithmetic bugs in a frozen Qwen2.5-3B Python controller for CS 461.",
       "why_this_happened": "A short chat hit a 30-second wait behind a long document despite 55 tokens/s decode speed on local-default, while in a separate course suite a 3B agent returned $31 instead of $21 with zero tool errors.",
       "visual_steps": [
@@ -3808,7 +3808,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Strata",
-      "role": "Solo engineering · Local LLM queue & slot telemetry",
+      "role": "Open-source infrastructure project · Local LLM queue & slot telemetry",
       "what_it_is": "Strata runs a local OpenAI-compatible inference server whose metadata endpoints respond immediately while actual chat generation shares a limited number of GPU execution slots.",
       "why_this_happened": "GET /v1/models answered HTTP 200 in 35 milliseconds, yet short chat requests timed out because a 236,798-token job held the single execution slot and logs lacked worker start timestamps.",
       "visual_steps": [
@@ -3935,7 +3935,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Strata",
-      "role": "Solo engineering · Retrieval-to-generation debugging",
+      "role": "Open-source infrastructure project · Retrieval-to-generation debugging",
       "what_it_is": "WeFlow's Forge retrieval worker searches indexed company policies using keywords and embeddings, selects relevant passages, and passes the assembled prompt to Strata's local language model.",
       "why_this_happened": "A customer asked about the 2025 warranty and the assistant answered 12 months, which could mean either the 2025 clause never reached the model or the model saw it and contradicted it.",
       "visual_steps": [
@@ -4055,7 +4055,7 @@ window.bookGraph = {
     ],
     "brief": {
       "project": "Strata",
-      "role": "Solo engineering · Local LLM routing & token accounting",
+      "role": "Open-source infrastructure project · Local LLM routing & token accounting",
       "what_it_is": "When WeFlow's Forge worker routes inference across a primary server and a local Strata GPU standby behind one shared model name, an accounting ledger tracks which host handled each attempt and how many tokens it processed.",
       "why_this_happened": "Two usage reports both summed to 270 tokens, yet one credited the local GPU with 200 and the primary server with 70 because it logged the planned route instead of the standby worker that actually replied after a timeout.",
       "visual_steps": [
