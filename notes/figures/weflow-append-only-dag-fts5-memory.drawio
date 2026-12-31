@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w20" modified="2026-12-31T08:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="weflow-append-only-dag-fts5-memory">
+    <mxGraphModel dx="940" dy="476" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="476" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Append-only DAG memory ledger, SQLite recall and PreparedContext" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="892" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Grass R35 to R36 ledger: immutable raw turns, FTS5 scoped search, and untrusted quote fencing" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="892" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane_a" value="(a) Mutate in place or append unbounded (breaks audit or bloats prompt)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="76" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="1. Edit summaries in place&#xa;Overwrites earlier rules&#xa;Breaks SQLite audit triggers" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="2. Unbounded raw append&#xa;Stale generated rows pile up&#xa;Prompt budget overflows" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="3. Stale or injected context&#xa;Old policies keep returning&#xa;Forwarded text acts as prompt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="lane_a">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="ea12" value="or append" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a1" target="a2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ea23" value="unfenced" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a2" target="a3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lane_b" value="(b) Prune-before-merge DAG ledger + PreparedContext (Grass R35 to R36)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="254" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="1. Prune before merge&#xa;Retire stale generated keys&#xa;Keep raw chat rows immutable" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="2. Append checkpoint + edges&#xa;compaction_dag_edges table&#xa;FTS5 recall + room scope gate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="3. PreparedContext envelope&#xa;Active summary tokens -40%+&#xa;Quotes fenced as data_only" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="eb12" value="DAG edge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b1" target="b2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb23" value="scoped ACL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b2" target="b3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="footer" value="Supersession lives in append-only DAG edges while raw chat rows stay untouched and external quotes stay data_only." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="432" width="892" height="28" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

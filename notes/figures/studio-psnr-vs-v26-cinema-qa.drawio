@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w20" modified="2026-12-31T08:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="studio-psnr-vs-v26-cinema-qa">
+    <mxGraphModel dx="940" dy="476" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="476" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Why pixel-average PSNR hides ghosts and how V26 visual QA catches them" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="892" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Holdout: 12-&gt;24 fps watercolor frames + 5-curator English audio · Same source clips, different gates" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="892" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane_a" value="(a) Naive average metrics (rewards blur and misses voice collisions)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="76" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="1. Linear blend 12 -&gt; 24 fps&#xa;Averages watercolor grain&#xa;PSNR rises to 30.83 dB" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="2. Legacy VSR + unguarded cuts&#xa;647 to 1,502 s per episode&#xa;Skips mid-shot morph checks" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="3. Defects ship unseen&#xa;Sharpness drops 25.1% (ghosts)&#xa;0.451 st voice clash hidden" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="lane_a">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="ea12" value="avg score" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a1" target="a2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ea23" value="false pass" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a2" target="a3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lane_b" value="(b) Direct artifact gates (V26 post engine + CPU curator QA)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="254" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="1. Real-CUGAN + Flow deflicker&#xa;17x to 31x faster (38-48 s)&#xa;Lineart +97% to +128% sharper" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="2. Practical-RIFE v4.26 (48 fps)&#xa;Flow jerk -70.8% vs 24 fps&#xa;0 cut-bleed ghosts (3/3 cuts)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="3. CPU face + 5-voice QA&#xa;Catches 0.451 st F0 clash&#xa;Male 200-219-&gt;117.8-125.6 Hz" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="eb12" value="cut guard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b1" target="b2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb23" value="CPU QA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b2" target="b3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="footer" value="Invariant: measure edge acutance (LapVar), flow occlusion (fb_occ), cut barriers, and CPU face + F0 separation directly." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="432" width="892" height="28" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

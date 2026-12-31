@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w20" modified="2026-12-31T08:00:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="strata-8gpu-mode-switch-and-lease">
+    <mxGraphModel dx="940" dy="476" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="476" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Dynamic 8-GPU mode switching (208 GB) and isolated GPU-lease locking" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="892" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Cluster host: 6x 24 GiB + 2x 32 GiB (208 GB total) · Shared workstation: protected vs leaseable GPUs" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="892" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane_a" value="(a) Static pinning or in-process GPU import (slow batch or reserved-card leak)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="76" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="1. Fixed interactive pin&#xa;4 cards stay reserved idle&#xa;1-GPU 12-shot film: ~105 min" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="2. In-process worker import&#xa;Binds cuda:0 on API startup&#xa;Touches protected prod GPU" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="3. Starvation or collision&#xa;Slow serial turnaround&#xa;Unfenced memory contention" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="lane_a">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="ea12" value="no switch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a1" target="a2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ea23" value="unleased" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a2" target="a3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lane_b" value="(b) Reversible 8-GPU mode switch + isolated subprocess lease lock" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="254" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="1. duo_interactive &lt;-&gt; batch&#xa;Frees 82 GiB in 8.5-17.2 s&#xa;Unlocks all 8 GPUs (208 GB)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="2. Pipelined 12-shot waves&#xa;6 render GPUs || 2 post GPUs&#xa;Wall time: 105 -&gt; 13.2 min" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="3. Isolated GPU-lease lock&#xa;Child process: 1,054 MiB peak&#xa;Protected: 15 MiB / 0 PID" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef6f3;strokeColor=#1d3b2a;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="eb12" value="82 GiB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b1" target="b2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb23" value="SQL lease" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1d3b2a;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b2" target="b3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="footer" value="Reversible mode switches unlock ~8x batch throughput; single-GPU child subprocess + SQLite lease keeps protected GPUs at 0 PID." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="432" width="892" height="28" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

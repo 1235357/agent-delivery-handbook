@@ -491,7 +491,11 @@ window.bookGraph = {
       "A dark shadow ring around a phone-case camera cutout poses the same evaluation trap as a page-level citation.",
       "A shopper sees a crisp shadow in the 3D preview and assumes the raised bezel keeps the camera glass off a flat desk.",
       "Move the virtual light source and the shadow lengthens without raising the rim; view straight from above and a flush rim looks identical to a raised one.",
-      "Test each claim against the coordinate that governs it: rotate the mesh to inspect lighting, and diff the bezel Z-height against the lens plane in geometry (if both sit at 2.0 mm, the lens still touches the table)."
+      "Test each claim against the coordinate that governs it: rotate the mesh to inspect lighting, and diff the bezel Z-height against the lens plane in geometry (if both sit at 2.0 mm, the lens still touches the table).",
+      "On our team’s V26 animation post pipeline, a single pixel-average score can reward blurry frames in the same way a 48/48 pass badge hid eval-14’s missing period rule.",
+      "On a 12-to-24 fps holdout of watercolor animation frames, naive linear blending reached 30.83 dB PSNR (29.43 dB on fast motion) because averaging adjacent frames smoothed out paper grain, yet it cut edge sharpness by…",
+      "Score each artifact on the physical axis that fails: pair edge acutance (LapVar), bidirectional optical-flow occlusion (fb_occ), and cut-boundary barriers instead of trusting pixel-average PSNR alone, and gate masters…",
+      "The same blind spot appeared in our team’s five-curator English narration tracks. Loudness passed while two distinct curators collided within 0.451 semitones in fundamental frequency (F0) and a male curator drifted into…"
     ],
     "topics": [
       "A passing mistake",
@@ -514,7 +518,11 @@ window.bookGraph = {
       "What the picture shows",
       "Looking at the camera opening",
       "Moving the light",
-      "Checking shape and light"
+      "Checking shape and light",
+      "Pixel averages in animation",
+      "Linear blend versus flow",
+      "Measuring the defect directly",
+      "Checking voice separation"
     ]
   },
   "07-operational-receipts.html": {
@@ -1288,7 +1296,11 @@ window.bookGraph = {
       "A deadline tells the team when work is due. Approval needs a decision from someone authorized to make it. If that person adds “Approved on Thursday” to the second draft, the answer changes with the permissions intact.",
       "The lookup selects the newest revision of each document after it has filtered by room. Taking the newest note across all rooms first could select a private revision and hide the usable one.",
       "A queued sales email poses a similar question. A draft tells the team what it intended to send. A matching delivery record tells it what reached the destination.",
-      "In WeFlow’s power_context/engine.py (test_v600_power_context.py), I isolated room scopes before retrieval and added prune-before-merge consolidation (compacting 1,099 raw ledger rows to 51 scoped summaries with zero…",
+      "Room scoping settles who may read a note, yet long-running team chats expose a second memory trade-off: updating summary rows in place destroys auditability, while appending raw turns forever bloats context until stale…",
+      "In our team’s Grass R35–R36 memory ledger, retired automated policy rows kept resurfacing beside current conversations, while SQLite BEFORE UPDATE triggers rightly blocked in-place edits on lossless_turns and…",
+      "Keep turns and summaries append-only, record supersession in DAG edges, and fence external text in PreparedContext: read-time joins resolve the active checkpoint, an insert-synced SQLite FTS5 index preserves keyword…",
+      "Change one field on a stale policy row from source=\"rsi_lesson\" to source=\"chat\". The Grass R36 consolidator prunes the generated digest row so outdated policy text stops repeating, yet keeps the human chat row intact…",
+      "In WeFlow’s power_context/engine.py (test_v600_power_context.py), I isolated room scopes before retrieval so private DMs never leak into background digests alongside the prune-before-merge DAG consolidation described…",
       "This design trusts the caller-supplied room binding; if a desktop adapter misidentifies a recycled window (Chapter 20) or soft-boosts a project hint without hard filtering (Chapter 19), cross-room leakage returns. Try…"
     ],
     "topics": [
@@ -1301,6 +1313,10 @@ window.bookGraph = {
       "Evidence of a decision",
       "Selecting the latest revision",
       "An unsent sales email",
+      "Two ways memory breaks",
+      "Stale policy rows in Grass",
+      "Append-only DAG compaction",
+      "Separating chat rows from digests",
       "Project contributions",
       "Related examples"
     ]
@@ -1619,7 +1635,7 @@ window.bookGraph = {
       "Agent Continue separates page consent from host execution across two guards:",
       "When a tool request reaches Windows, the bridge evaluates three gates in strict order so higher-priority limits always win:",
       "At one o’clock the assistant asks desktop_mouse to click. The saved policy has paused set to false and computerUseEnabled set to false. Windows returns computer_use_disabled before moving the cursor.",
-      "In Agent Continue v6.3.0, evaluateToolCall reads the current policy before checking the tool name. The policy test checks the same rule with a screenshot request. It then pauses the bridge and checks that even echo is…",
+      "From v6.3.0 through v6.8.5 (487e259, following v6.8.4’s 0300608 Gemini approval deadlock fix and keepWarm persistence), evaluateToolCall reads disk policy on every call and enforces a pre-write unknown-outcome guard…",
       "The Systems Lab lets you change permissions. If the request still stalls, compare the two status replies to distinguish pairing from a pause. The project case traces the same decision in Agent Continue. The product…"
     ],
     "topics": [
@@ -1686,7 +1702,7 @@ window.bookGraph = {
       "Even a clean report leaves one question open. Can this chat read a file on this PC? I use Verify client read to make a fresh file, give the chat its path and compare the reply with the marker in the file. Follow the…",
       "When the bridge reports 404, I’d look for that number in the server log. Here’s a case where I’d find it and still be looking at the wrong call.",
       "In this local replay, a tool call carries an old session ID. The server replies 404. The bridge gets a new ID and tries once more. Keep the first reply fixed and change what the server says about the new session.",
-      "Once the retry fails, report the status of that attempt. In v6.8.4 the error message always said 404. The patch reads the final status and stops at the same point.",
+      "Once the retry fails, report the status of that final attempt. In v6.8.4 the error message always said 404. The patch shipped in v6.8.5 (9dde5ce / 487e259, alongside a pre-write unknown guard and v6.8.4’s Gemini…",
       "Why keep the retry so narrow? A 404 for an expired MCP session calls for a fresh session. Some servers say “Session not found” with 400 instead. The bridge recognizes that reply on a request expecting a response and…"
     ],
     "topics": [
@@ -1738,7 +1754,7 @@ window.bookGraph = {
       "The test uses folder names V3, V1 and V2 for the running build, the fallback and the candidate. The order below follows the update attempt.",
       "The last two rows describe alternatives after the same startup failure. Restarting the app gives the same result in both. Asking the launcher for the fallback reveals the difference.",
       "A second ambiguity appears when the candidate starts. An older V3 process could still answer the health check with HTTP 200. To identify the process, compare its reported release ID with the candidate’s ID.",
-      "What would I check if version 3 worked and the next update failed? Seeing version 3 start again tells me only half the story. I also want version 1 to stay available for a rollback. In Agent Continue v6.8.4, the…",
+      "What would I check if version 3 worked and the next update failed? Seeing version 3 start again tells me only half the story. I also want version 1 to stay available for a rollback. In Agent Continue v6.8.4 and v6.8.5…",
       "Release identity must hold on disk and in memory: I chose immutable release folders plus a two-file lock over in-place overwrites so a running bridge never loads half-copied modules, and the installer rejects startup if…"
     ],
     "topics": [
@@ -1977,7 +1993,11 @@ window.bookGraph = {
       "At 192 slots, the 24,564 MiB card keeps 2,992 MiB free; adding 64 slots costs 3,968 MiB, pushing it 976 MiB over budget even on the larger host.",
       "Once the model loads, ask the same question twice. Time the wait for the first word and the pace of the words that follow. A long pause before a fast answer points to a different part of the system than a slow stream of…",
       "Our standby workstation pairs a 24 GiB graphics card with 250 GiB of system memory. When I planned the split, keeping another expert on the card looked appealing. It would save a trip to system memory. How much room…",
-      "In the memory simulator, 240 slots take 24,548 MiB at the default prompt length and INT8 cache setting. That leaves 16 MiB. The next slot costs 62 MiB, putting us 46 MiB over budget. I’d check the cache reservation…"
+      "In the memory simulator, 240 slots take 24,548 MiB at the default prompt length and INT8 cache setting. That leaves 16 MiB. The next slot costs 62 MiB, putting us 46 MiB over budget. I’d check the cache reservation…",
+      "On a single 24 GiB card, weights and KV cache compete inside one process. On our team’s heterogeneous 8-GPU cluster host (6× 24 GB + 2× 32 GB = 208 GB VRAM), interactive avatar serving and 12-shot animation batch…",
+      "While four 24 GB cards stayed pinned to interactive mode (duo_interactive), rendering a 12-shot, 64-second 48 fps film serially on one card took about 105 min. Toggling an authorized mode switch into cinema_batch_8gpu…",
+      "Coordinate shared GPU capacity with reversible mode switches and isolated subprocess leases: reclaim pinned cards only through an explicit mode controller, and isolate local finishing jobs inside a single-device child…",
+      "On a separate multi-tenant workstation where production cards cannot be drained, importing the frame-interpolation module inside the API process initialized cuda:0 on a reserved card. Moving 48 fps mastering into a…"
     ],
     "topics": [
       "A smaller workstation",
@@ -1991,7 +2011,11 @@ window.bookGraph = {
       "The extra slots",
       "Timing a reply",
       "The actual workstation",
-      "The last spare slot"
+      "The last spare slot",
+      "Two workloads on eight GPUs",
+      "Serial render versus 8-GPU wave",
+      "Reclaiming memory under a lease",
+      "Isolating a single mastering card"
     ]
   },
   "blog-strata-02-kv-mtp-262k.html": {
