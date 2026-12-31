@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="handbook-w22" modified="2026-12-31T13:05:00.000Z" version="24.0.0" type="device">
+  <diagram id="page-1" name="weflow-circuit-breaker-404-retry">
+    <mxGraphModel dx="940" dy="476" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="476" math="0" shadow="0" background="#fbfaf8">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Isolating stalled vision calls, stale MCP 404 sessions and missing windows" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="14" width="892" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Grass R42 resilience: unified project asset router, 3-state circuit breaker and bounded backoff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="42" width="892" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane_a" value="(a) Unbounded retries on stalled dependencies (blocks the message queue)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="76" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="1. Dead local vision endpoint&#xa;Every image waits 35 s timeout&#xa;Queue stalls on repeated calls" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="2. Stale MCP 404 session&#xa;Reuses expired Mcp-Session-Id&#xa;Drops tools or loops blindly" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_a">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="3. Missing desktop window&#xa;Polls every room every 3.0 s&#xa;Floods logs and stalls delivery" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fdf2ec;strokeColor=#b45309;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;dashed=1;dashPattern=6 4;" vertex="1" parent="lane_a">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="ea12" value="stale 404" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a1" target="a2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="ea23" value="3 s poll" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_a" source="a2" target="a3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="lane_b" value="(b) Unified asset router, 3-state circuit breaker and bounded backoff (Grass R42)" style="rounded=0;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.6;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="24" y="254" width="892" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="1. Unified asset router&#xa;6 buckets, room allowlist&#xa;0600 copies, 0 symlinks" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="16" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="2. Vision circuit breaker&#xa;2 fails open 300 s cooldown&#xa;1 half-open probe on expiry" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="328" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="3. MCP 404 once + backoff&#xa;Clear ID, 1 fresh initialize&#xa;Window gone: 3, 15, 60 s" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ebf0fc;strokeColor=#002fa7;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#000000;fontStyle=0;shadow=0;align=left;verticalAlign=middle;spacing=8;" vertex="1" parent="lane_b">
+          <mxGeometry x="640" y="46" width="236" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="eb12" value="cb guard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b1" target="b2">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eb23" value="1 retry" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#002fa7;strokeWidth=1.6;endArrow=block;endFill=1;endSize=6;fontFamily=Arial;fontSize=11;fontColor=#000000;fontStyle=0;shadow=0;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="lane_b" source="b2" target="b3">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="footer" value="Fail fast on open breakers, retry a stale MCP 404 session once, and step poller delays to 60 s until the window returns." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#000000;fontStyle=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="432" width="892" height="28" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

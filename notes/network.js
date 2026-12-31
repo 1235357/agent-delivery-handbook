@@ -495,7 +495,8 @@ window.bookGraph = {
       "On our team’s V26 animation post pipeline, a single pixel-average score can reward blurry frames in the same way a 48/48 pass badge hid eval-14’s missing period rule.",
       "On a 12-to-24 fps holdout of watercolor animation frames, naive linear blending reached 30.83 dB PSNR (29.43 dB on fast motion) because averaging adjacent frames smoothed out paper grain, yet it cut edge sharpness by…",
       "Score each artifact on the physical axis that fails: pair edge acutance (LapVar), bidirectional optical-flow occlusion (fb_occ), and cut-boundary barriers instead of trusting pixel-average PSNR alone, and gate masters…",
-      "The same blind spot appeared in our team’s five-curator English narration tracks. Loudness passed while two distinct curators collided within 0.451 semitones in fundamental frequency (F0) and a male curator drifted into…"
+      "The same blind spot appeared in our team’s five-curator English narration tracks. Loudness passed while two distinct curators collided within 0.451 semitones in fundamental frequency (F0) and a male curator drifted into…",
+      "Our team’s Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and bilingual Post #18…"
     ],
     "topics": [
       "A passing mistake",
@@ -522,7 +523,8 @@ window.bookGraph = {
       "Pixel averages in animation",
       "Linear blend versus flow",
       "Measuring the defect directly",
-      "Checking voice separation"
+      "Checking voice separation",
+      "Shipped V27 and R42 gates"
     ]
   },
   "07-operational-receipts.html": {
@@ -1300,6 +1302,10 @@ window.bookGraph = {
       "In our team’s Grass R35–R36 memory ledger, retired automated policy rows kept resurfacing beside current conversations, while SQLite BEFORE UPDATE triggers rightly blocked in-place edits on lossless_turns and…",
       "Keep turns and summaries append-only, record supersession in DAG edges, and fence external text in PreparedContext: read-time joins resolve the active checkpoint, an insert-synced SQLite FTS5 index preserves keyword…",
       "Change one field on a stale policy row from source=\"rsi_lesson\" to source=\"chat\". The Grass R36 consolidator prunes the generated digest row so outdated policy text stops repeating, yet keeps the human chat row intact…",
+      "Scoped memory protects who reads a reply, yet blind retries against a dead local vision endpoint, an expired MCP 404 session, or a closed desktop window stall the entire chat queue and flood operational logs.",
+      "In our team’s Grass R42 release, every image sent to an unreachable local vision service waited up to 35.0 s before failing, an expired cached Mcp-Session-Id failed remote tool discovery with HTTP 404, and a missing…",
+      "Bound each failure path before it blocks the queue: enforce deterministic room and bucket allowlists with regular 0600 byte copies, trip a three-state (closed, open, half_open) circuit breaker after two consecutive…",
+      "Change the consecutive vision failure count from 1 to 2. After one timeout the breaker remains closed so a transient hiccup still runs on the next image; after two consecutive timeouts the breaker switches to open and…",
       "In WeFlow’s power_context/engine.py (test_v600_power_context.py), I isolated room scopes before retrieval so private DMs never leak into background digests alongside the prune-before-merge DAG consolidation described…",
       "This design trusts the caller-supplied room binding; if a desktop adapter misidentifies a recycled window (Chapter 20) or soft-boosts a project hint without hard filtering (Chapter 19), cross-room leakage returns. Try…"
     ],
@@ -1317,6 +1323,10 @@ window.bookGraph = {
       "Stale policy rows in Grass",
       "Append-only DAG compaction",
       "Separating chat rows from digests",
+      "Dead endpoints stall a queue",
+      "Three transport stalls in Grass R42",
+      "Bounded retry and circuit breaker",
+      "One failure versus two",
       "Project contributions",
       "Related examples"
     ]
