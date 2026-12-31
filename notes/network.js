@@ -1635,7 +1635,7 @@ window.bookGraph = {
       "Agent Continue separates page consent from host execution across two guards:",
       "When a tool request reaches Windows, the bridge evaluates three gates in strict order so higher-priority limits always win:",
       "At one o’clock the assistant asks desktop_mouse to click. The saved policy has paused set to false and computerUseEnabled set to false. Windows returns computer_use_disabled before moving the cursor.",
-      "From v6.3.0 through v6.8.5 (487e259, following v6.8.4’s 0300608 Gemini approval deadlock fix and keepWarm persistence), evaluateToolCall reads disk policy on every call and enforces a pre-write unknown-outcome guard…",
+      "From v6.3.0 through v6.8.6 (adc2756, building on v6.8.5’s 487e259 pre-write guard and v6.8.4’s 0300608 Gemini approval deadlock fix and keepWarm persistence, with zero-PII pre-write telemetry), evaluateToolCall reads…",
       "The Systems Lab lets you change permissions. If the request still stalls, compare the two status replies to distinguish pairing from a pause. The project case traces the same decision in Agent Continue. The product…"
     ],
     "topics": [
@@ -1702,7 +1702,7 @@ window.bookGraph = {
       "Even a clean report leaves one question open. Can this chat read a file on this PC? I use Verify client read to make a fresh file, give the chat its path and compare the reply with the marker in the file. Follow the…",
       "When the bridge reports 404, I’d look for that number in the server log. Here’s a case where I’d find it and still be looking at the wrong call.",
       "In this local replay, a tool call carries an old session ID. The server replies 404. The bridge gets a new ID and tries once more. Keep the first reply fixed and change what the server says about the new session.",
-      "Once the retry fails, report the status of that final attempt. In v6.8.4 the error message always said 404. The patch shipped in v6.8.5 (9dde5ce / 487e259, alongside a pre-write unknown guard and v6.8.4’s Gemini…",
+      "Once the retry fails, report the status of that final attempt. In v6.8.4 the error message always said 404. The patch shipped in v6.8.5 and carried into v6.8.6 (9dde5ce / 487e259 / adc2756, alongside a pre-write unknown…",
       "Why keep the retry so narrow? A 404 for an expired MCP session calls for a fresh session. Some servers say “Session not found” with 400 instead. The bridge recognizes that reply on a request expecting a response and…"
     ],
     "topics": [
@@ -1754,7 +1754,7 @@ window.bookGraph = {
       "The test uses folder names V3, V1 and V2 for the running build, the fallback and the candidate. The order below follows the update attempt.",
       "The last two rows describe alternatives after the same startup failure. Restarting the app gives the same result in both. Asking the launcher for the fallback reveals the difference.",
       "A second ambiguity appears when the candidate starts. An older V3 process could still answer the health check with HTTP 200. To identify the process, compare its reported release ID with the candidate’s ID.",
-      "What would I check if version 3 worked and the next update failed? Seeing version 3 start again tells me only half the story. I also want version 1 to stay available for a rollback. In Agent Continue v6.8.4 and v6.8.5…",
+      "What would I check if version 3 worked and the next update failed? Seeing version 3 start again tells me only half the story. I also want version 1 to stay available for a rollback. In Agent Continue v6.8.4 through…",
       "Release identity must hold on disk and in memory: I chose immutable release folders plus a two-file lock over in-place overwrites so a running bridge never loads half-copied modules, and the installer rejects startup if…"
     ],
     "topics": [
