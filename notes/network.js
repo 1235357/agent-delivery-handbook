@@ -808,6 +808,7 @@ window.bookGraph = {
       "I start at the gallery card. A loose motion flag let a zoomed still earn a Live Preview badge. The team’s ArtworkAsset type distinguishes native_video from still_only. I would follow the first kind to its video file. A…",
       "Now play a clip twice. A visible jump can last just one frame, right when the last frame gives way to the first. The team kept those endpoints in the same decoding pass through the variational autoencoder (VAE), which…",
       "Check the claim at the point where it can fail. The asset type tells me whether a card has a video. A pair of frames tells me how it wraps. Only the browser can report whether playback actually started.",
+      "A viewer presses Play on episode A. The player keeps the cover image on screen while the browser tries to start the video. In my proposal, the player remembers which episode is on screen and gives each attempt a number.…",
       "Suppose I select episode B while A is loading. A late success for A says nothing about B. In open PR #170 (not yet merged), I proposed keeping the poster and a status message visible, trying muted playback once when the…"
     ],
     "topics": [
@@ -842,6 +843,7 @@ window.bookGraph = {
       "Typed assets and VAE loop seams",
       "Where a loop jumps",
       "Encoding invariants in types and states",
+      "Who owns the poster",
       "Silent-cinema playback state machine"
     ]
   },

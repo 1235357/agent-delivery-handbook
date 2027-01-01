@@ -144,6 +144,20 @@
       cost: 'Would another slot help? It could reduce the queue but also needs memory for another request. Match arrival and start times to the same request and worker before changing capacity.',
       project: 'heterogeneous-systems'
     },
+    playback: {
+      question: 'Whose reply can take down the poster?',
+      fixed: 'Illustration of open PR #170. Start A with sound. Change what happens before the browser answers.',
+      lanes: ['Viewer', 'Player', 'Browser'],
+      start: [[0,1,'Start A'],[1,2,'Play A']],
+      options: [
+        ['Stay on A', [[2,1,'A starts'],[1,0,'Show A']], 'The attempt and video still match. The player can replace the poster with the film.'],
+        ['Switch to B', [[0,1,'Select B'],[2,1,'A starts late'],[1,0,'B poster']], 'A started, but its attempt expired when the viewer switched. B keeps its poster until the player gets a result for B.'],
+        ['Sound blocked', [[2,1,'Blocked'],[1,2,'Try muted'],[2,1,'A starts'],[1,0,'A is silent']], 'The player makes one more attempt without sound. The film starts. The viewer can turn the sound back on.'],
+        ['Both attempts fail', [[2,1,'Blocked'],[1,2,'Try muted'],[2,1,'Failed'],[1,0,'Offer retry']], 'The poster stays visible with a retry button. A click starts a new attempt. The player does not keep calling play on its own.']
+      ],
+      cost: 'Hold A’s reply until B is selected. Release A and check that B still shows its poster. Then let B start. Its own reply must still work. For a failed start, check that automatic attempts stop after the muted retry.',
+      project: null
+    },
     studio: {
       question: 'Did the rim change or did the light move?',
       fixed: 'Imagine a 3D phone case with the rim and lens both at 2 mm. Keep the geometry fixed and move the light.',
@@ -202,7 +216,7 @@
       result.textContent = explanation
     }
     select(0)
-    if (spec !== examples.studio) {
+    if (spec === examples[current.n]) {
       opening.removeAttribute('id')
       box.id = 'system-design'
     }
@@ -299,6 +313,8 @@
     opening.after(briefEl)
     const rim = main.querySelector('#camera-rim')
     if (rim && Number(current.n) === 6) drawSequence(examples.studio, rim)
+    const episode = main.querySelector('#episode-switch')
+    if (episode && Number(current.n) === 6) drawSequence(examples.playback, episode.nextElementSibling)
   }
   if(pair && (!current.brief || current.n === 37) && !main.querySelector('.trace,.requests,.experiment,.timing-comparison,.evidence')) {
     const compare = pair.some(s=>s.includes('|'))
