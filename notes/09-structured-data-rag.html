@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arithmetic on the wrong rows · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=4ae01714e49c" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=317bef2eba30" defer></script><link rel="stylesheet" href="edition.css?v=ca46cc6ea379"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=4ae01714e49c" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=317bef2eba30" defer></script><link rel="stylesheet" href="edition.css?v=ca46cc6ea379"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script><link rel="stylesheet" href="cell-trace.css?v=2dcece112572"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -123,6 +123,30 @@
 <details><summary>Reproduce all 12 results with Node.js and Git</summary>
 <p>With the full history of <a href="https://github.com/1235357/1235357.github.io">the portfolio repository</a> on disk, run this command from <a href="https://github.com/1235357/agent-delivery-handbook/blob/main/check-share.mjs">the notes repository</a>. Replace the last argument with the portfolio path. The script reads three fixed commits without changing your checkout. It checks the returned labels and values against the table above.</p>
 <pre><code>node check-share.mjs ../1235357.github.io</code></pre></details>
+<h2 id="cell-trace">Right total, wrong cells</h2>
+<p>Follow Compute’s $11,240 million from page 2 of the fictional Horizon report. Swap only the amounts in the copy the browser reads.</p>
+<fieldset class="money-trace">
+<legend>FY2025 · amounts in millions of dollars</legend>
+<input id="copy-correct" type="radio" name="cell-copy" checked><label for="copy-correct">Copy as printed</label>
+<input id="copy-swap" type="radio" name="cell-copy"><label for="copy-swap">Swap two amounts</label>
+<div class="money-result" aria-live="polite">
+<div class="faithful"><b>Compute matches page 2</b><br>$11,240 ÷ $14,820 = <strong>75.84%</strong></div>
+<div class="crossed"><b>Compute gets Networking’s sales</b><br>$2,190 ÷ $14,820 = <strong>14.78%</strong></div>
+</div>
+<div class="money-path">
+<div><strong>Page 2</strong><span>Compute<b>$11,240</b></span><span>Networking<b>$2,190</b></span></div>
+<svg viewBox="0 0 80 120" preserveAspectRatio="none" aria-hidden="true">
+<g class="faithful"><path d="M1 30H77"/><path d="M1 90H77"/></g>
+<g class="crossed"><path d="M1 30C36 30 44 90 77 90"/><path d="M1 90C36 90 44 30 77 30"/></g>
+<path d="M70 24L78 30L70 36M70 84L78 90L70 96"/>
+</svg>
+<div><strong>Lookup input</strong><span>Compute<b class="faithful">$11,240</b><b class="crossed">$2,190</b></span><span>Networking<b class="faithful">$2,190</b><b class="crossed">$11,240</b></span></div>
+</div>
+<div><b>Why both pass</b> · Cloud stays at $1,390. Each division appears once.</div>
+</fieldset>
+<p>In this replay of <a href="https://github.com/1235357/1235357.github.io/blob/f3b30748ee7b69ccb8947b3a363582d62c07658e/browser-rag/notebook-engine.mjs#L2043-L2051">f3b3074</a>, the division check accepts both copies. The swapped copy returns <strong>Compute 14.78%</strong>. The old row-order bug above returned <strong>Networking 14.78%</strong>. The label tells me whether to inspect the row selection or the value stored under that label.</p>
+<p>Before sharing the result, I would check the Compute row under FY2025 against page 2. For a known sample, I can save the verified cells and compare them by name and year. For a new report, someone has to check the source first. Copying the input twice would repeat the mistake.</p>
+<p><a href="https://1235357.github.io/projects/financial-rag.html#sec-compare">Back to the portfolio comparison</a> · <a href="https://github.com/1235357/agent-delivery-handbook/blob/main/check-share.mjs">Run the same command above to verify both copies</a></p>
 <h2 id="deterministic-table-and-sql-tool-paths">What changes with a database</h2>
 <p data-kind="d" data-topic="Selecting rows with SQL">The experiment above runs in JavaScript in the browser. If I moved the tables to a database, I would give the model only the approved table and column names. A read-only account would run queries with separate input parameters and limits on rows and time. I would then check that the returned period and currency match the question (<a href="https://docs.anyscale.com/rag/structured-data#direct-integration-with-agents-and-tool-use">Anyscale SQL tool use</a>).</p>
 

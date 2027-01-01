@@ -60,6 +60,28 @@ for (const [index, sha] of revisions.entries()) {
       assert.equal(result,cells[3*i+index])
       console.log(sha.slice(0,7),i+1,result)
     }
+    if (index === 2) {
+      const year = 'FY2025 ($M)'
+      const copy = structuredClone(t.rows)
+      assert.equal(t.pageNumber,2)
+      assert.deepEqual(copy.map(row=>row[year]),[11240,2190,1390])
+      ;[copy[0][year],copy[1][year]] = [copy[1][year],copy[0][year]]
+      assert.deepEqual(copy.map(row=>row['Operating Segment']),labels)
+      const trace = article.split('<fieldset class="money-trace">')[1].split('</fieldset>')[0]
+      for (const [rows,view] of [[t.rows,'faithful'],[copy,'crossed']]) {
+        const response = runStructuredTableLookup([{...t,rows}], q)
+        const [total,share] = response.computedMetrics
+        assert.equal(total.value,'$14,820M')
+        assert.ok(share.label.startsWith(labels[0]))
+        assert.equal(share.value,view === 'crossed' ? '14.78%' : '75.84%')
+        const values = rows.slice(0,2).map(row=>'$'+row[year].toLocaleString('en-US'))
+        const printed = [...trace.matchAll(/<b class="(faithful|crossed)">([^<]+)<\/b>/g)]
+        assert.deepEqual(printed.filter(m=>m[1]===view).map(m=>m[2]),values)
+        const caption = trace.split('<div class="'+view+'">')[1].split('</div>')[0]
+        assert.ok(caption.includes(values[0]+' ÷ '+total.value.slice(0,-1)+' = <strong>'+share.value+'</strong>'))
+        console.log(sha.slice(0,7),view,share.label,share.value)
+      }
+    }
   } finally {
     rmSync(dir,{recursive:true,force:true})
   }
