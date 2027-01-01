@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Behind a connected badge · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=c0cdfe4e5844" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=6516890f9cc9" defer></script><link rel="stylesheet" href="edition.css?v=ca46cc6ea379"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script><link rel="stylesheet" href="read-receipt.css?v=91b72ca04c8f"></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=c0cdfe4e5844" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=6516890f9cc9" defer></script><link rel="stylesheet" href="edition.css?v=ca46cc6ea379"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script><link rel="stylesheet" href="read-receipt.css?v=02f2c11ab7a3"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -220,6 +220,7 @@
 <span class="empty"><b>unconfirmed</b>The log has no new bytes to check. The reply alone cannot establish a read.</span>
 </div></div>
 <small>Local test with synthetic log entries. K7 stands for a fresh marker. A check mark means the tool logged success. All four runs leave client identity unverified.</small>
+<a href="https://1235357.github.io/projects/agent-continue.html#read-receipt">Compare the two replies in the portfolio</a>
 </fieldset>
 <p>I compared the new entries because an old success can sit in the log long after a restart. The Windows bridge keeps the starting position in memory. When I paste the reply into the panel, it sends the check ID and answer to <a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/bridge/streamable-http-server.mjs#L6071-L6087"><code>POST /api/client-read</code></a>. The bridge checks the time, workspace, connection, marker and unchanged file. It then reads only the bytes added to <code>audit.jsonl</code> since the check began.</p>
 <p><a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/bridge/bridge-events.mjs#L192-L212"><code>readReceipt</code></a> requires exactly one complete line. Its time, tool, access route, file reference and successful outcome must match. Taking the last good line would also accept two identical entries. The stricter rule can reject a real read when another tool adds a line. I would start a fresh check with other tools idle.</p>
@@ -228,7 +229,6 @@
 <p>In a checkout of <a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/tests/bridge-runtime-snapshot-tests.mjs">revision 17d6cfa</a>, run the test below with Node.js. The test supplies the right answer and appends a simulated record twice. The duplicate case must fail to confirm the read. The test also checks stale and edited inputs.</p>
 <pre><code>node --test --test-name-pattern="read check rejects" tests/bridge-runtime-snapshot-tests.mjs</code></pre>
 <p>If the panel loses the final reply, it can request the last result by ID while the same context is valid. The result expires five minutes after the check started. A missing result calls for a fresh check.</p></details>
-<p><a href="https://1235357.github.io/projects/agent-continue.html#read-receipt">Compare the two replies in the portfolio</a></p>
 
 <figure class="kunling-figure" id="ac-4layer-derivation-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-4layer-workflow-derivation.svg"><img width="1160" height="640" alt="Four-layer Windows-to-Linux derivation separating Network and Split-Route, Transport Tunnel, Streamable HTTP MCP Protocol, and OAuth/Policy Authorization across browser MV3, Windows bridge, and private Linux GPU nodes" decoding="async" loading="eager" src="figures/ac-4layer-workflow-derivation.svg"/></a></div>

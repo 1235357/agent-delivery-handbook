@@ -17,3 +17,4 @@
 #one:checked~.receipt-view .match,#two:checked~.receipt-view .duplicate,#other:checked~.receipt-view .different,#none:checked~.receipt-view .empty{display:block}
 #read-receipt{scroll-margin-top:.65rem}
 @media(max-width:560px){.audit-pair{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;font-size:.91rem;padding:.6rem}.audit-pair>:is(legend,div,small){grid-column:1/-1}.audit-pair label{padding:0 .3rem}.audit-paths>div{min-height:5.4rem}.audit-stop{min-height:7.3rem}}
+.audit-pair>a[href$="#read-receipt"]{display:block;padding:.75rem .25rem .4rem;margin-top:.6rem;border-top:1px solid var(--inkline);grid-column:1/-1;color:var(--ikb);min-height:44px;box-sizing:border-box}

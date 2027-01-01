@@ -176,7 +176,7 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       assert.match(box.querySelector('.audit-stop .match').textContent, /read-correlated/)
       for (const cls of ['duplicate', 'different', 'empty'])
         assert.match(box.querySelector('.audit-stop .' + cls).textContent, /unconfirmed/)
-      assert.ok(document.querySelector('a[href$="agent-continue.html#read-receipt"]'))
+      assert.ok(box.querySelector('a[href$="agent-continue.html#read-receipt"]'))
       assert.match(document.body.textContent, /clientIdentityVerified/)
     }
     for(const frame of document.querySelectorAll('.adaptive-table')){
