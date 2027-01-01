@@ -513,7 +513,7 @@
     "project": "WeFlow-Harness",
     "role": "Open-source agent harness · Access control & context ledger",
     "what_it_is": "WeFlow-Harness is a multi-agent workspace harness that manages chat rooms, shared knowledge search, tool menus, and durable conversation memory across different user roles (clients, welcoming bots, sales reps, and developers).",
-    "why_this_happened": "A customer asked the welcoming bot 'What does the starter plan cost?' The answer sat right there in a public onboarding FAQ, yet three private internal memos scored higher on the words in the question, took all three search slots, and were then stripped out, leaving the customer with an empty list.",
+    "why_this_happened": "In this example, a customer asks what the starter plan costs. Three private memos outrank the public price. Keeping only three matches leaves the bot with nothing it can show.",
     "visual_steps": [
       {
         "step": "1. Search all docs first",
@@ -563,52 +563,52 @@
   "12": {
     "project": "WeFlow-Harness",
     "role": "Open-source agent harness · SQLite Role-based access control (RBAC) hybrid search & ledger",
-    "what_it_is": "WeFlow-Harness's hybrid search combines SQLite full-text keyword search (FTS5) with semantic vector matching and a lossless conversation ledger so AI agents can look up public notices under Role-based access control (RBAC) without exposing private team memos.",
-    "why_this_happened": "A customer opened a public delivery notice from a direct link and searched for 'Wednesday', a word printed right inside the notice. With 39 internal memos saved before it, the notice appeared; adding one more private memo (40 total) suddenly wiped the customer's search results completely empty.",
+    "what_it_is": "WeFlow helps a team answer customer questions using documents the reader can open. Its hybrid search combines exact words with matches by meaning.",
+    "why_this_happened": "In a local replay, a customer could open the Wednesday delivery notice. Adding one more private memo made the old keyword search miss it. No one changed the permissions.",
     "visual_steps": [
       {
-        "step": "1. Shared 40-row FTS5 cap",
-        "detail": "The hybrid keyword subquery scans at most 40 matching rows across the whole index without an ORDER BY or role filter.",
+        "step": "1. Search for Wednesday",
+        "detail": "A customer looks for one public notice. Forty private team memos contain the same word.",
+        "state": "ok"
+      },
+      {
+        "step": "2. Fill the old batch",
+        "detail": "SQLite returns 40 private IDs in this run. The public notice falls outside the batch.",
         "state": "warn"
       },
       {
-        "step": "2. 40 private memos fill scan",
-        "detail": "With 40 internal memos saved ahead of the notice, every slot goes to private rows and match 41 is never inspected.",
+        "step": "3. Reject all 40",
+        "detail": "The app removes all private matches. Increasing the display limit leaves the list empty.",
         "state": "fail"
       },
       {
-        "step": "3. Intersect permitted IDs",
-        "detail": "Filtering out the 40 private memos afterward leaves zero keyword hits, even if the caller raises display limit to 50.",
-        "state": "fail"
-      },
-      {
-        "step": "4. Pre-filter in SQL query",
-        "detail": "Restrict the FTS5 scan to the caller's permitted domains before applying LIMIT so private volume never crowds out public docs.",
+        "step": "4. Filter before the limit",
+        "detail": "With the revised query, SQLite checks the role and project first. The notice gets a slot.",
         "state": "fix"
       }
     ],
     "glossary": [
       {
-        "term": "Pre-filtering",
-        "plain": "Restricting database candidates to authorized rows before applying any scan cap, ranking, or result limit."
+        "term": "SQLite FTS5",
+        "plain": "The database index WeFlow uses to find documents containing a word."
       },
       {
-        "term": "Scan cap vs display limit",
-        "plain": "A scan cap bounds how many rows the database inspects internally; raising the display limit cannot recover dropped rows."
+        "term": "Candidate limit",
+        "plain": "The maximum number of keyword hits the database returns to WeFlow."
       },
       {
-        "term": "SQLite WAL",
-        "plain": "Write-ahead logging mode in SQLite that lets readers query safely while full conversation turns are appended."
+        "term": "Display limit",
+        "plain": "The maximum number of final results the reader asks to see."
       },
       {
         "term": "Reciprocal rank fusion",
-        "plain": "Combining keyword rank and vector rank via 1 / (60 + rank); dropping off the keyword list cuts a document's score roughly in half."
+        "plain": "A way to combine rankings. A document earns more credit when it appears near the top of either list."
       }
     ],
     "tradeoff": {
-      "instinct": "Grab a quick 40-row sample from the shared full-text table and intersect it in Python with the user's allowed document IDs.",
-      "rule": "Push role and domain filters directly into SQLite before LIMIT, and keep full raw turns in an immutable ledger behind summaries.",
-      "cost": "Shared FTS5 word-frequency statistics can still shift slightly as private memos grow, and unknown roles fail closed with PermissionError."
+      "instinct": "Take 40 matches and discard the ones a customer cannot read.",
+      "rule": "Only eligible matches can use one of the 40 keyword slots.",
+      "cost": "SQLite may need to sort more matches. Shared word frequencies can still change their scores."
     }
   },
   "13": {

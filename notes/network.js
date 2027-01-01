@@ -1375,6 +1375,10 @@ window.bookGraph = {
         {
           "quote": "…starter plan costs. The answer lives right there on a public onboarding FAQ, yet searching all four documents ranks three private memos ahead of it, drops the FAQ at the top-3 cutoff, and leaves the customer with an empty list.",
           "label": "three private memos ahead of it"
+        },
+        {
+          "quote": "…search, the reader’s role determines which documents qualify before the search counts results. The next chapter follows the same mistake in a real SQL query and its fix.",
+          "label": "the same mistake in a real SQL query and its fix"
         }
       ],
       "blog-weflow-03-mcp-pruner-ast.html": [
@@ -1393,7 +1397,7 @@ window.bookGraph = {
       "project": "WeFlow-Harness",
       "role": "Open-source agent harness · Access control & context ledger",
       "what_it_is": "WeFlow-Harness is a multi-agent workspace harness that manages chat rooms, shared knowledge search, tool menus, and durable conversation memory across different user roles (clients, welcoming bots, sales reps, and developers).",
-      "why_this_happened": "A customer asked the welcoming bot 'What does the starter plan cost?' The answer sat right there in a public onboarding FAQ, yet three private internal memos scored higher on the words in the question, took all three search slots, and were then stripped out, leaving the customer with an empty list.",
+      "why_this_happened": "In this example, a customer asks what the starter plan costs. Three private memos outrank the public price. Keeping only three matches leaves the bot with nothing it can show.",
       "visual_steps": [
         {
           "step": "1. Search all docs first",
@@ -1450,12 +1454,12 @@ window.bookGraph = {
       "Here is why that empty list happens. When a naive search pipeline fetches the top three keyword matches across the whole corpus first and strips unauthorized files afterward, three internal memos fill all three slots.…",
       "Flipping the order fixes the bug immediately: filter the candidate pool to the caller’s allowed domains before applying the result limit, and the public FAQ becomes the only eligible match and rises straight to rank 1.",
       "The third row of the diagram shows role-based access control (RBAC). In WeFlow’s standalone keyword search, the reader’s role determines which documents qualify before the search counts results. The next chapter follows…",
-      "The table below shows realistic keyword scores for that starter-plan question. The welcoming bot has permission to read the onboarding FAQ, yet all three internal pricing memos outscore it because they repeat the…",
+      "The table below uses invented keyword scores for that starter-plan question. The welcoming bot has permission to read the onboarding FAQ, yet all three internal pricing memos outscore it because they repeat the…",
       "Because SQLite’s WHERE clause filters collections before sorting, only the FAQ remains eligible, so even LIMIT 1 returns it.",
       "The exact same check-order bug shows up in agent tool menus. Suppose a workspace registers only four tools, including one that sends live messages. Skipping the permission filter simply because four tools easily fit…",
       "Now run the exact same query as a sales representative, whose role permits reading internal pricing memos alongside public FAQs. Because all four documents pass the role filter, the three higher-scoring internal memos…",
       "Two other checks handle disagreements in the records and in the code that reads them.",
-      "Compacting long conversations introduces a quieter risk: a customer still sees a delivery date near the end of a long message while the model receives a clipped copy. WeFlow retains full accepted turns in SQLite and…",
+      "An assistant can also miss a fact after retrieval. A customer sees a delivery date near the end of a long message. The copy sent to the model may end before the date. I would compare the original turn in storage with…",
       "Take a 700-character update ending in WED. At the end of a 12-message chat, the history helper returns the first 600 characters. Add one short message at the beginning and a different branch keeps the whole update. See…",
       "SQLite’s BEGIN IMMEDIATE makes workers take turns claiming the last quota slot. A timed-out send enters AMBIGUOUS_MANUAL_CHECK so a reviewer can look for an earlier delivery.",
       "I worked on the access checks in WeFlow-Harness. In the four-record example, switching readers changes which documents the agent can use. The browser lets you inspect each list.",
@@ -1485,7 +1489,7 @@ window.bookGraph = {
     "n": 12,
     "part": "Memory and permissions",
     "title": "Permissions before ranking",
-    "intro": "In WeFlow-Harness’s SQLite hybrid search engine, a customer opens a public delivery notice from a direct link and copies the word “Wednesday” into the search box. Even though “Wednesday” sits right inside that public notice, adding a fortieth private team memo ahead of it suddenly makes the results empty because a shared 40-row database scan filled up before permissions ran.",
+    "intro": "A customer opens a public delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access.",
     "out": [
       "blog-weflow-harness.html"
     ],
@@ -1497,8 +1501,8 @@ window.bookGraph = {
     "context": {
       "blog-weflow-harness.html": [
         {
-          "quote": "…though “Wednesday” sits right inside that public notice, adding a fortieth private team memo ahead of it suddenly makes the results empty because a shared 40-row database scan filled up before permissions ran.",
-          "label": "the results empty"
+          "quote": "A customer opens a public delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access.",
+          "label": "One extra private memo"
         }
       ]
     },
@@ -1510,52 +1514,52 @@ window.bookGraph = {
     "brief": {
       "project": "WeFlow-Harness",
       "role": "Open-source agent harness · SQLite Role-based access control (RBAC) hybrid search & ledger",
-      "what_it_is": "WeFlow-Harness's hybrid search combines SQLite full-text keyword search (FTS5) with semantic vector matching and a lossless conversation ledger so AI agents can look up public notices under Role-based access control (RBAC) without exposing private team memos.",
-      "why_this_happened": "A customer opened a public delivery notice from a direct link and searched for 'Wednesday', a word printed right inside the notice. With 39 internal memos saved before it, the notice appeared; adding one more private memo (40 total) suddenly wiped the customer's search results completely empty.",
+      "what_it_is": "WeFlow helps a team answer customer questions using documents the reader can open. Its hybrid search combines exact words with matches by meaning.",
+      "why_this_happened": "In a local replay, a customer could open the Wednesday delivery notice. Adding one more private memo made the old keyword search miss it. No one changed the permissions.",
       "visual_steps": [
         {
-          "step": "1. Shared 40-row FTS5 cap",
-          "detail": "The hybrid keyword subquery scans at most 40 matching rows across the whole index without an ORDER BY or role filter.",
+          "step": "1. Search for Wednesday",
+          "detail": "A customer looks for one public notice. Forty private team memos contain the same word.",
+          "state": "ok"
+        },
+        {
+          "step": "2. Fill the old batch",
+          "detail": "SQLite returns 40 private IDs in this run. The public notice falls outside the batch.",
           "state": "warn"
         },
         {
-          "step": "2. 40 private memos fill scan",
-          "detail": "With 40 internal memos saved ahead of the notice, every slot goes to private rows and match 41 is never inspected.",
+          "step": "3. Reject all 40",
+          "detail": "The app removes all private matches. Increasing the display limit leaves the list empty.",
           "state": "fail"
         },
         {
-          "step": "3. Intersect permitted IDs",
-          "detail": "Filtering out the 40 private memos afterward leaves zero keyword hits, even if the caller raises display limit to 50.",
-          "state": "fail"
-        },
-        {
-          "step": "4. Pre-filter in SQL query",
-          "detail": "Restrict the FTS5 scan to the caller's permitted domains before applying LIMIT so private volume never crowds out public docs.",
+          "step": "4. Filter before the limit",
+          "detail": "With the revised query, SQLite checks the role and project first. The notice gets a slot.",
           "state": "fix"
         }
       ],
       "glossary": [
         {
-          "term": "Pre-filtering",
-          "plain": "Restricting database candidates to authorized rows before applying any scan cap, ranking, or result limit."
+          "term": "SQLite FTS5",
+          "plain": "The database index WeFlow uses to find documents containing a word."
         },
         {
-          "term": "Scan cap vs display limit",
-          "plain": "A scan cap bounds how many rows the database inspects internally; raising the display limit cannot recover dropped rows."
+          "term": "Candidate limit",
+          "plain": "The maximum number of keyword hits the database returns to WeFlow."
         },
         {
-          "term": "SQLite WAL",
-          "plain": "Write-ahead logging mode in SQLite that lets readers query safely while full conversation turns are appended."
+          "term": "Display limit",
+          "plain": "The maximum number of final results the reader asks to see."
         },
         {
           "term": "Reciprocal rank fusion",
-          "plain": "Combining keyword rank and vector rank via 1 / (60 + rank); dropping off the keyword list cuts a document's score roughly in half."
+          "plain": "A way to combine rankings. A document earns more credit when it appears near the top of either list."
         }
       ],
       "tradeoff": {
-        "instinct": "Grab a quick 40-row sample from the shared full-text table and intersect it in Python with the user's allowed document IDs.",
-        "rule": "Push role and domain filters directly into SQLite before LIMIT, and keep full raw turns in an immutable ledger behind summaries.",
-        "cost": "Shared FTS5 word-frequency statistics can still shift slightly as private memos grow, and unknown roles fail closed with PermissionError."
+        "instinct": "Take 40 matches and discard the ones a customer cannot read.",
+        "rule": "Only eligible matches can use one of the 40 keyword slots.",
+        "cost": "SQLite may need to sort more matches. Shared word frequencies can still change their scores."
       }
     },
     "project": "WeFlow-Harness",
@@ -1565,10 +1569,10 @@ window.bookGraph = {
     ],
     "keywords": "weflow A customer can open a delivery notice, but searching for Wednesday returns nothing. SQLite checks 40 matches. blog-weflow-02-rbac-ledger",
     "snippets": [
-      "I reproduced this bug in a minimal SQLite full-text search (FTS5) test. When the public notice was saved after 39 private internal memos, the customer found it cleanly; saving just one more private memo ahead of it (40…",
-      "A search pipeline often enforces two separate limits: an internal scan cap on how many rows the database checks and a display limit on how many hits it returns. Raising the display limit can never bring back a document…",
-      "Saving the public notice before the 40 private memos made it reappear only because the unscored SQLite subquery lacked an ORDER BY clause, quietly depending on database insertion order rather than actual relevance.",
-      "Compare how WeFlow’s different retrieval paths behave on that same 40-memo dataset. Both the browser demo and WeFlow’s standalone SQL keyword search filter down to the customer’s allowed domains inside the query before…",
+      "With vector search off, SQLite handed the older version of WeFlow its first 40 keyword matches. In this run all 40 were private. WeFlow checked their IDs and rejected all of them. The public notice never reached that…",
+      "Two limits act at different times. The candidate limit controls how many matches SQLite hands to the application. The display limit controls how many results the customer can see. Asking for 50 results after SQLite has…",
+      "Saving the notice first made it reappear in this run. The old query had no ORDER BY. SQLite could return a different set on another run. Reordering documents would leave the original fault in place.",
+      "Compare how WeFlow’s different retrieval paths behave on that same 40-memo dataset. The browser demo and WeFlow’s standalone SQL keyword search both restrict which records can compete before they limit results. The…",
       "The example above ran with vectors off. In a separate check, giving the query and the notice identical test vectors brought the notice back, even though the keyword search still missed it.",
       "Keep the 40 memos and switch from a customer to a sales representative. All 40 memos now belong in the readable set. The same search limit can still hide the public notice.",
       "An unknown role gets public documents in the standalone search. The hybrid search rejects it with PermissionError. For a support engineer, that error is a reason to check the role before investigating missing results.",
@@ -1577,7 +1581,7 @@ window.bookGraph = {
       "WeFlow then adjusts each score for its source. If the strongest matches fall below the confidence thresholds, it can still return an empty list.",
       "When a summary and a customer disagree, a reviewer needs the original words. WeFlow gives a customer’s statement more weight than a system record or an automated suggestion.",
       "Imagine a compacted chat summary claiming a refund takes “30 months” when the customer clearly remembers “30 days.” Because the support agent can open the original message in the ledger, checking the exact unit takes…",
-      "The harder case is a search that returns something. Put a public update first and the original notice last, with 40 private memos between them. On SQLite 3.51.0, the standalone search found both. The hybrid search…",
+      "The harder case is a search that returns something. Put a public update first and the original notice last, with 40 private memos between them. On SQLite 3.51.0, the standalone search found both. The old hybrid search…",
       "The index also tracks how common a word is across documents. Even when a search only returns public documents, adding private memos can change that count and affect keyword scores."
     ],
     "topics": [

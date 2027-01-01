@@ -93,6 +93,19 @@
       cost: 'Why rank again for each reader? Reusing the first three hits saves work but loses useful answers. Check the eligible room IDs before the cutoff. A hybrid search with an earlier candidate limit needs a separate test.',
       project: 'weflow-harness'
     },
+    12: {
+      question: 'Can the customer find Wednesday?',
+      fixed: 'One public notice and 40 private memos contain Wednesday. Same customer, same project, vectors off. Compare one local run with the revised query.',
+      lanes: ['Customer', 'WeFlow', 'SQLite'],
+      start: [[0,1,'Wednesday']],
+      options: [
+        ['Old query', [[1,2,'Any 40 hits'],[2,1,'40 private IDs'],[1,0,'No results']], 'WeFlow removes all 40 private matches. The public notice never reaches the app. SQLite could choose another batch because the query gave no order.'],
+        ['Show 50 results', [[1,2,'Any 40 hits'],[2,1,'40 private IDs'],[1,0,'Still empty']], 'The customer asks for 50 results. The old database query still returns the same 40 private IDs in this run.'],
+        ['Revised query', [[1,2,'Role + project'],[2,1,'1 public ID'],[1,0,'Delivery notice']], 'Back at one requested result, SQLite filters before the limit. Only the public notice qualifies. It reaches WeFlow and the customer.']
+      ],
+      cost: 'I would keep two public records with 40 private memos between them. Check both returned IDs. A test for any answer passes even when one is missing. Sorting eligible matches can cost more work. Time the query on a representative collection.',
+      project: 'weflow-harness'
+    },
     6: {
       question: 'How can a passing draft still be incomplete?',
       fixed: 'The policy question asks for two numbers and a rule about reusing a fiscal year. Keep the same draft and change the review.',
