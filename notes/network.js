@@ -1091,7 +1091,7 @@ window.bookGraph = {
     "n": 9,
     "part": "Reading financial reports",
     "title": "Arithmetic on the wrong rows",
-    "intro": "In my Browser RAG Notebook’s Horizon Photonics filing, Data Center Compute generated $11,240 million in fiscal 2025 revenue. When an early table view displayed only two of the company’s three divisions, Compute looked like 83.69% of total sales. Restoring one missing division drops that share to 75.84%, showing why accurate financial math requires checking the full denominator and exact fiscal column before dividing.",
+    "intro": "An analyst checks how much of every dollar came from Compute. My browser notebook showed 75.84% for the fictional company Horizon Photonics. Divide Compute’s sales by the sum of the two visible rows and you get 83.69%. The notebook had counted three divisions but shown just two. The difference was one missing division.",
     "out": [
       "05-generation-is-not-verification.html",
       "03-ranking-is-not-confidence.html",
@@ -1104,7 +1104,7 @@ window.bookGraph = {
     "context": {
       "05-generation-is-not-verification.html": [
         {
-          "quote": "…table view displayed only two of the company’s three divisions, Compute looked like 83.69% of total sales. Restoring one missing division drops that share to 75.84%, showing why accurate financial math requires checking the full denominator and exact…",
+          "quote": "…two visible rows and you get 83.69%. The notebook had counted three divisions but shown just two. The difference was one missing division.",
           "label": "one missing division"
         }
       ],
@@ -1129,17 +1129,17 @@ window.bookGraph = {
     "brief": {
       "project": "Financial RAG",
       "role": "Independent project · Browser RAG notebook & SQL design",
-      "what_it_is": "Financial RAG combines passage search with structured table lookups so analysts can compute segment revenue shares and year-over-year growth accurately instead of letting an AI model do mental arithmetic.",
-      "why_this_happened": "In the Horizon Photonics FY2025 report, Data Center Compute earned $11,240 million. When an earlier view showed only Compute and Networking ($13,430M combined), Compute looked like 83.69% of revenue. Adding back the omitted Sovereign Cloud row ($1,390M) dropped the real share to 75.84%.",
+      "what_it_is": "An analyst asks what share of sales came from one division. The browser notebook finds the report table, selects a year and divides that division’s sales by company sales.",
+      "why_this_happened": "Horizon Photonics is a fictional company. Its FY2025 sample has three divisions. An early screen showed only two. A reader adding the visible rows got 83.69%, while the notebook used all three and reported 75.84%.",
       "visual_steps": [
         {
-          "step": "1. Omitted division row",
+          "step": "1. Read the screen",
           "detail": "Summing only two displayed rows ($11,240M + $2,190M = $13,430M) inflates Compute's share to 83.69%.",
           "state": "fail"
         },
         {
-          "step": "2. Full 3-row denominator",
-          "detail": "Restoring Sovereign Cloud ($1,390M) matches consolidated revenue ($14,820M), giving the true share of 75.84%.",
+          "step": "2. Inspect the input",
+          "detail": "The older calculation included Cloud’s $1,390 million even though the display hid it. All three rows total $14,820 million.",
           "state": "fix"
         },
         {
@@ -1148,8 +1148,8 @@ window.bookGraph = {
           "state": "warn"
         },
         {
-          "step": "4. Bind column & halt",
-          "detail": "Bind the exact fiscal column (FY2024 = 69.39%), refuse unindexed years like FY2023, and check sums against totals.",
+          "step": "4. Check the year",
+          "detail": "The revised lookup selects FY2024 by its heading and returns 69.39%. Ask for FY2023 and there is no matching column.",
           "state": "fix"
         }
       ],
@@ -1172,9 +1172,9 @@ window.bookGraph = {
         }
       ],
       "tradeoff": {
-        "instinct": "Let semantic search grab the top matching rows and divide by whatever numbers made it into the prompt.",
-        "rule": "Route numeric questions to structured table lookup, bind the requested fiscal column explicitly, and verify segment sums against consolidated totals.",
-        "cost": "Questions asking for missing years (FY2023) or unsupported currencies (Japanese yen) return an explicit refusal instead of a guessed ratio."
+        "instinct": "Add the two rows on screen. That leaves one division out.",
+        "rule": "Name the year and account for every division before dividing.",
+        "cost": "The sample has a known list of divisions. For an unfamiliar filing I need a separate check, such as the reported company total."
       }
     },
     "project": "Financial RAG",
@@ -1189,10 +1189,10 @@ window.bookGraph = {
       "Three questions about one report led me to different places.",
       "A colleague asks how much Compute’s sales grew from Q1 FY2025 to Q1 FY2026. We need two numbers from the same quarterly row. The denominator for growth is the division’s own sales a year earlier.",
       "Back at the annual table, the earlier lookup could return matched: true even for FY2023. The revised lookup stops because the table has no FY2023 column. Both versions still leave currency conversion to the reader. The…",
-      "In a database-backed design using Structured Query Language (SQL), the model sees only approved table and column schemas while a read-only database role executes parameterized queries under strict row and time limits. A…",
+      "The experiment above runs in JavaScript in the browser. If I moved the tables to a database, I would give the model only the approved table and column names. A read-only account would run queries with separate input…",
       "This Node.js example runs the notebook engine at version 466bf45 from the site repository root. It records the answer the engine gives for FY2024, then independently computes the share from that year’s three cells.",
-      "Inside the browser notebook, structured lookup runs locally in JavaScript rather than hitting a live SQL server. In revision 466bf45, the illustrated SQL preview claimed only two matched rows even though the sum used…",
-      "To stress-test the denominator further, I deleted Sovereign Cloud Systems from a copy of the FY2025 table: revision 8c65b74 summed the remaining two rows and reported 83.69% ($13,430M vs. page 1’s $14,820M). Our…",
+      "Inside the browser notebook, the SQL preview shows how to read the calculation. In revision 466bf45, the illustrated SQL preview claimed only two matched rows even though the sum used three. The updated preview names…",
+      "The year fix left a second problem. With Cloud missing from the input, revision 8c65b74 also used $13,430 million as the total and returned 83.69%. The three-version replay shows which checks would catch it.",
       "For real SEC filings, NVIDIA Financial RAG verifies declared periods at startup (Chapter 08), and the Browser Inspector separates direct cell lookup from drafting an answer (Anyscale Structured Data)."
     ],
     "topics": [

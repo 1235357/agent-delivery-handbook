@@ -410,17 +410,17 @@
   "9": {
     "project": "Financial RAG",
     "role": "Independent project · Browser RAG notebook & SQL design",
-    "what_it_is": "Financial RAG combines passage search with structured table lookups so analysts can compute segment revenue shares and year-over-year growth accurately instead of letting an AI model do mental arithmetic.",
-    "why_this_happened": "In the Horizon Photonics FY2025 report, Data Center Compute earned $11,240 million. When an earlier view showed only Compute and Networking ($13,430M combined), Compute looked like 83.69% of revenue. Adding back the omitted Sovereign Cloud row ($1,390M) dropped the real share to 75.84%.",
+    "what_it_is": "An analyst asks what share of sales came from one division. The browser notebook finds the report table, selects a year and divides that division’s sales by company sales.",
+    "why_this_happened": "Horizon Photonics is a fictional company. Its FY2025 sample has three divisions. An early screen showed only two. A reader adding the visible rows got 83.69%, while the notebook used all three and reported 75.84%.",
     "visual_steps": [
       {
-        "step": "1. Omitted division row",
+        "step": "1. Read the screen",
         "detail": "Summing only two displayed rows ($11,240M + $2,190M = $13,430M) inflates Compute's share to 83.69%.",
         "state": "fail"
       },
       {
-        "step": "2. Full 3-row denominator",
-        "detail": "Restoring Sovereign Cloud ($1,390M) matches consolidated revenue ($14,820M), giving the true share of 75.84%.",
+        "step": "2. Inspect the input",
+        "detail": "The older calculation included Cloud’s $1,390 million even though the display hid it. All three rows total $14,820 million.",
         "state": "fix"
       },
       {
@@ -429,8 +429,8 @@
         "state": "warn"
       },
       {
-        "step": "4. Bind column & halt",
-        "detail": "Bind the exact fiscal column (FY2024 = 69.39%), refuse unindexed years like FY2023, and check sums against totals.",
+        "step": "4. Check the year",
+        "detail": "The revised lookup selects FY2024 by its heading and returns 69.39%. Ask for FY2023 and there is no matching column.",
         "state": "fix"
       }
     ],
@@ -453,9 +453,9 @@
       }
     ],
     "tradeoff": {
-      "instinct": "Let semantic search grab the top matching rows and divide by whatever numbers made it into the prompt.",
-      "rule": "Route numeric questions to structured table lookup, bind the requested fiscal column explicitly, and verify segment sums against consolidated totals.",
-      "cost": "Questions asking for missing years (FY2023) or unsupported currencies (Japanese yen) return an explicit refusal instead of a guessed ratio."
+      "instinct": "Add the two rows on screen. That leaves one division out.",
+      "rule": "Name the year and account for every division before dividing.",
+      "cost": "The sample has a known list of divisions. For an unfamiliar filing I need a separate check, such as the reported company total."
     }
   },
   "10": {

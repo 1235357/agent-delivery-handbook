@@ -28,7 +28,7 @@
     6: ['48 checks passed', 'Right passage?', 'Right answer?'],
     7: ['Search file A', 'Open file B', 'Ignore A’s reply'],
     8: ['Same name', 'Changed pages', 'Rebuild index'],
-    9: ['Two rows|83.69%', 'All three rows|75.84%'],
+    9: ['Hand subtotal|83.69%', 'Company share|75.84%'],
     10: ['List models|~35 ms', 'Ask a question|Timed out'],
     11: ['Top three|All private', 'Fourth result|Public price'],
     12: ['Search by words', 'Search by meaning', 'Merge visible hits'],
@@ -105,6 +105,20 @@
       ],
       cost: 'I would keep two public records with 40 private memos between them. Check both returned IDs. A test for any answer passes even when one is missing. Sorting eligible matches can cost more work. Time the query on a representative collection.',
       project: 'weflow-harness'
+    },
+    9: {
+      question: 'Can the notebook show a company share?',
+      fixed: 'Ask for Compute’s share of FY2025 sales. Change only the rows supplied to the browser lookup. This replay uses revision f3b3074 and a fictional company with three divisions.',
+      lanes: ['Analyst', 'Lookup', 'Sample table'],
+      start: [[0,1,'FY2025 share'],[1,2,'Read divisions']],
+      options: [
+        ['All three rows', [[2,1,'3 labels match'],[1,0,'75.84%']], 'Compute earned $11,240 million. All three divisions earned $14,820 million. The lookup can divide one by the other.'],
+        ['Remove Cloud', [[2,1,'Cloud missing'],[1,0,'No share']], 'The lookup stops at the missing label. A person adding the two remaining rows gets 83.69% of their subtotal. The program leaves the company share blank.'],
+        ['Replace Cloud', [[2,1,'Compute twice'],[1,0,'No share']], 'There are still three rows. Compute appears twice and Cloud is missing. Counting rows alone would pass this example.'],
+        ['Reverse all rows', [[2,1,'3 labels match'],[1,0,'75.84%']], 'Cloud comes first and Compute comes last. Their labels travel with their sales. The company total stays at $14,820 million.']
+      ],
+      cost: 'Check the name attached to the percentage as well as the total. Reversing the rows once made the lookup return Networking’s 14.78% for a question about Compute. See the version comparison below.',
+      project: 'financial-rag'
     },
     6: {
       question: 'How can a passing draft still be incomplete?',
