@@ -60,6 +60,7 @@ body:has(.desk) .paperbar{position:sticky;top:0}
   .desk .adaptive-table.compare[data-layout=compare] :is(th,td){padding:.55rem .24rem;white-space:nowrap;text-align:right}
   .desk .adaptive-table.compare[data-layout=compare] :is(th,td):nth-child(-n+2){text-align:left}
   .desk .adaptive-table:not(.compare) :is(table,tbody,tr,td,th[scope=row]){display:block;min-inline-size:0;inline-size:100%}
+  .desk .adaptive-table:not(.compare) caption{display:block;inline-size:100%;margin-block-end:.65rem;text-align:left;text-wrap:balance}
   .desk .adaptive-table:not(.compare) thead{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
   .desk .adaptive-table:not(.compare) tr{padding:.55rem .7rem;background:var(--paper);border-radius:.4rem}
   .desk .adaptive-table:not(.compare) tr+tr{margin-top:.7rem}
