@@ -723,7 +723,7 @@ window.bookGraph = {
     "brief": {
       "project": "Financial RAG",
       "role": "Independent RAG benchmark and collaborative Studio project",
-      "what_it_is": "I check which parts of an answer the benchmark actually scored. A phone case preview raises a similar question. Can a shadow prove that the rim protects the lens?",
+      "what_it_is": "A browser tool searches reports and drafts answers. I compare what it found with what the answer actually says. In Studio, a 3D customizer and film gallery, the same problem comes up when checking a camera rim or a looping film.",
       "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
       "visual_steps": [
         {
@@ -743,7 +743,7 @@ window.bookGraph = {
         },
         {
           "step": "4. Gate defects & states",
-          "detail": "Enforce Z-height, LapVar, VAE seam_ssim, F0 pitch, typed asset unions, and open PR #170 (not yet merged) playback states.",
+          "detail": "Compare the last frame with the first. In open PR #170 (not yet merged), I proposed checking which episode started.",
           "state": "fix"
         }
       ],
@@ -804,10 +804,11 @@ window.bookGraph = {
       "Score each artifact on the physical axis that fails: pair edge acutance (LapVar), bidirectional optical-flow occlusion (fb_occ), and cut-boundary barriers instead of trusting pixel-average PSNR alone, and gate masters…",
       "The same blind spot appeared in the team’s five-curator English narration tracks. Overall loudness passed while two distinct curators collided within 0.451 semitones in fundamental vocal pitch (F0) and a male curator…",
       "The team’s Studio V27 release extended these defect-specific checks across 2,417 automated tests covering a unified hover-live gallery, 16:9 desktop series layouts, 20/20 Gold 1080p Museum Rooms, and bilingual Post #18…",
-      "A visitor sees a moving picture in Studio. Does the card contain a video, or is the browser zooming in on a still?",
-      "The team distinguishes native_video from still_only in its ArtworkAsset type. A still can move on screen and still be a still. For a video loop, I would also compare the last frame with the first. A good average across…",
-      "Check the claim at the point where it can fail. The asset type tells me what the card can play. The browser tells me whether playback started.",
-      "Suppose I select another episode while the first is loading. A late success for the first episode says nothing about the second. In open PR #170 (not yet merged), I proposed ignoring those late replies, keeping the…"
+      "In Studio V28 a visitor sees a painting move in the gallery. Is it a film, or is the browser slowly zooming in on a still? Even if the file is a film, will it loop cleanly? Will it play on this device?",
+      "I start at the gallery card. A loose motion flag let a zoomed still earn a Live Preview badge. The team’s ArtworkAsset type distinguishes native_video from still_only. I would follow the first kind to its video file. A…",
+      "Now play a clip twice. A visible jump can last just one frame, right when the last frame gives way to the first. The team kept those endpoints in the same decoding pass through the variational autoencoder (VAE), which…",
+      "Check the claim at the point where it can fail. The asset type tells me whether a card has a video. A pair of frames tells me how it wraps. Only the browser can report whether playback actually started.",
+      "Suppose I select episode B while A is loading. A late success for A says nothing about B. In open PR #170 (not yet merged), I proposed keeping the poster and a status message visible, trying muted playback once when the…"
     ],
     "topics": [
       "A passing mistake",
@@ -839,6 +840,7 @@ window.bookGraph = {
       "Shipped V27 and R42 gates",
       "Three V28 UI and video traps",
       "Typed assets and VAE loop seams",
+      "Where a loop jumps",
       "Encoding invariants in types and states",
       "Silent-cinema playback state machine"
     ]

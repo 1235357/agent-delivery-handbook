@@ -89,3 +89,9 @@ Every contributor and coding agent must maintain a strict boundary between **ope
 3. **Preserve public sanitization while staying honest:** Maintain accurate solo vs. collaborative attribution without introducing any blocked identifier from `check.py`'s `_ENCODED_BLOCKLIST`. Always verify with `python -B chapter_domain.py --check` and `python -B check.py` before committing.
 
 4. Check repository visibility separately from team membership. Studio is a public product with a private codebase. WeFlow-Harness is a personal public repository. Check the owner and license before labeling a project open source.
+
+## 8. Let readers follow a decision
+
+An Engineering Note must stand on its own for a first-time reader. Keep the incident, terms, evidence, counterexample and trade-off together. Draw the sequence from the chapter brief and let the reader inspect one step or expand all. For a comparison, change one condition and show the new outcome, its cause and the next action. Label illustrative records and proposals. Verify keyboard, phone, both paper themes, print and deep links. Keep the complete explanation available in the prose. A portfolio visitor needs a quicker product demonstration and a link here for the reasoning.
+
+For each system design diagram, name the actors, label what crosses each boundary and keep time in reading order. Change one condition. Show where the request stops, what evidence separates two explanations and how to test the choice. Preserve a stable fragment and link back to the matching portfolio component map.

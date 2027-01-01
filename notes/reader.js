@@ -65,6 +65,123 @@
     46: [322, 16],
   }[current.n]
   const opening = main.querySelector('.opening')
+  // Each row carries a sender, a receiver and the item they exchange.
+  // These are local illustrations. A stopped request has no outgoing tool call.
+  const examples = {
+    21: {
+      question: 'Can this browser read a file on Windows?',
+      fixed: 'The same file is in an allowed folder. The green badge only tells us that the Windows helper answered.',
+      lanes: ['Browser', 'Windows bridge', 'File tool'],
+      start: [[0,1,'Health check'],[1,0,'200 · Connected'],[0,1,'Read file with key']],
+      options: [
+        ['Old key', [[1,0,'403 · Key rejected']], 'The bridge returned invalid_extension_token. The file tool never ran. Check which browser profile holds the current key.'],
+        ['Human pause', [[1,0,'423 · Paused']], 'The bridge returned bridge_paused. Leave the pause in place. Pairing this browser again would solve the wrong problem.'],
+        ['Paired and active', [[1,2,'Open file'],[2,1,'File text'],[1,0,'Text reaches chat']], 'The client received the requested text. This proves one local read for this browser. A remote command still needs its own check.']
+      ],
+      cost: 'Why keep two checks? A health check works before pairing. A file check needs permission and a known file. I compare the returned text with a fresh marker so an old answer cannot pass.',
+      project: 'agent-continue'
+    },
+    11: {
+      question: 'Where did the public price go?',
+      fixed: 'One customer asks about the starter plan. Three private memos match better than the public FAQ. Keep the same four documents and three result slots.',
+      lanes: ['Customer', 'Search', 'Room policy'],
+      start: [[0,1,'Starter plan price']],
+      options: [
+        ['Rank first', [[1,2,'3 private hits'],[2,1,'0 allowed'],[1,0,'Empty list']], 'The FAQ ranked fourth. Removing three private hits after the cutoff leaves no price to show. The customer still sees no private text.'],
+        ['Check access first', [[1,2,'Request scope'],[2,1,'Public room only'],[1,0,'FAQ ranks first']], 'Only the FAQ competes for a slot. The access rule stays the same. Its position in the keyword search changes which evidence survives.']
+      ],
+      cost: 'Why rank again for each reader? Reusing the first three hits saves work but loses useful answers. Check the eligible room IDs before the cutoff. A hybrid search with an earlier candidate limit needs a separate test.',
+      project: 'weflow-harness'
+    },
+    6: {
+      question: 'How can a passing draft still be incomplete?',
+      fixed: 'The policy question asks for two numbers and a rule about reusing a fiscal year. Keep the same draft and change the review.',
+      lanes: ['Search', 'Draft', 'Reviewer'],
+      start: [[0,1,'Pages 4 and 2'],[1,2,'60 seconds · 99.8%']],
+      options: [
+        ['Check retrieval', [[2,1,'2 of 2 values found']], 'The benchmark finds both required documents and both numbers. This checks the evidence it asked for.'],
+        ['Check the whole answer', [[2,1,'2 of 3 parts answered'],[2,0,'Look for page 1']], 'The draft omits the rule on page 1. A figure for one fiscal year cannot stand in for another. The draft never received that page.']
+      ],
+      cost: 'What would I change? Keep the retrieval check so I can detect a search regression. Add one check per requested fact. That costs a manual review of the answer key for each question.',
+      project: 'browser-rag-evidence-inspector'
+    },
+    30: {
+      question: 'Why does a fast model keep a reader waiting?',
+      fixed: 'Suppose a short question arrives at 1.5 seconds. The worker has one slot and produces 55 tokens per second. Change only the work ahead of it.',
+      lanes: ['Client', 'Queue', 'Worker'],
+      start: [[0,1,'1.5 s · question']],
+      options: [
+        ['Slot busy', [[1,2,'31.5 s · start'],[2,0,'55 tokens in 1 s']], 'The question waits 30 seconds before the worker starts. Doubling generation speed saves half a second. The wait stays the same.'],
+        ['Slot free', [[1,2,'1.5 s · start'],[2,0,'55 tokens in 1 s']], 'The worker starts immediately. Both examples omit the time to process the prompt and deliver the reply.']
+      ],
+      cost: 'Would another slot help? It could reduce the queue but also needs memory for another request. Match arrival and start times to the same request and worker before changing capacity.',
+      project: 'heterogeneous-systems'
+    },
+    studio: {
+      question: 'Did the rim change or did the light move?',
+      fixed: 'Imagine a 3D phone case with the rim and lens both at 2 mm. Keep the geometry fixed and move the light.',
+      lanes: ['Case model', 'Renderer', 'Viewer'],
+      start: [[0,1,'Rim and lens at 2 mm']],
+      options: [
+        ['Overhead light', [[1,2,'Short shadow'],[0,2,'0 mm clearance']], 'The lens and rim sit at the same height in this example. The model leaves no space between the lens and a flat desk.'],
+        ['Side light', [[1,2,'Long shadow'],[0,2,'0 mm clearance']], 'The longer shadow makes the rim look taller. The mesh still gives the same gap. A screenshot cannot establish that the lens clears the desk.']
+      ],
+      cost: 'What should the team test? Render both angles to catch lighting changes. Compare the two heights in the model for clearance. A physical sample still needs a fit check.',
+      project: null
+    }
+  }
+  function drawSequence(spec, anchor) {
+    const box = $('div', '', null, 'fork-demo')
+    box.setAttribute('role', 'group')
+    box.setAttribute('aria-label', spec.question)
+    $('span', 'System design · Illustrated sequence', box, 'brief-label')
+    $('strong', spec.question, box)
+    $('p', spec.fixed, box)
+    const bar = $('div', '', box, 'fork-options')
+    const scene = $('div', '', box, 'sequence-chart')
+    const labels = $('div', '', scene, 'sequence-lanes')
+    spec.lanes.forEach(label => $('b', label, labels))
+    const track = $('div', '', scene, 'sequence-track')
+    const result = $('p', '', box, 'fork-reason')
+    result.setAttribute('role', 'status')
+    const detail = $('details', '', box, 'sequence-more')
+    $('summary', 'How would I test this decision?', detail)
+    $('p', spec.cost, detail)
+    if (spec.project) {
+      link(box, 'https://1235357.github.io/projects/' + spec.project + '.html#system-design', 'Explore the components in the portfolio')
+    } else {
+      link(box, 'https://1235357.github.io/#universe', 'Find Studio on the project map')
+    }
+    const buttons = spec.options.map(([label], index) => {
+      const button = $('button', label, bar)
+      button.type = 'button'
+      button.addEventListener('click', () => select(index))
+      return button
+    })
+    function select(index) {
+      const [, changes, explanation] = spec.options[index]
+      buttons.forEach((btn,i) => btn.setAttribute('aria-pressed', String(index === i)))
+      track.replaceChildren()
+      for (const [step, [from, to, payload]] of [...spec.start, ...changes].entries()) {
+        const row = $('div', '', track, 'sequence-hop')
+        row.style.gridRow = String(step + 1)
+        row.style.gridColumn = (2 * Math.min(from,to) + 2) + ' / span ' + (2 * Math.abs(to-from))
+        row.dataset.direction = to > from ? 'right' : 'left'
+        row.dataset.changed = String(step >= spec.start.length)
+        row.setAttribute('role','img')
+        row.setAttribute('aria-label', spec.lanes[from] + ' to ' + spec.lanes[to] + ', ' + payload)
+        $('span',payload,row)
+      }
+      result.textContent = explanation
+    }
+    select(0)
+    if (spec !== examples.studio) {
+      opening.removeAttribute('id')
+      box.id = 'system-design'
+    }
+    anchor.after(box)
+  }
+
   let briefEl = null
   if (current.brief && opening) {
     const b = current.brief
@@ -95,6 +212,37 @@
         $('strong', item.step, head)
         $('p', item.detail, li)
       }
+      const nodes = Array.from(flow.children)
+      const all = $('button', 'Show every step', flowBlock, 'trace-all')
+      all.type = 'button'
+      const controls = []
+      const activate = index => {
+        const full = index === -1
+        nodes.forEach((node, i) => {
+          const expanded = full || i === index
+          node.querySelector('p').hidden = !expanded
+          controls[i].setAttribute('aria-expanded', String(expanded))
+          node.dataset.active = String(expanded)
+        })
+        flow.classList.toggle('trace-overview', full)
+        all.textContent = full ? 'Follow one step' : 'Show every step'
+      }
+      nodes.forEach((node, i) => {
+        const detail = node.querySelector('p')
+        detail.id = 'trace-detail-' + i
+        const head = node.firstElementChild
+        const btn = $('button', '', null, 'trace-select')
+        btn.type = 'button'
+        btn.setAttribute('aria-controls', detail.id)
+        btn.append(...head.childNodes)
+        head.replaceWith(btn)
+        btn.addEventListener('click', () => activate(btn.getAttribute('aria-expanded') === 'true' && !flow.classList.contains('trace-overview') ? null : i))
+        controls.push(btn)
+      })
+      all.addEventListener('click', () => activate(flow.classList.contains('trace-overview') ? 0 : -1))
+      flow.classList.add('trace-map')
+      activate(0)
+      if (examples[current.n]) drawSequence(examples[current.n], flowBlock)
     }
     if (Array.isArray(b.glossary) && b.glossary.length) {
       const glossBlock = $('div', '', briefEl, 'brief-block brief-glossary-wrap')
@@ -122,6 +270,8 @@
       }
     }
     opening.after(briefEl)
+    const rim = main.querySelector('#camera-rim')
+    if (rim && Number(current.n) === 6) drawSequence(examples.studio, rim)
   }
   if(pair && (!current.brief || current.n === 37) && !main.querySelector('.trace,.requests,.experiment,.timing-comparison,.evidence')) {
     const compare = pair.some(s=>s.includes('|'))

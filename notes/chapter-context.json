@@ -257,7 +257,7 @@
   "6": {
     "project": "Financial RAG",
     "role": "Independent RAG benchmark and collaborative Studio project",
-    "what_it_is": "I check which parts of an answer the benchmark actually scored. A phone case preview raises a similar question. Can a shadow prove that the rim protects the lens?",
+    "what_it_is": "A browser tool searches reports and drafts answers. I compare what it found with what the answer actually says. In Studio, a 3D customizer and film gallery, the same problem comes up when checking a camera rim or a looping film.",
     "why_this_happened": "The hybrid search benchmark proudly displayed 48/48 passing questions, yet seven replies were flagged PARTIAL. Inspecting question eval-14 showed the draft quoted two policy numbers (60 seconds and 99.8%) while missing the third rule about fiscal-year reuse because page 1 never reached the prompt.",
     "visual_steps": [
       {
@@ -277,7 +277,7 @@
       },
       {
         "step": "4. Gate defects & states",
-        "detail": "Enforce Z-height, LapVar, VAE seam_ssim, F0 pitch, typed asset unions, and open PR #170 (not yet merged) playback states.",
+        "detail": "Compare the last frame with the first. In open PR #170 (not yet merged), I proposed checking which episode started.",
         "state": "fix"
       }
     ],
