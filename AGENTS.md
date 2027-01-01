@@ -97,3 +97,5 @@ An Engineering Note must stand on its own for a first-time reader. Keep the inci
 For each system design diagram, name the actors, label what crosses each boundary and keep time in reading order. Change one condition. Show where the request stops, what evidence separates two explanations and how to test the choice. Preserve a stable fragment and link back to the matching portfolio component map.
 
 When two failures produce the same answer, show the first different record. In Note 09, keep the question fixed and distinguish moving a row from changing its cells. Let readers follow both values from the source to the lookup and reproduce the returned label as well as the number. A proposed source check belongs outside the recorded execution path.
+
+For a tool check, trace the reply and the execution log separately. Name the state owner, the first check that fails, and what a passing result leaves unknown. Keep the four local examples and the source revision at Note 21, #read-receipt. Check direct navigation after a narrow reload.

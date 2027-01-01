@@ -76,9 +76,9 @@
       options: [
         ['Old key', [[1,0,'403 · Key rejected']], 'The bridge returned invalid_extension_token. The file tool never ran. Check which browser profile holds the current key.'],
         ['Human pause', [[1,0,'423 · Paused']], 'The bridge returned bridge_paused. Leave the pause in place. Pairing this browser again would solve the wrong problem.'],
-        ['Paired and active', [[1,2,'Open file'],[2,1,'File text'],[1,0,'Text reaches chat']], 'The client received the requested text. This proves one local read for this browser. A remote command still needs its own check.']
+        ['Paired and active', [[1,2,'Open file'],[2,1,'File text'],[1,0,'Text reaches chat']], 'The chat shows the file text. To check how it got there, compare the reply with the new log entry below. A Linux command needs its own check.']
       ],
-      cost: 'Why keep two checks? A health check works before pairing. A file check needs permission and a known file. I compare the returned text with a fresh marker so an old answer cannot pass.',
+      cost: 'Why keep two checks? A health check works before pairing. A file check needs permission and a known file. I check both the fresh marker and the record of the read. A matching reply alone leaves the route unknown.',
       project: 'agent-continue'
     },
     11: {
@@ -893,6 +893,12 @@
     destination.scrollIntoView({block:citation?'center':'start'})
   }
   restore()
+  // Native reload may restore a desktop pixel offset after the chapter reflows.
+  if (location.hash && performance.getEntriesByType?.('navigation')[0]?.type === 'reload') {
+    addEventListener('pageshow', () => requestAnimationFrame(() => {
+      if (document.activeElement === document.getElementById(location.hash.slice(1))) restore()
+    }), {once: true})
+  }
   addEventListener('hashchange',restore)
   // Visiting the current hash a second time emits no hashchange.
   page.addEventListener('click',e=>{

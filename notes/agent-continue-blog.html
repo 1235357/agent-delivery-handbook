@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Behind a connected badge · Zhentong Ye</title>
 <script>try{if(localStorage.getItem('sunlit-paper-variant')==='forest')document.documentElement.dataset.paper='forest'}catch{}</script>
-<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=4ae01714e49c" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=317bef2eba30" defer></script><link rel="stylesheet" href="edition.css?v=ca46cc6ea379"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script></head>
+<link rel="stylesheet" href="../paper.css?v=de2b07de0215"><link rel="stylesheet" href="read.css?v=359299fcb29c"><script src="network.js?v=c0cdfe4e5844" defer></script><script src="read.js?v=c8332e75e63f" defer></script><link rel="stylesheet" href="desk.css?v=3c0f74c25375"><script src="reader.js?v=6516890f9cc9" defer></script><link rel="stylesheet" href="edition.css?v=ca46cc6ea379"><script defer src="lens.js?v=a313e0a74f84"></script><link rel="stylesheet" href="diagrams.css?v=a30418fc02c8"><script defer id="reading-position" src="../reading-position.js?v=b9d95256b4c9"></script><link rel="stylesheet" href="read-receipt.css?v=91b72ca04c8f"></head>
 <body><a href="#main" class="skip">Skip to text</a>
 <header class="paperbar"><div class="qrow"><a class="identity" href="index.html"><span class="four" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Zhentong (Tony) Ye / Engineering Notes</a>
 <nav aria-label="Main"><a href="../cases.html">Case Labs</a><a href="https://1235357.github.io/#universe">Project map</a><a href="https://1235357.github.io/">Portfolio →</a></nav></div></header>
@@ -195,7 +195,40 @@
 <figcaption>A handoff tells the next engineer what passed locally and which remote checks remain.<details class="download-links"><summary>Diagram files</summary><div><a class="figure-download" href="figures/agent-continue-session-handoff.excalidraw" download>Excalidraw ↓</a><a href="figures/agent-continue-session-handoff.svg">SVG ↗</a></div></details></figcaption>
 </figure>
 
-<p data-kind="e" data-topic="The remote server" data-for="Six separate checks">Even after local tools pass, I still need end-to-end proof that a specific AI chat client can read a file on this machine. With <a href="https://github.com/1235357/agent-continue/blob/cc74dbe752535b4474f9246b385a5e92e1b11a15/bridge/README.md#workspace-read-check">Verify client read</a>, the panel creates a fresh temporary file with a unique marker, I hand that path to the chat, and I compare its reply against the panel. That match validates one client reading one local file; another client needs its own test, and reaching a private Linux GPU box adds a separate SSH hop.</p>
+<h2 id="read-evidence">The chat returned the right text. What did Windows record?</h2>
+<p data-kind="e" data-topic="The remote server" data-for="Six separate checks">Before I trust a chat to read a report, I want to know if the reply came through the tool I selected. In <strong>Verify client read</strong>, I choose a client and create a test file in an approved folder. The bridge puts a fresh string of text, called a marker, in that file. I give the chat the path and ask for the contents. The reply gives me just half the evidence.</p>
+<fieldset class="audit-pair" id="read-receipt">
+<legend>Did Windows record one matching read?</legend>
+<input type="radio" id="one" name="receipt" checked><label for="one">One read</label>
+<input type="radio" id="two" name="receipt"><label for="two">Duplicate</label>
+<input type="radio" id="other" name="receipt"><label for="other">Other file</label>
+<input type="radio" id="none" name="receipt"><label for="none">No entry</label>
+<div class="receipt-view" aria-live="polite">
+<div class="audit-start">Bridge creates <b>dot.txt</b> and saves the log position</div>
+<svg viewBox="0 0 300 26" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M150 0V9H75V24m-5-6 5 6 5-6M150 9h75V24m-5-6 5 6 5-6"/></svg>
+<div class="audit-paths">
+<div><small>Chat reply</small><b>“K7”</b><span>Marker matches</span></div>
+<div><small>New log entries</small>
+<span class="match duplicate"><b>✓ dot.txt</b></span><span class="duplicate"><b>✓ dot.txt</b></span>
+<span class="different"><b>✓ other.txt</b></span><span class="empty"><b>0 reads logged</b></span></div>
+</div>
+<svg viewBox="0 0 300 26" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M75 0v10h150V0M150 10v14m-5-6 5 6 5-6"/></svg>
+<div class="audit-stop"><small>Bridge decision</small>
+<span class="match"><b>read-correlated</b>One new read matches this file and the reply.</span>
+<span class="duplicate"><b>unconfirmed</b>Two entries arrived. The bridge stops before it checks either file name.</span>
+<span class="different"><b>unconfirmed</b>The count passes. The file name fails.</span>
+<span class="empty"><b>unconfirmed</b>The log has no new bytes to check. The reply alone cannot establish a read.</span>
+</div></div>
+<small>Local test with synthetic log entries. K7 stands for a fresh marker. A check mark means the tool logged success. All four runs leave client identity unverified.</small>
+</fieldset>
+<p>I compared the new entries because an old success can sit in the log long after a restart. The Windows bridge keeps the starting position in memory. When I paste the reply into the panel, it sends the check ID and answer to <a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/bridge/streamable-http-server.mjs#L6071-L6087"><code>POST /api/client-read</code></a>. The bridge checks the time, workspace, connection, marker and unchanged file. It then reads only the bytes added to <code>audit.jsonl</code> since the check began.</p>
+<p><a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/bridge/bridge-events.mjs#L192-L212"><code>readReceipt</code></a> requires exactly one complete line. Its time, tool, access route, file reference and successful outcome must match. Taking the last good line would also accept two identical entries. The stricter rule can reject a real read when another tool adds a line. I would start a fresh check with other tools idle.</p>
+<p>Even a match leaves <a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/bridge/bridge-events.mjs#L308-L338"><code>clientIdentityVerified</code></a> false. The log links the marker to one read through the tunnel. It cannot identify the chat that supplied the answer or tell me whether a command can run on Linux.</p>
+<details><summary>Reproduce the duplicate check in Agent Continue</summary>
+<p>In a checkout of <a href="https://github.com/1235357/agent-continue/blob/17d6cfaec360f15b2bfc8a2ef1433e3ce0238ab3/tests/bridge-runtime-snapshot-tests.mjs">revision 17d6cfa</a>, run the test below with Node.js. The test supplies the right answer and appends a simulated record twice. The duplicate case must fail to confirm the read. The test also checks stale and edited inputs.</p>
+<pre><code>node --test --test-name-pattern="read check rejects" tests/bridge-runtime-snapshot-tests.mjs</code></pre>
+<p>If the panel loses the final reply, it can request the last result by ID while the same context is valid. The result expires five minutes after the check started. A missing result calls for a fresh check.</p></details>
+<p><a href="https://1235357.github.io/projects/agent-continue.html#read-receipt">Compare the two replies in the portfolio</a></p>
 
 <figure class="kunling-figure" id="ac-4layer-derivation-figure">
 <div class="diagram-scroll-frame"><a href="figures/ac-4layer-workflow-derivation.svg"><img width="1160" height="640" alt="Four-layer Windows-to-Linux derivation separating Network and Split-Route, Transport Tunnel, Streamable HTTP MCP Protocol, and OAuth/Policy Authorization across browser MV3, Windows bridge, and private Linux GPU nodes" decoding="async" loading="eager" src="figures/ac-4layer-workflow-derivation.svg"/></a></div>

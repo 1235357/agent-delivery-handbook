@@ -1491,7 +1491,7 @@ window.bookGraph = {
     "n": 12,
     "part": "Memory and permissions",
     "title": "Permissions before ranking",
-    "intro": "A customer opens a public delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access.",
+    "intro": "A customer opens a public delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access. With pre-filtering, SQLite excludes the private memos before it takes the first 40 matches.",
     "out": [
       "blog-weflow-harness.html"
     ],
@@ -1503,7 +1503,7 @@ window.bookGraph = {
     "context": {
       "blog-weflow-harness.html": [
         {
-          "quote": "A customer opens a public delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access.",
+          "quote": "…delivery notice and searches WeFlow for a word on the page, “Wednesday.” The old search sometimes returned nothing. One extra private memo made the difference. The customer still had access. With pre-filtering, SQLite excludes the private memos before it…",
           "label": "One extra private memo"
         }
       ]
@@ -2663,7 +2663,7 @@ window.bookGraph = {
       "Watch how those layers play out on a real stalled session from top to bottom:",
       "Even when echo and windows_status both succeed, they prove only that basic local tools can run. The bridge separates 18 core file, shell, terminal, and SSH tools from eight optional desktop controls for mouse clicks and…",
       "When handing a diagnosis to another engineer or coming back to it the next day, write down four concrete facts: which channel was active, which layer failed first, whether an operator pause was set, and which remote…",
-      "Even after local tools pass, I still need end-to-end proof that a specific AI chat client can read a file on this machine. With Verify client read, the panel creates a fresh temporary file with a unique marker, I hand…",
+      "Before I trust a chat to read a report, I want to know if the reply came through the tool I selected. In Verify client read, I choose a client and create a test file in an approved folder. The bridge puts a fresh string…",
       "Context flips how you read an error code. In the automated pause test, the bridge deliberately sends a call Windows is supposed to block, so HTTP 423 means the safety lock works. On a real user file request, that exact…",
       "See the project case, product guide, and privacy policy.",
       "Because the loopback self-test toggles its own brief pause while running, a single 423 during testing does not prove an earlier manual pause survived an upgrade. To verify that, I read the saved policy file on disk and…"

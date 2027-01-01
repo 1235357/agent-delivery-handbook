@@ -166,6 +166,19 @@ for (const file of fs.readdirSync(path.join(__dirname, 'notes'))) {
       figures++
     }
     const note = window.bookGraph[file]
+    if (note.n === 21) {
+      const box = document.querySelector('.audit-pair')
+      assert.ok(box && document.getElementById('read-receipt'))
+      for (const id of ['one', 'two', 'other', 'none', 'one']) {
+        box.querySelector('#' + id).click()
+        assert.equal(box.querySelector(':checked').id, id)
+      }
+      assert.match(box.querySelector('.audit-stop .match').textContent, /read-correlated/)
+      for (const cls of ['duplicate', 'different', 'empty'])
+        assert.match(box.querySelector('.audit-stop .' + cls).textContent, /unconfirmed/)
+      assert.ok(document.querySelector('a[href$="agent-continue.html#read-receipt"]'))
+      assert.match(document.body.textContent, /clientIdentityVerified/)
+    }
     for(const frame of document.querySelectorAll('.adaptive-table')){
       const headers=[...frame.querySelectorAll('thead th')].map(th=>th.textContent.trim())
       for(const row of frame.querySelectorAll('tbody tr')){
